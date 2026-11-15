@@ -93,3 +93,11 @@ targeted02의#921 source-error/retrycaseFAIL: loading조건에서선택기detail
 ## F921-016 — 동시fast가snapshot캡처후원본설치bytes를변경
 
 targeted02 audit: before/copied/originalAfterCopy/snapshotAfterRun hash5f0dfc00717fdf7c257b937ca8a83c267c0c79ef4b2188e857ac8215d7973e32; originalAfterRun c9cc2a3d46083fe9060b451c50f102712426db3d1bf1de3013874a5e97f1f07e,totalBytes43감소,fileCount34108동일. 동시fast03 Unit의.vite/vitest/results.json갱신과시각이겹치며최근수정파일로그에해당cache관측. snapshotdeps는종료후정리되어후속전체비교는무효(allmissing)였고개별bytes원인을확정하지않는다. 최종freshnpmci및fast→targeted→Docker순차실행으로실제완전한dependency audit PASS를다시요구하며guard를완화하지않는다.
+
+## F921-017 — 기존 #891 높이 회귀의 Issue 폭 기대 누락
+
+96a9e38f 최종집중실행은90계획중38PASS/2FAIL(900·1200)/1중단(1600)/49미실행. Issue의실측1104px는요구69rem이나기존회귀가736px을기대했다. Manager가자기runner/Playwright를중단하고trace/보고서를보존했다. Task1120px과모든높이단언은유지하고Issue만736×1.5 및실제폭ratio증거로갱신한다. 범위누락은테스트정합성문제이며새source전체검증을다시실행한다.
+
+### F921-016 순차설치감사 회복
+
+같은96source의source/index/허용Next출력과원본·복사5개dependency hash가52818afae8ee1b36248792280b34cb86da872c7db734335599d495a7f93b91e5로일치했다. validateSnapshotAudit 실제exit0이며앞선환경차단을규칙완화없이해소했다. 전체E2E는위폭기대FAIL로BLOCKED다.

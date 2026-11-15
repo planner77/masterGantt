@@ -218,3 +218,5 @@ F920-008을 추가해 현재14Issue·118Failure·258event다. 앞 절의117/257�
 F921-005~011에는원장결속/타입/신규fixture/riskfloor/localelocator/mobilegutter/전체migration·보안inventory의실제실패와집중교정을추가했다. 원본source별실패를보존하고SCOPED성공을최종admission으로사용하지않는다.
 
 F921-012~016: 기존출력사전차단,오류건수미확인,합성복구primary-root,재조회disclosure유지,동시실행원본의존성변화를추가했다. targeted02의35PASS/1FAIL/1중단/53미실행과6단계합성복구PASS는각source/환경범위로구별한다. 최종검사는freshinstall/순차실행·기존엄격한audit로재검증한다.
+
+[F921-017](ISSUE_921_FAILURE_ANALYSIS.md)은#891의높이회귀에남은736px폭단언이다. Task폭/높이를보존하고Issue폭1.5배만갱신한다. F921-016은96fresh설치/순차실행에서실제5개dependency동일감사PASS를누적하되전체E2E는별도BLOCKED로유지했다.

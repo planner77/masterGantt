@@ -17047,6 +17047,130 @@
               "reference": "docs/ISSUE_921_FAILURE_ANALYSIS.md"
             }
           ]
+        },
+        {
+          "id": "sequential96-snapshot-audit",
+          "at": "2026-11-15T15:58:22.642Z",
+          "timeNote": "실제96snapshot검산",
+          "stage": "LOCAL_PREP",
+          "status": "PASS",
+          "sourceSha": "96a9e38f65c65784712850245c92fca3726b3097",
+          "fixSourceSha": null,
+          "sourceFingerprint": "d993e744df2206f637a9a6fa7dde6f8519939ccd62e772e7aa3059f043aba55d",
+          "sourceNote": "7cf0469b source의 실제검증/정적검토; 최종후속sourcePASS아님",
+          "environment": "controlled environment 7c24039fe8ffb97f834740056ef1627d55298136f92b9d2c49c78cf573a8c48c",
+          "environmentVersion": "masterGantt0.147.1 baseline / 0.148.0 candidate",
+          "command": [
+            "node",
+            "--input-type=module",
+            "-"
+          ],
+          "exit": 0,
+          "exitNote": null,
+          "expected": "실제 제품 source의 검증 통과",
+          "actual": "96freshnpmci/순차fast→targeted에서validateSnapshotAudit실제exit0. before/copied/originalAfterCopy/originalAfterRun/snapshotAfterRun모두52818afae8ee1b36248792280b34cb86da872c7db734335599d495a7f93b91e5동일;source/index/허용Next생성출력도PASS. 전체targeted는F921-017FAIL/중단이며이event는엄격한snapshot감사만PASS. 환경guard변경없음.",
+          "input": "합성 fixture; 운영 데이터 사용 없음",
+          "classification": "TOOLING",
+          "recovery": "원본FAIL/BLOCKED/중단을보존하고교정된clean source/설치/순차검사로전체재실행",
+          "residualRisk": "최종source fast/targeted90Chromium/Docker/복구/admission/게시/수동종료미완료",
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:921-final-targeted01-audit"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_921_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "verification": {
+            "sourceSha": "96a9e38f65c65784712850245c92fca3726b3097",
+            "environment": "controlled environment 7c24039fe8ffb97f834740056ef1627d55298136f92b9d2c49c78cf573a8c48c",
+            "imageDigest": null,
+            "backupId": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "F921-017",
+      "issue": 921,
+      "ledger": "docs/ISSUE_921_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        854,
+        869,
+        885,
+        891,
+        917,
+        726
+      ],
+      "domain": "issue-equipment",
+      "layer": "local-validation",
+      "keywords": [
+        "equipment-type",
+        "migration",
+        "Task-handoff",
+        "Catalog"
+      ],
+      "cause": "기존#891높이회귀의Issue폭736기대값을누락",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/e2e/project-task-editor-persistence.spec.ts",
+          "case": "Issue #891 same-fixture dialog baseline ratio at 1440x900/1200/1600",
+          "historical": false
+        }
+      ],
+      "residualRisk": "최종 same-source 공통/Chromium/Docker/backup/restore/admission 미완료",
+      "events": [
+        {
+          "id": "candidate96-width-regression",
+          "at": "2026-11-15T15:58:22.642Z",
+          "timeNote": "실제report완료",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "96a9e38f65c65784712850245c92fca3726b3097",
+          "fixSourceSha": null,
+          "sourceFingerprint": "d993e744df2206f637a9a6fa7dde6f8519939ccd62e772e7aa3059f043aba55d",
+          "sourceNote": "7cf0469b source의 실제검증/정적검토; 최종후속sourcePASS아님",
+          "environment": "controlled environment 7c24039fe8ffb97f834740056ef1627d55298136f92b9d2c49c78cf573a8c48c",
+          "environmentVersion": "masterGantt0.147.1 baseline / 0.148.0 candidate",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=targeted",
+            "--base=5d840bd99d62ddbc8a74352fcc1362de8cacbf37",
+            "--issue=921",
+            "--report-dir=.prepr-reports/921-final-targeted01"
+          ],
+          "exit": 1,
+          "exitNote": null,
+          "expected": "실제 제품 source의 검증 통과",
+          "actual": "90계획중38PASS/2FAIL(900·1200)/1interrupted(1600)/49NOTRUN. Issue실측1104px는요구69rem이나기존#891회귀가736px을기대. Manager가중단하여원본/trace보존. Task1120px및세높이의모든기존height단언을유지하고Issue만736×1.5와폭ratio증거로갱신. type/lint/공통4022PASS·기존3opt-inSKIP는96source결과이며후속sourcePASS아님. source/env stable, snapshotdependency감사도실제일치.",
+          "input": "합성 fixture; 운영 데이터 사용 없음",
+          "classification": "TOOLING",
+          "recovery": "원본FAIL/BLOCKED/중단을보존하고교정된clean source/설치/순차검사로전체재실행",
+          "residualRisk": "최종source fast/targeted90Chromium/Docker/복구/admission/게시/수동종료미완료",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:921-final-targeted01"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_921_FAILURE_ANALYSIS.md"
+            }
+          ]
         }
       ]
     }

@@ -503,9 +503,9 @@ for (const height of [900, 1200, 1600]) test(`Issue #891 same-fixture dialog bas
       if (!issue && long) await dialog.locator('.mastergantt-markdown-contenteditable[contenteditable="true"]').fill(longMarkdown891);
       const geometry = await dialogGeometry891(page, dialog);
       const baseline = height === 900 ? 792 : 864;
-      expect(geometry.box.width).toBe(736);
+      expect(geometry.box.width).toBe(736 * 1.5); // #921: Issue only, preserve Task width and #891 height checks.
       expect(geometry.box.height).toBeCloseTo(height === 900 ? 792 : height === 1200 ? 1056 : 1296, 0);
-      measurements.push({ kind: issue ? "issue-existing" : "issue-new", long, baseline, after: geometry.box.height, ratio: geometry.box.height / baseline, viewportLimited: height !== 1600 });
+      measurements.push({ kind: issue ? "issue-existing" : "issue-new", long, baselineWidth: 736, afterWidth: geometry.box.width, widthRatio: geometry.box.width / 736, baseline, after: geometry.box.height, ratio: geometry.box.height / baseline, viewportLimited: height !== 1600 });
     }
     if (!issue) page.once("dialog", confirm => confirm.accept());
     await dialog.getByRole("button", { name: "취소", exact: true }).click();

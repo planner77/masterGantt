@@ -45,3 +45,7 @@ AC7: 최종 exact source 로컬 runner/admission·Docker·문서/원장·live ga
 - F921-014 실제합성복구6단계PASS:이전df146825/0.147.1 exact indexa87b9a3e2157aae2e5bb4e8f4a84bc2ba03c19d59e1fc01e3b446a200121f54a + 새40 image. 암호화온라인backup39/restore→40/credential·혼합저장/restart/40암호화restore/구image40거부/39호환image rollback. backup I921-before-40-S8PsYX,after I921-after-40-S8PsYX. 운영DB/실배포/offhost를검사하지않았다.
 - 최종후속commit은새격리worktree /home/planner/Dev/masterGantt-921-final에npm ci로설치한다. 공통fast 완료후targeted, 그후Docker/admit를순차실행한다. 테스트/검증guard/timeout/retry/skip예외는변경하지않으며snapshot실행중원본Vitest를병행하지않는다. 이전관측은원장에남기되최종same-source PASS로전용하지않는다.
 - 최종source는기존raw source/fixture/lock/설치전후지문과actualexit/count로판정하고관련private복구tool도그source이미지로재실행한다. `admission.publishAllowed`와현재live GitHub gate 전에는Push/GHCR/종료금지. 최종실행근거는Issue STATUS/FINAL에정확SHA/digest로누적한다.
+
+## F921-017 후속 최종 검증 위치
+
+96a9e38f의공통full/type/lint/build PASS 및엄격snapshot설치5hash동일을검산했다. 다만90Chromium중38PASS/2폭기대FAIL/1중단/49미실행으로전체BLOCKED이며Docker/게시후속은실행하지않았다. 기존#891의Task폭1120/모든높이검사를유지하고Issue폭736×1.5만갱신한다. 후속clean source는새worktree /home/planner/Dev/masterGantt-921-verified에npm ci후fast→targeted→Docker/6단계합성복구→admit를순차실행한다. 이전결과를새sourcePASS로승계하지않는다.
