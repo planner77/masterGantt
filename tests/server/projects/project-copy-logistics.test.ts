@@ -304,6 +304,12 @@ describe("ProjectCopyService with Logistics (Issue #189 LG-06)", () => {
       for (const table of ["project_processes", "project_equipment", "project_logistics_systems"]) {
         database.prepare(`INSERT INTO ${table}_translations(owner_id,locale,name) SELECT id,'en',code||' translated' FROM ${table} WHERE project_id=?`).run(sourceProjectId);
       }
+      // #921: Issue selection rules are a separate ledger and must not be copied.
+      const issueId = randomUUID();
+      database.prepare("INSERT INTO project_issues(public_id,project_id,title,occurred_on,created_at,updated_at,equipment_scope) VALUES(?,?,'Synthetic Issue','2026-09-27',?,?,'selected')")
+        .run(issueId,sourceProjectId,"2026-09-27T00:00:00Z","2026-09-27T00:00:00Z");
+      database.prepare("INSERT INTO project_issue_equipment VALUES(?,?,?)").run(sourceProjectId,issueId,stkPublicId);
+      database.prepare("INSERT INTO project_issue_equipment_types VALUES(?,?,?)").run(sourceProjectId,issueId,"agv");
       const sourceLatestSnapshot = sourceService.getReadonlySnapshot(sourcePublicId);
       const sourceLatestRev = sourceLatestSnapshot!.data.project.revision; // 17
 
@@ -341,6 +347,9 @@ describe("ProjectCopyService with Logistics (Issue #189 LG-06)", () => {
 
       const copyProjectId = (database.prepare("SELECT id FROM projects WHERE public_id = ?").get(copyPublicId) as { id: number }).id;
       expect(copyProjectId).not.toBe(sourceProjectId);
+      for(const table of ["project_issues","project_issue_equipment","project_issue_equipment_types"])
+        expect(database.prepare(`SELECT COUNT(*) FROM ${table} WHERE project_id=?`).pluck().get(copyProjectId)).toBe(0);
+      expect(database.prepare("SELECT COUNT(*) FROM project_issue_equipment WHERE project_id=?").pluck().get(sourceProjectId)).toBe(1);
 
       // 원본 local ID들이 복사본에 남아있지 않음을 DB 쿼리로 직접 검증
       const sourceTaskPublicIds = database.prepare("SELECT public_id FROM tasks WHERE project_id = ?").pluck().all(sourceProjectId) as string[];

@@ -711,10 +711,13 @@ test("#921 failed equipment source blocks save until explicit recovery and retry
   await dialog.getByRole("button",{name:"다시 조회",exact:true}).click();
   await expect(dialog.getByRole("alert")).toHaveCount(0);
   await dialog.locator("summary").filter({hasText:"설비 유형(설비군)"}).click();
-  const type=dialog.getByRole("checkbox",{name:"AMR · amr",exact:true});
+  const type=dialog.getByRole("checkbox",{name:/^AMR · amr(?: ·|$)/});
   await type.focus();await page.keyboard.press("Space");
   await expect(type).toBeChecked();
   await expect(dialog.getByTestId("issue-equipment-count")).toContainText("선택 유형 1개 · 명시 설비 0개 · 현재 대상 1개");
+  const sourceReload=page.waitForResponse(response=>response.url().includes("/issues/equipment-options"));
+  await dialog.getByRole("button",{name:"설비 다시 조회",exact:true}).click();await sourceReload;
+  await expect(type).toBeChecked();
   const locale=page.getByRole("combobox",{name:/^(표시 언어|Display language|Ngôn ngữ hiển thị)$/}).first();
   await locale.selectOption("vi");await expect(type).toBeChecked();
   await locale.selectOption("ko");

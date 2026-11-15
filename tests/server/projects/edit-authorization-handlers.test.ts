@@ -451,6 +451,7 @@ describe("route security inventory", () => {
       "PATCH /api/projects/{publicId}",
       "DELETE /api/projects/{publicId}",
       "GET /api/projects/{publicId}/issues",
+      "GET /api/projects/{publicId}/issues/equipment-options",
       "POST /api/projects/{publicId}/issues",
       "PATCH /api/projects/{publicId}/issues/{issueId}",
       "DELETE /api/projects/{publicId}/issues/{issueId}",

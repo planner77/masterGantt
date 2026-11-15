@@ -88,6 +88,7 @@ export function IssueEquipmentSelector({ publicId, revision, initialTaskId, valu
         onClick={() => { change({ ...empty, equipmentScope: "all" }); setSnapshot(false); }}>{t("전체 설비")}</button>
       <button type="button" className="secondary-button" disabled={loading || error} aria-pressed={value.equipmentScope === "none"}
         onClick={() => { change(empty); setSnapshot(false); }}>{t("미지정/초기화")}</button>
+      <button type="button" className="secondary-button" disabled={loading} onClick={() => setReload(count => count + 1)}>{t("설비 다시 조회")}</button>
       {value.equipmentScope === "all" ? <button type="button" className="secondary-button" disabled={loading || error}
         onClick={() => { change({ equipmentScope: equipment.length ? "selected" : "none", equipmentIds: equipment.map(item => item.id), equipmentTypeCodes: [] }); setSnapshot(true); }}>{t("현재 전체를 개별 선택으로 전환")}</button> : null}
     </div>
@@ -101,7 +102,7 @@ export function IssueEquipmentSelector({ publicId, revision, initialTaskId, valu
         <div className={styles.equipmentChoices}>{types.map(type => <label key={type.code}>
           <input type="checkbox" checked={value.equipmentTypeCodes.includes(type.code)} disabled={!type.active && !value.equipmentTypeCodes.includes(type.code)}
             onChange={() => toggle("equipmentTypeCodes", type.code)} />
-          <span>{displayName(type,locale)} · {type.code}{!type.active ? " · " + t("비활성") : ""}</span>
+          <span>{displayName(type,locale)} · {type.code}{" · " + t(type.active ? "활성" : "비활성")}</span>
         </label>)}</div>
       </details>
       <details><summary>{t("개별 설비 복수 선택")}</summary>
@@ -116,8 +117,8 @@ export function IssueEquipmentSelector({ publicId, revision, initialTaskId, valu
         <div className={styles.equipmentChoices}>{matches.map(item => <label key={item.id}>
           <input type="checkbox" checked={value.equipmentIds.includes(item.id)} disabled={!item.active && !value.equipmentIds.includes(item.id)}
             onChange={() => toggle("equipmentIds", item.id)} />
-          <span>{displayName(item,locale)} · {item.code} · {item.model || t("모델 미지정")} · {displayName(types.find(type => type.code === item.equipmentType) ?? {name:item.equipmentType},locale)}
-            {!item.active ? " · " + t("비활성") : ""}{!value.equipmentIds.includes(item.id) && resolved.includes(item.id) ? " · " + t("유형으로 포함") : ""}</span>
+          <span>{displayName(item,locale)} · {item.code} · {item.model || t("모델 미지정")} · {displayName(types.find(type => type.code === item.equipmentType) ?? {name:item.equipmentType},locale)} · {item.equipmentType}
+            {" · " + t(item.active ? "활성" : "비활성")}{!value.equipmentIds.includes(item.id) && resolved.includes(item.id) ? " · " + t("유형으로 포함") : ""}</span>
         </label>)}</div>
         {!matches.length ? <p>{t("검색 결과가 없습니다.")}</p> : null}
       </details>

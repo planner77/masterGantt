@@ -29,3 +29,11 @@ AC7: 최종 exact source 로컬 runner/admission·Docker·문서/원장·live ga
 - 문서 UPDATED: DESIGN/REQUIREMENTS/API/DB_SCHEMA/ARCHITECTURE/Issue guide/Task editor/UI UX/logistics domain/TEST_PLAN/CHANGELOG/본 Packet/원장/인덱스.
 - SECURITY=N/A(기존read/credential/admin/Origin/CAS 경계 유지; 신규 projection 상세는API에명시). LOGGING=N/A(기존no-store/requestId/정제 오류 gateway 유지, 원문/비밀번호 logging추가없음). I18N_PHASE_A/B/C=N/A(고정ko/en/vi와기존displayName fallback 적용, ID/code/locale 저장정책불변). IMPORT_SCHEMA/IMPORT_EXPORT/VBA_EXPORT=N/A(Issue 및신규선택을copy/export하지않음). SCHEDULING_ENGINE/GANTT_ADAPTER_ADR=N/A(일정/Core2.7.3 변경없음). CI_CD/DEPLOYMENT=N/A(기존수동게시/복구CLI재사용,운영배포미요청).
 - Installed SVAR2.7.3와 공식 Editor guide(https://docs.svar.dev/react/gantt/guides/ui-layout/editor/) 대조: Task Editor Core/PRO로 Issue 저장 모델을 대체하지 않음. Next16.4.2 route handler guide의 async params와 WebResponse 규칙을 따른다.
+
+기존42rem이하 media의 전체 gutter1rem(양쪽0.5rem)·padding0.75rem을 유지한다. 데스크톱은기존양쪽1rem과69rem상한을쓴다. UI는유형code/설비code·모델·활성상태를표시하고명시적설비재조회가수동draft를보존한다.
+
+## 최종 후보 전 집중 교정 결과
+- SCOPED unit10:3files90PASS; unit11:1file22PASS(0040 실제 혼합 선택·Issue 비밀번호의 native backup/격리 restore/restart 포함). 최초failfast02의8개소비자 기대값을교정하고보안inventory의명시expected도등록했다. 이결과는새source전체검증을대체하지않는다.
+- Chromium별도진단: e2e02 오류복구1PASS/geometry1FAIL, e2e03 실제mixed/Task/DB/15geometry1PASS(34.7초). source/browserworktree·수정oracle차이를보존한다. 원인F921-010은작은화면의기존gutter이고제품CSS상한은완화하지않았다.
+- 최신selector는유형code/설비typecode·활성상태와명시조회버튼을제공한다. 조회버튼및locale변경후선택보존을기존오류복구case로확장했다. ProjectCopy는Issue/선택관계0건임을원본보존과함께검사한다.
+- 최종검증은다음clean commit의fast/targeted(영향Chromium13spec)/Docker/admit결과로판정한다. 이후source를변경하지않고실제최종근거는GitHub Issue STATUS/FINAL에추가한다. 앞의NOT TESTED/미게시상태는각기록작성시점의사실이다.

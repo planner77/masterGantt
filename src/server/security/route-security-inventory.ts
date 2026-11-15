@@ -81,6 +81,7 @@ export const ROUTE_SECURITY_INVENTORY = Object.freeze([
   { template: "/api/projects/{publicId}", method: "PATCH", policy: "origin-session-if-match", mutatesState: true },
   { template: "/api/projects/{publicId}", method: "DELETE", policy: "origin-session-if-match", mutatesState: true },
   { template: "/api/projects/{publicId}/issues", method: "GET", policy: "public-read", mutatesState: false },
+  { template: "/api/projects/{publicId}/issues/equipment-options", method: "GET", policy: "public-read", mutatesState: false },
   { template: "/api/projects/{publicId}/issues", method: "POST", policy: "origin-session-if-match", mutatesState: true },
   { template: "/api/projects/{publicId}/issues/{issueId}", method: "PATCH", policy: "origin-issue-password-if-match", mutatesState: true },
   { template: "/api/projects/{publicId}/issues/{issueId}", method: "DELETE", policy: "origin-issue-password-if-match", mutatesState: true },

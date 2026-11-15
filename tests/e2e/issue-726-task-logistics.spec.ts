@@ -561,9 +561,9 @@ test("#921 real Issue mixed Catalog types and equipment, canonical Task defaults
   await expect(dialog.getByTestId("issue-equipment-count")).toContainText("명시 설비 4개");
   const selector=dialog.getByRole("group",{name:"관련 설비/설비군",exact:true});
   await selector.locator("summary").filter({hasText:"설비 유형(설비군)"}).click();
-  await expect(selector.getByRole("checkbox",{name:/ · agv$/})).not.toBeChecked();
-  await selector.getByRole("checkbox",{name:/ · agv$/}).check();
-  await selector.getByRole("checkbox",{name:/ · conveyor$/}).check(); // selected type currently has zero equipment
+  await expect(selector.getByRole("checkbox",{name:/ · agv(?: ·|$)/})).not.toBeChecked();
+  await selector.getByRole("checkbox",{name:/ · agv(?: ·|$)/}).check();
+  await selector.getByRole("checkbox",{name:/ · conveyor(?: ·|$)/}).check(); // selected type currently has zero equipment
   await selector.locator("summary").filter({hasText:"개별 설비"}).click();
   await selector.getByRole("checkbox",{name:/Equipment E2 · E2/}).uncheck();
   await selector.getByRole("checkbox",{name:/Equipment E5 · E5/}).check();
@@ -578,7 +578,7 @@ test("#921 real Issue mixed Catalog types and equipment, canonical Task defaults
         const box=element.getBoundingClientRect(),body=element.querySelector<HTMLElement>('[data-editor-body="issue"]')!;
         return {width:box.width,left:box.left,right:box.right,root:parseFloat(getComputedStyle(document.documentElement).fontSize),overflow:body.scrollWidth-body.clientWidth,doc:document.documentElement.scrollWidth-innerWidth};
       });
-      expect(geometry.width).toBeCloseTo(Math.min(69*geometry.root,width-32),0);
+      expect(geometry.width).toBeCloseTo(Math.min(69*geometry.root,width-(width<=42*geometry.root?geometry.root:2*geometry.root)),0);
       expect(geometry.left).toBeGreaterThanOrEqual(0);expect(geometry.right).toBeLessThanOrEqual(width+1);
       expect(geometry.overflow).toBeLessThanOrEqual(1);expect(geometry.doc).toBeLessThanOrEqual(1);
       expect(await titleHandle!.evaluate(element=>element===document.getElementById("project-issue-title"))).toBe(true);

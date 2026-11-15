@@ -466,3 +466,5 @@ Issue는 **compact toolbar(전체/완료/진행 중/등록 건수·비율 + 등�
 ## Issue #921 — Issue 폭과 설비 선택
 
 Project Issue 등록/수정 공통 폭은69rem(기존46rem×1.5), viewport 양쪽1rem gutter와 기존88dvh/81rem 상한을 유지한다. Task Editor 폭은 변경하지 않는다. 관련 Task 아래/내용 위에서 none/selected/all과 개별 UUID·물류 유형 Catalog code 복수/혼합을 선택한다. fleet 수량은 개별 엔터티1개로 표시한다. 유형/전체의 동적 범위와 명시 선택 수/현재 고유 대상 수를 구분한다. 전체에서 제외하려면 현재 개별 집합으로 명시 전환하며 유형 일부 선택은 유형 해제 후 개별 선택한다. native checkbox/details·검색/유형 필터·44px hit area·semantic focus·독립 본문 스크롤을 사용한다. locale/Task 변경은 선택 draft를 초기화하지 않는다. [검증 상태](docs/exec-plans/active/ISSUE_921.md).
+
+기존42rem이하 media의 전체 gutter1rem(양쪽0.5rem)·padding0.75rem을 유지한다. 데스크톱은기존양쪽1rem과69rem상한을쓴다. UI는유형code/설비code·모델·활성상태를표시하고명시적설비재조회가수동draft를보존한다.

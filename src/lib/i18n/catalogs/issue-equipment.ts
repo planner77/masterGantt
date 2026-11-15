@@ -1,6 +1,7 @@
 import type { MessageCatalog } from "../index";
 
 export const issueEquipmentMessages = {
+  "설비 다시 조회": { en: "Reload equipment", vi: "Tải lại thiết bị" },
   "관련 설비/설비군": {
     "en": "Related equipment / equipment types",
     "vi": "Thiết bị / loại thiết bị liên quan"

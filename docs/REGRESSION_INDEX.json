@@ -16371,6 +16371,214 @@
           ]
         }
       ]
+    },
+    {
+      "id": "F921-010",
+      "issue": 921,
+      "ledger": "docs/ISSUE_921_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        854,
+        869,
+        885,
+        891,
+        917,
+        726
+      ],
+      "domain": "issue-equipment",
+      "layer": "local-validation",
+      "keywords": [
+        "equipment-type",
+        "migration",
+        "Task-handoff",
+        "Catalog"
+      ],
+      "cause": "좁은화면기존gutter의geometry기대불일치",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/e2e/project-issues.spec.ts",
+          "case": "#921 actual Task defaults / failed source recovery",
+          "historical": false
+        }
+      ],
+      "residualRisk": "최종 same-source 공통/Chromium/Docker/backup/restore/admission 미완료",
+      "events": [
+        {
+          "id": "original",
+          "at": null,
+          "timeNote": "로컬 최초 검산; 정확 시각 미수집",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "e1fc22889b3e6241eb9148291c9f339cbeea05cf",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "SCOPED 구현 중 dirty worktree; 최종 exact-source gate 근거 아님",
+          "environment": "Linux WSL2 amd64 Node22.14.0 npm11.10.0; 이전 F921-001 환경은 원본 댓글 참조",
+          "environmentVersion": "masterGantt0.147.1 baseline / 0.148.0 candidate",
+          "command": [
+            "npx",
+            "--no-install",
+            "playwright",
+            "test",
+            "--config",
+            "tests/config/playwright.config.ts",
+            "tests/e2e/issue-726-task-logistics.spec.ts",
+            "tests/e2e/project-issues.spec.ts",
+            "--grep",
+            "#921"
+          ],
+          "exit": 1,
+          "exitNote": null,
+          "expected": "실제 제품 source의 검증 통과",
+          "actual": "SCOPED e1fc2288 e2e02: 신규2case중오류복구1PASS/실제흐름1FAIL.390px기존media폭374px와기대358px불일치. 기존42rem이하gutter1rem을유지하는oracle로교정.후속e2e03실제흐름1PASS/34.7s:direct+inherited+legacy4UUID,5폭×3언어geometry,125%상당PNG,혼합저장/Task해제후초안/동적유형추가/all→개별→none/PATCH/물류원본불변. 최종gate아닌SCOPED실행.",
+          "input": "합성 fixture; 운영 데이터 사용 없음",
+          "classification": "TOOLING",
+          "recovery": "원본 보존 후 기존 테스트/fixture를 정합화하고 같은 최종 source에서 재검증",
+          "residualRisk": "전체 fast/targeted/docker/admission 및 GHCR/FINAL 미완료",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:921-browser2-e2e02-03"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_921_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F921-011",
+      "issue": 921,
+      "ledger": "docs/ISSUE_921_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        854,
+        869,
+        885,
+        891,
+        917,
+        726
+      ],
+      "domain": "issue-equipment",
+      "layer": "local-validation",
+      "keywords": [
+        "equipment-type",
+        "migration",
+        "Task-handoff",
+        "Catalog"
+      ],
+      "cause": "전체Unit에서최신migration및보안routeinventory누락",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/e2e/project-issues.spec.ts",
+          "case": "#921 actual Task defaults / failed source recovery",
+          "historical": false
+        }
+      ],
+      "residualRisk": "최종 same-source 공통/Chromium/Docker/backup/restore/admission 미완료",
+      "events": [
+        {
+          "id": "original",
+          "at": "2026-11-15T14:51:03.297Z",
+          "timeNote": "실제 report완료시각",
+          "stage": "UNIT",
+          "status": "FAIL",
+          "sourceSha": "e1fc22889b3e6241eb9148291c9f339cbeea05cf",
+          "fixSourceSha": null,
+          "sourceFingerprint": "cedf1402373bebe9b5ead8f12abdc3c6a1740d9a78eb0779884473816d281fe6",
+          "sourceNote": "EXACT clean fast02;source/environment stable",
+          "environment": "controlled environment 8f982a9b108a53517141e565d21cc9b29f258b11266bd7005ddbab587852dbed",
+          "environmentVersion": "masterGantt0.147.1 baseline / 0.148.0 candidate",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=fast",
+            "--base=5d840bd99d62ddbc8a74352fcc1362de8cacbf37",
+            "--issue=921",
+            "--report-dir=.prepr-reports/921-fast02"
+          ],
+          "exit": 1,
+          "exitNote": null,
+          "expected": "실제 제품 source의 검증 통과",
+          "actual": "clean e1fc2288 fast02:322files/4024cases=4013PASS/8FAIL/기존opt-in3SKIP; typecheck/lint/version/discovery/links/ledger/deps PASS,UnitFAIL로build미실행.7개기존migration최신기대0039와신규GET1개보안inventory누락.기존graph/checksum/권한단언유지하며0040과read정책inventory추가. source/env stable.",
+          "input": "합성 fixture; 운영 데이터 사용 없음",
+          "classification": "TOOLING",
+          "recovery": "원본 보존 후 기존 테스트/fixture를 정합화하고 같은 최종 source에서 재검증",
+          "residualRisk": "전체 fast/targeted/docker/admission 및 GHCR/FINAL 미완료",
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:921-fast02"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_921_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "unit09-inventory-list",
+          "at": "2026-11-15T14:52:33Z",
+          "timeNote": "실제runner시작시각",
+          "stage": "UNIT",
+          "status": "FAIL",
+          "sourceSha": "e1fc22889b3e6241eb9148291c9f339cbeea05cf",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "e1fc2288 dirty교정source; 집중검사",
+          "environment": "controlled environment 8f982a9b108a53517141e565d21cc9b29f258b11266bd7005ddbab587852dbed",
+          "environmentVersion": "masterGantt0.147.1 baseline / 0.148.0 candidate",
+          "command": [
+            "npm",
+            "test",
+            "--",
+            "tests/server/calendars/country-calendar-integration.test.ts",
+            "tests/server/i18n/managed-display-names.test.ts",
+            "tests/server/process-catalog/process-catalog-service.test.ts",
+            "tests/server/process-catalog/process-context-service.test.ts",
+            "tests/server/logistics/logistics-targets-acceptance.test.ts",
+            "tests/server/logistics/task-target-bindings.test.ts",
+            "tests/server/resources/project-resource-memberships.test.ts",
+            "tests/server/projects/edit-authorization-handlers.test.ts",
+            "tests/server/projects/project-copy-logistics.test.ts"
+          ],
+          "exit": 1,
+          "exitNote": null,
+          "expected": "실제 제품 source의 검증 통과",
+          "actual": "9files118tests:117PASS/1FAIL; route inventory에신규GET등록후동일테스트의명시expected목록추가누락. 7migration및copy격리검사PASS; expected목록도같은공개readroute추가해재검증",
+          "input": "합성 fixture; 운영 데이터 사용 없음",
+          "classification": "TOOLING",
+          "recovery": "원본 보존 후 기존 테스트/fixture를 정합화하고 같은 최종 source에서 재검증",
+          "residualRisk": "전체 fast/targeted/docker/admission 및 GHCR/FINAL 미완료",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:921-fast02"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_921_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

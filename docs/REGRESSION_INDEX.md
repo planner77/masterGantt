@@ -214,3 +214,5 @@ F920-008을 추가해 현재14Issue·118Failure·258event다. 앞 절의117/257�
 ## Issue #921 — Issue 설비·유형 선택
 
 [F921-001~004](ISSUE_921_FAILURE_ANALYSIS.md): 이전 환경 차단과 현재 격리 checkout, native migration 기대 목록·신규 fixture 오류를 append-only 보존한다. 새 source의 전체검증·GHCR/종료는 집중PASS와 구별한다. Project Issue/Task handoff/Catalog/nullable 소비자는 [Packet](exec-plans/active/ISSUE_921.md)을 따른다.
+
+F921-005~011에는원장결속/타입/신규fixture/riskfloor/localelocator/mobilegutter/전체migration·보안inventory의실제실패와집중교정을추가했다. 원본source별실패를보존하고SCOPED성공을최종admission으로사용하지않는다.

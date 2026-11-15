@@ -716,3 +716,28 @@ describe("#921 equipment UUIDs and Catalog type rules", () => {
     } finally { db?.close();rmSync(directory,{recursive:true,force:true}); }
   });
 });
+
+it("#921 populated selection and Issue credential survive native backup, isolated restore and restart", async () => {
+  const f=await equipmentFixture();
+  const created=await f.create(f.selection([f.e2.publicId],["agv","conveyor"]));
+  const dir=mkdtempSync(join(tmpdir(),"issue921-populated-restore-"));
+  let restored:Database.Database|undefined;
+  try {
+    const backup=join(dir,"snapshot.sqlite3");await f.db.backup(backup);
+    const restoredPath=join(dir,"restored.sqlite3");copyFileSync(backup,restoredPath);
+    restored=openDatabase({filename:restoredPath,migrationsDirectory}).database;
+    const service=new ProjectIssueService(restored,{clock,hashPassword:issueHash,verifyPassword:issueVerify});
+    const list=()=>service.list(f.a.publicId,parseProjectIssueQuery(new URLSearchParams())).data;
+    expect(list().issues[0]).toEqual(created.data.issue);
+    expect(restored.prepare("SELECT * FROM schema_migrations ORDER BY version").all()).toEqual(f.db.prepare("SELECT * FROM schema_migrations ORDER BY version").all());
+    expect(restored.pragma("foreign_key_check")).toEqual([]);
+    const changed=await service.update(f.a.publicId,created.data.issue.issueId,list().projectRevision,parseProjectIssueInput(input({title:"Restored credential works"})),issuePassword);
+    expect(changed.data.issue).toMatchObject(f.selection([f.e2.publicId],["agv","conveyor"]));
+    restored.close();restored=undefined;
+    restored=openDatabase({filename:restoredPath,migrationsDirectory}).database;
+    const reopened=new ProjectIssueService(restored,{clock});
+    expect(reopened.list(f.a.publicId,parseProjectIssueQuery(new URLSearchParams())).data.issues[0]).toEqual(changed.data.issue);
+    expect(restored.pragma("integrity_check",{simple:true})).toBe("ok");
+    expect(restored.pragma("foreign_key_check")).toEqual([]);
+  } finally { restored?.close();rmSync(dir,{recursive:true,force:true}); }
+});

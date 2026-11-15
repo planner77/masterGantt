@@ -57,3 +57,19 @@ SCOPED 427d9ef6별도worktree 실제#921흐름:direct/상속/legacy4UUID검증�
 SCOPED427d9ef6오류복구case에서VI전환후한글dialog명locator로checkbox조회실패. 실제accessibilitysnapshot에는checkbox checked유지. 제품draft초기화가아니며titleinputidentity로dialog고정locator를사용하여locale독립assert를유지. 최초#921Chromium2FAIL/0PASS.
 
 실제exit1;trace/error-context는별도진단worktree test-results에보존. 최종source검증아님.
+
+## F921-010 — 좁은화면기존gutter의geometry기대불일치
+
+SCOPED e1fc2288 e2e02: 신규2case중오류복구1PASS/실제흐름1FAIL.390px기존media폭374px와기대358px불일치. 기존42rem이하gutter1rem을유지하는oracle로교정.후속e2e03실제흐름1PASS/34.7s:direct+inherited+legacy4UUID,5폭×3언어geometry,125%상당PNG,혼합저장/Task해제후초안/동적유형추가/all→개별→none/PATCH/물류원본불변. 최종gate아닌SCOPED실행.
+
+## F921-011 — 전체Unit에서최신migration및보안routeinventory누락
+
+clean e1fc2288 fast02:322files/4024cases=4013PASS/8FAIL/기존opt-in3SKIP; typecheck/lint/version/discovery/links/ledger/deps PASS,UnitFAIL로build미실행.7개기존migration최신기대0039와신규GET1개보안inventory누락.기존graph/checksum/권한단언유지하며0040과read정책inventory추가. source/env stable.
+
+### F921-011 후속 unit09
+
+9files118tests=117PASS/1FAIL. 최신migration7소비자와Issue선택ProjectCopy제외PASS. routeinventory실제소스등록후동일테스트의명시expected목록도갱신이필요했다. 최초실패를유지하며기존정책/권한단언은완화하지않는다.
+
+### 후속 집중 회복과 최종 후보 경계
+
+unit10은 실제3files90PASS, unit11은 실제1file22PASS다. unit11은0040혼합규칙·비밀번호를populated native backup→새파일restore→Issue비밀번호PATCH→restart/ledger/integrity/FK검사로확인했다. e2e03의실제15geometry/혼합저장성공과오류복구의e2e02성공은별도SCOPED결과다. 새clean source의전체fast/targeted/Docker/admission은실행전이고위초기상태를전체완료로읽지않는다. 실제최종검증·게시·수동종료근거는Issue#921 STATUS/FINAL에정확SHA/보고서/digest로누적한다.
