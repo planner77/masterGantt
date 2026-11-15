@@ -630,6 +630,10 @@ describe("#921 equipment UUIDs and Catalog type rules", () => {
     expect(f.a.revision()).toBe(before);
     expect(f.db.prepare("SELECT COUNT(*) FROM project_issues").pluck().get()).toBe(0);
     const created=await f.create(f.selection([f.e1.publicId],["conveyor"]));
+    expect(()=>f.db.prepare("INSERT INTO project_issue_equipment VALUES(?,?,?)").run(f.a.authorization.projectId,created.data.issue.issueId,f.foreign.publicId)).toThrow();
+    expect(()=>f.db.prepare("INSERT INTO project_issue_equipment VALUES(?,?,?)").run(f.a.authorization.projectId,created.data.issue.issueId,f.e1.publicId)).toThrow();
+    expect(()=>f.db.prepare("INSERT INTO project_issue_equipment_types VALUES(?,?,?)").run(f.a.authorization.projectId,created.data.issue.issueId,"unknown-type")).toThrow();
+    expect(()=>f.db.prepare("UPDATE project_issues SET equipment_scope='all' WHERE public_id=?").run(created.data.issue.issueId)).toThrow("ISSUE_EQUIPMENT_SCOPE");
     f.db.prepare("UPDATE project_equipment SET active=0 WHERE public_id=?").run(f.e1.publicId);
     f.db.prepare("UPDATE logistics_equipment_types SET active=0 WHERE code='conveyor'").run();
     const updated=await f.service.update(f.a.publicId,created.data.issue.issueId,f.a.revision(),parseProjectIssueInput(input(f.selection([f.e1.publicId],["conveyor"]))),issuePassword);

@@ -73,3 +73,23 @@ clean e1fc2288 fast02:322files/4024cases=4013PASS/8FAIL/기존opt-in3SKIP; typec
 ### 후속 집중 회복과 최종 후보 경계
 
 unit10은 실제3files90PASS, unit11은 실제1file22PASS다. unit11은0040혼합규칙·비밀번호를populated native backup→새파일restore→Issue비밀번호PATCH→restart/ledger/integrity/FK검사로확인했다. e2e03의실제15geometry/혼합저장성공과오류복구의e2e02성공은별도SCOPED결과다. 새clean source의전체fast/targeted/Docker/admission은실행전이고위초기상태를전체완료로읽지않는다. 실제최종검증·게시·수동종료근거는Issue#921 STATUS/FINAL에정확SHA/보고서/digest로누적한다.
+
+## F921-012 — Chromium사전기존출력경로차단
+
+targeted01: 영향Unit527PASS뒤기존playwright-report때문에browser미시작. 앞선--list가만든빈HTML보고서만저장소밖에보존했다. 기존사용자파일/검사조건변경없음.
+
+## F921-013 — 조회실패대상수를0으로보이는정적발견
+
+7cf코드검토에서source가없거나실패해도resolve(empty)0을현재대상으로표시함을발견. 실패를0건으로치환하지않는AC4에맞춰loading/error/미준비는ko/en/vi미확인으로표시하고기존오류복구Chromium에단언추가. 실제코드정적발견이며새브라우저회귀는실행전.
+
+## F921-014 — 복구fixture가primaryGit프로젝트계약을누락
+
+외부합성fixture recovery01:old-runtime단계FAIL/steps0,code RECOVERY_EXECUTION_FAILED. CLI기존계약이primary .git디렉터리/backup ignore를요구하는데빈synthetic project root를준비했다. 실제운영경로를사용하지않고새합성primary Git root/ignore를준비하여재실행. 최초private proof 보존.
+
+## F921-015 — 설비재조회가disclosureDOM을제거하여펼침상태소실
+
+targeted02의#921 source-error/retrycaseFAIL: loading조건에서선택기details를unmount하여재조회후접힌상태가됨. snapshot은선택유형1/대상1로draft보존을보여주지만checkbox가숨겨져단언실패. source가있으면선택기DOM을유지하고loading/error에서는내부fieldset만disabled로교정. source오류의미확인표시도함께검증한다.
+
+## F921-016 — 동시fast가snapshot캡처후원본설치bytes를변경
+
+targeted02 audit: before/copied/originalAfterCopy/snapshotAfterRun hash5f0dfc00717fdf7c257b937ca8a83c267c0c79ef4b2188e857ac8215d7973e32; originalAfterRun c9cc2a3d46083fe9060b451c50f102712426db3d1bf1de3013874a5e97f1f07e,totalBytes43감소,fileCount34108동일. 동시fast03 Unit의.vite/vitest/results.json갱신과시각이겹치며최근수정파일로그에해당cache관측. snapshotdeps는종료후정리되어후속전체비교는무효(allmissing)였고개별bytes원인을확정하지않는다. 최종freshnpmci및fast→targeted→Docker순차실행으로실제완전한dependency audit PASS를다시요구하며guard를완화하지않는다.

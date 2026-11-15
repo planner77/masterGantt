@@ -75,7 +75,7 @@ export function IssueEquipmentSelector({ publicId, revision, initialTaskId, valu
       ...types.filter(type => type.code === item.equipmentType).map(type => displayName(type,locale))]
       .join(" ").toLocaleLowerCase().includes(needle));
 
-  return <fieldset className={styles.equipmentSelector} disabled={disabled} aria-describedby="issue-equipment-help">
+  return <fieldset className={styles.equipmentSelector} disabled={disabled} aria-busy={loading} aria-describedby="issue-equipment-help">
     <legend>{t("관련 설비/설비군")}</legend>
     <p id="issue-equipment-help" className={styles.hint}>{t("설비군은 물류 유형의 설비 유형입니다. 전체와 유형은 앞으로 추가되는 설비도 포함합니다.")}</p>
     {loading ? <p role="status">{t("설비 선택 정보 조회 중…")}</p> : null}
@@ -93,10 +93,12 @@ export function IssueEquipmentSelector({ publicId, revision, initialTaskId, valu
         onClick={() => { change({ equipmentScope: equipment.length ? "selected" : "none", equipmentIds: equipment.map(item => item.id), equipmentTypeCodes: [] }); setSnapshot(true); }}>{t("현재 전체를 개별 선택으로 전환")}</button> : null}
     </div>
     {snapshot ? <p role="status">{t("전환 시점의 개별 설비를 선택했습니다. 이후 추가 설비는 자동 포함하지 않습니다.")}</p> : null}
-    <p role="status" data-testid="issue-equipment-count">{t("선택 유형 {types}개 · 명시 설비 {explicit}개 · 현재 대상 {resolved}개", {
+    <p role="status" data-testid="issue-equipment-count">{t(loading || error || !source
+      ? "선택 유형 {types}개 · 명시 설비 {explicit}개 · 현재 대상 미확인"
+      : "선택 유형 {types}개 · 명시 설비 {explicit}개 · 현재 대상 {resolved}개", {
       types: value.equipmentTypeCodes.length, explicit: value.equipmentIds.length, resolved: resolved.length,
     })}{value.equipmentScope === "all" ? " · " + t("전체 설비") : value.equipmentScope === "none" ? " · " + t("미지정") : ""}</p>
-    {source && !loading && !error && value.equipmentScope !== "all" ? <>
+    {source && value.equipmentScope !== "all" ? <fieldset className={styles.equipmentOptions} disabled={loading || error}>
       <details><summary>{t("설비 유형(설비군) 복수 선택")}</summary>
         <p className={styles.hint}>{t("유형 내 일부만 선택하려면 유형을 해제한 뒤 개별 설비를 선택하세요.")}</p>
         <div className={styles.equipmentChoices}>{types.map(type => <label key={type.code}>
@@ -122,6 +124,6 @@ export function IssueEquipmentSelector({ publicId, revision, initialTaskId, valu
         </label>)}</div>
         {!matches.length ? <p>{t("검색 결과가 없습니다.")}</p> : null}
       </details>
-    </> : null}
+    </fieldset> : null}
   </fieldset>;
 }

@@ -16579,6 +16579,476 @@
           ]
         }
       ]
+    },
+    {
+      "id": "F921-012",
+      "issue": 921,
+      "ledger": "docs/ISSUE_921_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        854,
+        869,
+        885,
+        891,
+        917,
+        726
+      ],
+      "domain": "issue-equipment",
+      "layer": "local-validation",
+      "keywords": [
+        "equipment-type",
+        "migration",
+        "Task-handoff",
+        "Catalog"
+      ],
+      "cause": "Chromium사전기존출력경로차단",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/scripts/prepr-verifier.test.ts",
+          "case": "#921 source/selection/recovery guard",
+          "historical": false
+        }
+      ],
+      "residualRisk": "최종 same-source 공통/Chromium/Docker/backup/restore/admission 미완료",
+      "events": [
+        {
+          "id": "original",
+          "at": "2026-11-15T14:56:59.114Z",
+          "timeNote": "실제report완료시각",
+          "stage": "LOCAL_PREP",
+          "status": "BLOCKED",
+          "sourceSha": "7cf0469b2526cce292f8ed884ff4640b7d363687",
+          "fixSourceSha": null,
+          "sourceFingerprint": "99f3cf85e6c760dc6dc56a0da994135e0d5e1131a363c1cac862e32afb741ef7",
+          "sourceNote": "7cf0469b source의 실제검증/정적검토; 최종후속sourcePASS아님",
+          "environment": "controlled environment 8f982a9b108a53517141e565d21cc9b29f258b11266bd7005ddbab587852dbed",
+          "environmentVersion": "masterGantt0.147.1 baseline / 0.148.0 candidate",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=targeted",
+            "--base=5d840bd99d62ddbc8a74352fcc1362de8cacbf37",
+            "--issue=921",
+            "--report-dir=.prepr-reports/921-targeted01"
+          ],
+          "exit": 1,
+          "exitNote": null,
+          "expected": "실제 제품 source의 검증 통과",
+          "actual": "targeted01: 영향Unit527PASS뒤기존playwright-report때문에browser미시작. 앞선--list가만든빈HTML보고서만저장소밖에보존했다. 기존사용자파일/검사조건변경없음.",
+          "input": "합성 fixture; 운영 데이터 사용 없음",
+          "classification": "TOOLING",
+          "recovery": "원본FAIL/BLOCKED/중단을보존하고교정된clean source/설치/순차검사로전체재실행",
+          "residualRisk": "최종source fast/targeted90Chromium/Docker/복구/admission/게시/수동종료미완료",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:921-12"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_921_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F921-013",
+      "issue": 921,
+      "ledger": "docs/ISSUE_921_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        854,
+        869,
+        885,
+        891,
+        917,
+        726
+      ],
+      "domain": "issue-equipment",
+      "layer": "local-validation",
+      "keywords": [
+        "equipment-type",
+        "migration",
+        "Task-handoff",
+        "Catalog"
+      ],
+      "cause": "조회실패대상수를0으로보이는정적발견",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/e2e/project-issues.spec.ts",
+          "case": "#921 source/selection/recovery guard",
+          "historical": false
+        }
+      ],
+      "residualRisk": "최종 same-source 공통/Chromium/Docker/backup/restore/admission 미완료",
+      "events": [
+        {
+          "id": "original",
+          "at": null,
+          "timeNote": "시각미수집; 실제log/report순서보존",
+          "stage": "STATIC",
+          "status": "FAIL",
+          "sourceSha": "7cf0469b2526cce292f8ed884ff4640b7d363687",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "7cf0469b source의 실제검증/정적검토; 최종후속sourcePASS아님",
+          "environment": "Linux WSL2 amd64 Node22.14.0/npm11.10.0 Docker29.8.0 Playwright1.63.0 Chromium1243",
+          "environmentVersion": "masterGantt0.147.1 baseline / 0.148.0 candidate",
+          "command": [
+            "git",
+            "show",
+            "7cf0469b:src/features/projects/issue-equipment-selector.tsx"
+          ],
+          "exit": 1,
+          "exitNote": null,
+          "expected": "실제 제품 source의 검증 통과",
+          "actual": "7cf코드검토에서source가없거나실패해도resolve(empty)0을현재대상으로표시함을발견. 실패를0건으로치환하지않는AC4에맞춰loading/error/미준비는ko/en/vi미확인으로표시하고기존오류복구Chromium에단언추가. 실제코드정적발견이며새브라우저회귀는실행전.",
+          "input": "합성 fixture; 운영 데이터 사용 없음",
+          "classification": "TOOLING",
+          "recovery": "원본FAIL/BLOCKED/중단을보존하고교정된clean source/설치/순차검사로전체재실행",
+          "residualRisk": "최종source fast/targeted90Chromium/Docker/복구/admission/게시/수동종료미완료",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:921-13"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_921_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F921-014",
+      "issue": 921,
+      "ledger": "docs/ISSUE_921_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        854,
+        869,
+        885,
+        891,
+        917,
+        726
+      ],
+      "domain": "issue-equipment",
+      "layer": "local-validation",
+      "keywords": [
+        "equipment-type",
+        "migration",
+        "Task-handoff",
+        "Catalog"
+      ],
+      "cause": "복구fixture가primaryGit프로젝트계약을누락",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/scripts/sqlite-backup.test.ts",
+          "case": "#921 source/selection/recovery guard",
+          "historical": false
+        }
+      ],
+      "residualRisk": "최종 same-source 공통/Chromium/Docker/backup/restore/admission 미완료",
+      "events": [
+        {
+          "id": "original",
+          "at": null,
+          "timeNote": "시각미수집; 실제log/report순서보존",
+          "stage": "BACKUP",
+          "status": "FAIL",
+          "sourceSha": "7cf0469b2526cce292f8ed884ff4640b7d363687",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "7cf0469b source의 실제검증/정적검토; 최종후속sourcePASS아님",
+          "environment": "Linux WSL2 amd64 Node22.14.0/npm11.10.0 Docker29.8.0 Playwright1.63.0 Chromium1243",
+          "environmentVersion": "masterGantt0.147.1 baseline / 0.148.0 candidate",
+          "command": [
+            "node",
+            "/home/planner/.local/state/mastergantt-921-tools/recovery.mjs",
+            ".prepr-reports/921-docker01/report.json"
+          ],
+          "exit": 1,
+          "exitNote": null,
+          "expected": "실제 제품 source의 검증 통과",
+          "actual": "외부합성fixture recovery01:old-runtime단계FAIL/steps0,code RECOVERY_EXECUTION_FAILED. CLI기존계약이primary .git디렉터리/backup ignore를요구하는데빈synthetic project root를준비했다. 실제운영경로를사용하지않고새합성primary Git root/ignore를준비하여재실행. 최초private proof 보존.",
+          "input": "합성 fixture; 운영 데이터 사용 없음",
+          "classification": "TOOLING",
+          "recovery": "원본FAIL/BLOCKED/중단을보존하고교정된clean source/설치/순차검사로전체재실행",
+          "residualRisk": "최종source fast/targeted90Chromium/Docker/복구/admission/게시/수동종료미완료",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:921-14"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_921_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "recovery02-six-steps",
+          "at": null,
+          "timeNote": "시각미수집; 실제log/report순서보존",
+          "stage": "RESTORE",
+          "status": "PASS",
+          "sourceSha": "7cf0469b2526cce292f8ed884ff4640b7d363687",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "7cf0469b source의 실제검증/정적검토; 최종후속sourcePASS아님",
+          "environment": "Linux WSL2 amd64 Node22.14.0/npm11.10.0 Docker29.8.0 Playwright1.63.0 Chromium1243",
+          "environmentVersion": "masterGantt0.147.1 baseline / 0.148.0 candidate",
+          "command": [
+            "node",
+            "/home/planner/.local/state/mastergantt-921-tools/recovery.mjs",
+            ".prepr-reports/921-docker01/report.json"
+          ],
+          "exit": 0,
+          "exitNote": null,
+          "expected": "실제 제품 source의 검증 통과",
+          "actual": "새fixture recovery02 6PASS: schema39 encrypted online backup; restore39→40/기존Issue비밀번호와혼합HTTP;40재시작;populated40 encrypted backup/restore runtime;구image40거부;호환39백업+구exactdigest로read/write rollback. 합성격리만실행,운영/offhost미실행.",
+          "input": "합성 fixture; 운영 데이터 사용 없음",
+          "classification": "TOOLING",
+          "recovery": "원본FAIL/BLOCKED/중단을보존하고교정된clean source/설치/순차검사로전체재실행",
+          "residualRisk": "최종source fast/targeted90Chromium/Docker/복구/admission/게시/수동종료미완료",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": "sha256:4e8aff3d8cf070d1243657eeb745fd080654846008615772c2ace0c0d0a96f2c",
+          "backupId": "I921-before-40-S8PsYX",
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:921-recovery-S8PsYX"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_921_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "verification": {
+            "sourceSha": "7cf0469b2526cce292f8ed884ff4640b7d363687",
+            "environment": "Linux WSL2 amd64 Node22.14.0/npm11.10.0 Docker29.8.0 Playwright1.63.0 Chromium1243",
+            "imageDigest": "sha256:4e8aff3d8cf070d1243657eeb745fd080654846008615772c2ace0c0d0a96f2c",
+            "backupId": "I921-before-40-S8PsYX"
+          }
+        }
+      ]
+    },
+    {
+      "id": "F921-015",
+      "issue": 921,
+      "ledger": "docs/ISSUE_921_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        854,
+        869,
+        885,
+        891,
+        917,
+        726
+      ],
+      "domain": "issue-equipment",
+      "layer": "local-validation",
+      "keywords": [
+        "equipment-type",
+        "migration",
+        "Task-handoff",
+        "Catalog"
+      ],
+      "cause": "설비재조회가disclosureDOM을제거하여펼침상태소실",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/e2e/project-issues.spec.ts",
+          "case": "#921 source/selection/recovery guard",
+          "historical": false
+        }
+      ],
+      "residualRisk": "최종 same-source 공통/Chromium/Docker/backup/restore/admission 미완료",
+      "events": [
+        {
+          "id": "original",
+          "at": "2026-11-15T15:19:10.736Z",
+          "timeNote": "실제report완료시각",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "7cf0469b2526cce292f8ed884ff4640b7d363687",
+          "fixSourceSha": null,
+          "sourceFingerprint": "99f3cf85e6c760dc6dc56a0da994135e0d5e1131a363c1cac862e32afb741ef7",
+          "sourceNote": "7cf0469b source의 실제검증/정적검토; 최종후속sourcePASS아님",
+          "environment": "controlled environment 8f982a9b108a53517141e565d21cc9b29f258b11266bd7005ddbab587852dbed",
+          "environmentVersion": "masterGantt0.147.1 baseline / 0.148.0 candidate",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=targeted",
+            "--base=5d840bd99d62ddbc8a74352fcc1362de8cacbf37",
+            "--issue=921",
+            "--report-dir=.prepr-reports/921-targeted02"
+          ],
+          "exit": 1,
+          "exitNote": null,
+          "expected": "실제 제품 source의 검증 통과",
+          "actual": "targeted02의#921 source-error/retrycaseFAIL: loading조건에서선택기details를unmount하여재조회후접힌상태가됨. snapshot은선택유형1/대상1로draft보존을보여주지만checkbox가숨겨져단언실패. source가있으면선택기DOM을유지하고loading/error에서는내부fieldset만disabled로교정. source오류의미확인표시도함께검증한다.",
+          "input": "합성 fixture; 운영 데이터 사용 없음",
+          "classification": "TOOLING",
+          "recovery": "원본FAIL/BLOCKED/중단을보존하고교정된clean source/설치/순차검사로전체재실행",
+          "residualRisk": "최종source fast/targeted90Chromium/Docker/복구/admission/게시/수동종료미완료",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:921-15"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_921_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "manager-interrupted-rework",
+          "at": "2026-11-15T15:19:10.736Z",
+          "timeNote": "실제report완료시각",
+          "stage": "PLAYWRIGHT",
+          "status": "BLOCKED",
+          "sourceSha": "7cf0469b2526cce292f8ed884ff4640b7d363687",
+          "fixSourceSha": null,
+          "sourceFingerprint": "99f3cf85e6c760dc6dc56a0da994135e0d5e1131a363c1cac862e32afb741ef7",
+          "sourceNote": "7cf0469b source의 실제검증/정적검토; 최종후속sourcePASS아님",
+          "environment": "controlled environment 8f982a9b108a53517141e565d21cc9b29f258b11266bd7005ddbab587852dbed",
+          "environmentVersion": "masterGantt0.147.1 baseline / 0.148.0 candidate",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=targeted",
+            "--base=5d840bd99d62ddbc8a74352fcc1362de8cacbf37",
+            "--issue=921",
+            "--report-dir=.prepr-reports/921-targeted02"
+          ],
+          "exit": 1,
+          "exitNote": null,
+          "expected": "실제 제품 source의 검증 통과",
+          "actual": "같은candidate는보완이필요해Manager가자기runner/Playwright에SIGINT. 실제90계획중35PASS/1FAIL/1interrupted/53NOTRUN. 상위npm의SIGINT만으로자식이즉시끝나지않아확인된자기Playwright PID에SIGINT후정상보고/cleanup완료. source/env stable이며중단은PASS아님.",
+          "input": "합성 fixture; 운영 데이터 사용 없음",
+          "classification": "TOOLING",
+          "recovery": "원본FAIL/BLOCKED/중단을보존하고교정된clean source/설치/순차검사로전체재실행",
+          "residualRisk": "최종source fast/targeted90Chromium/Docker/복구/admission/게시/수동종료미완료",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:921-15"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_921_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F921-016",
+      "issue": 921,
+      "ledger": "docs/ISSUE_921_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        854,
+        869,
+        885,
+        891,
+        917,
+        726
+      ],
+      "domain": "issue-equipment",
+      "layer": "local-validation",
+      "keywords": [
+        "equipment-type",
+        "migration",
+        "Task-handoff",
+        "Catalog"
+      ],
+      "cause": "동시fast가snapshot캡처후원본설치bytes를변경",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/scripts/prepr-verifier.test.ts",
+          "case": "#921 source/selection/recovery guard",
+          "historical": false
+        }
+      ],
+      "residualRisk": "최종 same-source 공통/Chromium/Docker/backup/restore/admission 미완료",
+      "events": [
+        {
+          "id": "original",
+          "at": "2026-11-15T15:19:10.736Z",
+          "timeNote": "실제report완료시각",
+          "stage": "LOCAL_PREP",
+          "status": "BLOCKED",
+          "sourceSha": "7cf0469b2526cce292f8ed884ff4640b7d363687",
+          "fixSourceSha": null,
+          "sourceFingerprint": "99f3cf85e6c760dc6dc56a0da994135e0d5e1131a363c1cac862e32afb741ef7",
+          "sourceNote": "7cf0469b source의 실제검증/정적검토; 최종후속sourcePASS아님",
+          "environment": "controlled environment 8f982a9b108a53517141e565d21cc9b29f258b11266bd7005ddbab587852dbed",
+          "environmentVersion": "masterGantt0.147.1 baseline / 0.148.0 candidate",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=targeted",
+            "--base=5d840bd99d62ddbc8a74352fcc1362de8cacbf37",
+            "--issue=921",
+            "--report-dir=.prepr-reports/921-targeted02"
+          ],
+          "exit": 1,
+          "exitNote": null,
+          "expected": "실제 제품 source의 검증 통과",
+          "actual": "targeted02 audit: before/copied/originalAfterCopy/snapshotAfterRun hash5f0dfc00717fdf7c257b937ca8a83c267c0c79ef4b2188e857ac8215d7973e32; originalAfterRun c9cc2a3d46083fe9060b451c50f102712426db3d1bf1de3013874a5e97f1f07e,totalBytes43감소,fileCount34108동일. 동시fast03 Unit의.vite/vitest/results.json갱신과시각이겹치며최근수정파일로그에해당cache관측. snapshotdeps는종료후정리되어후속전체비교는무효(allmissing)였고개별bytes원인을확정하지않는다. 최종freshnpmci및fast→targeted→Docker순차실행으로실제완전한dependency audit PASS를다시요구하며guard를완화하지않는다.",
+          "input": "합성 fixture; 운영 데이터 사용 없음",
+          "classification": "TOOLING",
+          "recovery": "원본FAIL/BLOCKED/중단을보존하고교정된clean source/설치/순차검사로전체재실행",
+          "residualRisk": "최종source fast/targeted90Chromium/Docker/복구/admission/게시/수동종료미완료",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:921-16"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_921_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

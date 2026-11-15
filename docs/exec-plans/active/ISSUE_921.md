@@ -37,3 +37,11 @@ AC7: 최종 exact source 로컬 runner/admission·Docker·문서/원장·live ga
 - Chromium별도진단: e2e02 오류복구1PASS/geometry1FAIL, e2e03 실제mixed/Task/DB/15geometry1PASS(34.7초). source/browserworktree·수정oracle차이를보존한다. 원인F921-010은작은화면의기존gutter이고제품CSS상한은완화하지않았다.
 - 최신selector는유형code/설비typecode·활성상태와명시조회버튼을제공한다. 조회버튼및locale변경후선택보존을기존오류복구case로확장했다. ProjectCopy는Issue/선택관계0건임을원본보존과함께검사한다.
 - 최종검증은다음clean commit의fast/targeted(영향Chromium13spec)/Docker/admit결과로판정한다. 이후source를변경하지않고실제최종근거는GitHub Issue STATUS/FINAL에추가한다. 앞의NOT TESTED/미게시상태는각기록작성시점의사실이다.
+
+## 2026-11-16 최종 재작업 source/환경 고정
+- 7cf0469b의공통fast03=322파일4022PASS/기존opt-in3SKIP/type/lint/build/source·env stable PASS, Docker01=실제OCI/runtime/API/SQLite/restart PASS. local index4e8aff3d8cf070d1243657eeb745fd080654846008615772c2ace0c0d0a96f2c는미게시다.
+- targeted01은빈사전HTML출력으로BLOCKED, targeted02는영향Unit527PASS·Chromium90중35PASS/1FAIL/1중단/53미실행이며dependency audit도BLOCKED. 이source는전체PASS아니며Push/게시금지다.
+- F921-013/015: source미준비/실패현재대상은미확인으로표시하고재조회중details DOM을유지하여펼침·선택/초안을보존한다. 제어만disabled다. 서버회귀에실제복합FK(타Project)/중복PK/미등록type FK/scope trigger거부단언추가;집중22PASS.
+- F921-014 실제합성복구6단계PASS:이전df146825/0.147.1 exact indexa87b9a3e2157aae2e5bb4e8f4a84bc2ba03c19d59e1fc01e3b446a200121f54a + 새40 image. 암호화온라인backup39/restore→40/credential·혼합저장/restart/40암호화restore/구image40거부/39호환image rollback. backup I921-before-40-S8PsYX,after I921-after-40-S8PsYX. 운영DB/실배포/offhost를검사하지않았다.
+- 최종후속commit은새격리worktree /home/planner/Dev/masterGantt-921-final에npm ci로설치한다. 공통fast 완료후targeted, 그후Docker/admit를순차실행한다. 테스트/검증guard/timeout/retry/skip예외는변경하지않으며snapshot실행중원본Vitest를병행하지않는다. 이전관측은원장에남기되최종same-source PASS로전용하지않는다.
+- 최종source는기존raw source/fixture/lock/설치전후지문과actualexit/count로판정하고관련private복구tool도그source이미지로재실행한다. `admission.publishAllowed`와현재live GitHub gate 전에는Push/GHCR/종료금지. 최종실행근거는Issue STATUS/FINAL에정확SHA/digest로누적한다.

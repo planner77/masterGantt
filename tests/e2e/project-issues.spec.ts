@@ -704,6 +704,7 @@ test("#921 failed equipment source blocks save until explicit recovery and retry
   await dialog.locator("#project-issue-password").fill("SyntheticIssue921!");
   await dialog.locator("#project-issue-password-confirmation").fill("SyntheticIssue921!");
   await expect(dialog.getByRole("alert")).toContainText("설비 정보를 확인하지 못했습니다.");
+  await expect(dialog.getByTestId("issue-equipment-count")).toContainText("현재 대상 미확인");
   await expect(dialog.getByRole("button",{name:"등록",exact:true})).toBeDisabled();
   await dialog.getByRole("button",{name:"미지정으로 진행 확인",exact:true}).click();
   await expect(dialog.getByRole("button",{name:"등록",exact:true})).toBeEnabled();
