@@ -592,3 +592,7 @@ F4의 실제 관리자 inline 등록은 별도 세션을 확인한 후에만 활
 ## Issue #342 — 국가 캘린더 관리 검증
 
 국가 관리자 화면은 DESIGN의 기존 light/system font/semantic token과 compact table을 사용한다.390/768/1024/1440/1920px에서 toolbar wrap·표 내부 scroll·문서 overflow를 구분해 검증한다. 국가/연도 변경 dirty 확인, native 파일 재선택, 파일 응답 역전,Preview→전체교체 확인/취소, 날짜CRUD·pending Escape·모달 오류·초점 복원과 조회 실패 중 mutation 잠금을 검사한다. 실제 실행·한계는 [#342 Work Packet](exec-plans/active/ISSUE_342.md)에 기록한다.
+
+## Issue #921 — 설비 선택의 접근성과 범위
+
+기존 Issue Editor token/44px 입력·sticky header/본문 scroll/MDX resize를 유지한다. native fieldset/legend·details/summary·label 연결 checkbox를 사용하고 live 선택 수·loading과 role=alert 오류를 구별한다. 설비 유형code/이름과 설비code/이름/모델/유형/inactive를 표시하고 관리형 이름만 locale fallback을 적용한다. 좁은 화면 버튼은 내부에서 wrap하며 source 오류를0건으로 안내하지 않는다. all→selected snapshot 전환과 유형해제 후 일부 개별 선택의 의미를 명시한다. [5폭/3언어/키보드 실제 결과](ISSUE_921_FAILURE_ANALYSIS.md)는 실행 후 기록한다.

@@ -83,3 +83,7 @@ Windows Excel/VBA/DRM, 실제 reverse proxy/TLS, off-host backup/restore·운영
 
 
 #920의 F920-005에서 관측된 dev API 준비 비용은 기존 #880 nonzero viewport 사례의 사전 missing-Project GET404로 분리한다. #751 GET-only 준비 패턴을 재사용하고 원래 UI ready5000ms/전체180초·데이터/scroll/source guard·retry0를 유지한다. 정상 Project source를 미리 조회하거나 UI를 mock하지 않으며 준비 요청 자체도404/no Set-Cookie를 검증한다. 정식 실패132PASS/1FAIL과 후속 집중PASS를 같은 source의 전체PASS로 합치지 않는다.
+
+## Issue #921 — 설비·유형 혼합과 native DB 회귀
+
+기존 project-issues 서버/E2E와 issue-726-task-logistics의 실제 HTTP/SQLite를 확장한다. UUID+Catalog code 혼합·dedup·동적 all/type0·inactive/삭제 guard·legacy POST/PATCH·read/private/origin/credential/CAS·Task 직접/상속/legacy 초기1회·오류/재조회/locale/Task draft 보존을 선정한다. 39→40/fresh/reapply/중간실패rollback/FK/기존checksum/backup복원·restart와 공통 full Unit/Integration/build/Docker/admit를 실행한다. #854/#869/#885/#891/#917의 고유 assertion을 보존한다. scripts/prepr-core.mjs에 새 selector/DTO/i18n/read endpoint 직접 소비자를 연결한다. [실제 결과](ISSUE_921_FAILURE_ANALYSIS.md)와 [Packet](exec-plans/active/ISSUE_921.md)은 계획/실행을 구분한다.

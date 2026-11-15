@@ -732,3 +732,7 @@ KR/CN/VN/PH/TH/MX/US의2026~2037을84개 슬롯으로 관리한다. 검증된 �
 R34의 전체 적용은 Project/Task Editor/Issue/물류·Resource·Milestone/관리 화면의 고정 UI·도움말·ARIA·validation과 날짜·숫자 표시를 ko/en/vi로 제공하는 범위다. 사용자 이름·본문·설명·사람 이름은 불투명 원문이며 사전 key와 같아도 자동 번역하지 않는다. 관리형 이름은 현재 언어의 선택적 translations만 사용하고 없으면 원본 name을 표시한다. 선택·저장·관계는 기존 ID/code/enum·권한·revision/CAS를 유지한다.
 
 locale 변경은 데이터 mutation이나 Gantt/Editor 재초기화의 근거가 아니며 dirty 초안·선택·scroll·401/412 stale 잠금을 보존해야 한다. 알림은 고정 key/parameter descriptor를 현재 언어로 표시하고 canonical date-only·timestamp·근무일·KPI 산식은 변경하지 않는다. [Phase C 설계](I18N_PHASE_C.md)의 오류 신뢰 경계와 검증 인계를 따른다. HIGH / OWNER_MANAGED의 새 Head 원격 검증은 현재 NOT TESTED이며 로컬 구현 PASS는 독립 인간 QA·Owner ACCEPT가 아니다.
+
+## Issue #921 — Issue의 관련 설비·유형 규칙
+
+설비군은 글로벌 logistics_equipment_types.code이며 managementUnit=fleet가 아니다. none은 미지정, selected는 명시 개별 UUID와 유형 코드 합집합, all은 미래 등록을 포함한 해당 Project 전체다. 유형0건 선택도 보존하며 유형 해석은 현재 Project 설비만 포함한다. Task-origin 최초1회 canonical effectiveEquipmentIds를 개별 기본값으로 적용하고 유형/all로 승격하지 않는다. 사용자 추가/해제·Task 변경·locale·재조회가 이를 자동 초기화하지 않는다. 오류는0건으로 위장하지 않고 명시 none 확인 또는 재조회한다. [Packet](exec-plans/active/ISSUE_921.md).

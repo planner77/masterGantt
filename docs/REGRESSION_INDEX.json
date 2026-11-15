@@ -70,6 +70,11 @@
       "issue": 920,
       "primaryIssue": 920,
       "ledger": "docs/ISSUE_920_FAILURE_ANALYSIS.md"
+    },
+    {
+      "issue": 921,
+      "primaryIssue": 921,
+      "ledger": "docs/ISSUE_921_FAILURE_ANALYSIS.md"
     }
   ],
   "failures": [
@@ -15483,6 +15488,570 @@
             {
               "kind": "DOCUMENT",
               "reference": "docs/ISSUE_920_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F921-001",
+      "issue": 921,
+      "ledger": "docs/ISSUE_921_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        854,
+        869,
+        885,
+        891,
+        917,
+        726
+      ],
+      "domain": "issue-equipment",
+      "layer": "local-validation",
+      "keywords": [
+        "equipment-type",
+        "migration",
+        "Task-handoff",
+        "Catalog"
+      ],
+      "cause": "이전 댓글6895025413: checkout/deps/DNS/Docker/GHCR 미가용",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/server/projects/project-issues.test.ts",
+          "case": "#921 equipment UUIDs and Catalog type rules",
+          "historical": false
+        }
+      ],
+      "residualRisk": "최종 same-source 공통/Chromium/Docker/backup/restore/admission 미완료",
+      "events": [
+        {
+          "id": "historical-environment",
+          "at": null,
+          "timeNote": "시각 미수집; 로컬 로그 또는 원본 Issue 댓글의 날짜 순서 보존",
+          "stage": "LOCAL_PREP",
+          "status": "BLOCKED",
+          "sourceSha": "5d840bd99d62ddbc8a74352fcc1362de8cacbf37",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "SCOPED 구현 중 dirty worktree; 최종 exact-source gate 근거 아님",
+          "environment": "Linux WSL2 amd64 Node22.14.0 npm11.10.0; 이전 F921-001 환경은 원본 댓글 참조",
+          "environmentVersion": "masterGantt0.147.1 baseline / 0.148.0 candidate",
+          "command": [
+            "git",
+            "ls-remote",
+            "https://github.com/planner77/masterGantt.git",
+            "HEAD"
+          ],
+          "exit": null,
+          "exitNote": "이전 댓글 또는 미실행으로 exit 미수집",
+          "expected": "실제 제품 source의 검증 통과",
+          "actual": "이전 환경 DNS 실패, 실제 제품 검증 미실행; 격리 draft Node6/Python6은 제품 PASS 아님",
+          "input": "합성 fixture; 운영 데이터 사용 없음",
+          "classification": "ENVIRONMENT",
+          "recovery": "원본 보존 후 기존 테스트/fixture를 정합화하고 같은 최종 source에서 재검증",
+          "residualRisk": "전체 fast/targeted/docker/admission 및 GHCR/FINAL 미완료",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:921-historical-environment"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_921_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "current-checkout-available",
+          "at": null,
+          "timeNote": "시각 미수집; 로컬 로그 또는 원본 Issue 댓글의 날짜 순서 보존",
+          "stage": "LOCAL_PREP",
+          "status": "PASS",
+          "sourceSha": "5d840bd99d62ddbc8a74352fcc1362de8cacbf37",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "SCOPED 구현 중 dirty worktree; 최종 exact-source gate 근거 아님",
+          "environment": "Linux WSL2 amd64 Node22.14.0 npm11.10.0; 이전 F921-001 환경은 원본 댓글 참조",
+          "environmentVersion": "masterGantt0.147.1 baseline / 0.148.0 candidate",
+          "command": [
+            "git",
+            "fetch",
+            "origin",
+            "main"
+          ],
+          "exit": 0,
+          "exitNote": null,
+          "expected": "실제 제품 source의 검증 통과",
+          "actual": "현재 main=HEAD=5d840bd9; 격리worktree npm ci exit0/711packages; Node/npm/Docker 가용. 기존 환경 실패를 삭제하지 않음",
+          "input": "합성 fixture; 운영 데이터 사용 없음",
+          "classification": "ENVIRONMENT",
+          "recovery": "원본 보존 후 기존 테스트/fixture를 정합화하고 같은 최종 source에서 재검증",
+          "residualRisk": "전체 fast/targeted/docker/admission 및 GHCR/FINAL 미완료",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:921-current-checkout-available"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_921_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "verification": {
+            "sourceSha": "5d840bd99d62ddbc8a74352fcc1362de8cacbf37",
+            "environment": "Linux WSL2 amd64 Node22.14.0 npm11.10.0; 이전 F921-001 환경은 원본 댓글 참조",
+            "imageDigest": null,
+            "backupId": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "F921-002",
+      "issue": 921,
+      "ledger": "docs/ISSUE_921_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        854,
+        869,
+        885,
+        891,
+        917,
+        726
+      ],
+      "domain": "issue-equipment",
+      "layer": "local-validation",
+      "keywords": [
+        "equipment-type",
+        "migration",
+        "Task-handoff",
+        "Catalog"
+      ],
+      "cause": "0040 추가 후 기존0032/0033 업그레이드 기대목록이0039에서 종료",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/server/projects/project-issues.test.ts",
+          "case": "#921 equipment UUIDs and Catalog type rules",
+          "historical": false
+        }
+      ],
+      "residualRisk": "최종 same-source 공통/Chromium/Docker/backup/restore/admission 미완료",
+      "events": [
+        {
+          "id": "unit01",
+          "at": "2026-11-15T14:30:54Z",
+          "timeNote": "실제 runner 시작 시각",
+          "stage": "UNIT",
+          "status": "FAIL",
+          "sourceSha": "5d840bd99d62ddbc8a74352fcc1362de8cacbf37",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "SCOPED 구현 중 dirty worktree; 최종 exact-source gate 근거 아님",
+          "environment": "Linux WSL2 amd64 Node22.14.0 npm11.10.0; 이전 F921-001 환경은 원본 댓글 참조",
+          "environmentVersion": "masterGantt0.147.1 baseline / 0.148.0 candidate",
+          "command": [
+            "npm",
+            "test",
+            "--",
+            "tests/server/projects/project-issues.test.ts"
+          ],
+          "exit": 1,
+          "exitNote": null,
+          "expected": "실제 제품 source의 검증 통과",
+          "actual": "14개 중12PASS/2FAIL; 새0040 기대목록 누락",
+          "input": "합성 fixture; 운영 데이터 사용 없음",
+          "classification": "TOOLING",
+          "recovery": "원본 보존 후 기존 테스트/fixture를 정합화하고 같은 최종 source에서 재검증",
+          "residualRisk": "전체 fast/targeted/docker/admission 및 GHCR/FINAL 미완료",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:921-unit01"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_921_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F921-003",
+      "issue": 921,
+      "ledger": "docs/ISSUE_921_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        854,
+        869,
+        885,
+        891,
+        917,
+        726
+      ],
+      "domain": "issue-equipment",
+      "layer": "local-validation",
+      "keywords": [
+        "equipment-type",
+        "migration",
+        "Task-handoff",
+        "Catalog"
+      ],
+      "cause": "직접 handler private GET fixture APP_BASE_URL 미설정 및 Summary 입력/parentExternalId 사용",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/server/projects/project-issues.test.ts",
+          "case": "#921 equipment UUIDs and Catalog type rules",
+          "historical": false
+        }
+      ],
+      "residualRisk": "최종 same-source 공통/Chromium/Docker/backup/restore/admission 미완료",
+      "events": [
+        {
+          "id": "unit02",
+          "at": "2026-11-15T14:32:43Z",
+          "timeNote": "실제 runner 시작 시각",
+          "stage": "UNIT",
+          "status": "FAIL",
+          "sourceSha": "5d840bd99d62ddbc8a74352fcc1362de8cacbf37",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "SCOPED 구현 중 dirty worktree; 최종 exact-source gate 근거 아님",
+          "environment": "Linux WSL2 amd64 Node22.14.0 npm11.10.0; 이전 F921-001 환경은 원본 댓글 참조",
+          "environmentVersion": "masterGantt0.147.1 baseline / 0.148.0 candidate",
+          "command": [
+            "npm",
+            "test",
+            "--",
+            "tests/server/projects/project-issues.test.ts"
+          ],
+          "exit": 1,
+          "exitNote": null,
+          "expected": "실제 제품 source의 검증 통과",
+          "actual": "21개 중19PASS/2FAIL; privateGET401과InvalidTaskInputError",
+          "input": "합성 fixture; 운영 데이터 사용 없음",
+          "classification": "TOOLING",
+          "recovery": "원본 보존 후 기존 테스트/fixture를 정합화하고 같은 최종 source에서 재검증",
+          "residualRisk": "전체 fast/targeted/docker/admission 및 GHCR/FINAL 미완료",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:921-unit02"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_921_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F921-004",
+      "issue": 921,
+      "ledger": "docs/ISSUE_921_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        854,
+        869,
+        885,
+        891,
+        917,
+        726
+      ],
+      "domain": "issue-equipment",
+      "layer": "local-validation",
+      "keywords": [
+        "equipment-type",
+        "migration",
+        "Task-handoff",
+        "Catalog"
+      ],
+      "cause": "0040 tables/indexes/runner version에 맞춘 기대값 정합성 필요; 기존0039 graph 검사는39로고정",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/server/projects/project-issues.test.ts",
+          "case": "#921 equipment UUIDs and Catalog type rules",
+          "historical": false
+        }
+      ],
+      "residualRisk": "최종 same-source 공통/Chromium/Docker/backup/restore/admission 미완료",
+      "events": [
+        {
+          "id": "unit03",
+          "at": "2026-11-15T14:33:44Z",
+          "timeNote": "실제 runner 시작 시각",
+          "stage": "UNIT",
+          "status": "FAIL",
+          "sourceSha": "5d840bd99d62ddbc8a74352fcc1362de8cacbf37",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "SCOPED 구현 중 dirty worktree; 최종 exact-source gate 근거 아님",
+          "environment": "Linux WSL2 amd64 Node22.14.0 npm11.10.0; 이전 F921-001 환경은 원본 댓글 참조",
+          "environmentVersion": "masterGantt0.147.1 baseline / 0.148.0 candidate",
+          "command": [
+            "npm",
+            "test",
+            "--",
+            "tests/server/projects/project-issues.test.ts",
+            "tests/server/db/optional-equipment-process-migration.test.ts",
+            "tests/server/db/database.test.ts",
+            "tests/server/migration-cli.test.ts",
+            "tests/server/db/issue-623-target-migration.test.ts"
+          ],
+          "exit": 1,
+          "exitNote": null,
+          "expected": "실제 제품 source의 검증 통과",
+          "actual": "5files:51PASS/6FAIL; version/count/table목록5개 및 F921-003 Task fixture1개",
+          "input": "합성 fixture; 운영 데이터 사용 없음",
+          "classification": "TOOLING",
+          "recovery": "원본 보존 후 기존 테스트/fixture를 정합화하고 같은 최종 source에서 재검증",
+          "residualRisk": "전체 fast/targeted/docker/admission 및 GHCR/FINAL 미완료",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:921-unit03"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_921_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "unit04",
+          "at": "2026-11-15T14:34:26Z",
+          "timeNote": "실제 runner 시작 시각",
+          "stage": "UNIT",
+          "status": "FAIL",
+          "sourceSha": "5d840bd99d62ddbc8a74352fcc1362de8cacbf37",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "SCOPED 구현 중 dirty worktree; 최종 exact-source gate 근거 아님",
+          "environment": "Linux WSL2 amd64 Node22.14.0 npm11.10.0; 이전 F921-001 환경은 원본 댓글 참조",
+          "environmentVersion": "masterGantt0.147.1 baseline / 0.148.0 candidate",
+          "command": [
+            "npm",
+            "test",
+            "--",
+            "tests/server/projects/project-issues.test.ts",
+            "tests/server/db/optional-equipment-process-migration.test.ts",
+            "tests/server/db/database.test.ts",
+            "tests/server/migration-cli.test.ts",
+            "tests/server/db/issue-623-target-migration.test.ts"
+          ],
+          "exit": 1,
+          "exitNote": null,
+          "expected": "실제 제품 source의 검증 통과",
+          "actual": "실제5files57tests:56PASS/1FAIL; indexes목록의신규이름4개누락",
+          "input": "합성 fixture; 운영 데이터 사용 없음",
+          "classification": "TOOLING",
+          "recovery": "원본 보존 후 기존 테스트/fixture를 정합화하고 같은 최종 source에서 재검증",
+          "residualRisk": "전체 fast/targeted/docker/admission 및 GHCR/FINAL 미완료",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:921-unit04"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_921_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "unit05",
+          "at": "2026-11-15T14:35:58Z",
+          "timeNote": "실제 runner 시작 시각",
+          "stage": "UNIT",
+          "status": "FAIL",
+          "sourceSha": "5d840bd99d62ddbc8a74352fcc1362de8cacbf37",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "SCOPED 구현 중 dirty worktree; 최종 exact-source gate 근거 아님",
+          "environment": "Linux WSL2 amd64 Node22.14.0 npm11.10.0; 이전 F921-001 환경은 원본 댓글 참조",
+          "environmentVersion": "masterGantt0.147.1 baseline / 0.148.0 candidate",
+          "command": [
+            "npm",
+            "test",
+            "--",
+            "tests/server/projects/project-issues.test.ts",
+            "tests/server/db/database.test.ts"
+          ],
+          "exit": 1,
+          "exitNote": null,
+          "expected": "실제 제품 source의 검증 통과",
+          "actual": "2files46tests:45PASS/1FAIL; 인덱스목록사전순서불일치",
+          "input": "합성 fixture; 운영 데이터 사용 없음",
+          "classification": "TOOLING",
+          "recovery": "원본 보존 후 기존 테스트/fixture를 정합화하고 같은 최종 source에서 재검증",
+          "residualRisk": "전체 fast/targeted/docker/admission 및 GHCR/FINAL 미완료",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:921-unit05"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_921_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "unit06",
+          "at": "2026-11-15T14:36:39Z",
+          "timeNote": "실제 runner 시작 시각",
+          "stage": "UNIT",
+          "status": "PASS",
+          "sourceSha": "5d840bd99d62ddbc8a74352fcc1362de8cacbf37",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "SCOPED 구현 중 dirty worktree; 최종 exact-source gate 근거 아님",
+          "environment": "Linux WSL2 amd64 Node22.14.0 npm11.10.0; 이전 F921-001 환경은 원본 댓글 참조",
+          "environmentVersion": "masterGantt0.147.1 baseline / 0.148.0 candidate",
+          "command": [
+            "npm",
+            "test",
+            "--",
+            "tests/server/projects/project-issues.test.ts",
+            "tests/server/db/database.test.ts",
+            "tests/scripts/prepr-verifier.test.ts"
+          ],
+          "exit": 0,
+          "exitNote": null,
+          "expected": "실제 제품 source의 검증 통과",
+          "actual": "3files97PASS/0FAIL; 최초 실패 소비자와 validator 집중 재검증. 최종source전체PASS아님",
+          "input": "합성 fixture; 운영 데이터 사용 없음",
+          "classification": "TOOLING",
+          "recovery": "원본 보존 후 기존 테스트/fixture를 정합화하고 같은 최종 source에서 재검증",
+          "residualRisk": "전체 fast/targeted/docker/admission 및 GHCR/FINAL 미완료",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:921-unit06"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_921_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "verification": {
+            "sourceSha": "5d840bd99d62ddbc8a74352fcc1362de8cacbf37",
+            "environment": "Linux WSL2 amd64 Node22.14.0 npm11.10.0; 이전 F921-001 환경은 원본 댓글 참조",
+            "imageDigest": null,
+            "backupId": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "F921-005",
+      "issue": 921,
+      "ledger": "docs/ISSUE_921_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        854,
+        869,
+        885,
+        891,
+        917,
+        726
+      ],
+      "domain": "issue-equipment",
+      "layer": "ledger",
+      "keywords": [
+        "equipment-type",
+        "migration",
+        "Task-handoff",
+        "Catalog"
+      ],
+      "cause": "기계 원장의 SCOPED PASS에 verification source/환경 결속 필드 누락",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/scripts/issue-ledger-verifier.test.ts",
+          "case": "PASS source/environment binding",
+          "historical": false
+        }
+      ],
+      "residualRisk": "최종 same-source 공통/Chromium/Docker/backup/restore/admission 미완료",
+      "events": [
+        {
+          "id": "ledger01",
+          "at": null,
+          "timeNote": "로컬 최초 검산; 정확 시각 미수집",
+          "stage": "STATIC",
+          "status": "FAIL",
+          "sourceSha": "5d840bd99d62ddbc8a74352fcc1362de8cacbf37",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "SCOPED 구현 중 dirty worktree; 최종 exact-source gate 근거 아님",
+          "environment": "Linux WSL2 amd64 Node22.14.0 npm11.10.0; 이전 F921-001 환경은 원본 댓글 참조",
+          "environmentVersion": "masterGantt0.147.1 baseline / 0.148.0 candidate",
+          "command": [
+            "node",
+            "scripts/verify-issue-ledger.mjs"
+          ],
+          "exit": 1,
+          "exitNote": null,
+          "expected": "실제 제품 source의 검증 통과",
+          "actual": "4개 binding오류: F921-001/current-checkout-available 및 F921-004/unit06 verification source/env/image/backup누락",
+          "input": "합성 fixture; 운영 데이터 사용 없음",
+          "classification": "TOOLING",
+          "recovery": "원본 보존 후 기존 테스트/fixture를 정합화하고 같은 최종 source에서 재검증",
+          "residualRisk": "전체 fast/targeted/docker/admission 및 GHCR/FINAL 미완료",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:921-unit03"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_921_FAILURE_ANALYSIS.md"
             }
           ]
         }

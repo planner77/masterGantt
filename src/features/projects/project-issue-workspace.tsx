@@ -7,6 +7,7 @@ import type {
   ProjectIssueListResponse, ProjectIssueMutationResponse,
 } from "@/contracts/project-issues";
 import { formatLocaleDateOnly } from "@/lib/date-display";
+import { IssueEquipmentSelector } from "./issue-equipment-selector";
 import { DescriptionField } from "@/features/markdown/description-field";
 import { useI18n } from "../../lib/i18n/provider";
 import styles from "./project-issue-workspace.module.css";
@@ -41,6 +42,7 @@ function todayInProjectTimezone(date = new Date()): string {
 
 function blankIssue(): ProjectIssueInput {
   return {
+    equipmentScope: "none", equipmentIds: [], equipmentTypeCodes: [],
     title: "", description: "", descriptionFormat: "markdown", reporterName: "", reporterResourceId: null,
     assigneeName: "", assigneeResourceId: null, occurredOn: todayInProjectTimezone(),
     status: "registered", completed: false, completedOn: null, relatedTaskId: null, relatedTaskText: "",
@@ -91,6 +93,8 @@ export function ProjectIssueWorkspace({
   const [editorOpen, setEditorOpen] = useState(false);
   const [editingIssue, setEditingIssue] = useState<ProjectIssueDto | null>(null);
   const [form, setForm] = useState<ProjectIssueInput>(blankIssue);
+  const [equipmentReady, setEquipmentReady] = useState(false);
+  const [initialEquipmentTaskId, setInitialEquipmentTaskId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [issuePassword, setIssuePassword] = useState("");
   const [passwordConfirmation, setPasswordConfirmation] = useState("");
@@ -188,8 +192,11 @@ export function ProjectIssueWorkspace({
   const openEditor = useCallback((issue: ProjectIssueDto | null, trigger?: HTMLElement, initialTask?: ProjectTaskDto) => {
     // Do not open a second Issue dialog during the Task-origin return/reload.
     if (createLocked || editorOpen) return;
+    setEquipmentReady(false);
+    setInitialEquipmentTaskId(initialTask?.taskId ?? null);
     setEditingIssue(issue);
     setForm(issue ? {
+      equipmentScope: issue.equipmentScope ?? "none", equipmentIds: issue.equipmentIds ?? [], equipmentTypeCodes: issue.equipmentTypeCodes ?? [],
       title: issue.title, description: issue.description, descriptionFormat: issue.descriptionFormat ?? "plain",
       reporterName: issue.reporterName, reporterResourceId: issue.reporterResourceId,
       assigneeName: issue.assigneeName, assigneeResourceId: issue.assigneeResourceId,
@@ -241,7 +248,7 @@ export function ProjectIssueWorkspace({
     if (event.key === "Escape" && !saving) { event.stopPropagation(); closeEditor(); return; }
     if (event.key !== "Tab") return;
     const controls = Array.from(event.currentTarget.querySelectorAll<HTMLElement>(
-      'input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [contenteditable="true"], button:not([disabled])'
+      'input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [contenteditable="true"], button:not([disabled]), summary'
     )).filter(element => element.getClientRects().length > 0);
     const first = controls[0], last = controls[controls.length - 1];
     if (event.shiftKey && document.activeElement === first && last) { event.preventDefault(); last.focus(); }
@@ -274,7 +281,7 @@ export function ProjectIssueWorkspace({
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (locked || !form.title.trim() || !passwordValid(issuePassword)) {
+    if (!equipmentReady || locked || !form.title.trim() || !passwordValid(issuePassword)) {
       setFormError("Issue 비밀번호는 제어문자 없이 8~128자로 입력해 주세요."); return;
     }
     if (!editingIssue && issuePassword !== passwordConfirmation) {
@@ -523,6 +530,9 @@ export function ProjectIssueWorkspace({
             </button></li>)}</ul> : <p>{t("일치하는 Task가 없습니다. 직접 입력할 수도 있습니다.")}</p>}
           </div> : null}
         </div>
+        <IssueEquipmentSelector publicId={publicId} revision={expectedRevision()} initialTaskId={initialEquipmentTaskId}
+          value={{ equipmentScope: form.equipmentScope ?? "none", equipmentIds: form.equipmentIds ?? [], equipmentTypeCodes: form.equipmentTypeCodes ?? [] }}
+          disabled={locked} onChange={updateForm} onReady={setEquipmentReady} />
         <div className={styles.field}><span id="project-issue-description-label">{t("Issue 내용")}</span>
           <DescriptionField id="project-issue-description" label={t("Issue 내용")}
             identity={editingIssue?.issueId ?? "issue-create"} value={form.description}
@@ -595,7 +605,7 @@ export function ProjectIssueWorkspace({
         </div>
         <div className={styles.editorActions}>
           <button type="button" className="secondary-button" disabled={saving} onClick={closeEditor}>{t("취소")}</button>
-          <button type="submit" className="primary-button" disabled={locked || !form.title.trim() || !passwordValid(issuePassword) ||
+          <button type="submit" className="primary-button" disabled={!equipmentReady || locked || !form.title.trim() || !passwordValid(issuePassword) ||
               (!editingIssue && passwordConfirmation !== issuePassword)}>
             {saving ? t("저장 중…") : editingIssue ? t("수정 저장") : t("issue.action.register")}
           </button>

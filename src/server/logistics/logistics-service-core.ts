@@ -841,6 +841,8 @@ export class LogisticsService {
           throw new LogisticsConflictError("EQUIPMENT_IN_USE",
             "기존 물류 연결 "+targetMemberships+"곳에서 사용 중인 설비를 삭제할 수 없습니다.");
         }
+        if (this.database.prepare("SELECT 1 FROM project_issue_equipment WHERE project_id=? AND equipment_public_id=? LIMIT 1").get(projectId, equipmentPublicId))
+          throw new LogisticsConflictError("EQUIPMENT_IN_USE", "Issue에서 참조하는 설비는 영구 삭제할 수 없습니다.");
         const systemMappings = this.logisticsRepo.listEquipmentSystems(projectId, current.id).length;
         const resourceRoles = this.logisticsRepo.listEquipmentResourceRoles(projectId, current.id).length;
         if (systemMappings > 0 || resourceRoles > 0) {

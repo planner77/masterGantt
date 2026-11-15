@@ -1,0 +1,24 @@
+# Issue #921 — Issue 설비·유형 선택
+
+## PLAN / REUSE_REVIEW (2026-11-15)
+- 원본: https://github.com/planner77/masterGantt/issues/921 및 최신 댓글6895025413. 이전 등록 전용 문구의 종료점은 현재 Owner 구현 요청으로 대체한다. 이전 draft는 검증 근거가 아니다.
+- baseline/main/base: 5d840bd99d62ddbc8a74352fcc1362de8cacbf37, branch local/issue-921, 격리 checkout /home/planner/Dev/masterGantt-921. 원 checkout의 compose 수정·untracked 산출물 보존.
+- risk_level=HIGH: SQLite migration/권한/공유 DTO/Task handoff. 요청 종료점: 필수 검사 모두 PASS→일반 main FF Push→정식 GHCR/digest smoke→FINAL/수동 종료 위임. 운영 배포는 요청 없음(N/A).
+- current_version=0.147.1; 예정 version=0.148.0(새 기능 minor), 정식 게시 승인=현재 Owner 요청9, rolling/latest는 별도 승인 없음.
+- manager/implementation/docs=현재 Codex 단일 writer; 별도 agent 없음. qa_method=OWNER_MANAGED_LOCAL; independent_qa=N/A(별도 독립 검토 미실행). writable=Issue DTO/service/handler/공통 UI/CSS/i18n/신규0040/설비 삭제 guard/기존 영향 테스트/관련 문서. 기존 migration 및 사용자 변경은 read-only.
+- REUSE_DECISION=EXTEND; Owner 근거=Issue 본문4 및 현재 요청3. 기존 dialog/Markdown/Issue credentials/revision/read gate, LogisticsService.getTaskLogisticsLinks/getLogisticsDto 및 Catalog repository 재사용. 설비군=logistics_equipment_types.code; fleet는 개별 UUID1개. 신규 master/계산 규칙/Task writer 없음.
+- 삭제 정책: 명시 UUID/code 관계의 FK NO ACTION/RESTRICT, hard-delete 409 guard; soft-deleted Issue도 이력 참조 유지. Project 전체 삭제 cascade 허용. 기존 inactive 선택 보존, 신규 inactive 선택 금지. Catalog에 설비0 유형도 선택 가능. 공개 projection은 글로벌 usageCount를 제외한다.
+- TEST_LIFECYCLE_REVIEW=EXTEND/KEEP_UNIQUE. 기존 project-issues server/E2E, Task logistics 직접/상속/legacy, #726 E2E, migration/backup/restore를 확장·유지. #854 handoff 응답역전, #869 scroll/열, #885 Markdown, #891 툴팁/resize, #917 nullable 및 #866 locale 소비자를 선정한다. 기존 timeout/retry/skip/고유 assertion은 완화하지 않는다.
+- 원장 조사: ISSUE_LEDGER/REGRESSION_INDEX.* 및 #854/#869/#885/#891/#917/#726 원본 조사. 과거 CI는 현행 실행 지침 아님. #891 생성물/source drift·준비 API 지연 실패, #917 upgrade/DB graph 보존, #854 delayed canonical handoff를 회귀에 유지.
+- required: version/discovery/docs/ledger, typecheck/lint/full Unit+Integration/build, 영향 Chromium(5폭/3언어/125% 상당/keyboard/error/stale), migration39→40/fresh/reapply/실패rollback/FK/backup/restore/restart, Docker/API/SQLite, same-source fast/targeted/docker/admit. 실제 결과 전부 NOT TESTED.
+- source fingerprint/fixture/lock/environment: 최종 실행기에서 수집. Node22.14.0/npm11.10.0/Docker29.8.0 관측; npm ci 격리 설치 완료. dependency 변경 없음.
+- required_docs: DESIGN/REQUIREMENTS/API/DB_SCHEMA/PROJECT_ISSUES_USER_GUIDE/TASK_EDITOR/UI_UX_GUIDELINES/LOGISTICS_DOMAIN_DESIGN/TEST_PLAN/CHANGELOG/본Packet/원장/Regression Index. ARCHITECTURE(관계 read model 설명), SECURITY(권한 불변), I18N(표시/ID 보존) 영향 검토. 원격 CI/PR/자동 Finalizer=N/A(Owner 금지).
+- 未완료/UNKNOWN은 Push/Publish/Close 차단. #911 live Actions/rules/actor 권한은 Push 직전 재조회. issue_comment_writer=manager, allowed=PLAN/STATUS/EXCEPTION/FINAL.
+
+## AC→검증 계획
+AC1: 공통69rem viewport cap/기존높이·스크롤·열·MDX를 기존 geometry 사례 확장.
+AC2/3: catalog code + individual UUID 혼합/동적 all/유형0개/중복제거/비활성 및 삭제 guard를 server+UI roundtrip.
+AC4: canonical direct/inherited/legacy effective ID 최초1회, Task/locale/refresh/오류 시 draft 보존·복구를 기존 handoff 확장.
+AC5: strict parser·legacy POST/PATCH·foreign/invalid/inactive/oversize·read/private/origin/credential/CAS/원자성.
+AC6: 기존 migration bytes 불변·Issue/credential/audit/Task 보존·native runner upgrade/reapply/실패rollback/FK·SQLite backup/restore.
+AC7: 최종 exact source 로컬 runner/admission·Docker·문서/원장·live gate·GHCR smoke. 미실행은 PASS 아님.

@@ -537,3 +537,86 @@ test("#792 Summary legacy source-only scope preview/confirm, real HTTP SQLite, 5
     await expect(readonlyEditor.getByRole("button",{name:"기존 관계 적용 범위 수정"})).toBeDisabled();
   } finally { await readonlyContext.close(); }
 });
+
+test("#921 real Issue mixed Catalog types and equipment, canonical Task defaults, locale/geometry and dynamic roundtrip", async ({page,isolatedApplication,observeIsolatedApi},info) => {
+  test.setTimeout(240_000);
+  const f=await createTargetProject(page,isolatedApplication,observeIsolatedApi);
+  const headers={Origin:isolatedApplication};
+  for (const [code,type] of [["E1","agv"],["E2","amr"],["E3","agv"],["E4","agv"],["E5","stocker"]])
+    await f.mutate("/logistics/equipment",{code,name:`Equipment ${code}`,processId:code==="E4"?f.processIds[0]:null,equipmentType:type,managementUnit:code==="E2"?"fleet":"unit",quantity:code==="E2"?9:1});
+  const originals=(await f.snapshot()).data.logistics!.equipment;
+  const e=(code:string)=>originals.find(item=>item.code===code)!;
+  await f.mutate(`/tasks/${f.task.taskId}/logistics-links`,{equipmentLinks:[{equipmentId:e("E1").id,scope:"self"},{equipmentId:e("E2").id,scope:"self"}],systemLinks:[]},"put");
+  await f.mutate(`/tasks/${f.parentTask.taskId}/logistics-links`,{equipmentLinks:[{equipmentId:e("E1").id,scope:"subtree"},{equipmentId:e("E3").id,scope:"subtree"}],systemLinks:[]},"put");
+  const legacy=await f.seedLegacy("/logistics/targets",{code:"LEGACY-921",name:"Synthetic legacy",scope:"process",projectProcessId:f.processIds[0],members:[{kind:"equipment",entityId:e("E4").id}]});
+  const targetId=(legacy as {data:{target:{id:string}}}).data.target.id;
+  await f.seedLegacy(`/tasks/${f.parentTask.taskId}/target-bindings`,{bindings:[{targetId,selection:"whole",scope:"subtree",memberIds:[]} ]},"put");
+  const canonical=(await (await page.request.get(`${f.api}/tasks/${f.task.taskId}/logistics-links`)).json()).data.links;
+  expect(canonical.effectiveEquipmentIds.sort()).toEqual([e("E1").id,e("E2").id,e("E3").id,e("E4").id].sort());
+  await page.reload();
+  const taskEditor=await openEditor(page,f.task.name);
+  await taskEditor.getByRole("button",{name:"Issue 등록",exact:true}).click();
+  const dialog=page.locator('[role="dialog"]').filter({has:page.locator("#project-issue-title")});
+  await expect(dialog.getByTestId("issue-equipment-count")).toContainText("명시 설비 4개");
+  const selector=dialog.getByRole("group",{name:"관련 설비/설비군",exact:true});
+  await selector.locator("summary").filter({hasText:"설비 유형(설비군)"}).click();
+  await expect(selector.getByRole("checkbox",{name:/ · agv$/})).not.toBeChecked();
+  await selector.getByRole("checkbox",{name:/ · agv$/}).check();
+  await selector.getByRole("checkbox",{name:/ · conveyor$/}).check(); // selected type currently has zero equipment
+  await selector.locator("summary").filter({hasText:"개별 설비"}).click();
+  await selector.getByRole("checkbox",{name:/Equipment E2 · E2/}).uncheck();
+  await selector.getByRole("checkbox",{name:/Equipment E5 · E5/}).check();
+  await dialog.locator("#project-issue-title").fill("Issue #921 synthetic mixed draft");
+  const titleHandle=await dialog.locator("#project-issue-title").elementHandle();
+  const locales=page.getByRole("combobox",{name:/^(표시 언어|Display language|Ngôn ngữ hiển thị)$/}).first();
+  for(const locale of ["ko","en","vi"]) {
+    await locales.selectOption(locale);
+    for(const width of [390,768,1024,1440,1920]) {
+      await page.setViewportSize({width,height:1000});
+      const geometry=await dialog.evaluate(element=>{
+        const box=element.getBoundingClientRect(),body=element.querySelector<HTMLElement>('[data-editor-body="issue"]')!;
+        return {width:box.width,left:box.left,right:box.right,root:parseFloat(getComputedStyle(document.documentElement).fontSize),overflow:body.scrollWidth-body.clientWidth,doc:document.documentElement.scrollWidth-innerWidth};
+      });
+      expect(geometry.width).toBeCloseTo(Math.min(69*geometry.root,width-32),0);
+      expect(geometry.left).toBeGreaterThanOrEqual(0);expect(geometry.right).toBeLessThanOrEqual(width+1);
+      expect(geometry.overflow).toBeLessThanOrEqual(1);expect(geometry.doc).toBeLessThanOrEqual(1);
+      expect(await titleHandle!.evaluate(element=>element===document.getElementById("project-issue-title"))).toBe(true);
+      await expect(dialog.locator("#project-issue-title")).toHaveValue("Issue #921 synthetic mixed draft");
+      await info.attach(`issue921-${locale}-${width}`,{body:JSON.stringify(geometry),contentType:"application/json"});
+    }
+  }
+  await locales.selectOption("ko");await page.setViewportSize({width:1152,height:800}); // 1440px at125% equivalent CSS viewport
+  await expect(dialog.locator("#project-issue-title")).toHaveValue("Issue #921 synthetic mixed draft");
+  await info.attach("issue921-125-percent-equivalent",{body:await dialog.screenshot(),contentType:"image/png"});
+  // Changing/removing related Task must not rewrite equipment draft.
+  await dialog.getByRole("button",{name:"연결 해제",exact:true}).click();
+  await expect(dialog.getByTestId("issue-equipment-count")).toContainText("선택 유형 2개 · 명시 설비 4개 · 현재 대상 4개");
+  await dialog.locator("#project-issue-password").fill("SyntheticIssue921!");
+  await dialog.locator("#project-issue-password-confirmation").fill("SyntheticIssue921!");
+  const posted=page.waitForResponse(response=>response.url()===`${f.api}/issues`&&response.request().method()==="POST");
+  await dialog.getByRole("button",{name:"등록",exact:true}).click();
+  const response=await posted;expect(response.status()).toBe(201);
+  const saved=(await response.json()).data.issue;
+  expect(saved.equipmentScope).toBe("selected");
+  expect(saved.equipmentIds.sort()).toEqual([e("E1").id,e("E3").id,e("E4").id,e("E5").id].sort());
+  expect(saved.equipmentTypeCodes).toEqual(["agv","conveyor"]);
+  await expect(page.getByRole("dialog",{name:"작업 정보",exact:true})).toBeVisible();
+  await page.getByRole("dialog",{name:"작업 정보",exact:true}).getByRole("button",{name:"작업 편집기 닫기",exact:true}).click();
+  await f.mutate("/logistics/equipment",{code:"FUTURE",name:"Future conveyor",equipmentType:"conveyor",managementUnit:"unit",quantity:1});
+  await page.reload();
+  await page.getByRole("tab",{name:"Issue",exact:true}).click();
+  await page.getByRole("button",{name:saved.title,exact:true}).click();
+  await expect(dialog.getByTestId("issue-equipment-count")).toContainText("현재 대상 5개");
+  await dialog.getByRole("button",{name:"전체 설비",exact:true}).click();
+  await expect(dialog.getByTestId("issue-equipment-count")).toContainText("현재 대상 6개");
+  await dialog.getByRole("button",{name:"현재 전체를 개별 선택으로 전환",exact:true}).click();
+  await expect(dialog.getByText("전환 시점의 개별 설비를 선택했습니다. 이후 추가 설비는 자동 포함하지 않습니다.",{exact:true})).toBeVisible();
+  await expect(dialog.getByTestId("issue-equipment-count")).toContainText("명시 설비 6개");
+  await dialog.getByRole("button",{name:"미지정/초기화",exact:true}).click();
+  await dialog.locator("#project-issue-password").fill("SyntheticIssue921!");
+  const patched=page.waitForResponse(response=>response.url()===`${f.api}/issues/${saved.issueId}`&&response.request().method()==="PATCH");
+  await dialog.getByRole("button",{name:"수정 저장",exact:true}).click();
+  expect((await patched).status()).toBe(200);
+  const final=(await f.snapshot()).data.logistics!.equipment;
+  expect(final.filter(item=>item.code!=="FUTURE")).toEqual(originals);
+});

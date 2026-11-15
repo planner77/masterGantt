@@ -2015,3 +2015,9 @@ UI locale은 endpoint·route·ID/code·enum·revision/If-Match·날짜·숫자 J
 | 빈 문자열·잘못된 타입/ID·타 Project ID | 명시 오류 | 명시 오류·부분 저장0 |
 
 신규 비활성 공정 참조는 거부하며 기존 비활성 참조의 무관한 편집은 보존한다. Origin/edit session/strong If-Match/revision·single transaction·code 중복·unit/fleet/역할/제어 System 검증은 유지한다. 주 관리 공정은 WorkArea 검증 입력이 아니며 typed 실제 소유 공정/구역을 독립 검증한다. legacy process-scoped Target membership 등 강한 참조가 남은 변경·해제는409로 거부하고 revision/관계 전체를 rollback한다. Copy/Template7은 null을 보존하며 일정 JSON/일반 Excel 미지원은 [교환 계약](IMPORT_EXPORT.md)을 따른다.
+
+## Issue #921 — Issue equipment selection
+
+ProjectIssueDto에 equipmentScope(none|selected|all), equipmentIds(UUID[]), equipmentTypeCodes(Catalog code[])를 제공한다. Input은 세 필드를 함께 지정하거나 모두 생략한다. legacy POST 생략=none/[]/[], PATCH 생략=기존 규칙 보존. selected는 한 배열 이상 비어 있지 않아야 하며 none/all은 두 배열 모두 비어야 한다. 중복은400 INVALID_ISSUE로 거부하며 배열별/합계1000개 상한, 기존 bounded JSON16KiB 상한을 함께 적용한다. 비UUID/부분 공급/알 수 없는 필드·scope/등록되지 않은 code/다른 Project 설비·신규 inactive 참조도400이다. 기존 명시 inactive 참조는 보존 가능하다. 실패는 IMMEDIATE transaction 전체 rollback/revision 무변경이며 성공은 Project revision 정확히1증가한다. 기존 Origin/read gate/Issue password/If-Match/credential-admin 권한은 유지한다.
+
+GET /api/projects/{publicId}/issues/equipment-options[?taskId=<UUID>]는 동일 Project read gate/no-store/requestId/ETag 아래 {data:{projectRevision,catalogRevision,equipment,equipmentTypes,initialEquipmentIds}}를 반환한다. equipment는 현재 Project의 id/code/name/model/equipmentType/active/translations, equipmentTypes는 기존 Catalog repository의 code/name/active/sortOrder/translations만 제공한다. 글로벌 usageCount·관리 자격 증명은 노출하지 않는다. 정확 같은 Project Task의 기존 LogisticsService effective resolver를 같은 read transaction에서 호출하며 직접/조상subtree/legacy를 중복 제거한 UUID만 초기값으로 제공한다. 관리자 endpoint를 Issue UI에서 사용하지 않는다. 프로젝트 격리·조회 source revision 검사를 유지하며 master/Task/설비 쓰기 권한은 추가하지 않는다.

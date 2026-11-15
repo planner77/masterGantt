@@ -25,6 +25,7 @@ test("#838-#840 Issue tab: register, resource/Task lookup, completion date, secu
     } } });
   });
   await page.route("**" + projectPath + "/issues**", async route => {
+    if (new URL(route.request().url()).pathname.endsWith("/equipment-options")) { await route.fulfill({json:{data:{projectRevision:state.project.revision,catalogRevision:1,equipment:state.logistics?.equipment ?? [],equipmentTypes:[],initialEquipmentIds:[]}}}); return; }
     const request = route.request();
     const url = new URL(request.url());
     const path = url.pathname;
@@ -65,7 +66,7 @@ test("#838-#840 Issue tab: register, resource/Task lookup, completion date, secu
       if (candidate !== issuePassword || body.confirmIssuePassword !== issuePassword) {
         await route.fulfill({ status: 400, json: { error: { code: "INVALID_ISSUE" } } }); return;
       }
-      const created: ProjectIssueDto = { ...input,
+      const created: ProjectIssueDto = { equipmentScope:"none",equipmentIds:[],equipmentTypeCodes:[], ...input,
         status: input.status ?? (input.completed ? "completed" : "registered"), credentialState: "protected",
         issueId: randomUUID(), createdAt: timestamp, updatedAt: timestamp,
       };
@@ -272,6 +273,7 @@ test("#854 public readonly Issue registration and Task Editor prefill/clear/rese
   const records: ProjectIssueDto[] = [];
   const posted: Array<ProjectIssueInput> = [];
   await page.route("**" + projectPath + "/issues**", async route => {
+    if (new URL(route.request().url()).pathname.endsWith("/equipment-options")) { await route.fulfill({json:{data:{projectRevision:state.project.revision,catalogRevision:1,equipment:state.logistics?.equipment ?? [],equipmentTypes:[],initialEquipmentIds:[]}}}); return; }
     const request = route.request();
     if (request.method() === "GET") {
       const status = new URL(request.url()).searchParams.get("status") ?? "all";
@@ -403,6 +405,7 @@ test("#854 P1 slow canonical restore keeps Task Editor ownership until latest GE
     await route.fallback();
   });
   await page.route("**" + projectPath + "/issues**", async route => {
+    if (new URL(route.request().url()).pathname.endsWith("/equipment-options")) { await route.fulfill({json:{data:{projectRevision:state.project.revision,catalogRevision:1,equipment:state.logistics?.equipment ?? [],equipmentTypes:[],initialEquipmentIds:[]}}}); return; }
     const req = route.request();
     if (req.method() === "GET") {
       await route.fulfill({ json: { data: {
@@ -484,6 +487,7 @@ test("#869 Issue list owns vertical scrolling and editor keeps title above the s
     credentialState: "protected", createdAt: "2026-11-03T00:00:00.000Z", updatedAt: "2026-11-03T00:00:00.000Z",
   }));
   await page.route("**" + projectPath + "/issues**", async route => {
+    if (new URL(route.request().url()).pathname.endsWith("/equipment-options")) { await route.fulfill({json:{data:{projectRevision:state.project.revision,catalogRevision:1,equipment:state.logistics?.equipment ?? [],equipmentTypes:[],initialEquipmentIds:[]}}}); return; }
     const url = new URL(route.request().url());
     const limit = Number(url.searchParams.get("limit") ?? 20);
     const current = Number(url.searchParams.get("page") ?? 1);
@@ -579,7 +583,7 @@ test("#869 Issue list owns vertical scrolling and editor keeps title above the s
       // Bound keyboard traversal by the live tab stops, including the MDX toolbar.
       // Record identities only: draft text and password values never enter diagnostics.
       await editor.locator("#project-issue-title").focus();
-      const tabStopCount = await editor.locator('input,select,textarea,button,a[href],[tabindex],[contenteditable="true"]').evaluateAll(elements => elements.filter(element => {
+      const tabStopCount = await editor.locator('input,select,textarea,button,summary,a[href],[tabindex],[contenteditable="true"]').evaluateAll(elements => elements.filter(element => {
         const control = element as HTMLElement;
         return control.tabIndex >= 0 && !control.matches(":disabled") && !control.closest("[hidden], [inert]") && control.getClientRects().length > 0;
       }).length);
@@ -676,4 +680,47 @@ test("#869 Issue list owns vertical scrolling and editor keeps title above the s
   await expect(detail).toHaveCount(0);
   await page.getByRole("tab", { name: "일정", exact: true }).click();
   await expect(gantt).toHaveAttribute("data-project-gantt-api-instance", instance!);
+});
+
+test("#921 failed equipment source blocks save until explicit recovery and retry preserves manual rules", async ({page}) => {
+  test.setTimeout(120_000);
+  const state=await installStatefulProjectFixture(page);
+  let fail=true;
+  const equipmentId=randomUUID();
+  await page.route("**"+projectPath+"/issues**",async route=>{
+    const url=new URL(route.request().url());
+    if(url.pathname.endsWith("/equipment-options")) {
+      if(fail) { await route.fulfill({status:500,json:{error:{code:"SOURCE_UNAVAILABLE"}}});return; }
+      await route.fulfill({json:{data:{projectRevision:state.project.revision,catalogRevision:1,equipment:[{id:equipmentId,code:"FLEET",name:"Single fleet entity",model:"M1",equipmentType:"amr",active:true}],equipmentTypes:[{code:"amr",name:"AMR",active:true,sortOrder:1}],initialEquipmentIds:[]}}});return;
+    }
+    await route.fulfill({json:{data:{projectRevision:state.project.revision,summary:{total:0,completed:0,inProgress:0,registered:0},total:0,page:1,limit:20,issues:[]}}});
+  });
+  await page.goto(`/projects/${publicId}`);
+  await page.getByRole("tab",{name:"Issue",exact:true}).click();
+  await page.getByRole("button",{name:"Issue 등록",exact:true}).click();
+  const dialog=page.getByRole("dialog",{name:"Issue 등록",exact:true});
+  await dialog.locator("#project-issue-title").fill("Synthetic source failure");
+  await dialog.locator("#project-issue-password").fill("SyntheticIssue921!");
+  await dialog.locator("#project-issue-password-confirmation").fill("SyntheticIssue921!");
+  await expect(dialog.getByRole("alert")).toContainText("설비 정보를 확인하지 못했습니다.");
+  await expect(dialog.getByRole("button",{name:"등록",exact:true})).toBeDisabled();
+  await dialog.getByRole("button",{name:"미지정으로 진행 확인",exact:true}).click();
+  await expect(dialog.getByRole("button",{name:"등록",exact:true})).toBeEnabled();
+  fail=false;
+  await dialog.getByRole("button",{name:"다시 조회",exact:true}).click();
+  await expect(dialog.getByRole("alert")).toHaveCount(0);
+  await dialog.locator("summary").filter({hasText:"설비 유형(설비군)"}).click();
+  const type=dialog.getByRole("checkbox",{name:"AMR · amr",exact:true});
+  await type.focus();await page.keyboard.press("Space");
+  await expect(type).toBeChecked();
+  await expect(dialog.getByTestId("issue-equipment-count")).toContainText("선택 유형 1개 · 명시 설비 0개 · 현재 대상 1개");
+  const locale=page.getByRole("combobox",{name:/^(표시 언어|Display language|Ngôn ngữ hiển thị)$/}).first();
+  await locale.selectOption("vi");await expect(type).toBeChecked();
+  await locale.selectOption("ko");
+  await dialog.getByRole("button",{name:"전체 설비",exact:true}).click();
+  await dialog.getByRole("button",{name:"현재 전체를 개별 선택으로 전환",exact:true}).click();
+  await expect(dialog.getByTestId("issue-equipment-count")).toContainText("선택 유형 0개 · 명시 설비 1개 · 현재 대상 1개");
+  await dialog.getByRole("button",{name:"취소",exact:true}).click();
+  await expect(dialog).toHaveCount(0);
+  expect(state.patchRequests).toHaveLength(0);expect(state.posts).toHaveLength(0);
 });

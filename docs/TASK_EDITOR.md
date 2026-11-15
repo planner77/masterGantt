@@ -490,3 +490,7 @@ C003 최종 동일동결source의31spec/192계획=190PASS/기존2SKIP/FAIL0, 별
 ## Issue #899 · 일반 셀 더블클릭의 같은 행 포커스
 
 날짜·기간 같은 비포커스 셀의 더블클릭도 기존 Editor를 열 수 있다. 열기 직전에 클릭한 표시행의 선택 버튼을 포커스해 rowKey/trigger를 귀속한다. 작업명 열이 숨겨졌으면 해당 행 Grid를 tabIndex=-1로 프로그램 포커스하며 새 Tab 정류점을 추가하지 않는다. Editor 중 DOM이 재생성됐을 때도 같은 역할 Grid를 우선 복원한다. 기존 focus-visible semantic token을 사용한다. 실제 red/교정 범위는 [F898-010](ISSUE_898_FAILURE_ANALYSIS.md)에 기록한다.
+
+## Issue #921 — Task→Issue 최초 설비 기본값
+
+#854 handoff의 단일 소유권·dirty/pending/stale·복귀/focus 계약을 유지한다. Issue dialog 최초 오픈에서 정확 taskId의 기존 canonical effective resolver를 사용하여 direct/상속/legacy UUID를 개별 기본값으로1회 적용한다. 유형은[]이며 연결0건은none, 전체 연결이어도all 자동 승격하지 않는다. refresh/locale/관련 Task 변경·해제는 사용자 설비 draft를 덮지 않는다. 실패 시 명시 복구 전 저장을 막으며 master/Task mutation은 발생하지 않는다. Task Editor 자체 폭은 불변이다.

@@ -76,10 +76,11 @@ function seed(db: Database.Database) {
 describe("Issue #917 migration 0039", () => {
   it("upgrades populated 0038 without changing any row/PK/FK and preserves backup, restart and SQL guards", async () => {
     const dir = directory(), oldDir = migrations(join(dir, "old"), 38), filename = join(dir, "source.sqlite3");
+    const testedMigrationDir = migrations(join(dir, "through39"), 39);
     const db = open(filename, oldDir), f = seed(db), before = snapshot(db);
     const previousSchema = db.prepare("SELECT type,name,tbl_name,sql FROM sqlite_schema WHERE type IN ('index','trigger') ORDER BY name").all() as Array<{ name: string; sql: string }>;
     const backup = join(dir, "before.sqlite3"); await db.backup(backup);
-    expect(runMigrations(db, migrationDir).applied).toEqual(["0039_optional_equipment_process.sql"]);
+    expect(runMigrations(db, testedMigrationDir).applied).toEqual(["0039_optional_equipment_process.sql"]);
     expect(snapshot(db)).toEqual(before);
     const afterSchema = db.prepare("SELECT type,name,tbl_name,sql FROM sqlite_schema WHERE type IN ('index','trigger') ORDER BY name").all() as typeof previousSchema;
     expect(afterSchema.map(row => row.name)).toEqual(previousSchema.map(row => row.name));
@@ -91,7 +92,7 @@ describe("Issue #917 migration 0039", () => {
     expect(() => db.prepare("UPDATE project_equipment SET quantity=5 WHERE id=?").run(f.equipment.id)).toThrow("TARGET_COVERAGE_EXCEEDS_QUANTITY");
     const unassigned = f.repo.insertEquipment({ projectId: f.project.id, publicId: randomUUID(), processId: null, code: "UNASSIGNED", name: "Unit", equipmentType: "amr", managementUnit: "unit", quantity: 1, now: stamp });
     const after = snapshot(db); db.close();
-    const restarted = open(filename);
+    const restarted = open(filename, testedMigrationDir);
     expect(snapshot(restarted)).toEqual(after);
     expect(new LogisticsRepository(restarted).findEquipmentById(f.project.id, unassigned.id)?.processId).toBeNull();
     expect(restarted.pragma("integrity_check", { simple: true })).toBe("ok");
@@ -101,12 +102,13 @@ describe("Issue #917 migration 0039", () => {
     expect(snapshot(restored)).toEqual(before);
     expect(restored.prepare("SELECT MAX(version) FROM schema_migrations").pluck().get()).toBe(38);
     expect(restored.pragma("foreign_key_check")).toEqual([]);
-    expect(runMigrations(restored, migrationDir).applied).toEqual(["0039_optional_equipment_process.sql"]);
+    expect(runMigrations(restored, testedMigrationDir).applied).toEqual(["0039_optional_equipment_process.sql"]);
     expect(snapshot(restored)).toEqual(before);
   });
 
   it.each(["sql", "foreign-key"] as const)("rolls back rebuilt rows, schema and ledger on late %s failure and restores FK enforcement", failure => {
     const dir = directory(), oldDir = migrations(join(dir, "old"), 38), badDir = migrations(join(dir, "bad"), 39);
+    const testedMigrationDir = migrations(join(dir, "through39"), 39);
     const db = open(join(dir, "failure.sqlite3"), oldDir); seed(db);
     const before = snapshot(db), schema = db.prepare("SELECT type,name,tbl_name,sql FROM sqlite_schema ORDER BY name").all();
     const path = join(badDir, "0039_optional_equipment_process.sql");
@@ -117,7 +119,7 @@ describe("Issue #917 migration 0039", () => {
     expect(db.prepare("SELECT MAX(version) FROM schema_migrations").pluck().get()).toBe(38);
     expect(db.pragma("foreign_keys", { simple: true })).toBe(1);
     expect(db.pragma("foreign_key_check")).toEqual([]);
-    expect(runMigrations(db, migrationDir).applied).toEqual(["0039_optional_equipment_process.sql"]);
+    expect(runMigrations(db, testedMigrationDir).applied).toEqual(["0039_optional_equipment_process.sql"]);
     expect(snapshot(db)).toEqual(before);
   });
 

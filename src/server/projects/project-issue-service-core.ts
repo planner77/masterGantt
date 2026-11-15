@@ -3,9 +3,11 @@ import { isSafeMarkdownDescription } from "../../lib/markdown/description-policy
 import type { DescriptionFormat } from "../../contracts/description-format";
 import type Database from "better-sqlite3";
 import type {
-  ProjectIssueDto, ProjectIssueInput, ProjectIssueListResponse,
+  IssueEquipmentSelection, IssueEquipmentOptionsResponse, ProjectIssueDto, ProjectIssueInput, ProjectIssueListResponse,
   ProjectIssueMutationResponse, ProjectIssueQuery, ProjectIssueStatus,
 } from "../../contracts/project-issues";
+import { LogisticsService } from "../logistics/logistics-service-core";
+import { LogisticsTypeCatalogRepository } from "../repositories/logistics-type-catalog-repository-core";
 import { PublicApiError } from "../http/api-error-core";
 import { isCanonicalUuidV4, parseUnlockProjectInput } from "../projects/project-contract";
 import type { AuthorizedEditSession } from "../projects/project-service-core";
@@ -21,6 +23,7 @@ interface IssueRow {
   completed_on: string | null; related_task_public_id: string | null;
   related_task_text: string; created_at: string; updated_at: string;
   issue_status: ProjectIssueStatus;
+  project_id: number; equipment_scope: IssueEquipmentSelection["equipmentScope"];
   lifecycle_state: "ACTIVE" | "DELETED"; deleted_at: string | null;
   credential_state: "UNSET" | "ACTIVE"; credential_version: number;
   password_kdf: string | null; password_salt: Buffer | null; password_hash: Buffer | null;
@@ -31,9 +34,9 @@ type Clock = () => Date;
 const missingMessage = "Issue를 찾을 수 없습니다.";
 const invalidPasswordMessage = "Issue 비밀번호를 확인해 주세요.";
 
-function dto(row: IssueRow): ProjectIssueDto {
+function dto(row: IssueRow, selection: IssueEquipmentSelection): ProjectIssueDto {
   return {
-    issueId: row.public_id, title: row.title, description: row.description, descriptionFormat: row.description_format,
+    ...selection, issueId: row.public_id, title: row.title, description: row.description, descriptionFormat: row.description_format,
     credentialState: row.credential_state === "ACTIVE" ? "protected" : "unconfigured",
     reporterName: row.reporter_name, reporterResourceId: row.reporter_resource_public_id,
     assigneeName: row.assignee_name, assigneeResourceId: row.assignee_resource_public_id,
@@ -87,12 +90,31 @@ export function parseProjectIssueInput(raw: unknown): ProjectIssueInput {
   const data = objectBody(raw);
   const keys = ["title", "description", "reporterName", "reporterResourceId", "assigneeName",
     "assigneeResourceId", "occurredOn", "completed", "completedOn", "relatedTaskId", "relatedTaskText"];
+  const equipmentKeys = ["equipmentScope", "equipmentIds", "equipmentTypeCodes"];
+  const equipmentCount = equipmentKeys.filter(key => Object.hasOwn(data, key)).length;
+  if (equipmentCount !== 0 && equipmentCount !== 3) invalid();
+  let equipment: IssueEquipmentSelection | undefined;
+  if (equipmentCount) {
+    const scope = data.equipmentScope;
+    if (scope !== "none" && scope !== "selected" && scope !== "all") invalid();
+    const array = (value: unknown, kind: "uuid" | "code"): string[] => {
+      if (!Array.isArray(value) || value.length > 1000) invalid();
+      if (value.some(item => typeof item !== "string" || (kind === "uuid"
+        ? !isCanonicalUuidV4(item) : !/^[a-z0-9][a-z0-9._-]{0,63}$/.test(item)))) invalid();
+      if (new Set(value).size !== value.length) invalid();
+      return [...value].sort();
+    };
+    equipment = { equipmentScope: scope, equipmentIds: array(data.equipmentIds, "uuid"),
+      equipmentTypeCodes: array(data.equipmentTypeCodes, "code") };
+    const count = equipment.equipmentIds.length + equipment.equipmentTypeCodes.length;
+    if (count > 1000 || (scope === "selected" ? count === 0 : count !== 0)) invalid();
+  }
   const hasStatus = Object.prototype.hasOwnProperty.call(data, "status");
   const hasFormat = Object.prototype.hasOwnProperty.call(data, "descriptionFormat");
   const descriptionFormat = hasFormat ? data.descriptionFormat : undefined;
   if (hasFormat && descriptionFormat !== "plain" && descriptionFormat !== "markdown") invalid();
-  if (Object.keys(data).length !== keys.length + (hasStatus ? 1 : 0) + (hasFormat ? 1 : 0) ||
-      Object.keys(data).some(key => !keys.includes(key) && key !== "status" && key !== "descriptionFormat")) invalid();
+  if (Object.keys(data).length !== keys.length + equipmentCount + (hasStatus ? 1 : 0) + (hasFormat ? 1 : 0) ||
+      Object.keys(data).some(key => !keys.includes(key) && !equipmentKeys.includes(key) && key !== "status" && key !== "descriptionFormat")) invalid();
   if (typeof data.completed !== "boolean") invalid();
   const status: ProjectIssueStatus = hasStatus ? data.status as ProjectIssueStatus :
     (data.completed ? "completed" : "registered");
@@ -102,6 +124,7 @@ export function parseProjectIssueInput(raw: unknown): ProjectIssueInput {
   if ((status === "completed") !== data.completed || data.completed !== (completedOn !== null))
     invalid("Issue 상태·완료 여부·완료일을 함께 지정해 주세요.");
   return {
+    ...equipment,
     title: textField(data.title, 160, true),
     description: descriptionValue(data.description, descriptionFormat === "markdown" ? "markdown" : "plain"),
     ...(hasFormat ? { descriptionFormat: descriptionFormat as DescriptionFormat } : {}),
@@ -213,6 +236,48 @@ export class ProjectIssueService {
     this.projects = new ProjectRepository(database);
     this.sessions = new EditSessionRepository(database);
   }
+  private selection(row: IssueRow): IssueEquipmentSelection {
+    return { equipmentScope: row.equipment_scope,
+      equipmentIds: (this.database.prepare("SELECT equipment_public_id AS id FROM project_issue_equipment WHERE project_id=? AND issue_public_id=? ORDER BY equipment_public_id").all(row.project_id, row.public_id) as {id:string}[]).map(item => item.id),
+      equipmentTypeCodes: (this.database.prepare("SELECT equipment_type_code AS code FROM project_issue_equipment_types WHERE project_id=? AND issue_public_id=? ORDER BY equipment_type_code").all(row.project_id, row.public_id) as {code:string}[]).map(item => item.code) };
+  }
+  private dto(row: IssueRow): ProjectIssueDto { return dto(row, this.selection(row)); }
+  equipmentOptions(publicId: string, taskId?: string): IssueEquipmentOptionsResponse {
+    return this.database.transaction(() => {
+      const project = this.projects.findByPublicId(publicId);
+      if (!project) throw new PublicApiError(404, "PROJECT_NOT_FOUND", "프로젝트를 찾을 수 없습니다.");
+      if (taskId && !this.database.prepare("SELECT 1 FROM tasks WHERE project_id=? AND public_id=?").get(project.id, taskId))
+        invalid("다른 프로젝트의 Task 또는 삭제된 Task는 연결할 수 없습니다.");
+      const logistics = new LogisticsService(this.database);
+      const catalog = new LogisticsTypeCatalogRepository(this.database);
+      return { data: { projectRevision: project.revision, catalogRevision: catalog.getRevision(),
+        equipment: logistics.getLogisticsDto(project.id).equipment.map(({id,code,name,model,equipmentType,active,translations}) => ({id,code,name,model,equipmentType,active,...(translations ? {translations} : {})})),
+        equipmentTypes: catalog.list("equipment").map(({code,name,active,sortOrder,translations}) => ({code,name,active,sortOrder,...(translations ? {translations} : {})})),
+        initialEquipmentIds: taskId ? logistics.getTaskLogisticsLinks(project.id, taskId).effectiveEquipmentIds : [],
+      } };
+    }).deferred();
+  }
+  private writeSelection(projectId: number, issueId: string, input: ProjectIssueInput, previous?: IssueRow): void {
+    if (input.equipmentScope === undefined && previous) return;
+    const selection: IssueEquipmentSelection = { equipmentScope: input.equipmentScope ?? "none",
+      equipmentIds: input.equipmentIds ?? [], equipmentTypeCodes: input.equipmentTypeCodes ?? [] };
+    const old = previous ? this.selection(previous) : undefined;
+    for (const id of selection.equipmentIds) {
+      const equipment = this.database.prepare("SELECT active FROM project_equipment WHERE project_id=? AND public_id=?").get(projectId,id) as {active:number}|undefined;
+      if (!equipment || (!equipment.active && !old?.equipmentIds.includes(id))) invalid("선택한 설비를 사용할 수 없습니다.");
+    }
+    for (const code of selection.equipmentTypeCodes) {
+      const type = this.database.prepare("SELECT active FROM logistics_equipment_types WHERE code=?").get(code) as {active:number}|undefined;
+      if (!type || (!type.active && !old?.equipmentTypeCodes.includes(code))) invalid("선택한 설비 유형을 사용할 수 없습니다.");
+    }
+    this.database.prepare("DELETE FROM project_issue_equipment WHERE project_id=? AND issue_public_id=?").run(projectId,issueId);
+    this.database.prepare("DELETE FROM project_issue_equipment_types WHERE project_id=? AND issue_public_id=?").run(projectId,issueId);
+    this.database.prepare("UPDATE project_issues SET equipment_scope=? WHERE project_id=? AND public_id=?").run(selection.equipmentScope,projectId,issueId);
+    const equipment = this.database.prepare("INSERT INTO project_issue_equipment VALUES(?,?,?)");
+    const types = this.database.prepare("INSERT INTO project_issue_equipment_types VALUES(?,?,?)");
+    selection.equipmentIds.forEach(id => equipment.run(projectId,issueId,id));
+    selection.equipmentTypeCodes.forEach(code => types.run(projectId,issueId,code));
+  }
   private findIssue(projectId: number, issueId: string): IssueRow {
     const row = this.database.prepare(
       "SELECT * FROM project_issues WHERE project_id = ? AND public_id = ? AND lifecycle_state = 'ACTIVE'"
@@ -245,7 +310,7 @@ export class ProjectIssueService {
         .all({ ...params, limit: query.limit, offset }) as IssueRow[];
       return { data: {
         projectRevision: project.revision, summary, total, page: query.page, limit: query.limit,
-        issues: rows.map(dto),
+        issues: rows.map(row => this.dto(row)),
       } };
     }).deferred();
   }
@@ -309,7 +374,8 @@ export class ProjectIssueService {
   private issueParams(projectId: number, input: ProjectIssueInput, issueId: string, nowText: string) {
     // Keep the new status in a single SQL parameter, without passing the
     // transport-only "status" key to better-sqlite3's strict named binding.
-    const { status, descriptionFormat, ...fields } = input;
+    const { status, descriptionFormat, equipmentScope: _scope, equipmentIds: _ids, equipmentTypeCodes: _codes, ...fields } = input;
+    void _scope; void _ids; void _codes;
     return {
       projectId, ...fields, descriptionFormat: descriptionFormat ?? "plain", issueStatus: status ?? (input.completed ? "completed" : "registered"),
       completed: input.completed ? 1 : 0,
@@ -336,8 +402,9 @@ export class ProjectIssueService {
       this.database.prepare(
         "INSERT INTO project_issues(public_id, project_id, title, description, description_format, reporter_name, reporter_resource_public_id, assignee_name, assignee_resource_public_id, occurred_on, issue_status, completed, completed_on, related_task_public_id, related_task_text, created_at, updated_at, credential_state, credential_version, password_kdf, password_salt, password_hash, scrypt_n, scrypt_r, scrypt_p, scrypt_key_length) VALUES(@issueId,@projectId,@title,@description,@descriptionFormat,@reporterName,@reporterResourceId,@assigneeName,@assigneeResourceId,@occurredOn,@issueStatus,@completed,@completedOn,@relatedTaskId,@relatedTaskText,@createdAt,@updatedAt,'ACTIVE',1,@passwordKdf,@passwordSalt,@passwordHash,@scryptN,@scryptR,@scryptP,@scryptKeyLength)"
       ).run(params);
+      this.writeSelection(project.id, issueId, input);
       return { data: { projectRevision: this.advance(project.id, expectedRevision, nowText),
-        issue: dto(this.findIssue(project.id, issueId)) } };
+        issue: this.dto(this.findIssue(project.id, issueId)) } };
     }).immediate();
   }
   private async requireIssuePassword(publicId: string, issueId: string, password: string): Promise<IssueRow> {
@@ -363,7 +430,7 @@ export class ProjectIssueService {
     return this.database.transaction(() => {
       const nowText = (this.options.clock ?? (() => new Date()))().toISOString();
       const project = this.currentReadProject(publicId, expectedRevision, readAuthorization);
-      this.requireUnchangedIssue(project.id, issueId, initial);
+      const previous = this.requireUnchangedIssue(project.id, issueId, initial);
       const input = this.resolveInput(project.id, parseProjectIssueInput(rawInput));
       // Legacy full PATCH without a format must not downgrade unchanged Markdown.
       if (rawInput.descriptionFormat === undefined && input.description === initial.description.trim() && initial.description_format === "markdown") {
@@ -375,8 +442,9 @@ export class ProjectIssueService {
         "UPDATE project_issues SET title=@title, description=@description, description_format=@descriptionFormat, reporter_name=@reporterName, reporter_resource_public_id=@reporterResourceId, assignee_name=@assigneeName, assignee_resource_public_id=@assigneeResourceId, occurred_on=@occurredOn, issue_status=@issueStatus, completed=@completed, completed_on=@completedOn, related_task_public_id=@relatedTaskId, related_task_text=@relatedTaskText, updated_at=@updatedAt WHERE public_id=@issueId AND project_id=@projectId AND lifecycle_state='ACTIVE'"
       ).run(params);
       if (result.changes !== 1) throw new PublicApiError(404, "ISSUE_NOT_FOUND", missingMessage);
+      this.writeSelection(project.id, issueId, input, previous);
       return { data: { projectRevision: this.advance(project.id, expectedRevision, nowText),
-        issue: dto(this.findIssue(project.id, issueId)) } };
+        issue: this.dto(this.findIssue(project.id, issueId)) } };
     }).immediate();
   }
   async softDelete(publicId: string, issueId: string, expectedRevision: number,
@@ -425,7 +493,7 @@ export class ProjectIssueService {
       ).run(project.id, issue.id, operation === "initialize" ? "INITIALIZE" : "RESET",
         authorization.sessionId, requestId, nowText);
       return { data: { projectRevision: this.advance(project.id, expectedRevision, nowText),
-        issue: dto(this.findIssue(project.id, issueId)) } };
+        issue: this.dto(this.findIssue(project.id, issueId)) } };
     }).immediate();
   }
 }

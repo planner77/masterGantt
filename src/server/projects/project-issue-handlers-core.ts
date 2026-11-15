@@ -68,7 +68,7 @@ function consumeCreateBudget(publicId: string): void {
 
 export async function handleProjectIssues(
   request: Request, publicId: string, dependencies: Dependencies, issueId?: string,
-  credentialAction = false,
+  credentialAction = false, equipmentOptions = false,
 ): Promise<Response> {
   const requestId = (dependencies.requestId ?? randomUUID)();
   try {
@@ -86,13 +86,17 @@ export async function handleProjectIssues(
         throw new PublicApiError(401, "PROJECT_LOCKED", "이 프로젝트는 잠겨 있습니다.");
       if (access === "notFound")
         throw new PublicApiError(404, "PROJECT_NOT_FOUND", "프로젝트를 찾을 수 없습니다.");
-      const query = parseProjectIssueQuery(new URL(request.url).searchParams);
-      const result = service.list(publicId, query);
+      const params = new URL(request.url).searchParams;
+      if (equipmentOptions && ([...params.keys()].some(key => key !== "taskId") || params.getAll("taskId").length > 1 || (params.has("taskId") && !isCanonicalUuidV4(params.get("taskId")))))
+        throw new PublicApiError(400, "INVALID_ISSUE", "Task ID를 확인해 주세요.");
+      const result = equipmentOptions ? service.equipmentOptions(publicId, params.get("taskId") ?? undefined)
+        : service.list(publicId, parseProjectIssueQuery(params));
       return Response.json(result, {
         headers: { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff",
           ETag: '"' + result.data.projectRevision + '"', "X-Request-ID": requestId },
       });
     }
+    if (equipmentOptions) throw new PublicApiError(405, "METHOD_NOT_ALLOWED", "지원하지 않는 요청입니다.");
     const isCreate = request.method === "POST" && !issueId && !credentialAction;
     const isPatch = request.method === "PATCH" && !!issueId && !credentialAction;
     const isDelete = request.method === "DELETE" && !!issueId && !credentialAction;

@@ -4579,3 +4579,9 @@
 - Working Calendar와 Leaf/Milestone Scheduling Engine 기반
 
 - #552 CI #2670: address large Stage-gate projection cost, short-project initial native horizontal wheel capacity, and exact-ID Dashboard Milestone Editor tests; full CI results pending.
+
+## 0.148.0 — Issue #921
+
+- Project Issue 공통 창69rem, 개별 설비/물류 유형 Catalog 설비군의 복수·혼합·동적 전체 선택.
+- Task-origin canonical 연결 설비 최초 기본값과 ko/en/vi·권한/서버 검증, forward-only0040 선택 규칙 및 이력 참조 보호.
+- 실제 검증·미실행/게시 상태는 [원장](docs/ISSUE_921_FAILURE_ANALYSIS.md)을 따른다.

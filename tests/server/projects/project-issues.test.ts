@@ -1,9 +1,9 @@
 import { createHash, randomUUID } from "node:crypto";
-import { copyFileSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { copyFileSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type Database from "better-sqlite3";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { openDatabase } from "../../../src/server/db/core";
 import { runMigrations } from "../../../src/server/db/migrations";
 import { insertHistoricalPublicProject } from "../../fixtures/legacy-project";
@@ -14,6 +14,9 @@ import {
   parseIssueCredentialRequest, projectIssueToday,
 } from "../../../src/server/projects/project-issue-service-core";
 import { handleProjectIssues } from "../../../src/server/projects/project-issue-handlers-core";
+import { resolveIssueEquipmentIds } from "../../../src/contracts/issue-equipment-selection";
+import { LogisticsRepository } from "../../../src/server/repositories/logistics-repository-core";
+import { LogisticsService } from "../../../src/server/logistics/logistics-service-core";
 import { ResourceCatalogRepository } from "../../../src/server/repositories/resource-catalog-repository-core";
 import { editSessionCookieName } from "../../../src/server/security/cookie-core";
 import { issueCreateGlobalRateLimiter, issueCreateProjectRateLimiter } from "../../../src/server/security/rate-limit-core";
@@ -40,6 +43,7 @@ const updateBody = (override: Record<string, unknown> = {}) =>
 const databases: Database.Database[] = [];
 afterEach(() => {
   for (const db of databases.splice(0)) db.close();
+  vi.unstubAllEnvs();
   issueCreateGlobalRateLimiter.clear();
   issueCreateProjectRateLimiter.clear();
 });
@@ -417,8 +421,8 @@ describe("#838-#840 project Issue persistence and API", () => {
         .get(id);
       const checksum = db.prepare("SELECT checksum FROM schema_migrations WHERE version=32").pluck().get();
       expect(db.prepare("SELECT MAX(version) FROM schema_migrations").pluck().get()).toBe(32);
-      expect(runMigrations(db, migrationsDirectory).applied).toEqual(["0033_project_issue_credentials_soft_delete.sql", "0034_project_issue_business_status.sql", "0035_country_calendar_catalog.sql", "0036_display_name_translations.sql", "0037_project_workspace_tabs.sql", "0038_description_formats.sql", "0039_optional_equipment_process.sql"]);
-      expect(db.prepare("SELECT MAX(version) FROM schema_migrations").pluck().get()).toBe(39);
+      expect(runMigrations(db, migrationsDirectory).applied).toEqual(["0033_project_issue_credentials_soft_delete.sql", "0034_project_issue_business_status.sql", "0035_country_calendar_catalog.sql", "0036_display_name_translations.sql", "0037_project_workspace_tabs.sql", "0038_description_formats.sql", "0039_optional_equipment_process.sql", "0040_project_issue_equipment.sql"]);
+      expect(db.prepare("SELECT MAX(version) FROM schema_migrations").pluck().get()).toBe(40);
       expect(db.prepare("SELECT checksum FROM schema_migrations WHERE version=32").pluck().get()).toBe(checksum);
       expect(db.prepare("SELECT public_id, title, description, completed, completed_on, related_task_text, created_at, updated_at FROM project_issues WHERE public_id=?")
         .get(id)).toEqual(original);
@@ -495,11 +499,11 @@ describe("#838-#840 project Issue persistence and API", () => {
       legacy.close();
       const upgraded = openDatabase({ filename, migrationsDirectory });
       try {
-        expect(upgraded.migrations.applied).toEqual(["0034_project_issue_business_status.sql", "0035_country_calendar_catalog.sql", "0036_display_name_translations.sql", "0037_project_workspace_tabs.sql", "0038_description_formats.sql", "0039_optional_equipment_process.sql"]);
+        expect(upgraded.migrations.applied).toEqual(["0034_project_issue_business_status.sql", "0035_country_calendar_catalog.sql", "0036_display_name_translations.sql", "0037_project_workspace_tabs.sql", "0038_description_formats.sql", "0039_optional_equipment_process.sql", "0040_project_issue_equipment.sql"]);
         const db = upgraded.database;
         expect(db.prepare("SELECT checksum FROM schema_migrations WHERE version=33").pluck().get()).toBe(checksum);
         const after = db.prepare("SELECT * FROM project_issues ORDER BY id").all() as Array<Record<string, unknown>>;
-        expect(after.map(row => Object.fromEntries(Object.entries(row).filter(([name]) => name !== "issue_status" && name !== "description_format")))).toEqual(before);
+        expect(after.map(row => Object.fromEntries(Object.entries(row).filter(([name]) => name !== "issue_status" && name !== "description_format" && name !== "equipment_scope")))).toEqual(before);
         expect(after.map(row => row.description_format)).toEqual(["plain", "plain", "plain"]);
         expect(after.map(row => row.issue_status)).toEqual(["registered", "completed", "completed"]);
         expect(db.prepare("SELECT COUNT(*) FROM project_issues WHERE lifecycle_state='DELETED'").pluck().get()).toBe(1);
@@ -546,5 +550,169 @@ describe("#838-#840 project Issue persistence and API", () => {
     expect(f.db.prepare("SELECT COUNT(*) FROM project_issue_credential_audit WHERE action='RESET'")
       .pluck().get()).toBe(1);
     expect(f.db.pragma("foreign_key_check")).toEqual([]);
+  });
+});
+
+async function equipmentFixture() {
+  const f = await fixture();
+  const repo = new LogisticsRepository(f.db);
+  const add = (type: string, projectId = f.a.authorization.projectId, active = 1) => repo.insertEquipment({
+    projectId, publicId: randomUUID(), processId: null, code: randomUUID().slice(0,8), name: "Same equipment",
+    equipmentType: type, managementUnit: type === "amr" ? "fleet" : "unit", quantity: type === "amr" ? 9 : 1, active, now,
+  });
+  const e1 = add("agv"), e2 = add("amr"), e3 = add("stocker"), foreign = add("agv", f.b.authorization.projectId);
+  const selection = (equipmentIds: string[], equipmentTypeCodes: string[] = []) => ({equipmentScope: "selected" as const,equipmentIds,equipmentTypeCodes});
+  const create = (data: Record<string, unknown> = {}) => f.service.create(f.a.publicId,f.a.revision(),parseProjectIssueInput(input(data)),issuePassword);
+  return { ...f, repo, add, e1, e2, e3, foreign, selection, create };
+}
+
+describe("#921 equipment UUIDs and Catalog type rules", () => {
+  it("rejects partial, contradictory, duplicate, foreign-format, oversized and unknown input", () => {
+    for (const invalid of [
+      {equipmentScope:"none"}, {equipmentIds:[]}, {equipmentTypeCodes:[]},
+      {equipmentScope:"selected",equipmentIds:[],equipmentTypeCodes:[]},
+      {equipmentScope:"all",equipmentIds:[randomUUID()],equipmentTypeCodes:[]},
+      {equipmentScope:"none",equipmentIds:[],equipmentTypeCodes:["agv"]},
+      {equipmentScope:"fleet",equipmentIds:[],equipmentTypeCodes:[]},
+      {equipmentScope:"selected",equipmentIds:["42"],equipmentTypeCodes:[]},
+      {equipmentScope:"selected",equipmentIds:[],equipmentTypeCodes:["agv","agv"]},
+      {equipmentScope:"selected",equipmentIds:[],equipmentTypeCodes:[" AGV"]},
+      {equipmentScope:"selected",equipmentIds:Array.from({length:1001},()=>randomUUID()),equipmentTypeCodes:[]},
+      {equipmentScope:"selected",equipmentIds:[],equipmentTypeCodes:["agv"],groupIds:[]},
+    ]) expect(() => parseProjectIssueInput(input(invalid))).toThrow();
+    const id=randomUUID();
+    expect(() => parseProjectIssueInput(input({equipmentScope:"selected",equipmentIds:[id,id],equipmentTypeCodes:[]}))).toThrow();
+  });
+
+  it("roundtrips mixed rules; dynamic types/all dedup UUIDs and keep explicit IDs through type changes", async () => {
+    const f = await equipmentFixture();
+    const created = await f.create(f.selection([f.e1.publicId,f.e3.publicId],["agv","amr","conveyor"]));
+    const expected = f.selection([f.e1.publicId,f.e3.publicId].sort(),["agv","amr","conveyor"]);
+    expect(created.data.issue).toMatchObject(expected);
+    const list=()=>f.service.list(f.a.publicId,parseProjectIssueQuery(new URLSearchParams())).data.issues[0];
+    const resolve=()=>resolveIssueEquipmentIds(list(), f.service.equipmentOptions(f.a.publicId).data.equipment);
+    expect(resolve()).toEqual([f.e1.publicId,f.e2.publicId,f.e3.publicId].sort());
+    expect(resolve()).not.toContain(f.foreign.publicId);
+    const future=f.add("conveyor");
+    expect(resolve()).toContain(future.publicId);
+    f.db.prepare("UPDATE project_equipment SET equipment_type='oht' WHERE public_id=?").run(f.e1.publicId);
+    expect(resolve()).toContain(f.e1.publicId); // explicit UUID survives type change
+    expect(list()).toMatchObject(expected);
+    expect(f.db.prepare("SELECT COUNT(*) FROM project_issue_equipment").pluck().get()).toBe(2);
+    const all=await f.service.update(f.a.publicId,created.data.issue.issueId,f.a.revision(),parseProjectIssueInput(input({equipmentScope:"all",equipmentIds:[],equipmentTypeCodes:[]})),issuePassword);
+    const future2=f.add("oht");
+    expect(resolveIssueEquipmentIds(all.data.issue,f.service.equipmentOptions(f.a.publicId).data.equipment)).toContain(future2.publicId);
+    expect(f.db.prepare("SELECT COUNT(*) FROM project_issue_equipment_types").pluck().get()).toBe(0);
+    const none=await f.service.update(f.a.publicId,created.data.issue.issueId,f.a.revision(),parseProjectIssueInput(input({equipmentScope:"none",equipmentIds:[],equipmentTypeCodes:[]})),issuePassword);
+    expect(resolveIssueEquipmentIds(none.data.issue,f.service.equipmentOptions(f.a.publicId).data.equipment)).toEqual([]);
+    expect(f.db.pragma("foreign_key_check")).toEqual([]);
+  });
+
+  it("legacy POST defaults none; legacy PATCH preserves rules, passwords and exact single revision", async () => {
+    const f = await equipmentFixture();
+    expect((await f.create()).data.issue).toMatchObject({equipmentScope:"none",equipmentIds:[],equipmentTypeCodes:[]});
+    const created=await f.create(f.selection([f.e2.publicId],["agv"]));
+    const revision=f.a.revision();
+    const updated=await f.service.update(f.a.publicId,created.data.issue.issueId,revision,parseProjectIssueInput(input({title:"Legacy client"})),issuePassword);
+    expect(updated.data.projectRevision).toBe(revision+1);
+    expect(updated.data.issue).toMatchObject(f.selection([f.e2.publicId],["agv"]));
+    const before=f.db.prepare("SELECT * FROM project_issues").all();
+    await expect(f.service.update(f.a.publicId,created.data.issue.issueId,revision,parseProjectIssueInput(input(f.selection([f.e1.publicId]))),issuePassword)).rejects.toThrow("변경");
+    expect(f.db.prepare("SELECT * FROM project_issues").all()).toEqual(before);
+  });
+
+  it("atomically rejects foreign/missing/inactive originals and protects historical selections from hard delete", async () => {
+    const f = await equipmentFixture();
+    const inactive=f.add("agv",f.a.authorization.projectId,0);
+    const before=f.a.revision();
+    for (const selection of [f.selection([f.foreign.publicId]),f.selection([randomUUID()]),f.selection([inactive.publicId]),f.selection([],["missing-code"])])
+      await expect(f.create(selection)).rejects.toThrow();
+    expect(f.a.revision()).toBe(before);
+    expect(f.db.prepare("SELECT COUNT(*) FROM project_issues").pluck().get()).toBe(0);
+    const created=await f.create(f.selection([f.e1.publicId],["conveyor"]));
+    f.db.prepare("UPDATE project_equipment SET active=0 WHERE public_id=?").run(f.e1.publicId);
+    f.db.prepare("UPDATE logistics_equipment_types SET active=0 WHERE code='conveyor'").run();
+    const updated=await f.service.update(f.a.publicId,created.data.issue.issueId,f.a.revision(),parseProjectIssueInput(input(f.selection([f.e1.publicId],["conveyor"]))),issuePassword);
+    expect(updated.data.issue.equipmentIds).toEqual([f.e1.publicId]);
+    await expect(f.create(f.selection([],["conveyor"]))).rejects.toThrow();
+    expect(()=>new LogisticsService(f.db,{clock}).deleteEquipment(f.a.authorization,f.a.revision(),f.e1.publicId,true)).toThrow("Issue");
+    expect(()=>f.db.prepare("DELETE FROM project_equipment WHERE public_id=?").run(f.e1.publicId)).toThrow();
+    expect(()=>f.db.prepare("DELETE FROM logistics_equipment_types WHERE code='conveyor'").run()).toThrow();
+    await f.service.softDelete(f.a.publicId,created.data.issue.issueId,f.a.revision(),issuePassword);
+    expect(()=>f.db.prepare("DELETE FROM project_equipment WHERE public_id=?").run(f.e1.publicId)).toThrow();
+    expect(f.db.pragma("foreign_key_check")).toEqual([]);
+    expect(()=>f.db.prepare("DELETE FROM projects WHERE id=?").run(f.a.authorization.projectId)).not.toThrow();
+  });
+
+  it("project read projection hides global usage and credentials; private/foreign Task reads stay gated", async () => {
+    const f = await equipmentFixture();
+    const options=(request:Request,p=f.a)=>handleProjectIssues(request,p.publicId,{service:f.service,projectService:f.projects,applicationBaseUrl:"http://localhost:3012",environment:"test"},undefined,false,true);
+    const response=await options(f.request("GET",undefined,{token:"invalid"}));
+    expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+    expect(response.headers.get("x-request-id")).toBeTruthy();
+    const body=await response.json();
+    expect(body.data.equipment.map((e:{id:string})=>e.id).sort()).toEqual([f.e1.publicId,f.e2.publicId,f.e3.publicId].sort());
+    expect(JSON.stringify(body)).not.toMatch(/usageCount|password|session|token/i);
+    const task=f.projects.createTask(f.b.authorization,f.b.revision(),{type:"task",name:"foreign",externalId:"B",start:"2026-10-29",duration:1,progress:0}).data.tasks[0];
+    expect((await options(f.request("GET",undefined,{query:"?taskId="+task.taskId}))).status).toBe(400);
+    expect((await options(f.request("GET",undefined,{query:"?taskId=x"}))).status).toBe(400);
+    expect((await options(f.request("POST",createBody()))).status).toBe(405);
+    f.db.prepare("UPDATE projects SET visibility='private' WHERE id=?").run(f.a.authorization.projectId);
+    expect((await options(f.request("GET",undefined,{token:"invalid"}))).status).toBe(401);
+    vi.stubEnv("APP_BASE_URL","http://localhost:3012");
+    expect((await options(f.request("GET"))).status).toBe(200);
+  });
+
+  it("Task defaults reuse direct + Summary inherited resolver, with fleet counted once and no type promotion", async () => {
+    const f=await equipmentFixture();
+    const createTask=(externalId:string,type:"task"|"summary",parentExternalId?:string)=>f.projects.createTask(f.a.authorization,f.a.revision(),{externalId,name:externalId,type,...(type === "task" ? {start:"2026-10-29",duration:1,progress:0} : {}),...(parentExternalId?{parentTaskId:parentExternalId}:{})}).data.tasks.find(t=>t.externalId===externalId)!;
+    const summary=createTask("S","summary"), child=createTask("T","task",summary.taskId);
+    const taskRow=(id:string)=>(f.db.prepare("SELECT id FROM tasks WHERE public_id=?").get(id) as {id:number}).id;
+    f.repo.replaceTaskEquipmentLinks(f.a.authorization.projectId,taskRow(summary.taskId),[{equipmentId:f.e1.id,scope:"subtree"}],now);
+    f.repo.replaceTaskEquipmentLinks(f.a.authorization.projectId,taskRow(child.taskId),[{equipmentId:f.e1.id,scope:"self"},{equipmentId:f.e2.id,scope:"self"}],now);
+    const data=f.service.equipmentOptions(f.a.publicId,child.taskId).data;
+    expect(data.initialEquipmentIds).toEqual([f.e1.publicId,f.e2.publicId].sort());
+    expect(data.equipment).toHaveLength(3); // fleet quantity9 is still one UUID
+    const task0=createTask("NONE","task");
+    expect(f.service.equipmentOptions(f.a.publicId,task0.taskId).data.initialEquipmentIds).toEqual([]);
+    expect(f.service.equipmentOptions(f.a.publicId,summary.taskId).data.initialEquipmentIds).toEqual([f.e1.publicId]);
+  });
+
+  it("39→40 native migration rolls back failure, preserves all old rows/checksums, reapplies and restores backup", async () => {
+    const directory=mkdtempSync(join(tmpdir(),"issue921-native-"));
+    const oldDir=join(directory,"migrations");
+    const {mkdirSync}=await import("node:fs"); mkdirSync(oldDir);
+    let db:Database.Database|undefined;
+    try {
+      for(const name of readdirSync(migrationsDirectory).filter(name=>name.endsWith(".sql")&&Number(name.slice(0,4))<=39)) copyFileSync(join(migrationsDirectory,name),join(oldDir,name));
+      const filename=join(directory,"source.sqlite3");
+      db=openDatabase({filename,migrationsDirectory:oldDir}).database;
+      const project=insertHistoricalPublicProject(db,{publicId:randomUUID(),name:"Synthetic upgrade",description:"",passwordKdf:"scrypt",passwordSalt:Buffer.alloc(16,1),passwordHash:Buffer.alloc(32,2),scryptN:32768,scryptR:8,scryptP:3,scryptKeyLength:32,calendarTimezone:"Asia/Seoul",createdAt:now,updatedAt:now});
+      const issue=randomUUID();
+      db.prepare("INSERT INTO project_issues(public_id,project_id,title,occurred_on,created_at,updated_at) VALUES(?,?,'Legacy','2026-10-28',?,?)").run(issue,project.id,now,now);
+      const before=db.prepare("SELECT * FROM project_issues").all();
+      const checksums=db.prepare("SELECT * FROM schema_migrations ORDER BY version").all();
+      const backup=join(directory,"before.sqlite3"); await db.backup(backup);
+      const migration="0040_project_issue_equipment.sql",sql=readFileSync(join(migrationsDirectory,migration),"utf8");
+      writeFileSync(join(oldDir,migration),sql+"\nSELECT missing_column FROM missing_table;\n");
+      expect(()=>runMigrations(db!,oldDir)).toThrow();
+      expect(db.prepare("SELECT * FROM schema_migrations ORDER BY version").all()).toEqual(checksums);
+      expect(db.prepare("SELECT * FROM project_issues").all()).toEqual(before);
+      expect(db.prepare("SELECT name FROM sqlite_schema WHERE name='project_issue_equipment'").get()).toBeUndefined();
+      writeFileSync(join(oldDir,migration),sql);
+      expect(runMigrations(db,oldDir).applied).toEqual([migration]);
+      expect(runMigrations(db,oldDir).applied).toEqual([]);
+      expect(db.prepare("SELECT * FROM schema_migrations WHERE version<=39 ORDER BY version").all()).toEqual(checksums);
+      const rows=db.prepare("SELECT * FROM project_issues").all() as Record<string,unknown>[];
+      expect(rows.map(({equipment_scope,...row})=>{expect(equipment_scope).toBe("none");return row;})).toEqual(before);
+      expect(db.pragma("foreign_key_check")).toEqual([]);
+      db.close(); db=undefined;
+      const restored=join(directory,"restored.sqlite3");copyFileSync(backup,restored);
+      db=openDatabase({filename:restored,migrationsDirectory:oldDir}).database;
+      expect(db.prepare("SELECT equipment_scope FROM project_issues").pluck().get()).toBe("none");
+      expect(db.pragma("integrity_check")).toEqual([{integrity_check:"ok"}]);
+      expect(db.pragma("foreign_key_check")).toEqual([]);
+    } finally { db?.close();rmSync(directory,{recursive:true,force:true}); }
   });
 });

@@ -671,3 +671,7 @@ Milestone 날짜는 Dashboard 상세/정확한 소속 Task 경로로 안내하�
 `I18nProvider`/locale store와 정적 catalog는 클라이언트 표시 계층이다. SSR/첫 hydration은 ko snapshot, 이후 유효한 저장 언어·브라우저 선호로 표시와 html lang을 갱신한다. 현재 locale의 `displayName`과 숫자·날짜 projection은 domain/API/DB/canonical state와 분리하며 locale/t를 데이터 fetch·mutation·초안 reset identity로 사용하지 않는다. Gantt 인스턴스의 언어 key remount를 만들지 않는다.
 
 관리형 translations는 기존 owner별 DTO의 선택 필드이며 별도 무인증 쓰기 경로를 만들지 않는다. 알림은 message/operation key와 opaque parameters·고정 labels descriptor를 보존해 재표시·복사 시 현재 언어를 사용한다. 사용자 텍스트를 key로 재귀 번역하지 않고 date-only 저장과 Intl 표시는 분리한다. 오류 allowlist/context fallback 및 안전한 domain detail 보존은 [Phase C 설계](I18N_PHASE_C.md)를 따른다. Phase C 추가 migration/endpoint는 없고 원격 검증 상태는 해당 Work Packet의 exact Head를 기준으로 한다.
+
+## Issue #921 — Issue 설비 선택 read model
+
+Project Issue의 none/selected/all 및 UUID/code 규칙은 별도 Issue 관계 테이블에 저장한다. equipment-options는 기존 LogisticsService와 Catalog repository를 같은 read transaction에서 조합하는 Project-read projection이며 새 설비군 master나 물류 해석기를 만들지 않는다. Gantt/SVAR Core2.7.3·Task editor·canonical source 저장 경계는 유지한다. 기존 [SVAR Editor 공식 가이드](https://docs.svar.dev/react/gantt/guides/ui-layout/editor/)의 Task Editor와 별도인 애플리케이션 소유 Issue 폼이다.

@@ -300,3 +300,7 @@ F3는 Target/member를 Task/Summary에 whole/subset 및 self/subtree로 연결�
 Equipment는 Project 소유의 독립 원본이고 `processId: string|null`은 선택 주 관리 공정0..1이다. 공정0에서도 unit/fleet를 등록하며 공정이 있어도 신규 기본은 미지정이다. WorkArea0..N의 실제 소유 공정, 직접 Task, 제어 System, Owner/Contributor는 별도 관계다. 공정 지정·변경·해제로 해당 관계/수량/ID를 자동 수정하지 않는다. 임시 공정·Target·WBS Task는 만들지 않는다.
 
 POST 생략/null은 미지정, PATCH 생략은 보존/null은 해제이며 빈 문자열/잘못된 참조는 명시 오류다. legacy process-scoped Target member 등 강한 참조가 남으면 변경·해제를409로 원자 거부한다. 전체 설비/유형/모델/root·원본 수량은 미지정도 포함하고 공정별 집계에는 가짜 소속을 만들지 않는다. Template7/Copy는 null을 보존하고 미지원 일정 교환은 silent skip 대신 명시 거부한다. 실제 검증과 운영 미배포는 [Work Packet](exec-plans/active/ISSUE_917.md)을 따른다.
+
+## Issue #921 — Project Issue 관계 projection
+
+Issue는 기존 Project Equipment UUID와 글로벌 Equipment Type code를 선택 규칙으로 참조하는 별도 업무 원장이다. fleet는 수량 관리 속성으로 설비군이 아니다. 유형은 현재 Project의 equipmentType과 조인하며 타 Project UUID는 노출하지 않는다. none/all/유형 선택은 물류 원본을 생성·변경하지 않는다. 선택된 명시 설비의 hard-delete는 기존 EQUIPMENT_IN_USE 경계로409, soft-delete는 이름·code와 연결을 보존한다. 글로벌 유형은 현행 admin 비활성화/불변code 정책을 유지하며 FK가 참조 중SQL삭제도 방어한다.

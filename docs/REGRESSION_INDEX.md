@@ -210,3 +210,7 @@ F898-009~012를 [Primary 원장](ISSUE_898_FAILURE_ANALYSIS.md)에 추가했다.
 ## #920 후속 docs admission의 미실행 차단
 
 F920-008을 추가해 현재14Issue·118Failure·258event다. 앞 절의117/257은 당시 보존된 상태다. source54ff의 공통 fast4013PASS와 실제 targeted 실행이 없는 admission BLOCKED를 구분한다. 새로운 최종 docs source에서 같은 고정 base/include로 공통·실제 targeted Unit·admission을 실행하며 이전 보고서와 dry-run을 지우지 않는다. 제품0.147.1의 게시·배포·Owner UAT PASS와 이 문서 검증 차단은 별도다.
+
+## Issue #921 — Issue 설비·유형 선택
+
+[F921-001~004](ISSUE_921_FAILURE_ANALYSIS.md): 이전 환경 차단과 현재 격리 checkout, native migration 기대 목록·신규 fixture 오류를 append-only 보존한다. 새 source의 전체검증·GHCR/종료는 집중PASS와 구별한다. Project Issue/Task handoff/Catalog/nullable 소비자는 [Packet](exec-plans/active/ISSUE_921.md)을 따른다.

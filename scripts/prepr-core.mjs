@@ -160,6 +160,13 @@ export function inventory(root) {
 // A path with no known contract is BLOCKED, never treated as "no affected tests".
 const RULES = [
   {
+    id: "issue-921-equipment-selection", risk: "HIGH",
+    re: /^src\/(?:contracts\/(?:project-issues|issue-equipment-selection)\.ts|features\/projects\/issue-equipment-selector\.tsx|lib\/i18n\/(?:catalogs\/issue-equipment|index)\.ts|app\/api\/projects\/\[publicId\]\/issues\/equipment-options\/route\.ts)$/,
+    unitPaths: ["tests/server/projects/project-issues.test.ts", "tests/server/logistics/logistics-service.test.ts", "tests/server/projects/markdown-description-885.test.ts", "tests/scripts/sqlite-backup.test.ts", "tests/server/db/database.test.ts", "tests/lib/i18n-phase-c.test.ts", "tests/lib/i18n-phase-a.test.ts"],
+    browser: ["project-issues", "issue-726-task-logistics", "i18n", "i18n-master-data"],
+    reason: "Issue UUID/Catalog code rules → project read/auth/legacy PATCH/migration/backup/Task effective handoff·혼합 동적 선택·ko/en/vi·geometry/keyboard",
+  },
+  {
     id: "issue-891-shared-markdown", risk: "MEDIUM",
     re: /^src\/features\/(?:markdown\/[^/]+\.(?:tsx?|css)|projects\/project-issue-workspace\.(?:tsx|module\.css))$/,
     unitPaths: ["tests/server/projects/markdown-description-885.test.ts", "tests/server/projects/description-format-projections-885.test.ts"],

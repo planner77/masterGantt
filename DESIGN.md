@@ -462,3 +462,7 @@ Issue는 **compact toolbar(전체/완료/진행 중/등록 건수·비율 + 등�
 ## Issue #866 C002 — Resource Project 부하 근거 표시 보존
 
 검증된 Plan projection의 demandScope=project 일정 이동은 현재 언어의 Plan 설명에 기존 Project 전체 부하 근거 구분을 함께 표시한다. descriptor가 있어도 이 의미를 생략하지 않는다. 개인/Project 참고 caption은 권한·범위의 근거가 아니며 Task·Assignment ID와 Summary 문맥·복귀 동작은 기존 검증 경계를 유지한다.
+
+## Issue #921 — Issue 폭과 설비 선택
+
+Project Issue 등록/수정 공통 폭은69rem(기존46rem×1.5), viewport 양쪽1rem gutter와 기존88dvh/81rem 상한을 유지한다. Task Editor 폭은 변경하지 않는다. 관련 Task 아래/내용 위에서 none/selected/all과 개별 UUID·물류 유형 Catalog code 복수/혼합을 선택한다. fleet 수량은 개별 엔터티1개로 표시한다. 유형/전체의 동적 범위와 명시 선택 수/현재 고유 대상 수를 구분한다. 전체에서 제외하려면 현재 개별 집합으로 명시 전환하며 유형 일부 선택은 유형 해제 후 개별 선택한다. native checkbox/details·검색/유형 필터·44px hit area·semantic focus·독립 본문 스크롤을 사용한다. locale/Task 변경은 선택 draft를 초기화하지 않는다. [검증 상태](docs/exec-plans/active/ISSUE_921.md).
