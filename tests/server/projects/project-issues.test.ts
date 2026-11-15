@@ -666,7 +666,7 @@ describe("#921 equipment UUIDs and Catalog type rules", () => {
 
   it("Task defaults reuse direct + Summary inherited resolver, with fleet counted once and no type promotion", async () => {
     const f=await equipmentFixture();
-    const createTask=(externalId:string,type:"task"|"summary",parentExternalId?:string)=>f.projects.createTask(f.a.authorization,f.a.revision(),{externalId,name:externalId,type,...(type === "task" ? {start:"2026-10-29",duration:1,progress:0} : {}),...(parentExternalId?{parentTaskId:parentExternalId}:{})}).data.tasks.find(t=>t.externalId===externalId)!;
+    const createTask=(externalId:string,type:"task"|"summary",parentExternalId?:string)=>f.projects.createTask(f.a.authorization,f.a.revision(),{externalId,name:externalId,...(type === "task" ? {type:"task" as const,start:"2026-10-29",duration:1,progress:0} : {type:"summary" as const}),...(parentExternalId?{parentTaskId:parentExternalId}:{})}).data.tasks.find(t=>t.externalId===externalId)!;
     const summary=createTask("S","summary"), child=createTask("T","task",summary.taskId);
     const taskRow=(id:string)=>(f.db.prepare("SELECT id FROM tasks WHERE public_id=?").get(id) as {id:number}).id;
     f.repo.replaceTaskEquipmentLinks(f.a.authorization.projectId,taskRow(summary.taskId),[{equipmentId:f.e1.id,scope:"subtree"}],now);

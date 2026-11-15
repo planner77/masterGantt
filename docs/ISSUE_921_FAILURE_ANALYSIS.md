@@ -33,3 +33,27 @@ LOCAL_IMPLEMENTED=WIP, LOCAL_VERIFIED=NOT TESTED, MAIN_PUSHED=NO, GHCR=NOT PUBLI
 ## F921-005 — 원장 PASS 결속 필드 누락
 
 node scripts/verify-issue-ledger.mjs exit1: 신규SCOPED PASS 두event의 verification source/environment/image/backup 결속 누락4오류. 실제 테스트 실패와 구분하며 필드를 수집 원본과 일치시키고 검산을 재실행한다.
+
+## F921-006 — clean fast01 TypeScript5오류
+
+427d9ef6 fast01 FAIL: nullable Task ID1, DTO mock3, discriminated Task fixture1 타입오류. version/discovery/links/ledger/deps PASS 뒤 Typecheck FAIL; Unit/lint/build/Docker는 이run에서 미실행. 같은source/환경stable. 타입교정 후 새candidate에서전부재실행.
+
+실제 stage=STATIC, status=FAIL, exit=1. 원본source 427d9ef603ec12f9e4742f58b8808f748fb033e1; 새source 전체 gate를 대체하지 않음.
+
+## F921-007 — 영향매핑 신규 테스트의 risk floor 기대오류
+
+unit07:2files73tests중72PASS/1FAIL. 신규case가LOW를자동HIGH로상향할것으로기대했으나기존selectImpact는명시risk가floor아래면throw하는계약. 기존fail-closed정책을유지하고HIGH양성+LOW거부를분리해assert. 제품오류아님.
+
+실제 stage=UNIT, status=FAIL, exit=1. 원본source 427d9ef603ec12f9e4742f58b8808f748fb033e1; 새source 전체 gate를 대체하지 않음.
+
+## F921-008 — 신규실제Chromium의Task탭진입fixture오류
+
+SCOPED 427d9ef6별도worktree 실제#921흐름:direct/상속/legacy4UUID검증뒤물류탭에서Issue등록버튼을조회하여240초timeout. 기존버튼은작업정보탭에있음. 준비helper뒤작업정보탭을명시선택하도록교정; timeout/assertions완화없음.
+
+실제exit1;trace/error-context는별도진단worktree test-results에보존. 최종source검증아님.
+
+## F921-009 — locale회귀의dialog한글이름locator오류
+
+SCOPED427d9ef6오류복구case에서VI전환후한글dialog명locator로checkbox조회실패. 실제accessibilitysnapshot에는checkbox checked유지. 제품draft초기화가아니며titleinputidentity로dialog고정locator를사용하여locale독립assert를유지. 최초#921Chromium2FAIL/0PASS.
+
+실제exit1;trace/error-context는별도진단worktree test-results에보존. 최종source검증아님.

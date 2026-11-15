@@ -33,6 +33,20 @@ const failure = (runId: string, file: string) => ({
   pr: 695, runId, attempt: 1, headSha: head, status: "FAIL", file,
 });
 describe("Issue #699 — risk/path/real test selection", () => {
+  it("maps #921 rules, selector and safe read to native SQLite, canonical Task and locale browser consumers", () => {
+    const changed = ["src/contracts/project-issues.ts", "src/contracts/issue-equipment-selection.ts", "src/features/projects/issue-equipment-selector.tsx", "src/lib/i18n/catalogs/issue-equipment.ts", "src/lib/i18n/index.ts", "src/app/api/projects/[publicId]/issues/equipment-options/route.ts"];
+    const plan = selectImpact({ changed, tests, risk: "HIGH" });
+    expect(plan.state).toBe("READY"); expect(plan.risk).toBe("HIGH");
+    expect(() => selectImpact({changed,tests,risk:"LOW"})).toThrow("below path floor HIGH");
+    expect(plan.unknown).toEqual([]); expect(plan.missing).toEqual([]);
+    expect(plan.selected.map(test => test.path)).toEqual(expect.arrayContaining([
+      "tests/server/projects/project-issues.test.ts", "tests/server/logistics/logistics-service.test.ts",
+      "tests/scripts/sqlite-backup.test.ts", "tests/server/db/database.test.ts",
+      "tests/e2e/project-issues.spec.ts", "tests/e2e/issue-726-task-logistics.spec.ts", "tests/e2e/i18n.spec.ts",
+    ]));
+    expect(selectImpact({changed:["src/features/projects/unknown-selector.tsx"],tests,risk:"HIGH"}).state).toBe("BLOCKED");
+  });
+
   it("maps the shared Markdown editor and Issue host to both form consumers and safety without accepting unrelated producers", () => {
     const changed = ["src/features/markdown/mdx-client-editor.tsx", "src/features/markdown/description-field.tsx", "src/features/markdown/description-field.module.css", "src/features/markdown/description-translations.ts", "src/features/projects/project-issue-workspace.tsx", "src/features/projects/project-issue-workspace.module.css"];
     const plan = selectImpact({ changed, tests, risk: "MEDIUM" });

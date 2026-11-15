@@ -242,10 +242,11 @@ export class ProjectIssueService {
       equipmentTypeCodes: (this.database.prepare("SELECT equipment_type_code AS code FROM project_issue_equipment_types WHERE project_id=? AND issue_public_id=? ORDER BY equipment_type_code").all(row.project_id, row.public_id) as {code:string}[]).map(item => item.code) };
   }
   private dto(row: IssueRow): ProjectIssueDto { return dto(row, this.selection(row)); }
-  equipmentOptions(publicId: string, taskId?: string): IssueEquipmentOptionsResponse {
+  equipmentOptions(publicId: string, taskId?: string, readAuthorization?: AuthorizedEditSession): IssueEquipmentOptionsResponse {
     return this.database.transaction(() => {
       const project = this.projects.findByPublicId(publicId);
       if (!project) throw new PublicApiError(404, "PROJECT_NOT_FOUND", "프로젝트를 찾을 수 없습니다.");
+      this.currentReadProject(publicId, project.revision, readAuthorization);
       if (taskId && !this.database.prepare("SELECT 1 FROM tasks WHERE project_id=? AND public_id=?").get(project.id, taskId))
         invalid("다른 프로젝트의 Task 또는 삭제된 Task는 연결할 수 없습니다.");
       const logistics = new LogisticsService(this.database);

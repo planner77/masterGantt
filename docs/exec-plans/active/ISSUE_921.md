@@ -22,3 +22,10 @@ AC4: canonical direct/inherited/legacy effective ID 최초1회, Task/locale/refr
 AC5: strict parser·legacy POST/PATCH·foreign/invalid/inactive/oversize·read/private/origin/credential/CAS/원자성.
 AC6: 기존 migration bytes 불변·Issue/credential/audit/Task 보존·native runner upgrade/reapply/실패rollback/FK·SQLite backup/restore.
 AC7: 최종 exact source 로컬 runner/admission·Docker·문서/원장·live gate·GHCR smoke. 미실행은 PASS 아님.
+
+## 구현 후보 427d9ef6 이후 검증 준비
+- 427d9ef6 clean fast01은 TypeScript5오류로 FAIL. source/환경 stable이며 후속 공통 Unit/build는 미실행이다. 타입 교정 후 새 source에서 전부 재실행한다.
+- 영향 계획48개 테스트파일(Chromium13spec), unknown0/missing0. shared fixture 변경은 회피하고 해당 Issue spec의 options mock만 확장했다. 실제 저장·Task 직접/상속/legacy는 #726의 isolated HTTP/SQLite 경로에서 검증한다.
+- 문서 UPDATED: DESIGN/REQUIREMENTS/API/DB_SCHEMA/ARCHITECTURE/Issue guide/Task editor/UI UX/logistics domain/TEST_PLAN/CHANGELOG/본 Packet/원장/인덱스.
+- SECURITY=N/A(기존read/credential/admin/Origin/CAS 경계 유지; 신규 projection 상세는API에명시). LOGGING=N/A(기존no-store/requestId/정제 오류 gateway 유지, 원문/비밀번호 logging추가없음). I18N_PHASE_A/B/C=N/A(고정ko/en/vi와기존displayName fallback 적용, ID/code/locale 저장정책불변). IMPORT_SCHEMA/IMPORT_EXPORT/VBA_EXPORT=N/A(Issue 및신규선택을copy/export하지않음). SCHEDULING_ENGINE/GANTT_ADAPTER_ADR=N/A(일정/Core2.7.3 변경없음). CI_CD/DEPLOYMENT=N/A(기존수동게시/복구CLI재사용,운영배포미요청).
+- Installed SVAR2.7.3와 공식 Editor guide(https://docs.svar.dev/react/gantt/guides/ui-layout/editor/) 대조: Task Editor Core/PRO로 Issue 저장 모델을 대체하지 않음. Next16.4.2 route handler guide의 async params와 WebResponse 규칙을 따른다.

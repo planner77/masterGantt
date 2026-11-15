@@ -80,16 +80,18 @@ export async function handleProjectIssues(
     const projectService = resolved(dependencies.projectService);
     const service = resolved(dependencies.service);
     if (request.method === "GET" && !issueId && !credentialAction) {
-      const access = projectService.projectReadAccess(publicId,
-        projectSessionFromCookie(request.headers.get("cookie")));
+      const readToken = projectSessionFromCookie(request.headers.get("cookie"));
+      const access = projectService.projectReadAccess(publicId, readToken);
       if (access === "locked")
         throw new PublicApiError(401, "PROJECT_LOCKED", "이 프로젝트는 잠겨 있습니다.");
       if (access === "notFound")
         throw new PublicApiError(404, "PROJECT_NOT_FOUND", "프로젝트를 찾을 수 없습니다.");
       const params = new URL(request.url).searchParams;
-      if (equipmentOptions && ([...params.keys()].some(key => key !== "taskId") || params.getAll("taskId").length > 1 || (params.has("taskId") && !isCanonicalUuidV4(params.get("taskId")))))
+      if (equipmentOptions && ([...params.keys()].some(key => key !== "taskId") || params.getAll("taskId").length > 1 || (params.has("taskId") && !isCanonicalUuidV4(params.get("taskId") ?? ""))))
         throw new PublicApiError(400, "INVALID_ISSUE", "Task ID를 확인해 주세요.");
-      const result = equipmentOptions ? service.equipmentOptions(publicId, params.get("taskId") ?? undefined)
+      const grant = equipmentOptions ? projectService.authorize(publicId, readToken) : null;
+      const result = equipmentOptions ? service.equipmentOptions(publicId, params.get("taskId") ?? undefined,
+        grant?.kind === "authorized" ? grant.authorization : undefined)
         : service.list(publicId, parseProjectIssueQuery(params));
       return Response.json(result, {
         headers: { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff",

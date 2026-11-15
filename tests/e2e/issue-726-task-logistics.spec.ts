@@ -555,6 +555,7 @@ test("#921 real Issue mixed Catalog types and equipment, canonical Task defaults
   expect(canonical.effectiveEquipmentIds.sort()).toEqual([e("E1").id,e("E2").id,e("E3").id,e("E4").id].sort());
   await page.reload();
   const taskEditor=await openEditor(page,f.task.name);
+  await taskEditor.getByRole("tab",{name:"작업 정보",exact:true}).click();
   await taskEditor.getByRole("button",{name:"Issue 등록",exact:true}).click();
   const dialog=page.locator('[role="dialog"]').filter({has:page.locator("#project-issue-title")});
   await expect(dialog.getByTestId("issue-equipment-count")).toContainText("명시 설비 4개");

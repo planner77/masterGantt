@@ -299,7 +299,7 @@ test("#854 public readonly Issue registration and Task Editor prefill/clear/rese
     }
     posted.push(fields);
     const timestamp = "2026-10-29T01:00:00.000Z";
-    const issue: ProjectIssueDto = { ...fields, status: fields.status ?? "registered",
+    const issue: ProjectIssueDto = { equipmentScope:"none",equipmentIds:[],equipmentTypeCodes:[], ...fields, status: fields.status ?? "registered",
       issueId: randomUUID(), credentialState: "protected", createdAt: timestamp, updatedAt: timestamp };
     records.unshift(issue);
     state.project.revision += 1;
@@ -427,7 +427,7 @@ test("#854 P1 slow canonical restore keeps Task Editor ownership until latest GE
       return;
     }
     const issue: ProjectIssueDto = {
-      ...fields, status: fields.status ?? "registered", issueId: randomUUID(),
+      equipmentScope:"none",equipmentIds:[],equipmentTypeCodes:[],      ...fields, status: fields.status ?? "registered", issueId: randomUUID(),
       credentialState: "protected", createdAt: "2026-10-29T02:00:00.000Z",
       updatedAt: "2026-10-29T02:00:00.000Z",
     };
@@ -480,6 +480,7 @@ test("#869 Issue list owns vertical scrolling and editor keeps title above the s
   const state = await installStatefulProjectFixture(page);
   state.sessionEditable = true;
   const records: ProjectIssueDto[] = Array.from({ length: 100 }, (_, index) => ({
+    equipmentScope:"none",equipmentIds:[],equipmentTypeCodes:[],
     issueId: randomUUID(), title: `현장 확인 ${index + 1} · Long issue title · Nội dung kiểm tra`,
     description: "사용자가 입력한 원문\nhttps://example.com/issue", reporterName: "현장 담당자", reporterResourceId: null,
     assigneeName: "Nguyễn Văn An", assigneeResourceId: null, occurredOn: "2026-11-03",
@@ -698,7 +699,7 @@ test("#921 failed equipment source blocks save until explicit recovery and retry
   await page.goto(`/projects/${publicId}`);
   await page.getByRole("tab",{name:"Issue",exact:true}).click();
   await page.getByRole("button",{name:"Issue 등록",exact:true}).click();
-  const dialog=page.getByRole("dialog",{name:"Issue 등록",exact:true});
+  const dialog=page.locator('[role="dialog"]').filter({has:page.locator("#project-issue-title")});
   await dialog.locator("#project-issue-title").fill("Synthetic source failure");
   await dialog.locator("#project-issue-password").fill("SyntheticIssue921!");
   await dialog.locator("#project-issue-password-confirmation").fill("SyntheticIssue921!");
