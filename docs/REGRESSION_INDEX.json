@@ -15777,6 +15777,54 @@
               "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
             }
           ]
+        },
+        {
+          "id": "nextjs-16-4-6-production-audit",
+          "at": "2026-11-27T15:18:30.764576+00:00",
+          "timeNote": "Completed local audit JSON timestamp",
+          "stage": "STATIC",
+          "sourceSha": "b722ae5a18566c17cfdd0301b2fc4f7ebe47293b",
+          "fixSourceSha": "b722ae5a18566c17cfdd0301b2fc4f7ebe47293b",
+          "sourceFingerprint": "906c5eb7ade7c30e56a9ce146e0d6babcd20092c3dd7ac1fde2d819c50da972d",
+          "sourceNote": "Exact clean remediation candidate after npm ci",
+          "environment": "Linux local worktree, Node 22.14.0, npm 11.10.0, environment fingerprint 1626fdbb398c5249364d8348a7fd0ed0606ef7afea969d89adc3f30ed347bd9e",
+          "environmentVersion": "masterGantt 0.147.1 / Next.js 16.4.6",
+          "exit": 0,
+          "exitNote": null,
+          "input": "Next.js 16.4.6 and exact matching npm lock records",
+          "classification": "DEPENDENCY_SECURITY",
+          "recovery": "Final report commit still requires independent exact-source local verification modes",
+          "residualRisk": "Audit verdict is limited to production dependencies and the registry snapshot",
+          "evidenceScope": "EXACT",
+          "synthetic": false,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "command": [
+            "npm",
+            "audit",
+            "--omit=dev",
+            "--json"
+          ],
+          "status": "PASS",
+          "expected": "Production audit reports zero known vulnerabilities",
+          "actual": "Exit 0, zero known vulnerabilities in production dependencies",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-next-audit-candidate"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "verification": {
+            "sourceSha": "b722ae5a18566c17cfdd0301b2fc4f7ebe47293b",
+            "environment": "Linux local worktree, Node 22.14.0, npm 11.10.0, environment fingerprint 1626fdbb398c5249364d8348a7fd0ed0606ef7afea969d89adc3f30ed347bd9e",
+            "imageDigest": null,
+            "backupId": null
+          }
         }
       ]
     }

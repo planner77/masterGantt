@@ -11,3 +11,5 @@
 2026-11-27 23:46 KST, exact source `d52464f43ffe34b4f5ea48456fb1c9c74c28a5ab`의 `verify:prepr --mode=fast`가 exit 1이었다. Unit·Integration 4,019 PASS / 기존 3 SKIP 이후 production build의 Next.js 16.4.2 보안 검사가 `SecurityFatalError`로 중단됐다. `npm audit --omit=dev --json`은 exit 1, moderate 취약 패키지 1개와 관련 권고 7건을 보고했다. 해당 범위의 최초 수정은 16.4.5이며 npm audit가 제시한 버전은 16.4.6이다. 운영 환경의 적용 조건은 조사 범위 밖이다. [Next.js 보안 릴리스](https://github.com/vercel/next.js/releases/tag/v16.4.5). `LOCAL:922-fast` `LOCAL:922-npm-audit`
 
 같은 source/fixture/환경에서 영향 Unit 79 PASS와 격리 Docker 10단계 PASS를 확인했다. 23:51 KST `verify:prepr --mode=admit`는 공통 빌드 실패를 반영해 exit 1, `publishAllowed=false`였다. 원본 보고를 보존하며, 의존성 보안 수정이 별도 승인되어 적용된 후 해당 source로 최종 검증을 다시 수행해야 한다. `LOCAL:922-targeted` `LOCAL:922-docker` `LOCAL:922-admit`
+
+2026-11-28, 수정 후보 `b722ae5a18566c17cfdd0301b2fc4f7ebe47293b`에서 Next.js 16.4.6 고정 후 `npm audit --omit=dev --json` exit 0, 취약 패키지 0개를 확인했다. npm 레지스트리 `dist.integrity`·tarball과 Next 관련 잠금 10개를 대조했고, 기존 Core 캡처·검증기 회귀는 68건 통과했다. 이 결과는 수정 후보의 검사이며 최종 source의 공통·영향·Docker·admission은 별도 실행한다. `LOCAL:922-next-audit-candidate` `LOCAL:922-next-fixture-candidate` `LOCAL:922-next-registry-lock-verified`
