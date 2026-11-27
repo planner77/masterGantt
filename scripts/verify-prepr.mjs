@@ -2,22 +2,23 @@
 import { spawn, spawnSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import { createConnection } from "node:net";
-import { appendFileSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, closeSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { cpus, platform, release } from "node:os";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { COMMON_CHECKS, diagnosticSubset, e2eSafety, environmentEvidence, evaluateAdmission, inferRisk, inventory, isPathWithin, reportChecksum, runnerCompletion, runnerCoverage, selectImpact, sourceEvidence, standardBuildEnvironment } from "./prepr-core.mjs";
 import { createBrowserSnapshot, removeBrowserSnapshot, snapshotRunnerRoot, validateSnapshotAudit, writeBrowserSnapshotAudit } from "./prepr-snapshot.mjs";
 import { buildLocalImage, validateLocalImageEvidence } from "./prepr-docker.mjs";
+import { runWorkflow } from "./prepr-workflow.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
-const validModes = new Set(["fast", "targeted", "ci-like", "diagnose", "docker", "admit"]);
+const validModes = new Set(["fast", "targeted", "ci-like", "diagnose", "docker", "admit", "workflow"]);
 const reportOnly = [
   { check: "운영 배포/백업·격리 복원/Owner 제품 수용", state: "NOT TESTED", reason: "로컬 검사와 실제 운영·사람의 수용은 별도 증거입니다." },
 ];
 
 function options(argv) {
-  const value = { mode: "fast", includes: [], excludes: [], dryRun: false, base: "", issue: null, pr: null, risk: "", reportDir: "", failureLog: "", reports: [] };
+  const value = { mode: "fast", includes: [], excludes: [], dryRun: false, base: "", issue: null, pr: null, risk: "", reportDir: "", failureLog: "", reports: [], keywords: [] };
   for (const arg of argv) {
     if (arg === "--help" || arg === "-h") return { help: true };
     if (arg === "--dry-run") { value.dryRun = true; continue; }
@@ -26,6 +27,7 @@ function options(argv) {
     const key = arg.slice(2, eq), val = arg.slice(eq + 1);
     if (!val) throw new Error(`Empty option ${key}`);
     if (key === "reports") value.reports.push(val);
+    else if (key === "keyword") value.keywords.push(val);
     else if (key === "include") value.includes.push(val);
     else if (key === "exclude") value.excludes.push(val);
     else if (key === "mode") value.mode = val;
@@ -40,6 +42,12 @@ function options(argv) {
   }
   if (!validModes.has(value.mode)) throw new Error(`Unknown mode: ${value.mode}`);
   if (value.mode === "admit" && (value.dryRun || value.excludes.length || value.failureLog)) throw new Error("admit 모드는 실행 결과만 검증하며 테스트 제외를 허용하지 않습니다.");
+  if (value.mode === "workflow" && (!value.issue || !value.base || value.pr || value.excludes.length)) {
+    throw new Error("workflow requires --issue and --base and uses the full mapped scope");
+  }
+  if (value.keywords.length && (value.mode !== "workflow" || value.keywords.some(term => term.length > 80 || /[\r\n]/.test(term)))) {
+    throw new Error("--keyword is a workflow-only regression search term of at most 80 characters");
+  }
   if (value.mode !== "admit" && value.reports.length) throw new Error("--reports는 admit 전용입니다.");
   if (value.mode === "diagnose" && (!value.failureLog || !value.pr)) {
     throw new Error("--mode=diagnose requires --pr=N and --failure-log=local.json");
@@ -54,7 +62,8 @@ function options(argv) {
 
 function help() {
   console.log(`로컬 Issue 검증 — PR/원격 CI를 실행하지 않습니다
-Usage: npm run verify:prepr -- --mode=fast [--base=origin/main] [--risk=HIGH] [--issue=699]
+Usage: npm run verify:prepr -- --mode=workflow --base=<sha> --issue=N [--keyword=regression]
+       npm run verify:prepr -- --mode=fast [--base=origin/main] [--risk=HIGH] [--issue=699]
        npm run verify:prepr -- --mode=targeted --include=tests/e2e/project-task-editor.spec.ts
        npm run verify:prepr -- --mode=ci-like
        npm run verify:prepr -- --mode=diagnose --pr=695 --failure-log=.prepr-history.json
@@ -68,7 +77,7 @@ ci-like는 로컬 모드입니다. diagnose는 과거 실패 자료의 읽기 �
 `);
 }
 
-function safeReportDir(relativeDir) {
+function safeReportDir(relativeDir, accessMode) {
   const path = relativeDir || join(".prepr-reports", `${new Date().toISOString().replaceAll(":", "-")}-${process.pid}-${randomUUID().slice(0, 8)}`);
   const absolute = resolve(root, path);
   const parent = resolve(root, ".prepr-reports");
@@ -79,7 +88,7 @@ function safeReportDir(relativeDir) {
     if (existsSync(walk) && lstatSync(walk).isSymbolicLink()) throw new Error(`Report symlink refused: ${walk}`);
   }
   if (existsSync(absolute)) throw new Error(`Report directory exists: ${absolute}`);
-  mkdirSync(absolute, { recursive: true });
+  mkdirSync(absolute, { recursive: true, mode: accessMode });
   return absolute;
 }
 
@@ -282,6 +291,18 @@ ${[...(report.selection?.excluded ?? []).map((x) => `excluded ${x.path}: ${x.rea
 `;
 }
 
+async function launchWorkflowStage([file, ...args], logFile) {
+  const descriptor = openSync(logFile, "wx", 0o600);
+  try {
+    return await new Promise(resolvePromise => {
+      const child = spawn(file, args, { cwd: root, stdio: ["ignore", descriptor, descriptor] });
+      activeChild = child;
+      child.once("error", () => resolvePromise({ code: null, signal: null }));
+      child.once("close", (code, signal) => resolvePromise({ code, signal }));
+    });
+  } finally { activeChild = null; closeSync(descriptor); }
+}
+
 async function main() {
   let opt;
   try { opt = options(process.argv.slice(2)); } catch (error) { console.error(error.message); process.exitCode = 2; return; }
@@ -298,14 +319,53 @@ async function main() {
   let buildResources = [];
   let browserStarted = false;
   let browserSnapshot = null;
+  let workflowLock = null;
+  const workflow = opt.mode === "workflow";
+  const originalMask = workflow ? process.umask(0o022) : null;
   try {
-    reportDir = safeReportDir(opt.reportDir);
+    reportDir = safeReportDir(opt.reportDir, workflow ? 0o700 : undefined);
     result.sourceStart = sourceEvidence(root, opt.base);
     result.versions = localVersions();
     result.environmentStart = environmentEvidence(root);
     const tests = inventory(root);
     result.risk = opt.risk || inferRisk(result.sourceStart.changed);
     result.selection = selectImpact({ changed: result.sourceStart.changed, tests, risk: result.risk, includes: opt.includes, excludes: opt.excludes });
+    if (workflow) {
+      const source = result.sourceStart;
+      const prepare = async () => {
+        if (source.dirty || !source.actualMatchesHead || !source.changed.length || source.headSha === source.baseSha ||
+            spawnSync("git", ["merge-base", "--is-ancestor", source.baseSha, source.headSha], { cwd: root, stdio: "ignore" }).status !== 0) {
+          throw new Error("BLOCKED: workflow requires a clean exact HEAD with changes from its fixed ancestor base");
+        }
+        if (!opt.dryRun) {
+          const lock = resolve(root, ".prepr-reports", ".workflow-lock");
+          try { mkdirSync(lock, { mode: 0o700 }); } catch (error) {
+            if (error.code !== "EEXIST") throw error;
+            throw new Error("BLOCKED: another local workflow owns this checkout lock");
+          }
+          workflowLock = lock;
+          writeFileSync(join(lock, "pid"), `${process.pid}\n`, { mode: 0o600 });
+          const safety = e2eSafety({ env: process.env });
+          if (safety.state === "BLOCKED") throw new Error(`BLOCKED: ${safety.reasons.join("; ")}`);
+          assertInstall(result.versions);
+          if (result.selection.state !== "READY") throw new Error("BLOCKED: unknown/missing impacted tests");
+          assertBuildSafe();
+          if (result.selection.selected.some(test => test.kind === "chromium")) {
+            assertE2eSafe();
+            if (!await isPortAvailable(3100)) throw new Error("BLOCKED: localhost:3100 occupied or unverifiable");
+          }
+        }
+      };
+      const verifyBoundary = () => {
+        if (interrupted) throw new Error("BLOCKED: workflow interrupted; remaining stages are NOT TESTED");
+        if (sourceEvidence(root, source.baseSha).fingerprint !== source.fingerprint ||
+            environmentEvidence(root).fingerprint !== result.environmentStart.fingerprint) {
+          throw new Error("BLOCKED: workflow source, fixture, lock or environment changed between stages");
+        }
+      };
+      await runWorkflow({ root, reportDir, options: opt, result, prepare, verifyBoundary, launch: launchWorkflowStage });
+      return;
+    }
     if (opt.mode === "admit") {
       if (spawnSync("git", ["merge-base", "--is-ancestor", result.sourceStart.baseSha, result.sourceStart.headSha], { cwd: root, stdio: "ignore" }).status !== 0) throw new Error("BLOCKED: base는 검증 Head의 ancestor여야 합니다.");
       const paths = new Set(opt.reports);
@@ -517,10 +577,14 @@ async function main() {
     result.interrupted = interrupted;
     if (interrupted) { result.status = "BLOCKED"; result.errors.push("Interrupted: unfinished checks are NOT TESTED"); }
     result.completedAt = new Date().toISOString();
+    if (workflowLock) safeCleanup([relative(root, workflowLock)]);
+    if (originalMask !== null) process.umask(originalMask);
     result.integritySha256 = reportChecksum(result);
     if (reportDir) {
-      writeFileSync(join(reportDir, "report.json"), JSON.stringify(result, null, 2) + "\n");
-      writeFileSync(join(reportDir, "SUMMARY.md"), markdown(result));
+      writeFileSync(join(reportDir, workflow ? "workflow.json" : "report.json"), JSON.stringify(result, null, 2) + "\n");
+      const summary = workflow && result.workflow ? markdown(result) + "\n## Workflow\n\n" +
+        result.workflow.stages.map(stage => `- ${stage.mode} ${stage.status} (${stage.exitCode ?? "N/A"})${stage.receipt ? ` — ${stage.receipt}` : ""}`).join("\n") + "\n" : markdown(result);
+      writeFileSync(join(reportDir, "SUMMARY.md"), summary);
       console.log(`\n[prepr] ${result.status}. Report: ${join(reportDir, "SUMMARY.md")}`);
     } else console.error(`[prepr] ${result.status}: ${result.errors.join("; ")}`);
     if (result.status !== "PASS" && !(opt.dryRun && result.status === "NOT TESTED")) process.exitCode = 1;

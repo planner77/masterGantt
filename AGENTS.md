@@ -8,6 +8,7 @@
 - **공개 보안:** 이 저장소는 PUBLIC이다. 운영 DB/WAL/SHM·백업, 비밀번호/토큰/세션, 사내 IP/URL, 고객·생산 원시 자료와 민감 화면·로그를 Git/Issue/이미지에 넣지 않는다. 합성 fixture·정제한 증거만 사용한다([SECURITY](docs/SECURITY.md), [GITHUB_OPERATIONS](docs/GITHUB_OPERATIONS.md)).
 - **실제 근거:** 현재 Issue·main·코드/테스트·실패 원장과 명시된 Owner 결정을 확인하고, 실행하지 않은 테스트·QA·게시·배포를 PASS/완료로 표시하지 않는다. 기존 재사용 조건이 명시되지 않아 판단 불가하면 구현 전에 질문하고, 확정된 동일 범위는 재질문하지 않는다.
 - **차단:** 필수 검사의 FAIL/BLOCKED/NOT TESTED, UNKNOWN, source/base·fixture·환경 drift, 승인 없는 게시/배포, 미확인 GitHub 보호 설정은 후속 Push/Publish/Close를 차단한다. Owner 위험 수용을 검증 PASS로 바꾸지 않는다.
+- **Agent 실행:** Manager 단독으로 시작한다. 독립 업무·전문성·독립 QA에 필요한 역할만 위임하고 품질 기준을 유지한다. 모델·승격과 한도는 [AGENT_CONFIGURATION](docs/AGENT_CONFIGURATION.md)을 따른다.
 - **역사 자료:** [2026-11-10 이전 정책 보존본](docs/history/owner-ci-retired-20261110/README.md)의 PR/CI/Finalizer 명령은 신규 작업에 적용하지 않는다. #911의 관리자 전환은 [완료된 이력](https://github.com/planner77/masterGantt/issues/911)이고, 현재 Push마다 **live 상태**를 [GITHUB_OPERATIONS](docs/GITHUB_OPERATIONS.md)에 따라 재확인한다.
 
 ## 2. 필수 작업 순서
@@ -26,7 +27,7 @@
 | 상황 | 상세 기준 문서 |
 | --- | --- |
 | Issue 상태·실행 gate·수동 종료 | [ISSUE_LIFECYCLE](docs/ISSUE_LIFECYCLE.md), [GITHUB_OPERATIONS](docs/GITHUB_OPERATIONS.md) |
-| Agent 선정·역할·모델·위임·결과 기록 | [AGENT_CONFIGURATION](docs/AGENT_CONFIGURATION.md), [AGENT_PROMPTS](docs/AGENT_PROMPTS.md), [QA_REVIEW_POLICY](docs/QA_REVIEW_POLICY.md) |
+| Agent Work Packet·결과·독립 QA 기록 | [AGENT_PROMPTS](docs/AGENT_PROMPTS.md), [QA_REVIEW_POLICY](docs/QA_REVIEW_POLICY.md) |
 | 테스트 선정·로컬 명령·Chromium/UAT·source 격리 | [TEST_PLAN](docs/TEST_PLAN.md), [LOCAL_PREPR](docs/LOCAL_PREPR.md), [UI_EVIDENCE](docs/UI_EVIDENCE.md) |
 | 오류·재작업·회귀·미검증 | [ISSUE_LEDGER](docs/ISSUE_LEDGER.md), [REGRESSION_INDEX](docs/REGRESSION_INDEX.md), 해당 `docs/ISSUE_<N>_FAILURE_ANALYSIS.md` |
 | 요구사항·일정/업무 구조 변경 | [REQUIREMENTS](docs/REQUIREMENTS.md), [ARCHITECTURE](docs/ARCHITECTURE.md), [PLAN](docs/exec-plans/active/PLAN.md) |

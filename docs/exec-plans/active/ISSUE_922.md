@@ -61,3 +61,14 @@
 - `REUSE_DECISION=EXTEND`로 #762의 정확 npm registry/SRI 잠금 예외와 테스트를 사용한다. 16.4.2 승인 기록과 역사적 캡처는 보존하며 현재 입력은 16.4.6의 정확한 잠금 메타데이터를 대조한다. 기존 보안 취약 버전 거부, 변조된 Next SRI/SWC URL 거부, 다른 패키지 strict 비교를 검사한다. 기존 실행기·admission·정책은 계속 사용한다.
 - `TEST_LIFECYCLE_REVIEW`는 기존 #762·#552의 runtime fixture 및 브라우저 테스트를 유지한다. production audit, lock diff 및 clean install, `fast`, `targeted`(Gantt runtime, auth 및 task 저장 소비자), `docker`, `admit`를 동일 source에서 수행한다. 매니저 단독이며 종료점은 로컬 재검증이다.
 - 수정 후보 `b722ae5a`의 production audit는 exit 0 및 0건, 기존 Core 캡처와 검증기 집중 회귀는 4파일 68건 통과였다. 공식 레지스트리와 Next 관련 잠금 10개를 대조했다. 최종 source의 별도 `fast`·`targeted`·`docker`·`admit` 및 audit 결과와 source/fixture/환경 지문은 `LOCAL:922-next-final-validation`에 연결한다.
+
+## Phase B–F Work Packet
+
+- Owner 목표 `#922를 끝까지 구현하여 완료하세요`에 따라 B–F를 순서대로 수행한다. 원격 main `5d840bd9`, 로컬 Phase A 검증 커밋 `46eaeeea`, 기존 모델/역할 설정과 로컬 검증기를 기준으로 삼는다. 마일스톤과 AC 근거는 이 Packet에 누적한다. D/E의 게이트 완화는 각각 실측 계약 제시 후 등재된 Owner 승인으로 전환한다. 원격 반영·태그·배포·수동 종료는 각 실행 단계의 권한/근거와 승인 범위에서 판단한다.
+- HIGH. `REUSE_DECISION=EXTEND`로 8개 역할과 `.codex` 규칙, `verify:prepr`·admission 및 기존 원장/인덱스·테스트를 확장한다. B는 모델/권한/한도와 Agent 계약, C는 로컬 실행기·보고와 Regression Index 소비자, D/E는 음성 포함 검증 계약과 별도 승인, F는 같은 고정 입력의 비교 실험이다. 기존 정확 source 필수 문턱과 테스트 단언은 보존한다.
+- 실행 기본 `SINGLE`. B의 합성 역할·한도 실측에서만 `MULTI`를 쓰며, 역할별 독립적인 고정 응답, 읽기 전용 합성 checkout, 종료 조건은 요청 역할/모델/effort와 고정 응답 확인이다. 합성 실행은 제품 변경이나 독립 검토 근거가 아니다.
+
+### B/C 구현·실행 근거
+
+- B `TEST_LIFECYCLE_REVIEW`는 기존 Agent 모델/권한/QA 계약 테스트를 유지하고 V2 한도 및 Single 우선·지침 byte 예산을 추가한다. CLI 0.171.0 strict config 격리 smoke에서 root Sol/medium 및 Astra/high, 역할 설정 8개와 Sol/Astra/high 하위 override 2개, 미지원 모델 exit 1을 실제 턴의 모델·effort 및 종료 응답으로 대조했다. root-only smoke는 spawn 0이다. `SINGLE` 기본과 `MULTI` 합성 범위의 원본은 `LOCAL:922-phase-b-runtime-summary`에 연결한다. [V2 한도 실측](../../ISSUE_922_FAILURE_ANALYSIS.md#f922-003--v2-동시-하위-실행-한도-해석).
+- C `TEST_LIFECYCLE_REVIEW`는 기존 검사와 admission을 유지하고 `verify:prepr --mode=workflow`에만 순차 실행·간결한 집계를 추가한다. 기존 [로컬 검사](../../LOCAL_PREPR.md#단일-로컬-검증-실행)에 사용법을 기록했다. `AC_TEST_COVERAGE`는 기존 CLI 실패·권한·증거 위조 경계와 합성 workflow 계획/운영 입력/실패 중단 검사, exact workflow 실제 실행을 포함한다. 집중 회귀는 3파일 78건 통과했다. `LOCAL:922-focused-bc`.

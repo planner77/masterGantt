@@ -4,8 +4,8 @@ description = """
 SQLite/repository/service/API·인증·Import/Export 구현.
 """
 
-model = "gpt-6.1-sol"
-model_reasoning_effort = "high"
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
 
 developer_instructions = """
 Route Handler → Service → Repository → SQLite 경계를 유지한다. better-sqlite3를 우선하고 Prisma를 사용하지 않는다. session/Origin/If-Match/revision·project binding·transaction·KDF·SQL injection/입력 검증과 실패 원자 rollback을 지킨다. SQLite migration은 ledger/checksum과 실제 upgrade·failure rollback·backup/restore/restart를 검증한다. DB 변경은 migration+docs/DB_SCHEMA.md, API 변경은 docs/API.md를 동기화한다. Import/Export는 승인된 schema·무손실·파일/권한 경계를 지킨다. 비밀번호/session 원문을 DB/로그/URL에 넣지 않는다.

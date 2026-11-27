@@ -15827,6 +15827,178 @@
           }
         }
       ]
+    },
+    {
+      "id": "F922-003",
+      "issue": 922,
+      "ledger": "docs/ISSUE_922_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        831
+      ],
+      "domain": "agent",
+      "layer": "runtime-config",
+      "keywords": [
+        "codex",
+        "multi_agent_v2",
+        "spawn",
+        "thread limit"
+      ],
+      "cause": "V2 includes root and uses the explicit V2 cap configuration",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/scripts/agent-model-selection.test.ts",
+          "case": "runs Sol medium by default and reserves three child slots in V2",
+          "historical": false
+        }
+      ],
+      "residualRisk": "Agent limit depends on installed Codex version and backend",
+      "events": [
+        {
+          "id": "agent-limit-cap",
+          "at": "2026-11-27T22:34:44.483503+00:00",
+          "timeNote": "Local CLI exit receipt timestamp",
+          "stage": "LOCAL_PREP",
+          "status": "FAIL",
+          "sourceSha": "46eaeeea901e1653a16573d8b1a866d9614df743",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "Repository baseline at smoke start; separate synthetic worktree and runtime settings",
+          "environment": "Codex CLI 0.171.0, isolated read-only synthetic repository",
+          "environmentVersion": "0.171.0",
+          "command": [
+            "codex",
+            "exec",
+            "--strict-config",
+            "--json",
+            "--sandbox",
+            "read-only"
+          ],
+          "exit": 0,
+          "exitNote": null,
+          "expected": "Exactly three live children and fourth spawn rejected",
+          "actual": "Four child threads accepted with agents cap 3 during synthetic probe",
+          "input": "Synthetic role/no-file-write collaboration smoke",
+          "classification": "RUNTIME_CONFIG",
+          "recovery": "Test the V2 config field with agents held open",
+          "residualRisk": "Recheck limit on CLI version changes",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-phase-b-runtime-summary"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "agent-limit-cap-v2",
+          "at": "2026-11-27T22:36:02.519485+00:00",
+          "timeNote": "Local CLI exit receipt timestamp",
+          "stage": "LOCAL_PREP",
+          "status": "FAIL",
+          "sourceSha": "46eaeeea901e1653a16573d8b1a866d9614df743",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "Repository baseline at smoke start; separate synthetic worktree and runtime settings",
+          "environment": "Codex CLI 0.171.0, isolated read-only synthetic repository",
+          "environmentVersion": "0.171.0",
+          "command": [
+            "codex",
+            "exec",
+            "--strict-config",
+            "--json",
+            "--sandbox",
+            "read-only",
+            "-c",
+            "features.multi_agent_v2={enabled=true, expose_spawn_agent_model_overrides=true, max_concurrent_threads_per_session=3}"
+          ],
+          "exit": 0,
+          "exitNote": null,
+          "expected": "Exactly three live children and fourth spawn rejected",
+          "actual": "Two child threads accepted; third and fourth rejected because V2 includes root",
+          "input": "Synthetic role/no-file-write collaboration smoke",
+          "classification": "RUNTIME_CONFIG",
+          "recovery": "Set V2 thread maximum to four",
+          "residualRisk": "Recheck limit on CLI version changes",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-phase-b-runtime-summary"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "agent-limit-cap-v2-four",
+          "at": "2026-11-27T22:38:06.863452+00:00",
+          "timeNote": "Local CLI exit receipt timestamp",
+          "stage": "LOCAL_PREP",
+          "status": "PASS",
+          "sourceSha": "46eaeeea901e1653a16573d8b1a866d9614df743",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "Repository baseline at smoke start; separate synthetic worktree and runtime settings",
+          "environment": "Codex CLI 0.171.0, isolated read-only synthetic repository",
+          "environmentVersion": "0.171.0",
+          "command": [
+            "codex",
+            "exec",
+            "--strict-config",
+            "--json",
+            "--sandbox",
+            "read-only",
+            "-c",
+            "features.multi_agent_v2={enabled=true, expose_spawn_agent_model_overrides=true, max_concurrent_threads_per_session=4}",
+            "-c",
+            "model_reasoning_effort=\"high\""
+          ],
+          "exit": 0,
+          "exitNote": null,
+          "expected": "Exactly three live children and fourth spawn rejected",
+          "actual": "Three children accepted and fourth explicitly rejected",
+          "input": "Synthetic role/no-file-write collaboration smoke",
+          "classification": "RUNTIME_CONFIG",
+          "recovery": "Use tested V2 setting in project config",
+          "residualRisk": "Recheck limit on CLI version changes",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-phase-b-runtime-summary"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "verification": {
+            "sourceSha": "46eaeeea901e1653a16573d8b1a866d9614df743",
+            "environment": "Codex CLI 0.171.0, isolated read-only synthetic repository",
+            "imageDigest": null,
+            "backupId": null
+          }
+        }
+      ]
     }
   ]
 }

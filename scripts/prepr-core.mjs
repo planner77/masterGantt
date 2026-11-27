@@ -362,8 +362,14 @@ const RULES = [
     reason: "Local Codex usage aggregation and prepr report consumption",
   },
   {
+    id: "agent-configuration", risk: "HIGH",
+    re: /^(?:AGENTS\.md|docs\/AGENT_(?:CONFIGURATION|PROMPTS)\.md|\.codex\/(?:config\.toml|agents\/(?:backend|excel-vba|frontend|infra|qa-docs|researcher|scheduler|ui-ux)\.toml))$/,
+    unitPaths: ["tests/scripts/agent-model-selection.test.ts", "tests/scripts/agent-qa-contract.test.ts"],
+    reason: "Agent configuration, permissions and local verification contract",
+  },
+  {
     id: "prepr-tooling", risk: "HIGH",
-    re: /^(?:scripts\/prepr-core\.(?:mjs|d\.mts)|scripts\/verify-prepr\.mjs|tests\/scripts\/prepr-verifier\.test\.ts|docs\/LOCAL_PREPR\.md|package\.json|\.gitignore|\.dockerignore)$/,
+    re: /^(?:scripts\/prepr-core\.(?:mjs|d\.mts)|scripts\/(?:verify-prepr|prepr-workflow)\.mjs|tests\/scripts\/prepr-verifier\.test\.ts|docs\/LOCAL_PREPR\.md|package\.json|\.gitignore|\.dockerignore)$/,
     unitPaths: ["tests/scripts/prepr-verifier.test.ts"],
     browser: [],
     reason: "Local tool parser, source provenance, failure and safety regression",

@@ -19,15 +19,15 @@ const roles: Record<string, {
 }> = {
   "researcher": { model: "gpt-6-luna", effort: "medium", readOnly: true },
   "ui-ux": { model: "gpt-6.1-terra", effort: "medium", readOnly: true },
-  "frontend": { model: "gpt-6.1-terra", effort: "medium" },
-  "backend": { model: "gpt-6.1-sol", effort: "high" },
-  "scheduler": { model: "gpt-6.1-sol", effort: "high" },
+  "frontend": { model: "gpt-6.2-sol", effort: "medium" },
+  "backend": { model: "gpt-6.2-sol", effort: "medium" },
+  "scheduler": { model: "gpt-6.2-sol", effort: "high" },
   "excel-vba": { model: "gpt-6-luna", effort: "medium" },
-  "infra": { model: "gpt-6.1-sol", effort: "high" },
-  "qa-docs": { model: "gpt-6.1-sol", effort: "high", readOnly: true },
+  "infra": { model: "gpt-6.2-sol", effort: "medium" },
+  "qa-docs": { model: "gpt-6.2-sol", effort: "medium", readOnly: true },
 };
 
-describe("Issue #831 — Terra role selection (configuration contract)", () => {
+describe("Issues #831/#922 — model selection and Agent routing", () => {
   it("keeps the same eight Sub-Agent roles", () => {
     expect(readdirSync(agentsDir).filter((name) => name.endsWith(".toml")).sort())
       .toEqual(Object.keys(roles).map((name) => `${name}.toml`).sort());
@@ -47,11 +47,13 @@ describe("Issue #831 — Terra role selection (configuration contract)", () => {
     });
   }
 
-  it("retains the Manager/Sol high policy and six-thread limit", () => {
+  it("runs Sol medium by default and reserves three child slots in V2", () => {
     const contents = readFileSync(resolve(root, ".codex", "config.toml"), "utf8");
-    expect(setting(contents, "model")).toBe("gpt-6.1-sol");
-    expect(setting(contents, "model_reasoning_effort")).toBe("high");
-    expect(contents).toMatch(/^max_concurrent_threads_per_session\s*=\s*6\s*$/m);
+    expect(setting(contents, "model")).toBe("gpt-6.2-sol");
+    expect(setting(contents, "model_reasoning_effort")).toBe("medium");
+    expect(contents).toMatch(/^\[features\.multi_agent_v2\]\nenabled = true\nexpose_spawn_agent_model_overrides = true/m);
+    expect(contents).toMatch(/^max_concurrent_threads_per_session\s*=\s*4\s*$/m);
+    expect(contents).not.toMatch(/^multi_agent\s*=/m);
   });
 
   it("routes model documentation to the same Terra selection and deliberate Sol escalation", () => {
@@ -59,8 +61,14 @@ describe("Issue #831 — Terra role selection (configuration contract)", () => {
     const configuration = readFileSync(resolve(root, "docs/AGENT_CONFIGURATION.md"), "utf8");
     expect(instructions).toContain("[AGENT_CONFIGURATION](docs/AGENT_CONFIGURATION.md)");
     expect(configuration).toMatch(/\| ui_ux \| gpt-6\.1-terra \/ medium \|/);
-    expect(configuration).toMatch(/\| frontend \| gpt-6\.1-terra \/ medium \|/);
-    expect(configuration).toContain("Sol/high 작업별 승격");
+    expect(configuration).toMatch(/\| frontend \| gpt-6\.2-sol \/ medium \|/);
+    expect(configuration).toContain("gpt-6.2-astra");
+    expect(configuration).toContain("SINGLE");
+    expect(configuration).toContain("MULTI");
+    expect(instructions).toContain("Manager 단독으로 시작");
+    expect(Buffer.byteLength(instructions)).toBeLessThanOrEqual(32_768);
+    expect(instructions).toContain("<!-- BEGIN:nextjs-agent-rules -->");
+    expect(instructions).toContain("<!-- END:nextjs-agent-rules -->");
     expect(configuration).toContain("조용한 fallback을 하지 않는다");
   });
 });

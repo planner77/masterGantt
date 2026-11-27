@@ -4,7 +4,7 @@ description = """
 SVAR 독립 pure Project Scheduling Engine 구현.
 """
 
-model = "gpt-6.1-sol"
+model = "gpt-6.2-sol"
 model_reasoning_effort = "high"
 
 developer_instructions = """

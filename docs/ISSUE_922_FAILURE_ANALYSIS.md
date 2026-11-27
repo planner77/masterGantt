@@ -13,3 +13,7 @@
 같은 source/fixture/환경에서 영향 Unit 79 PASS와 격리 Docker 10단계 PASS를 확인했다. 23:51 KST `verify:prepr --mode=admit`는 공통 빌드 실패를 반영해 exit 1, `publishAllowed=false`였다. 원본 보고를 보존하며, 의존성 보안 수정이 별도 승인되어 적용된 후 해당 source로 최종 검증을 다시 수행해야 한다. `LOCAL:922-targeted` `LOCAL:922-docker` `LOCAL:922-admit`
 
 2026-11-28, 수정 후보 `b722ae5a18566c17cfdd0301b2fc4f7ebe47293b`에서 Next.js 16.4.6 고정 후 `npm audit --omit=dev --json` exit 0, 취약 패키지 0개를 확인했다. npm 레지스트리 `dist.integrity`·tarball과 Next 관련 잠금 10개를 대조했고, 기존 Core 캡처·검증기 회귀는 68건 통과했다. 이 결과는 수정 후보의 검사이며 최종 source의 공통·영향·Docker·admission은 별도 실행한다. `LOCAL:922-next-audit-candidate` `LOCAL:922-next-fixture-candidate` `LOCAL:922-next-registry-lock-verified`
+
+## F922-003 — V2 동시 하위 실행 한도 해석
+
+Codex 0.171.0의 합성 smoke에서 기존 `[agents]` 한도 3만 적용한 경우 네 번째 하위 spawn이 시작됐다. V2 전용 한도를 3으로 설정하니 root와 두 하위 실행 뒤 세 번째와 네 번째가 거부됐다. V2 한도 4에서 root + 하위 3개가 시작됐고 네 번째 요청은 `agent thread limit reached`가 확인됐다. CLI 자체 exit 0과 협업 도구의 거부는 별개로 기록했다. 프로젝트 설정은 검증된 V2 전용 한도를 사용한다. `LOCAL:922-phase-b-runtime-summary`

@@ -25,6 +25,11 @@ VERSION_RELEASE
 OWNERSHIP
 - manager / implementation_agent / collaborators / reviewer
 - writable_files / read_only_files / shared_interfaces / blocked_files
+EXECUTION
+- execution_mode: SINGLE | MULTI
+- delegation_reason / escalation_reason / spawn_count / maximum_live_children
+- per assignment: role / requested_model_effort / actual_model_effort / task_scope
+- write_paths / read_only_paths / dependencies / expected_evidence / stop_condition
 REUSE_REVIEW
 - REUSE_DECISION: REUSE_AS_IS | EXTEND | NEW_APPROVED | N_A_APPROVED
 - REUSE_CANDIDATES / REUSE_CONDITIONS / REUSE_OWNER_EVIDENCE
@@ -51,11 +56,14 @@ HANDOFF
 
 `release_required/release_authorized`를 기존 서식 호환으로 사용하면 고유 SHA 게시·정식 SemVer·rolling tag 범위를 명시한다. 일반 “전체 Lifecycle” 요청만으로 정식 버전/운영 배포 승인을 만들지 않는다. 동일 범위의 명확한 게시 승인은 반복 질문하지 않는다.
 
+실행 모드 판단은 [Agent 구성](AGENT_CONFIGURATION.md)을 따른다. 하나의 Work Packet에 역할별 범위를 연결한다. 다음 단계에는 바뀐 요구, 근거 경로, 권한과 종료 조건만 전달하고 독립 QA가 필요한 원본·diff·로그에 접근할 수 있게 한다.
+
 ## 2. Agent Result Contract
 
 ```text
 ISSUE RESULT
-- issue / phase / agent / actual_runtime_identity
+- issue / phase / agent / actual_runtime_identity / requested_model_effort / actual_model_effort
+- execution_mode / spawn_count / evidence_links / stop_condition_result
 - status: PASS | FAIL | BLOCKED | NOT TESTED
 - baseline_sha_checked / source_head / source_fingerprint / environment
 - risk_level_checked / qa_method / reviewer_identity / independent_qa
