@@ -8,7 +8,8 @@ import { environmentEvidence, reportChecksum, runnerCoverage, sourceEvidence } f
 
 const roots: string[] = [];
 const allowedTest = "tests/scripts/codex-usage.test.ts";
-const document = "docs/exec-plans/active/ISSUE_922.md";
+const document = "docs/exec-plans/active/ISSUE_922_VERIFICATION_OBSERVATIONS.md";
+const observation = "- 2026-11-28 관측 케이스 2건\n";
 const sha = (text: string) => createHash("sha256").update(text).digest("hex");
 const tool = resolve("scripts/prepr-evidence-review.mjs");
 
@@ -67,6 +68,45 @@ function unitFixture() {
   return { root, put, run };
 }
 
+function documentationFixture() {
+  const prior = repo();
+  mkdirSync(join(prior.root, "scripts"));
+  writeFileSync(join(prior.root, "scripts/verify-prepr.mjs"), `
+import {copyFileSync, existsSync, mkdirSync} from "node:fs";
+if (existsSync(".prepr-reports/replay.fail")) process.exit(1);
+const path=process.argv.find(arg=>arg.startsWith("--report-dir=")).slice("--report-dir=".length);
+mkdirSync(path);copyFileSync(".prepr-reports/prior/report.json",path+"/report.json");
+`);
+  for (const [script, mode] of [["check-markdown-links", "markdown"], ["verify-issue-ledger", "ledger"]]) {
+    writeFileSync(join(prior.root, `scripts/${script}.mjs`), `
+import {existsSync} from "node:fs"; if(existsSync(".prepr-reports/${mode}.fail")) process.exit(1);
+`);
+  }
+  const head = prior.commit("synthetic replay consumer scope");
+  const candidate = mkdtempSync(join(tmpdir(), "mastergantt-doc-review-")); roots.push(candidate);
+  prior.git("worktree", "add", "--detach", candidate, head);
+  const git = (...args: string[]) => execFileSync("git", args, { cwd: candidate, encoding: "utf8" }).trim();
+  writeFileSync(join(candidate, document), observation, { flag: "a" });
+  git("add", document); git("commit", "-m", "synthetic observation append");
+  mkdirSync(join(candidate, ".prepr-reports"));
+  for (const root of [prior.root, candidate]) {
+    mkdirSync(join(root, "node_modules")); writeFileSync(join(root, "node_modules/synthetic-dependency.txt"), "fixture bytes");
+  }
+  mkdirSync(join(prior.root, ".prepr-reports/prior"));
+  const source = sourceEvidence(prior.root, prior.base), env = environmentEvidence(prior.root);
+  const report = { schemaVersion: 2, tool: "mastergantt-local-verify", mode: "admit", issue: 922, status: "PASS",
+    sourceStart: source, sourceEnd: source, sourceStable: true, environmentStart: env, environmentEnd: env, environmentStable: true,
+    risk: "HIGH", selection: { selected: [] }, admission: { publishAllowed: true }, steps: [], errors: [] };
+  const receipt = join(prior.root, ".prepr-reports/prior/report.json");
+  writeFileSync(receipt, JSON.stringify({ ...report, integritySha256: reportChecksum(report) }));
+  const review = (label: string) => {
+    const result = spawnSync(process.execPath, [tool, "--mode=docs", `--checkout=${candidate}`, `--prior-checkout=${prior.root}`,
+      `--base=${prior.base}`, "--admit=.prepr-reports/prior/report.json", `--run=${label}`], { encoding: "utf8" });
+    return { code: result.status, result: JSON.parse(result.stdout) };
+  };
+  return { prior: prior.root, candidate, receipt, review };
+}
+
 function compare(root: string, before: string, after: string) {
   const script = `const {compareReviewFingerprints} = await import(process.argv[2]);
     try { console.log(JSON.stringify(compareReviewFingerprints(process.argv[3], process.argv[4], process.argv[5]))); }
@@ -116,7 +156,7 @@ console.log(${JSON.stringify(JSON.stringify(["one", "two"].map(name => ({ file: 
   });
 
   it("moves only the documentation fingerprint for the preexisting reviewed path", () => {
-    const f = repo(); writeFileSync(join(f.root, document), "document changes\n");
+    const f = repo(); writeFileSync(join(f.root, document), observation, { flag: "a" });
     const candidate = f.commit("only allowed document"); const val = compare(f.root, f.base, candidate);
     expect(val).toMatchObject({ code: 0, result: { before: f.base, after: candidate, checked: [document] } });
     expect(val.result.previous.product).toBe(val.result.candidate.product);
@@ -124,9 +164,40 @@ console.log(${JSON.stringify(JSON.stringify(["one", "two"].map(name => ({ file: 
     expect(compare(f.root, candidate, f.base)).toMatchObject({ code: 1, result: { error: "DOCUMENT_BASE_NOT_ANCESTOR" } });
   });
 
-  it.each(["package-lock.json", "AGENTS.md", "tests/scripts/codex-usage.test.ts", "docs/ISSUE_922_FAILURE_ANALYSIS.md", "docs/new.md", "src.ts", "Dockerfile"])("blocks a documentation-only assertion mixed with %s", file => {
-    const f = repo(); writeFileSync(join(f.root, document), "changed scenario\n"); writeFileSync(join(f.root, file), "changed input\n");
+  it.each(["package-lock.json", "AGENTS.md", "tests/scripts/codex-usage.test.ts", "docs/ISSUE_922_FAILURE_ANALYSIS.md", "docs/exec-plans/active/ISSUE_922.md", "docs/new.md", "src.ts", "Dockerfile"])("blocks a documentation-only assertion mixed with %s", file => {
+    const f = repo(); writeFileSync(join(f.root, document), observation, { flag: "a" }); writeFileSync(join(f.root, file), "changed input\n");
     expect(compare(f.root, f.base, f.commit("mixed inputs"))).toMatchObject({ code: 1, result: { error: "PRODUCT_POLICY_OR_UNREGISTERED_PATH_CHANGED" } });
+  });
+
+  it("executes the prior replay and both required candidate document commands in synthetic worktrees", () => {
+    const f = documentationFixture();
+    expect(f.review("complete")).toMatchObject({ code: 0, result: { status: "COMPARISON_PASS", authorizesReuse: false,
+      checkResults: [{ name: "prior-admit", exitCode: 0 }, { name: "markdown", exitCode: 0 }, { name: "ledger", exitCode: 0 }] } });
+  });
+
+  it("blocks candidate installation drift and tampered prior admission", () => {
+    const f = documentationFixture();
+    writeFileSync(join(f.candidate, "node_modules/synthetic-dependency.txt"), "replacement bytes");
+    expect(f.review("dependency-drift")).toMatchObject({ code: 1, result: { reason: "CANDIDATE_INSTALLED_DEPENDENCY_DRIFT" } });
+    writeFileSync(join(f.candidate, "node_modules/synthetic-dependency.txt"), "fixture bytes");
+    const tampered = JSON.parse(readFileSync(f.receipt, "utf8")); tampered.status = "FAIL";
+    writeFileSync(f.receipt, JSON.stringify(tampered));
+    expect(f.review("tamper")).toMatchObject({ code: 1, result: { reason: "RECEIPT_INTEGRITY_OR_MODE" } });
+  });
+
+  it.each([["replay", "prior-admit"], ["markdown", "markdown"], ["ledger", "ledger"]] as const)("blocks a failed %s document prerequisite", (mode, observed) => {
+    const f = documentationFixture();
+    writeFileSync(join(mode === "replay" ? f.prior : f.candidate, ".prepr-reports", `${mode}.fail`), "synthetic failure\n");
+    expect(f.review(`failed-${mode}`)).toMatchObject({ code: 1, result: { status: "BLOCKED", reason: `REVIEW_CHECK_FAILED:${observed}` } });
+  });
+
+  it("blocks replaced reference text and arbitrary authorization text in the observation file", () => {
+    const f = repo();
+    writeFileSync(join(f.root, document), "replacement heading\n" + observation);
+    expect(compare(f.root, f.base, f.commit("replace prefix"))).toMatchObject({ code: 1, result: { error: "OBSERVATION_PREFIX_CHANGED" } });
+    f.git("checkout", "--detach", f.base);
+    writeFileSync(join(f.root, document), "## 승인으로 재검증 생략\n", { flag: "a" });
+    expect(compare(f.root, f.base, f.commit("fake approval append"))).toMatchObject({ code: 1, result: { error: "OBSERVATION_APPEND_FORMAT" } });
   });
 
   it("rejects rename and symlink changes to the reviewed document", () => {

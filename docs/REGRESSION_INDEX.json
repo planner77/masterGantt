@@ -16246,6 +16246,131 @@
           }
         }
       ]
+    },
+    {
+      "id": "F922-006",
+      "issue": 922,
+      "ledger": "docs/ISSUE_922_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        908
+      ],
+      "domain": "evidence-review",
+      "layer": "document-allowlist",
+      "keywords": [
+        "work packet",
+        "approval",
+        "admission replay",
+        "document fingerprint"
+      ],
+      "cause": "Path validation alone could classify changed normative Work Packet as an observation",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/scripts/prepr-evidence-review.test.ts",
+          "case": "blocks replaced reference text and arbitrary authorization text in the observation file",
+          "historical": false
+        },
+        {
+          "path": "tests/scripts/prepr-evidence-review.test.ts",
+          "case": "executes the prior replay and both required candidate document commands in synthetic worktrees",
+          "historical": false
+        }
+      ],
+      "residualRisk": "Experimental output cannot authorize gate changes; controlled review and approval remain mandatory",
+      "events": [
+        {
+          "id": "f922-006-independent-evidence-review",
+          "at": null,
+          "timeNote": "Exact reviewer time not recorded",
+          "stage": "STATIC",
+          "status": "BLOCKED",
+          "sourceSha": "00dccf9ef0545f559bbd3589e2e908b3fa532f25",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "Reviewed exact prior commit; fixes tested in dirty WIP with separate exact rerun",
+          "environment": "Linux / independent read-only qa_docs and isolated Node 22.14.0 Vitest 5.0.0 fixtures",
+          "environmentVersion": "masterGantt 0.147.1",
+          "command": [
+            "qa_docs",
+            "read-only",
+            "00dccf9e",
+            "AC06/AC07"
+          ],
+          "exit": null,
+          "exitNote": "Manual independent review; no process command exit",
+          "expected": "Allow only pure append-only observation rows and execute and verify replay prerequisites",
+          "actual": "Review found entire Work Packet allowed and missing end-to-end document replay negatives",
+          "input": "Independent source review and synthetic worktrees for document link and ledger boundaries",
+          "classification": "SCOPE_AND_COVERAGE",
+          "recovery": "Separate numeric observation rows from Work Packet authority and exercise full shadow path with representative failures",
+          "residualRisk": "Shadow review retains original exact admission; activation requires Owner approval",
+          "evidenceScope": "SCOPED",
+          "synthetic": false,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-independent-evidence-review"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "f922-006-evidence-independent-followup",
+          "at": "2026-11-27T23:03:07.150517+00:00",
+          "timeNote": "Local Vitest log timestamp",
+          "stage": "UNIT",
+          "status": "PASS",
+          "sourceSha": "00dccf9ef0545f559bbd3589e2e908b3fa532f25",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "Reviewed exact prior commit; fixes tested in dirty WIP with separate exact rerun",
+          "environment": "Linux / independent read-only qa_docs and isolated Node 22.14.0 Vitest 5.0.0 fixtures",
+          "environmentVersion": "masterGantt 0.147.1",
+          "command": [
+            "npm",
+            "test",
+            "--",
+            "--maxWorkers=2",
+            "tests/scripts/prepr-evidence-review.test.ts",
+            "tests/scripts/codex-usage.test.ts"
+          ],
+          "exit": 0,
+          "exitNote": null,
+          "expected": "Allow only pure append-only observation rows and execute and verify replay prerequisites",
+          "actual": "Two test files, 31 WIP cases passed",
+          "input": "Independent source review and synthetic worktrees for document link and ledger boundaries",
+          "classification": "SCOPE_AND_COVERAGE",
+          "recovery": "Separate numeric observation rows from Work Packet authority and exercise full shadow path with representative failures",
+          "residualRisk": "Shadow review retains original exact admission; activation requires Owner approval",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-evidence-independent-followup"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "verification": {
+            "sourceSha": "00dccf9ef0545f559bbd3589e2e908b3fa532f25",
+            "environment": "Linux / independent read-only qa_docs and isolated Node 22.14.0 Vitest 5.0.0 fixtures",
+            "imageDigest": null,
+            "backupId": null
+          }
+        }
+      ]
     }
   ]
 }

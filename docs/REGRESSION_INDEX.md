@@ -222,3 +222,5 @@ F920-008을 추가해 현재14Issue·118Failure·258event다. 앞 절의117/257�
 [F922-004](ISSUE_922_FAILURE_ANALYSIS.md#f922-004--문서-지문-테스트-하네스의-중복-json)은 D/E 검토 하네스 실패와 모듈 import 인수 구분 후 회복을 기록한다.
 
 [F922-005](ISSUE_922_FAILURE_ANALYSIS.md#f922-005--vitest-선택-인자가-출력-경로로-소비됨)은 실제 발견 CLI 인자로 인한 source 변경과 stdout 인자 순서 교정을 연결한다.
+
+[F922-006](ISSUE_922_FAILURE_ANALYSIS.md#f922-006--관측-경로와-승인-자료가-섞인-문서-허용-범위)은 E 독립 검토 결과와 append-only 순수 관측 범위, 실행 경계 회귀를 연결한다.

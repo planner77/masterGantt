@@ -111,5 +111,5 @@ node scripts/prepr-evidence-review.mjs --mode=docs --base=<고정-main-sha> \
 ```
 
 - Unit 비교는 같은 실제 source·fixture·lock·환경과 승인된 Vitest 명령을 요구한다. 원본 step log/result bytes·file results·selected path를 대조한 뒤 실제 `fullName`의 유일성·성공 및 양쪽 집합 일치를 검산한다. 선택 `--discover=true`는 같은 설치에서 실제 발견 목록을 추가 대조한다. 첫 검토 대상은 격리 합성 파일 1개다. 순서·seed·worker 조건 차이, 불완전한 설치 provenance, 동적 ID·공유 fixture·SQLite/Chromium/Docker에 대한 보강 전에는 각 검증을 독립 실행한다.
-- 문서 비교는 이미 추적된 #922 Work Packet의 일반 파일 수정만 검토한다. 검토 명령이 두 SHA의 전체 tree를 지문에 연결하며, `rename`, 신규/삭제 경로, 혼합 입력, symlink, 정책/원장 변경을 차단한다. 기존 제품 checkout의 실제 `admit`를 다시 실행하고 양쪽 설치 내용과 후보 Markdown 링크·append-only 원장 검사도 확인한다. 이 경로는 Docker context에서 제외되고 기존 제품 입력 및 검증 정책은 제품 지문에 포함된다.
+- 문서 비교는 이미 추적된 [#922 순수 관측 파일](exec-plans/active/ISSUE_922_VERIFICATION_OBSERVATIONS.md)에 날짜·케이스 수를 한 줄씩 추가한 경우를 검토한다. 원본 bytes 보존과 추가 행 형식을 검사한다. 검토 명령이 두 SHA의 전체 tree를 지문에 연결하며, `rename`, 신규/삭제 경로, 혼합 입력, symlink, 정책/원장 변경을 차단한다. 기존 제품 checkout의 실제 `admit`를 다시 실행하고 양쪽 설치 내용과 후보 Markdown 링크·append-only 원장 검사도 확인한다. 이 경로는 Docker context에서 제외되고 기존 제품 입력 및 검증 정책은 제품 지문에 포함된다.
 - 두 명령은 검토 결과에 `authorizesReuse=false`를 기록한다. 현재 workflow는 원래 검사 및 admission을 실행한다. 실제 계약·allowlist와 검증 결과를 제시한 후 Owner가 승인한 경우에 한해 적용을 별도 추진한다.

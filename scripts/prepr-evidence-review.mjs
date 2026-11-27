@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { lstatSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -8,7 +8,7 @@ import { installedDependenciesEvidence } from "./prepr-snapshot.mjs";
 
 // These review candidates are deliberately explicit. The active verifier never consumes this module or its output.
 const unitAllowlist = new Set(["tests/scripts/codex-usage.test.ts"]);
-const documentAllowlist = new Set(["docs/exec-plans/active/ISSUE_922.md"]);
+const documentAllowlist = new Set(["docs/exec-plans/active/ISSUE_922_VERIFICATION_OBSERVATIONS.md"]);
 const sha = value => createHash("sha256").update(value).digest("hex");
 
 function requireEvidence(condition, reason) {
@@ -139,6 +139,15 @@ export function compareReviewFingerprints(root, before, after) {
   requireEvidence(left.product === right.product && changed.length > 0 && changed.length % 2 === 0 && changed.every((value, index) => index % 2 ? documentAllowlist.has(value) : value === "M"), "PRODUCT_POLICY_OR_UNREGISTERED_PATH_CHANGED");
   const checked = changed.filter((_, index) => index % 2);
   requireEvidence(checked.every(path => [a, b].every(list => list.some(entry => entry.path === path && entry.mode === "100644" && entry.type === "blob"))), "DOCUMENT_MODE_OR_KIND_CHANGED");
+  for (const path of checked) {
+    const old = execFileSync("git", ["show", `${before}:${path}`], { cwd: root, maxBuffer: 64 * 1024 });
+    const next = execFileSync("git", ["show", `${after}:${path}`], { cwd: root, maxBuffer: 64 * 1024 });
+    requireEvidence(old.at(-1) === 10 && next.length > old.length && old.equals(next.subarray(0, old.length)), "OBSERVATION_PREFIX_CHANGED");
+    const append = new TextDecoder("utf-8", { fatal: true }).decode(next.subarray(old.length));
+    const rows = append.split("\n");
+    requireEvidence(rows.at(-1) === "" && rows.length > 1 && rows.slice(0, -1).every(row =>
+      /^- \d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01]) 관측 케이스 (?:0|[1-9]\d{0,5})건$/.test(row)), "OBSERVATION_APPEND_FORMAT");
+  }
   return { before, after, checked, previous: left, candidate: right };
 }
 
