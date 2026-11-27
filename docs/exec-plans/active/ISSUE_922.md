@@ -91,3 +91,5 @@
 | HIGH | 검증 CLI의 중복 단일값 옵션 거부 | 중복 `--base`·`--issue`·`--mode`를 preflight 전에 거부, 반복 `--include`/`--reports` 동작과 기존 admission 유지 |
 
 CLI 실행과 원본 rollout을 고정 base에 연결한다. 테스트 산출물은 각 작업의 실제 변경 커밋에 `validationSource`로 별도 연결한다. 작업별 샘플 수·콘텐츠 지문, 시작 순서, 실행·재실행, 시간·토큰, 모델·effort·캐시, 실제 검증 결과를 저장한다. 모드와 모델 동시 변경의 교란을 명시하고 D/E의 조기 절감률은 산정하지 않는다.
+
+D 실제 그림자 검토에서 source `93dcc990`과 `tests/scripts/codex-usage.test.ts`의 fast/targeted/새 발견 ID 6개가 일치했다. 첫 실제 발견의 인자 회귀는 [F922-005](../../ISSUE_922_FAILURE_ANALYSIS.md#f922-005--vitest-선택-인자가-출력-경로로-소비됨)에 기록했다. 검증 중 source가 영향을 받아 첫 C 전체 시도를 중단했고, 통합 후보에서 새 workflow를 수행한다.

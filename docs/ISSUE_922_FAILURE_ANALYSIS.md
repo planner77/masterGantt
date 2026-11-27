@@ -21,3 +21,9 @@ Codex 0.171.0의 합성 smoke에서 기존 `[agents]` 한도 3만 적용한 경�
 ## F922-004 — 문서 지문 테스트 하네스의 중복 JSON
 
 Phase E의 첫 합성 테스트에서 인라인 Node 실행의 첫 인수가 검토기 파일 경로와 같아 모듈을 import하는 동안 CLI 본문도 실행됐다. 두 JSON 응답이 이어져 9건 실패, D 관련 7건 통과였다. 하네스에 별도 첫 인수를 추가해 import와 CLI 실행을 구분했고 같은 회귀 16건 통과를 확인했다. `LOCAL:922-evidence-focused` `LOCAL:922-evidence-focused-discovery`
+
+## F922-005 — Vitest 선택 인자가 출력 경로로 소비됨
+
+D의 첫 실제 case discovery에서 `--json` 바로 뒤의 대상이 선택 인자 대신 출력 경로로 해석됐다. 해당 합성 Vitest suite가 발견 JSON 2,653행 레코드로 덮어써졌고, 별도 checkout에 없던 C 검증의 source에도 영향이 발생했다. 생성물을 ignored 위치에 보존하고 `93dcc990`의 원본 바이트로 복구했다. 같은 C workflow에서 완료된 fast와 targeted 보고를 보존했고 진행 중 Docker·workflow를 SIGINT로 종료했다. 이 시도의 최종 admission은 미실행 상태다. `LOCAL:922-phase-bc-exact` `LOCAL:922-phase-d-actual`
+
+선택 경로를 먼저 지정하고 `--json`을 마지막 인자로 옮겼다. source 쓰기 여부와 인자 순서를 단위 회귀로 확인했다. 수정 후 원본 checkout은 clean, 실제 fast/targeted 및 새 발견의 ID 6개가 일치했고 검토 결과 `authorizesReuse=false`를 확인했다. 통합 후보는 별도의 동일 source workflow로 재검증한다. `LOCAL:922-evidence-readonly-discovery` `LOCAL:922-phase-d-actual-recovered`

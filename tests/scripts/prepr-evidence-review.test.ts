@@ -1,6 +1,6 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -24,7 +24,7 @@ function repo() {
   mkdirSync(join(root, "docs/exec-plans/active"), { recursive: true });
   mkdirSync(join(root, "tests/scripts"), { recursive: true });
   mkdirSync(join(root, ".prepr-reports"));
-  writeFileSync(join(root, ".gitignore"), ".prepr-reports/\n");
+  writeFileSync(join(root, ".gitignore"), ".prepr-reports/\nnode_modules/\n");
   writeFileSync(join(root, "package-lock.json"), "{}\n");
   for (const f of [document, allowedTest, "AGENTS.md", "docs/ISSUE_922_FAILURE_ANALYSIS.md"]) writeFileSync(join(root, f), "synthetic baseline\n");
   const commit = (label: string) => { git("add", "."); git("commit", "-m", label); return git("rev-parse", "HEAD"); };
@@ -60,8 +60,8 @@ function unitFixture() {
   };
   const command = [tool, "--mode=unit", `--checkout=${root}`, `--base=${base}`, `--test=${allowedTest}`,
     "--fast=.prepr-reports/fast/report.json", "--targeted=.prepr-reports/targeted/report.json"];
-  const run = () => {
-    const child = spawnSync(process.execPath, command, { cwd: root, encoding: "utf8" });
+  const run = (extra: string[] = []) => {
+    const child = spawnSync(process.execPath, [...command, ...extra], { cwd: root, encoding: "utf8" });
     return { code: child.status, result: JSON.parse(child.stdout) };
   };
   return { root, put, run };
@@ -79,6 +79,19 @@ describe("#922 evidence review with both old gates still in force", () => {
   it("matches actual individual Vitest case identities from same-source simulated run artifacts", () => {
     const f = unitFixture(); f.put("fast", ["one", "two"]); f.put("targeted", ["two", "one"]);
     expect(f.run()).toMatchObject({ code: 0, result: { status: "COMPARISON_PASS", authorizesReuse: false, cases: [{ path: allowedTest, cases: 2 }] } });
+  });
+
+  it("keeps the optional Vitest JSON argument last so source paths remain read-only", () => {
+    const f = unitFixture(); f.put("fast", ["one", "two"]); f.put("targeted", ["one", "two"]);
+    const directory = join(f.root, "node_modules/vitest"); mkdirSync(directory, { recursive: true });
+    const testFile = join(f.root, allowedTest);
+    const before = readFileSync(testFile);
+    writeFileSync(join(directory, "vitest.mjs"), `
+if (process.argv.at(-1) !== "--json" || process.argv.at(-2) !== ${JSON.stringify(allowedTest)}) process.exit(2);
+console.log(${JSON.stringify(JSON.stringify(["one", "two"].map(name => ({ file: testFile, name }))))});
+`);
+    expect(f.run(["--discover=true"])).toMatchObject({ code: 0, result: { expectedCaseDiscovery: "MATCHED", authorizesReuse: false } });
+    expect(readFileSync(testFile)).toEqual(before);
   });
 
   it.each([

@@ -86,7 +86,7 @@ function discoverCaseIds(root, tests) {
   const binary = join(root, "node_modules/vitest/vitest.mjs");
   readRegular(root, binary);
   const discovered = spawnSync(process.execPath, [binary, "list", "--config", "tests/config/vitest.config.ts",
-    "--maxWorkers=2", "--json", ...tests], { cwd: root, encoding: "utf8", maxBuffer: 4 * 1024 * 1024 });
+    "--maxWorkers=2", ...tests, "--json"], { cwd: root, encoding: "utf8", maxBuffer: 4 * 1024 * 1024 });
   requireEvidence(discovered.status === 0 && !discovered.signal, "FRESH_CASE_DISCOVERY_FAILED");
   const entries = JSON.parse(discovered.stdout);
   requireEvidence(Array.isArray(entries) && entries.every(entry => typeof entry.file === "string" && typeof entry.name === "string" &&

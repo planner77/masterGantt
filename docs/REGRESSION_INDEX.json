@@ -16117,6 +16117,135 @@
           }
         }
       ]
+    },
+    {
+      "id": "F922-005",
+      "issue": 922,
+      "ledger": "docs/ISSUE_922_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        908,
+        920
+      ],
+      "domain": "evidence-review",
+      "layer": "case-discovery-cli",
+      "keywords": [
+        "vitest",
+        "source drift",
+        "case discovery",
+        "optional argument"
+      ],
+      "cause": "Node Vitest list consumed a test path as the optional JSON filename",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/scripts/prepr-evidence-review.test.ts",
+          "case": "keeps the optional Vitest JSON argument last so source paths remain read-only",
+          "historical": false
+        }
+      ],
+      "residualRisk": "Any repeated source drift blocks the affected full workflow and requires a clean rerun",
+      "events": [
+        {
+          "id": "phase-d-actual",
+          "at": "2026-11-27T22:54:34.039191+00:00",
+          "timeNote": "Local experimental JSON receipt completion time",
+          "stage": "UNIT",
+          "status": "FAIL",
+          "sourceSha": "93dcc990b429bee82b85b2a80c3da51d78ca063a",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "Original evidence source; shadow helper under separate worktree",
+          "environment": "Node 22.14.0 / Vitest 5.0.0, fixed worktree",
+          "environmentVersion": "masterGantt 0.147.1",
+          "command": [
+            "node",
+            "scripts/prepr-evidence-review.mjs",
+            "--mode=unit",
+            "--base=5d840bd99d62ddbc8a74352fcc1362de8cacbf37",
+            "--checkout=<exact-checkout>",
+            "--fast=.prepr-reports/issue-922/phase-bc-exact/fast/report.json",
+            "--targeted=.prepr-reports/issue-922/phase-bc-exact/targeted/report.json",
+            "--test=tests/scripts/codex-usage.test.ts",
+            "--discover=true"
+          ],
+          "exit": 1,
+          "exitNote": null,
+          "expected": "Discover matching case identities through stdout and preserve source",
+          "actual": "Optional JSON output flag consumed the tracked test path; active workflow interrupted and Git bytes restored",
+          "input": "Local real fast and targeted receipts over the synthetic Codex usage suite",
+          "classification": "CLI_ARGUMENT_ORDER",
+          "recovery": "Place optional --json after every positional path. Run the cleaned source and repeat all integrated modes",
+          "residualRisk": "Do not recover the interrupted exact workflow by reusing its partial mode receipts",
+          "evidenceScope": "SCOPED",
+          "synthetic": false,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-phase-d-actual"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "phase-d-actual-recovered",
+          "at": "2026-11-27T22:56:21.879159+00:00",
+          "timeNote": "Local experimental JSON receipt completion time",
+          "stage": "UNIT",
+          "status": "PASS",
+          "sourceSha": "93dcc990b429bee82b85b2a80c3da51d78ca063a",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "Original evidence source; shadow helper under separate worktree",
+          "environment": "Node 22.14.0 / Vitest 5.0.0, fixed worktree",
+          "environmentVersion": "masterGantt 0.147.1",
+          "command": [
+            "node",
+            "scripts/prepr-evidence-review.mjs",
+            "--mode=unit",
+            "--base=5d840bd99d62ddbc8a74352fcc1362de8cacbf37",
+            "--checkout=<exact-checkout>",
+            "--fast=.prepr-reports/issue-922/phase-bc-exact/fast/report.json",
+            "--targeted=.prepr-reports/issue-922/phase-bc-exact/targeted/report.json",
+            "--test=tests/scripts/codex-usage.test.ts",
+            "--discover=true"
+          ],
+          "exit": 0,
+          "exitNote": null,
+          "expected": "Discover matching case identities through stdout and preserve source",
+          "actual": "Same six IDs matched across both actual receipts and fresh Vitest case discovery; worktree clean",
+          "input": "Local real fast and targeted receipts over the synthetic Codex usage suite",
+          "classification": "CLI_ARGUMENT_ORDER",
+          "recovery": "Place optional --json after every positional path. Run the cleaned source and repeat all integrated modes",
+          "residualRisk": "Do not recover the interrupted exact workflow by reusing its partial mode receipts",
+          "evidenceScope": "SCOPED",
+          "synthetic": false,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-phase-d-actual-recovered"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "verification": {
+            "sourceSha": "93dcc990b429bee82b85b2a80c3da51d78ca063a",
+            "environment": "Node 22.14.0 / Vitest 5.0.0, fixed worktree",
+            "imageDigest": null,
+            "backupId": null
+          }
+        }
+      ]
     }
   ]
 }
