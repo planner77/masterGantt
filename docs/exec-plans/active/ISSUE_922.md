@@ -40,3 +40,17 @@
 
 - Work Packet과 실패 원장·Regression Index를 갱신했다. 제품 요구·UI·API·DB·스케줄링 및 i18n 계약 영향은 N/A(로컬 CLI). Agent 구성·운영·QA 정책은 적용 변경 없음이다. `.dockerignore`는 문서와 테스트를 제외하지만 build stage `COPY . .`에 스크립트 변경이 포함되어 기존 기준대로 Docker 검증을 실행한다. 영향 Chromium은 브라우저 소비 경로가 없어 선정 0이다.
 - 현재 실행 근거는 `LOCAL:922-workflow-reports`에 연결한다. QA 방식은 `OWNER_MANAGED_LOCAL`, 별도 독립 검토 N/A(미수행). 제품 이미지 게시, 배포, 이슈 종료는 승인된 Phase A 범위 밖이다.
+
+## Phase A 로컬 결과
+
+고정 source `d52464f43ffe34b4f5ea48456fb1c9c74c28a5ab`, base `5d840bd99d62ddbc8a74352fcc1362de8cacbf37`, fixture `567a8f11add07cd52d0de18ab5e6529466f97d8cd2f72642d24901c1c5da325b`에서 아래를 실행했다. 네 보고서의 source·환경 fingerprint와 시작/종료 근거가 일치했다. 공통·영향 명령에 동일한 `--include=tests/scripts/issue-ledger-verifier.test.ts`를 사용했다.
+
+| 모드 | exit | 실제 결과 |
+| --- | ---: | --- |
+| fast | 1 | 전체 Unit·Integration 4,019 PASS, 기존 3 SKIP, 정적 검사 PASS, Next.js 보안 검사로 production build FAIL |
+| targeted | 0 | 3파일 79 PASS, Chromium N/A(영향 선정 0) |
+| docker | 0 | 10단계 PASS, 격리 runtime/API 및 SQLite 재시작·무결성 확인 |
+| admit | 1 | BLOCKED, 최신 fast 실패로 `publishAllowed=false` |
+
+- 수집기에서 실제 네 보고서를 읽어 상태와 Unit 실행 건수를 대조했다. 수집용 Codex CLI는 합성 응답 3개, 세션 유지 및 SIGINT 후 재개를 확인했다. 0.171.0의 새 Multi-Agent 실행, 업무 전체 절감률 및 독립 QA는 미실행이다.
+- 보안 차단은 [F922-002](../../ISSUE_922_FAILURE_ANALYSIS.md#f922-002--nextjs-보안-경고로-공통-빌드와-admission-차단)에 있다. 이 후속 증거 기록의 exact-source 전수 검증은 미실행이다. 위 결과의 source는 `d52464f4`에 귀속된다.

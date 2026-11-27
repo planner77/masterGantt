@@ -15614,6 +15614,171 @@
           ]
         }
       ]
+    },
+    {
+      "id": "F922-002",
+      "issue": 922,
+      "ledger": "docs/ISSUE_922_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        762,
+        908
+      ],
+      "domain": "local-admission",
+      "layer": "production-build",
+      "keywords": [
+        "Next.js",
+        "SecurityFatalError",
+        "npm-audit",
+        "dependency-security",
+        "admission"
+      ],
+      "cause": "Existing Next.js 16.4.2 is within current upstream affected ranges; fast exits at the build security notice and the overall admission is blocked",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/scripts/prepr-verifier.test.ts",
+          "case": "rejects FAIL/BLOCKED/NOT TESTED, cancellation, dry-run and incomplete logs",
+          "historical": false
+        }
+      ],
+      "residualRisk": "The pinned dependency requires a separate security correction and exact-source revalidation",
+      "events": [
+        {
+          "id": "nextjs-security-fast",
+          "at": "2026-11-27T14:46:57.191Z",
+          "timeNote": "Local receipt completed time; audit uses JSON file modification time",
+          "stage": "STATIC",
+          "sourceSha": "d52464f43ffe34b4f5ea48456fb1c9c74c28a5ab",
+          "fixSourceSha": null,
+          "sourceFingerprint": "2ff55ea256070b5ad470acd13af60e8b5a44f84452b7cc10c952491239c13c82",
+          "sourceNote": "Exact clean source; fixed base and fixture; source fingerprint verified start/end",
+          "environment": "Linux local worktree, Node 22.14.0, npm 11.10.0, environment fingerprint 6dedcbd33a551d3db27385e0dffc378f7be904bc2cc9f7a12c9f45fdd232e030",
+          "environmentVersion": "masterGantt 0.147.1 / Next.js 16.4.2",
+          "exit": 1,
+          "exitNote": null,
+          "input": "Existing lock with Next.js 16.4.2; no production input",
+          "classification": "DEPENDENCY_SECURITY",
+          "recovery": "Retain the original report; apply a separately approved security dependency correction and revalidate on the resulting exact source",
+          "residualRisk": "Affected package installed and full local admission blocked",
+          "evidenceScope": "EXACT",
+          "synthetic": false,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=fast",
+            "--base=5d840bd99d62ddbc8a74352fcc1362de8cacbf37",
+            "--issue=922",
+            "--include=tests/scripts/issue-ledger-verifier.test.ts",
+            "--report-dir=.prepr-reports/issue-922/fast"
+          ],
+          "status": "FAIL",
+          "expected": "Complete all common steps and production build",
+          "actual": "First eight steps pass; production build exits 1 with Next.js SecurityFatalError. Unit 4019 PASS and 3 existing SKIP",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-fast"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "nextjs-security-npm-audit",
+          "at": "2026-11-27T14:47:55.011002+00:00",
+          "timeNote": "Local receipt completed time; audit uses JSON file modification time",
+          "stage": "STATIC",
+          "sourceSha": "d52464f43ffe34b4f5ea48456fb1c9c74c28a5ab",
+          "fixSourceSha": null,
+          "sourceFingerprint": "2ff55ea256070b5ad470acd13af60e8b5a44f84452b7cc10c952491239c13c82",
+          "sourceNote": "Exact clean source; fixed base and fixture; source fingerprint verified start/end",
+          "environment": "Linux local worktree, Node 22.14.0, npm 11.10.0, environment fingerprint 6dedcbd33a551d3db27385e0dffc378f7be904bc2cc9f7a12c9f45fdd232e030",
+          "environmentVersion": "masterGantt 0.147.1 / Next.js 16.4.2",
+          "exit": 1,
+          "exitNote": null,
+          "input": "Existing lock with Next.js 16.4.2; no production input",
+          "classification": "DEPENDENCY_SECURITY",
+          "recovery": "Retain the original report; apply a separately approved security dependency correction and revalidate on the resulting exact source",
+          "residualRisk": "Affected package installed and full local admission blocked",
+          "evidenceScope": "EXACT",
+          "synthetic": false,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "command": [
+            "npm",
+            "audit",
+            "--omit=dev",
+            "--json"
+          ],
+          "status": "FAIL",
+          "expected": "Inspect current production dependency vulnerability status",
+          "actual": "One moderate affected package entry (Next.js), seven advisory IDs, proposed patch 16.4.6",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-npm-audit"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "nextjs-security-admit",
+          "at": "2026-11-27T14:51:48.580Z",
+          "timeNote": "Local receipt completed time; audit uses JSON file modification time",
+          "stage": "STATIC",
+          "sourceSha": "d52464f43ffe34b4f5ea48456fb1c9c74c28a5ab",
+          "fixSourceSha": null,
+          "sourceFingerprint": "2ff55ea256070b5ad470acd13af60e8b5a44f84452b7cc10c952491239c13c82",
+          "sourceNote": "Exact clean source; fixed base and fixture; source fingerprint verified start/end",
+          "environment": "Linux local worktree, Node 22.14.0, npm 11.10.0, environment fingerprint 6dedcbd33a551d3db27385e0dffc378f7be904bc2cc9f7a12c9f45fdd232e030",
+          "environmentVersion": "masterGantt 0.147.1 / Next.js 16.4.2",
+          "exit": 1,
+          "exitNote": null,
+          "input": "Existing lock with Next.js 16.4.2; no production input",
+          "classification": "DEPENDENCY_SECURITY",
+          "recovery": "Retain the original report; apply a separately approved security dependency correction and revalidate on the resulting exact source",
+          "residualRisk": "Affected package installed and full local admission blocked",
+          "evidenceScope": "EXACT",
+          "synthetic": false,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=admit",
+            "--base=5d840bd99d62ddbc8a74352fcc1362de8cacbf37",
+            "--issue=922",
+            "--include=tests/scripts/issue-ledger-verifier.test.ts",
+            "--reports=.prepr-reports/issue-922/fast/report.json",
+            "--reports=.prepr-reports/issue-922/targeted/report.json",
+            "--reports=.prepr-reports/issue-922/docker/report.json",
+            "--report-dir=.prepr-reports/issue-922/admit"
+          ],
+          "status": "BLOCKED",
+          "expected": "All mandatory reports pass before publishAllowed becomes true",
+          "actual": "Impact and Docker pass; latest fast does not pass and admission returns publishAllowed=false",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-admit"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

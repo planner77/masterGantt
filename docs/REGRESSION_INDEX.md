@@ -214,3 +214,5 @@ F920-008을 추가해 현재14Issue·118Failure·258event다. 앞 절의117/257�
 ### #922 Phase A 계측 입력
 
 [F922-001](ISSUE_922_FAILURE_ANALYSIS.md#f922-001--잘못된-jsonl-레코드-분류)은 scalar JSONL을 미수집으로 분류한 최초 WIP 실패와 구조 검증 추가 후 재실행을 보존한다. 합성 [CLI 회귀](../tests/scripts/codex-usage.test.ts)가 입력 오류의 분류와 원문 비노출을 확인한다.
+
+[F922-002](ISSUE_922_FAILURE_ANALYSIS.md#f922-002--nextjs-보안-경고로-공통-빌드와-admission-차단)는 Next.js 16.4.2의 공통 빌드 실패와 production audit 및 admission 차단을 기록한다. 영향 Unit과 Docker의 통과는 같은 source의 개별 검사 결과다.
