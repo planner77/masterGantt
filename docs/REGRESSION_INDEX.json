@@ -16371,6 +16371,265 @@
           }
         }
       ]
+    },
+    {
+      "id": "F922-007",
+      "issue": 922,
+      "ledger": "docs/ISSUE_922_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        831
+      ],
+      "domain": "agent",
+      "layer": "sandbox",
+      "keywords": [
+        "Codex",
+        "role",
+        "read-only",
+        "sandbox",
+        "multi_agent_v2"
+      ],
+      "cause": "Native V2 roles can inherit a broader parent filesystem authority than their role file declares",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/scripts/agent-model-selection.test.ts",
+          "case": "launches a read-only role as a separate restricted Codex root using the same role TOML",
+          "historical": false
+        }
+      ],
+      "residualRisk": "Native V2 retains writable roles only; independent scopes require the dedicated launcher",
+      "events": [
+        {
+          "id": "f922-007-read-only-role-probe",
+          "at": "2026-11-27T23:09:31.102434+00:00",
+          "timeNote": "Local receipt timestamp (UTC)",
+          "stage": "LOCAL_PREP",
+          "status": "FAIL",
+          "sourceSha": "f9f43d6e4cf25df335aab799225db311634b1e2b",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "Original baseline and disposable synthetic test; focused fixture after repair",
+          "environment": "Codex CLI 0.171.0, synthetic isolated work directories; Node 22.14.0 / Vitest 5.0.0",
+          "environmentVersion": "masterGantt 0.147.1 / Codex 0.171.0",
+          "command": [
+            "codex",
+            "exec",
+            "--strict-config",
+            "--sandbox",
+            "workspace-write"
+          ],
+          "exit": 0,
+          "exitNote": null,
+          "expected": "Tool-enabled inspection roles have a physically read-only sandbox and focused verification passes",
+          "actual": "Workspace-write policy was inherited by the role and a benign synthetic marker was written",
+          "input": "Isolated no-user-data fixture and typed role options",
+          "classification": "SANDBOX_CONTRACT",
+          "recovery": "Use independent restricted read-only root and keep writable native role catalog separate; repeat local tests",
+          "residualRisk": "Revalidate when Codex role behavior changes; actual final-source verification is separate",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-read-only-role-probe"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "f922-007-role-feature-guard",
+          "at": "2026-11-27T23:12:23.225359+00:00",
+          "timeNote": "Local receipt timestamp (UTC)",
+          "stage": "LOCAL_PREP",
+          "status": "FAIL",
+          "sourceSha": "f9f43d6e4cf25df335aab799225db311634b1e2b",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "Original baseline and disposable synthetic test; focused fixture after repair",
+          "environment": "Codex CLI 0.171.0, synthetic isolated work directories; Node 22.14.0 / Vitest 5.0.0",
+          "environmentVersion": "masterGantt 0.147.1 / Codex 0.171.0",
+          "command": [
+            "codex",
+            "exec",
+            "--strict-config",
+            "--sandbox",
+            "workspace-write"
+          ],
+          "exit": 0,
+          "exitNote": null,
+          "expected": "Tool-enabled inspection roles have a physically read-only sandbox and focused verification passes",
+          "actual": "Disabling the shell feature did not prevent a supported editor tool writing one synthetic marker",
+          "input": "Isolated no-user-data fixture and typed role options",
+          "classification": "SANDBOX_CONTRACT",
+          "recovery": "Use independent restricted read-only root and keep writable native role catalog separate; repeat local tests",
+          "residualRisk": "Revalidate when Codex role behavior changes; actual final-source verification is separate",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-role-feature-guard"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "f922-007-verified-read-only-route",
+          "at": "2026-11-27T23:15:00.659771+00:00",
+          "timeNote": "Local receipt timestamp (UTC)",
+          "stage": "LOCAL_PREP",
+          "status": "PASS",
+          "sourceSha": "f9f43d6e4cf25df335aab799225db311634b1e2b",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "Original baseline and disposable synthetic test; focused fixture after repair",
+          "environment": "Codex CLI 0.171.0, synthetic isolated work directories; Node 22.14.0 / Vitest 5.0.0",
+          "environmentVersion": "masterGantt 0.147.1 / Codex 0.171.0",
+          "command": [
+            "python3",
+            "scripts/codex-readonly-role.py",
+            "<readonly-role>",
+            "<synthetic read scope>"
+          ],
+          "exit": 0,
+          "exitNote": null,
+          "expected": "Tool-enabled inspection roles have a physically read-only sandbox and focused verification passes",
+          "actual": "All three subject roles reported their intended models and read-only sandbox; a separate read-only control denied the write",
+          "input": "Isolated no-user-data fixture and typed role options",
+          "classification": "SANDBOX_CONTRACT",
+          "recovery": "Use independent restricted read-only root and keep writable native role catalog separate; repeat local tests",
+          "residualRisk": "Revalidate when Codex role behavior changes; actual final-source verification is separate",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-verified-read-only-route"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "verification": {
+            "sourceSha": "f9f43d6e4cf25df335aab799225db311634b1e2b",
+            "environment": "Codex CLI 0.171.0, synthetic isolated work directories; Node 22.14.0 / Vitest 5.0.0",
+            "imageDigest": null,
+            "backupId": null
+          }
+        },
+        {
+          "id": "f922-007-role-safety-focused",
+          "at": "2026-11-27T23:15:41.338290+00:00",
+          "timeNote": "Local receipt timestamp (UTC)",
+          "stage": "UNIT",
+          "status": "FAIL",
+          "sourceSha": "f9f43d6e4cf25df335aab799225db311634b1e2b",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "Original baseline and disposable synthetic test; focused fixture after repair",
+          "environment": "Codex CLI 0.171.0, synthetic isolated work directories; Node 22.14.0 / Vitest 5.0.0",
+          "environmentVersion": "masterGantt 0.147.1 / Codex 0.171.0",
+          "command": [
+            "npm",
+            "test",
+            "--",
+            "--maxWorkers=2",
+            "tests/scripts/agent-model-selection.test.ts",
+            "tests/scripts/agent-qa-contract.test.ts",
+            "tests/scripts/prepr-verifier.test.ts"
+          ],
+          "exit": 1,
+          "exitNote": null,
+          "expected": "Tool-enabled inspection roles have a physically read-only sandbox and focused verification passes",
+          "actual": "One suite did not compile due to an unescaped string in the assertion",
+          "input": "Isolated no-user-data fixture and typed role options",
+          "classification": "TEST_HARNESS",
+          "recovery": "Use independent restricted read-only root and keep writable native role catalog separate; repeat local tests",
+          "residualRisk": "Revalidate when Codex role behavior changes; actual final-source verification is separate",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-role-safety-focused"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "f922-007-role-safety-focused-recovered",
+          "at": "2026-11-27T23:16:09.936631+00:00",
+          "timeNote": "Local receipt timestamp (UTC)",
+          "stage": "UNIT",
+          "status": "PASS",
+          "sourceSha": "f9f43d6e4cf25df335aab799225db311634b1e2b",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "Original baseline and disposable synthetic test; focused fixture after repair",
+          "environment": "Codex CLI 0.171.0, synthetic isolated work directories; Node 22.14.0 / Vitest 5.0.0",
+          "environmentVersion": "masterGantt 0.147.1 / Codex 0.171.0",
+          "command": [
+            "npm",
+            "test",
+            "--",
+            "--maxWorkers=2",
+            "tests/scripts/agent-model-selection.test.ts",
+            "tests/scripts/agent-qa-contract.test.ts",
+            "tests/scripts/prepr-verifier.test.ts"
+          ],
+          "exit": 0,
+          "exitNote": null,
+          "expected": "Tool-enabled inspection roles have a physically read-only sandbox and focused verification passes",
+          "actual": "Three suites; 79 focused tests passed following string fix",
+          "input": "Isolated no-user-data fixture and typed role options",
+          "classification": "TEST_HARNESS",
+          "recovery": "Use independent restricted read-only root and keep writable native role catalog separate; repeat local tests",
+          "residualRisk": "Revalidate when Codex role behavior changes; actual final-source verification is separate",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-role-safety-focused-recovered"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "verification": {
+            "sourceSha": "f9f43d6e4cf25df335aab799225db311634b1e2b",
+            "environment": "Codex CLI 0.171.0, synthetic isolated work directories; Node 22.14.0 / Vitest 5.0.0",
+            "imageDigest": null,
+            "backupId": null
+          }
+        }
+      ]
     }
   ]
 }

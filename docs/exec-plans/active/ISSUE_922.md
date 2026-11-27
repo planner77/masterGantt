@@ -95,3 +95,5 @@ CLI 실행과 원본 rollout을 고정 base에 연결한다. 테스트 산출물
 D 실제 그림자 검토에서 source `93dcc990`과 `tests/scripts/codex-usage.test.ts`의 fast/targeted/새 발견 ID 6개가 일치했다. 첫 실제 발견의 인자 회귀는 [F922-005](../../ISSUE_922_FAILURE_ANALYSIS.md#f922-005--vitest-선택-인자가-출력-경로로-소비됨)에 기록했다. 검증 중 source가 영향을 받아 첫 C 전체 시도를 중단했고, 통합 후보에서 새 workflow를 수행한다.
 
 E 독립 `qa_docs` 검토에서 기존 Work Packet allowlist와 replay 회귀 누락을 발견했다. 관측 전용 경로와 행 계약으로 수정했고 [F922-006](../../ISSUE_922_FAILURE_ANALYSIS.md#f922-006--관측-경로와-승인-자료가-섞인-문서-허용-범위)에 지적과 실제 WIP 31건을 보존했다. E 승인 전 Work Packet은 full gate가 필요하다.
+
+B 권한 실측은 쓰기 가능 부모의 V2 read-only 역할이 부모 filesystem 권한을 상속한다는 추가 차단을 확인했다. 네이티브 쓰기 역할 다섯 개를 유지하고 읽기 전용 역할 세 개는 독립 launcher로 실행한다. 세 역할 각각의 실제 모델·effort·read-only sandbox, 쓰기 거부 및 이전 네이티브 역할 호출 거부를 합성 입력으로 확인했다. 집중 회귀 79건은 WIP 증거다. [F922-007](../../ISSUE_922_FAILURE_ANALYSIS.md#f922-007--v2-읽기-전용-역할의-부모-권한-상속) · [실행 설정](../../AGENT_CONFIGURATION.md#읽기-전용-위임).

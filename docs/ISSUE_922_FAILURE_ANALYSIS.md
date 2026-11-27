@@ -33,3 +33,11 @@ D의 첫 실제 case discovery에서 `--json` 바로 뒤의 대상이 선택 인
 독립 `qa_docs` 검토 `/root/evidence_review`는 정확 source `00dccf9e`에서 Work Packet 전체 경로 허용이 승인·검증 의무를 바꾼 문서도 관측용으로 분류할 수 있다고 지적했다. 문서 지문 단위 테스트가 prior admission 재실행·설치 바이트·Markdown/원장 실패를 직접 검사하지 않는 점도 지적했다. 해당 후보의 실행을 작업 중단으로 남겼다. `LOCAL:922-integrated-exact` `LOCAL:922-independent-evidence-review`
 
 별도의 순수 관측 파일과 append-only 날짜·케이스 수 행을 사용한다. Work Packet·원장·운영 계약은 검증 입력 지문에 포함한다. 원본 앞부분 변경과 승인 문단 추가, replay 실패·설치 drift·receipt 변조·문서 검사 실패의 음성 회귀를 추가했다. WIP 두 파일 31건을 확인했으며 exact-source 검증과 실제 replay는 별도다. `LOCAL:922-evidence-independent-followup`
+
+## F922-007 — V2 읽기 전용 역할의 부모 권한 상속
+
+설치 CLI 0.171.0에서 부모가 `workspace-write`면 역할 TOML이 `read-only`여도 세 하위 세션의 실제 permission이 `workspace-write`였다. `researcher`가 폐기 가능한 합성 marker를 생성했다. 역할에서 shell 기능을 끈 뒤에도 V2의 별도 편집 기능이 합성 marker를 생성했다. 이전에 read-only 부모로 수행한 모델 smoke는 이 경계를 검증하지 못했다. `LOCAL:922-read-only-role-probe` `LOCAL:922-role-feature-guard`
+
+읽기 전용 역할 세 개를 독립 `codex exec --sandbox read-only` 경로로 옮겨 역할 8개를 유지했다. 세 역할 모두 실제 샌드박스·모델·effort와 합성 읽기를 확인했다. 쓰기 가능 부모의 이전 역할 요청은 `unknown agent_type`으로 거부됐다. 독립 read-only 환경의 합성 쓰기는 파일시스템 검사에서 거부됐다. `LOCAL:922-verified-read-only-route`
+
+런처 인자 회귀의 최초 WIP 문자열 표기 오류로 해당 suite가 transform 단계에서 실패했다. 인용부호 수정 뒤 같은 3개 파일의 79건이 통과했다. `LOCAL:922-role-safety-focused` `LOCAL:922-role-safety-focused-recovered`

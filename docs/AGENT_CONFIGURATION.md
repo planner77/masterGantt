@@ -15,7 +15,7 @@
 
 ## 역할별 설정
 
-설정 원본은 `.codex/config.toml`과 `.codex/agents/*.toml`이다. 아래 모델을 사용할 수 없는 환경에서는 명시적으로 차단하거나 확인된 모델을 새 근거와 함께 선택한다. 조용한 fallback을 하지 않는다. 모델·effort 판단은 요청 설정과 실제 런타임 메타데이터를 대조한 결과를 남긴다.
+설정 원본은 `.codex/config.toml`, 쓰기 역할의 `.codex/agents/`, 읽기 전용 역할의 `.codex/read-only-roles/`다. 아래 모델을 사용할 수 없는 환경에서는 명시적으로 차단하거나 확인된 모델을 새 근거와 함께 선택한다. 조용한 fallback을 하지 않는다. 모델·effort 판단은 요청 설정과 실제 런타임 메타데이터를 대조한 결과를 남긴다.
 
 | 역할 | 기본 모델 / effort | 작업별 조정 |
 | --- | --- | --- |
@@ -31,5 +31,15 @@
 | 조건부 승격 | gpt-6.2-astra / high | Sol/high의 한계나 고난도 근거를 기록한다. xhigh/max는 실제 가용성을 확인해 한시적으로 선택한다. |
 
 Codex CLI 0.171.0은 `[features.multi_agent_v2]`의 동시 한도에 root를 포함한다. 설정값 4로 하위 Agent 최대 3개를 허용한다. 한도 변경은 실측과 Owner 검토를 거친다. V2의 모델 override를 명시적으로 사용하고, 퇴역한 `multi_agent` 플래그를 추가하지 않는다. 프로젝트 설정 반영은 새 세션에서 확인한다.
+
+### 읽기 전용 위임
+
+Codex CLI 0.171.0은 네이티브 V2 하위 Agent에 부모의 sandbox를 상속시킨다. `sandbox_mode`가 있는 역할 파일을 읽어도 경계를 낮추지 않는다. 읽기 전용 역할 세 개는 쓰기 가능한 부모의 네이티브 역할 목록 밖에 두고, 독립 read-only 세션으로 실행한다. [실제 권한 실측](ISSUE_922_FAILURE_ANALYSIS.md#f922-007--v2-읽기-전용-역할의-부모-권한-상속) · [0.171.0 역할 설정 적용 코드](https://github.com/openai/codex/blob/rust-v0.171.0/codex-rs/core/src/agent/role.rs).
+
+```bash
+python3 scripts/codex-readonly-role.py qa_docs '고정 source의 요구·실제 검증 근거를 읽고 차단 사유와 근거를 반환한다.' --effort high
+```
+
+Python 3.11 이상에서 실행한다. 실행기는 역할의 같은 모델과 업무 지침을 사용하고, read-only sandbox, 승인 요청 차단, 앱·플러그인·hook 제한 및 단독 실행을 CLI에 적용한다. 보고용 JSONL은 접근 제한된 ignored 디렉터리에 보존한다. Manager는 네이티브 하위 Agent와 별도로 실행한 읽기 전용 역할을 함께 최대 3개로 관리하고, 별도 세션의 모델·effort·source·종료 조건을 Work Packet에 기록한다.
 
 로컬 검사·정확 source·원장·Owner 승인 경계는 [Issue Lifecycle](ISSUE_LIFECYCLE.md)과 [로컬 QA](QA_REVIEW_POLICY.md)를 따른다. 과거 비용·구성은 [보존 기록](history/owner-ci-retired-20261110/AGENT_CONFIGURATION.md)에 있다. [0.171.0 설정 스키마](https://github.com/openai/codex/blob/rust-v0.171.0/codex-rs/core/config.schema.json).

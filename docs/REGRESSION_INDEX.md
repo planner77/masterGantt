@@ -224,3 +224,5 @@ F920-008을 추가해 현재14Issue·118Failure·258event다. 앞 절의117/257�
 [F922-005](ISSUE_922_FAILURE_ANALYSIS.md#f922-005--vitest-선택-인자가-출력-경로로-소비됨)은 실제 발견 CLI 인자로 인한 source 변경과 stdout 인자 순서 교정을 연결한다.
 
 [F922-006](ISSUE_922_FAILURE_ANALYSIS.md#f922-006--관측-경로와-승인-자료가-섞인-문서-허용-범위)은 E 독립 검토 결과와 append-only 순수 관측 범위, 실행 경계 회귀를 연결한다.
+
+[F922-007](ISSUE_922_FAILURE_ANALYSIS.md#f922-007--v2-읽기-전용-역할의-부모-권한-상속)은 Codex V2 역할 sandbox 상속 실측과 독립 read-only 실행기·프로필을 연결한다.

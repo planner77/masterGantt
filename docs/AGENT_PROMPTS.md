@@ -56,7 +56,7 @@ HANDOFF
 
 `release_required/release_authorized`를 기존 서식 호환으로 사용하면 고유 SHA 게시·정식 SemVer·rolling tag 범위를 명시한다. 일반 “전체 Lifecycle” 요청만으로 정식 버전/운영 배포 승인을 만들지 않는다. 동일 범위의 명확한 게시 승인은 반복 질문하지 않는다.
 
-실행 모드 판단은 [Agent 구성](AGENT_CONFIGURATION.md)을 따른다. 하나의 Work Packet에 역할별 범위를 연결한다. 다음 단계에는 바뀐 요구, 근거 경로, 권한과 종료 조건만 전달하고 독립 QA가 필요한 원본·diff·로그에 접근할 수 있게 한다.
+실행 모드 판단은 [Agent 구성](AGENT_CONFIGURATION.md)을 따른다. 하나의 Work Packet에 역할별 범위를 연결한다. 읽기 전용 역할은 [전용 실행 경로](AGENT_CONFIGURATION.md#읽기-전용-위임)로 분리한다. 다음 단계에는 바뀐 요구, 근거 경로, 권한과 종료 조건만 전달하고 독립 QA가 필요한 원본·diff·로그에 접근할 수 있게 한다.
 
 ## 2. Agent Result Contract
 

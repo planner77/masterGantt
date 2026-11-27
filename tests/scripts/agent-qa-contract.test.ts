@@ -7,13 +7,14 @@ const root = fileURLToPath(new URL("../../", import.meta.url));
 const text = (path: string) => readFileSync(resolve(root, path), "utf8");
 
 function activeInstructions(role: string): string {
-  const match = /^developer_instructions\s*=\s*"""([\s\S]*?)"""/m.exec(text(`.codex/agents/${role}.toml`));
+  const dir = ["researcher", "ui-ux", "qa-docs"].includes(role) ? "read-only-roles" : "agents";
+  const match = /^developer_instructions\s*=\s*"""([\s\S]*?)"""/m.exec(text(`.codex/${dir}/${role}.toml`));
   expect(match, `${role}: active developer_instructions must exist`).not.toBeNull();
   return match![1];
 }
 
 describe("Issues #906/#908 — active local-only agent QA contract", () => {
-  const roles = readdirSync(resolve(root, ".codex/agents"))
+  const roles = ["agents", "read-only-roles"].flatMap(dir => readdirSync(resolve(root, ".codex", dir)))
     .filter((name) => name.endsWith(".toml")).map((name) => name.slice(0, -5));
   for (const role of roles) {
     it(`${role} enforces source-bound local verification and separate Owner acceptance`, () => {

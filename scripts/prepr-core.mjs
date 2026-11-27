@@ -363,7 +363,7 @@ const RULES = [
   },
   {
     id: "agent-configuration", risk: "HIGH",
-    re: /^(?:AGENTS\.md|docs\/AGENT_(?:CONFIGURATION|PROMPTS)\.md|\.codex\/(?:config\.toml|agents\/(?:backend|excel-vba|frontend|infra|qa-docs|researcher|scheduler|ui-ux)\.toml))$/,
+    re: /^(?:AGENTS\.md|docs\/AGENT_(?:CONFIGURATION|PROMPTS)\.md|\.codex\/(?:config\.toml|agents\/(?:backend|excel-vba|frontend|infra|qa-docs|researcher|scheduler|ui-ux)\.toml|read-only-roles\/(?:qa-docs|researcher|ui-ux)\.toml)|scripts\/codex-readonly-role\.py)$/,
     unitPaths: ["tests/scripts/agent-model-selection.test.ts", "tests/scripts/agent-qa-contract.test.ts"],
     reason: "Agent configuration, permissions and local verification contract",
   },
