@@ -98,3 +98,18 @@ npm run verify:prepr -- --mode=workflow --issue=922 --base=<고정-main-sha> --k
 `--dry-run`은 `workflow.json`에 선정·미해결 후보, 필요한 단계와 NOT TESTED, 원장 Failure ID·원문 줄·실제 테스트를 기록한다. 반복 `--keyword`는 기존 인덱스의 도메인·증상을 좁히는 선택 입력이다. Manager는 원문과 직접·인접·음성 소비자를 확인하고 필요하면 `--include`를 추가한다. 승인 단계와 재사용 정책은 기존 규칙을 따른다.
 
 실제 실행 결과는 `SUMMARY.md`와 `workflow.json`에 기록한다. 최초 실패 시 후속 단계는 NOT TESTED로 남기고 원본 하위 보고/로그·재현 명령·로컬 `FIRST_FAILURE.txt`·실패 지문을 보존한다. 성공 로그와 원시 trace는 접근 제한된 보고서에서 필요할 때 확인한다. 원인을 고친 뒤 새 보고서 디렉터리에서 재실행한다. 비정상 종료로 lock이 남으면 해당 PID 및 하위 검증 프로세스 종료를 확인한 뒤 본 실행의 lock만 정리한다. 이 명령은 모델 호출이나 원격 변경을 실행하지 않는다.
+
+### #922 증거 재사용 검토 명령
+
+```bash
+node scripts/prepr-evidence-review.mjs --mode=unit --base=<고정-main-sha> \
+  --fast=.prepr-reports/<fast>/report.json --targeted=.prepr-reports/<targeted>/report.json \
+  --test=tests/scripts/codex-usage.test.ts --discover=true
+node scripts/prepr-evidence-review.mjs --mode=docs --base=<고정-main-sha> \
+  --checkout=<문서후보-worktree> --prior-checkout=<제품검증-worktree> \
+  --admit=.prepr-reports/<이전-admit>/report.json --run=<고유-검토-이름>
+```
+
+- Unit 비교는 같은 실제 source·fixture·lock·환경과 승인된 Vitest 명령을 요구한다. 원본 step log/result bytes·file results·selected path를 대조한 뒤 실제 `fullName`의 유일성·성공 및 양쪽 집합 일치를 검산한다. 선택 `--discover=true`는 같은 설치에서 실제 발견 목록을 추가 대조한다. 첫 검토 대상은 격리 합성 파일 1개다. 순서·seed·worker 조건 차이, 불완전한 설치 provenance, 동적 ID·공유 fixture·SQLite/Chromium/Docker에 대한 보강 전에는 각 검증을 독립 실행한다.
+- 문서 비교는 이미 추적된 #922 Work Packet의 일반 파일 수정만 검토한다. 검토 명령이 두 SHA의 전체 tree를 지문에 연결하며, `rename`, 신규/삭제 경로, 혼합 입력, symlink, 정책/원장 변경을 차단한다. 기존 제품 checkout의 실제 `admit`를 다시 실행하고 양쪽 설치 내용과 후보 Markdown 링크·append-only 원장 검사도 확인한다. 이 경로는 Docker context에서 제외되고 기존 제품 입력 및 검증 정책은 제품 지문에 포함된다.
+- 두 명령은 검토 결과에 `authorizesReuse=false`를 기록한다. 현재 workflow는 원래 검사 및 admission을 실행한다. 실제 계약·allowlist와 검증 결과를 제시한 후 Owner가 승인한 경우에 한해 적용을 별도 추진한다.

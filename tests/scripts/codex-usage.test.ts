@@ -24,9 +24,9 @@ function fixture() {
   directories.push(dir);
   const jsonl = (name: string, rows: unknown[]) => writeFileSync(join(dir, name), rows.map((row) => JSON.stringify(row)).join("\n") + "\n");
   const json = (name: string, data: unknown) => writeFileSync(join(dir, name), JSON.stringify(data));
-  return { jsonl, json, run(attempts: object[]) {
+  return { jsonl, json, run(attempts: object[], phase = "A") {
     const manifest = join(dir, "manifest.json");
-    json("manifest.json", { issue: 922, phase: "A", attempts: attempts.map((attempt) => ({ source, ...attempt })) });
+    json("manifest.json", { issue: 922, phase, attempts: attempts.map((attempt) => ({ source, ...attempt })) });
     const result = spawnSync(process.execPath, [resolve("scripts/codex-usage.mjs"), manifest], { encoding: "utf8" });
     return { ...result, summary: result.stdout ? JSON.parse(result.stdout) : null };
   } };
@@ -98,6 +98,22 @@ describe("#922 Codex usage evidence", () => {
       { status: "FAIL", steps: [{ runner: "vitest", exitCode: 1, durationMs: 100, counts: { passed: 8, failed: 2, skipped: 0 } }] }, { status: "UNKNOWN" },
     ]);
     expect(result.stdout).not.toContain("synthetic-secret");
+  });
+
+  it("links pilot test receipts to the candidate source while preserving the measured rollout base", () => {
+    const f = fixture();
+    const validationSource = "b".repeat(40);
+    const report = { schemaVersion: 2, tool: "mastergantt-local-verify", issue: 922, mode: "targeted", status: "PASS",
+      sourceStart: { headSha: validationSource }, sourceStable: true, environmentStable: true,
+      steps: [{ status: "PASS", exitCode: 0 }] };
+    f.json("receipt", { ...report, integritySha256: reportChecksum(report) });
+    f.jsonl("rollout", [metadata(1), start(2), sample(usage(100, 10)), finish(2)]);
+    const result = f.run([{ rollouts: ["rollout"], reports: ["receipt"], validationSource }], "F");
+    expect(result.status).toBe(0);
+    expect(result.summary.phase).toBe("F");
+    expect(result.summary.attempts[0]).toMatchObject({ source, validationSource, testRuns: [{ status: "PASS" }] });
+    const invalid = f.run([{ rollouts: ["rollout"], reports: ["receipt"] }], "F");
+    expect(invalid.summary.attempts[0].testRuns).toEqual([{ status: "UNKNOWN" }]);
   });
 
   it("rejects unparseable input without echoing private content", () => {

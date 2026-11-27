@@ -17,3 +17,7 @@
 ## F922-003 — V2 동시 하위 실행 한도 해석
 
 Codex 0.171.0의 합성 smoke에서 기존 `[agents]` 한도 3만 적용한 경우 네 번째 하위 spawn이 시작됐다. V2 전용 한도를 3으로 설정하니 root와 두 하위 실행 뒤 세 번째와 네 번째가 거부됐다. V2 한도 4에서 root + 하위 3개가 시작됐고 네 번째 요청은 `agent thread limit reached`가 확인됐다. CLI 자체 exit 0과 협업 도구의 거부는 별개로 기록했다. 프로젝트 설정은 검증된 V2 전용 한도를 사용한다. `LOCAL:922-phase-b-runtime-summary`
+
+## F922-004 — 문서 지문 테스트 하네스의 중복 JSON
+
+Phase E의 첫 합성 테스트에서 인라인 Node 실행의 첫 인수가 검토기 파일 경로와 같아 모듈을 import하는 동안 CLI 본문도 실행됐다. 두 JSON 응답이 이어져 9건 실패, D 관련 7건 통과였다. 하네스에 별도 첫 인수를 추가해 import와 CLI 실행을 구분했고 같은 회귀 16건 통과를 확인했다. `LOCAL:922-evidence-focused` `LOCAL:922-evidence-focused-discovery`

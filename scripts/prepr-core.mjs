@@ -368,6 +368,12 @@ const RULES = [
     reason: "Agent configuration, permissions and local verification contract",
   },
   {
+    id: "prepr-evidence-review", risk: "HIGH",
+    re: /^(?:scripts\/prepr-evidence-review\.mjs|tests\/scripts\/prepr-evidence-review\.test\.ts)$/,
+    unitPaths: ["tests/scripts/prepr-evidence-review.test.ts", "tests/scripts/prepr-verifier.test.ts"],
+    reason: "Inactive experiments for exact unit evidence and documentation fingerprint contracts",
+  },
+  {
     id: "prepr-tooling", risk: "HIGH",
     re: /^(?:scripts\/prepr-core\.(?:mjs|d\.mts)|scripts\/(?:verify-prepr|prepr-workflow)\.mjs|tests\/scripts\/prepr-verifier\.test\.ts|docs\/LOCAL_PREPR\.md|package\.json|\.gitignore|\.dockerignore)$/,
     unitPaths: ["tests/scripts/prepr-verifier.test.ts"],

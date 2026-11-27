@@ -15999,6 +15999,124 @@
           }
         }
       ]
+    },
+    {
+      "id": "F922-004",
+      "issue": 922,
+      "ledger": "docs/ISSUE_922_FAILURE_ANALYSIS.md",
+      "relatedIssues": [],
+      "domain": "evidence-review",
+      "layer": "test-harness",
+      "keywords": [
+        "json",
+        "fingerprint",
+        "duplicate stdout",
+        "module entry"
+      ],
+      "cause": "Inline Node test provided module path as CLI argument 1 and accidentally triggered both entry points",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/scripts/prepr-evidence-review.test.ts",
+          "case": "moves only the documentation fingerprint for the preexisting reviewed path",
+          "historical": false
+        }
+      ],
+      "residualRisk": "Synthetic result alone does not activate or replace exact validation",
+      "events": [
+        {
+          "id": "evidence-focused",
+          "at": "2026-11-27T22:47:31.115306+00:00",
+          "timeNote": "Local Vitest log completion time",
+          "stage": "UNIT",
+          "status": "FAIL",
+          "sourceSha": "93dcc990b429bee82b85b2a80c3da51d78ca063a",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "Dirty WIP evidence branch at stated parent",
+          "environment": "Linux/Node 22.14.0/Vitest 5.0.0 isolated synthetic test",
+          "environmentVersion": "masterGantt 0.147.1",
+          "command": [
+            "npm",
+            "test",
+            "--",
+            "--maxWorkers=2",
+            "tests/scripts/prepr-evidence-review.test.ts"
+          ],
+          "exit": 1,
+          "exitNote": null,
+          "expected": "Synthetic receipt yields one machine-readable result",
+          "actual": "Seven passed and nine failed because the imported CLI also executed",
+          "input": "Programmatic synthetic isolated repositories and controlled JSON receipts",
+          "classification": "TEST_HARNESS",
+          "recovery": "Pass a distinct argv marker for module import mode",
+          "residualRisk": "Exact candidate otherwise requires full local verification",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-evidence-focused"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "evidence-focused-discovery",
+          "at": "2026-11-27T22:50:08.223263+00:00",
+          "timeNote": "Local Vitest log completion time",
+          "stage": "UNIT",
+          "status": "PASS",
+          "sourceSha": "93dcc990b429bee82b85b2a80c3da51d78ca063a",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "Dirty WIP evidence branch at stated parent",
+          "environment": "Linux/Node 22.14.0/Vitest 5.0.0 isolated synthetic test",
+          "environmentVersion": "masterGantt 0.147.1",
+          "command": [
+            "npm",
+            "test",
+            "--",
+            "--maxWorkers=2",
+            "tests/scripts/prepr-evidence-review.test.ts"
+          ],
+          "exit": 0,
+          "exitNote": null,
+          "expected": "Synthetic receipt yields one machine-readable result",
+          "actual": "Sixteen synthetic evidence comparison regressions passed",
+          "input": "Programmatic synthetic isolated repositories and controlled JSON receipts",
+          "classification": "TEST_HARNESS",
+          "recovery": "Pass a distinct argv marker for module import mode",
+          "residualRisk": "Exact candidate otherwise requires full local verification",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-evidence-focused-discovery"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "verification": {
+            "sourceSha": "93dcc990b429bee82b85b2a80c3da51d78ca063a",
+            "environment": "Linux/Node 22.14.0/Vitest 5.0.0 isolated synthetic test",
+            "imageDigest": null,
+            "backupId": null
+          }
+        }
+      ]
     }
   ]
 }

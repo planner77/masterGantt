@@ -72,3 +72,22 @@
 
 - B `TEST_LIFECYCLE_REVIEW`는 기존 Agent 모델/권한/QA 계약 테스트를 유지하고 V2 한도 및 Single 우선·지침 byte 예산을 추가한다. CLI 0.171.0 strict config 격리 smoke에서 root Sol/medium 및 Astra/high, 역할 설정 8개와 Sol/Astra/high 하위 override 2개, 미지원 모델 exit 1을 실제 턴의 모델·effort 및 종료 응답으로 대조했다. root-only smoke는 spawn 0이다. `SINGLE` 기본과 `MULTI` 합성 범위의 원본은 `LOCAL:922-phase-b-runtime-summary`에 연결한다. [V2 한도 실측](../../ISSUE_922_FAILURE_ANALYSIS.md#f922-003--v2-동시-하위-실행-한도-해석).
 - C `TEST_LIFECYCLE_REVIEW`는 기존 검사와 admission을 유지하고 `verify:prepr --mode=workflow`에만 순차 실행·간결한 집계를 추가한다. 기존 [로컬 검사](../../LOCAL_PREPR.md#단일-로컬-검증-실행)에 사용법을 기록했다. `AC_TEST_COVERAGE`는 기존 CLI 실패·권한·증거 위조 경계와 합성 workflow 계획/운영 입력/실패 중단 검사, exact workflow 실제 실행을 포함한다. 집중 회귀는 3파일 78건 통과했다. `LOCAL:922-focused-bc`.
+
+### D/E 실험 경계
+
+- `REUSE_DECISION=EXTEND`로 기존 local prepr receipt, 실제 Vitest JSON, Git tree 및 원래 `admit`를 대조한다. 실험 명령은 승인 판단을 위한 근거를 출력하며 기존 workflow의 옵션·케이스·admission을 그대로 사용한다. D의 최초 대상은 실제 file/내용과 산출물을 확인할 수 있는 격리 script suite다. E의 최초 비제품 대상은 #922 Work Packet의 일반 설명 수정 1경로다. 런타임/검증 정책 및 Markdown 소비 원장은 제품·검증 입력에 남긴다.
+- D는 고정 source `46eaeeea`의 기존 fast와 targeted raw Vitest JSON에서 `tests/scripts/codex-usage.test.ts`의 유일한 케이스 이름·경로·상태 6개가 일치했음을 확인했다. 이 관측은 영향 실행 생략 허용 근거로 사용하지 않는다. 나머지 비교·음성·별도 Owner 적용 승인까지 실제 targeted 모드를 유지한다. `LOCAL:922-phase-d-real-comparison`.
+- D/E 검토기 `scripts/prepr-evidence-review.mjs`는 실행기와 admission으로 연결되지 않는다. 최초 D 허용 후보는 `tests/scripts/codex-usage.test.ts` 한 파일이다. 새 Vitest 발견은 동적 케이스 이름을 실제 이름과 같게 반환하지 않을 수 있으며, 일치하는 확정 실행 ID가 없으면 대상 실행을 유지한다. 전체 설치 바이트·결정적 실행 조건·실행 중 source 증명이 빠진 기존 영수증은 새 reuse 권한이 될 수 없다. E의 후보 allowlist는 이미 추적된 이 Work Packet 1개이며 승인 지침·인덱스·실패 원장·다른 문서와 소스는 제품/검증 지문에 남긴다. [검토 명령과 전제](../../LOCAL_PREPR.md#922-증거-재사용-검토-명령).
+- `TEST_LIFECYCLE_REVIEW`는 실제 Vitest full/targeted 기록·정확 Git proof의 새 음성 테스트를 사용한다. 케이스 이름·조건·checksum·미실행·source/env 변경과 문서 혼합·이동·symlink를 합성으로 검사한다. 첫 E 테스트 하네스의 JSON 중복 출력과 교정 근거는 `LOCAL:922-evidence-focused`와 `LOCAL:922-evidence-focused-discovery`에 보존했다. 게이트는 기존 테스트와 exact-source 실행을 유지한다.
+
+### F 파일럿 계획
+
+동일 후보 기준에서 독립 작업 트리 쌍으로 비교한다. 대조는 이전 Manager Sol 6.1/high 및 개별 로컬 검사 흐름, 실험은 Sol 6.2와 범위에 따른 effort, C 단일 실행을 사용한다. 제품 입력·회귀·실패 조건과 실제 검사 범위를 쌍마다 고정한다. D/E는 승인 전 그림자 비교이며 실행을 줄이지 않는다. 아래 작업은 제품 반영과 구분한 합성 실험이다.
+
+| 위험 | 대표 작업 | 핵심 수용 기준 |
+| --- | --- | --- |
+| LOW | Work Packet의 로컬 보고 문구 | 지정 문장 한 개, 그 외 변경 없음, Markdown·기존 공통 검사 |
+| MEDIUM | Gantt Task Editor 기간 문자열의 10진수 계약 | 양의 정수 및 마일스톤 0 유지, 지수·16진수·부호·분수 거부, 기존 일정 요청과 Chromium 경계 유지 |
+| HIGH | 검증 CLI의 중복 단일값 옵션 거부 | 중복 `--base`·`--issue`·`--mode`를 preflight 전에 거부, 반복 `--include`/`--reports` 동작과 기존 admission 유지 |
+
+CLI 실행과 원본 rollout을 고정 base에 연결한다. 테스트 산출물은 각 작업의 실제 변경 커밋에 `validationSource`로 별도 연결한다. 작업별 샘플 수·콘텐츠 지문, 시작 순서, 실행·재실행, 시간·토큰, 모델·effort·캐시, 실제 검증 결과를 저장한다. 모드와 모델 동시 변경의 교란을 명시하고 D/E의 조기 절감률은 산정하지 않는다.

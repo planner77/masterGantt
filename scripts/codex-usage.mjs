@@ -134,6 +134,9 @@ function testRun(report, issue, source) {
   if (report?.schemaVersion !== 2 || report.tool !== "mastergantt-local-verify" || report.integritySha256 !== reportChecksum(report) ||
       !reportModes.has(report.mode) || report.issue !== issue ||
       !safeSha(source) || report.sourceStart?.headSha !== source || !Array.isArray(report.steps)) return { status: "UNKNOWN" };
+  if (report.status === "PASS" && (report.dryRun || report.interrupted || !report.sourceStable || !report.environmentStable ||
+      (report.mode === "admit" ? report.admission?.publishAllowed !== true : !report.steps.length ||
+        report.steps.some(step => step.status !== "PASS" || step.exitCode !== 0)))) return { status: "UNKNOWN" };
   return {
     mode: report.mode,
     evidenceSha256: report.integritySha256,
@@ -210,6 +213,7 @@ function summarizeAttempt(attempt, issue, index, seen) {
   return {
     attempt: index + 1,
     source: attempt.source,
+    validationSource: attempt.validationSource ?? attempt.source,
     coverage: issues.size ? knownUsage ? "PARTIAL" : "UNKNOWN" : "MEASURED",
     coverageIssues: [...issues],
     observedUsage: withTotal(knownUsage),
@@ -230,7 +234,7 @@ function summarizeAttempt(attempt, issue, index, seen) {
       };
     }),
     exec: exec.map(({ usage, status, exitCode, wallTimeMs }) => ({ status, exitCode, wallTimeMs, cumulativeUsage: withTotal(usage) })),
-    testRuns: attempt.reports.map((report) => testRun(report, attempt.reportIssue ?? issue, attempt.source)),
+    testRuns: attempt.reports.map((report) => testRun(report, attempt.reportIssue ?? issue, attempt.validationSource ?? attempt.source)),
   };
 }
 
@@ -238,7 +242,7 @@ async function main(path) {
   if (!path || process.argv.length !== 3) throw new Error();
   const manifest = JSON.parse(await readFile(path, "utf8"));
   const issue = manifest.issue;
-  if (manifest.phase !== "A" || !count(issue) || issue === 0 || !Array.isArray(manifest.attempts) || !manifest.attempts.length) throw new Error();
+  if (!["A", "B", "C", "D", "E", "F"].includes(manifest.phase) || !count(issue) || issue === 0 || !Array.isArray(manifest.attempts) || !manifest.attempts.length) throw new Error();
   const fromManifest = (file) => readFile(resolve(dirname(path), file), "utf8");
   const jsonl = async (file) => (await fromManifest(file)).split(/\r?\n/).filter((line) => line.trim()).map((line) => {
     const event = JSON.parse(line);
@@ -248,7 +252,7 @@ async function main(path) {
   const seen = new Set();
   const attempts = [];
   for (const entry of manifest.attempts) {
-    if (!safeSha(entry.source)) throw new Error();
+    if (!safeSha(entry.source) || (entry.validationSource !== undefined && !safeSha(entry.validationSource))) throw new Error();
     attempts.push(summarizeAttempt({
       ...entry,
       rollouts: await Promise.all((entry.rollouts ?? []).map(jsonl)),
@@ -258,7 +262,7 @@ async function main(path) {
   }
   const measured = attempts.every((attempt) => attempt.coverage === "MEASURED");
   const summed = measured ? attempts.reduce((sum, attempt) => sum && combine(sum, attempt.observedUsage), zero()) : null;
-  console.log(JSON.stringify({ schema: 1, issue, phase: "A", unit: "codex-reported-tokens", measuredUsage: withTotal(summed), attempts }, null, 2));
+  console.log(JSON.stringify({ schema: 1, issue, phase: manifest.phase, unit: "codex-reported-tokens", measuredUsage: withTotal(summed), attempts }, null, 2));
   process.exitCode = summed ? 0 : 1;
 }
 

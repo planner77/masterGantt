@@ -218,3 +218,5 @@ F920-008을 추가해 현재14Issue·118Failure·258event다. 앞 절의117/257�
 [F922-002](ISSUE_922_FAILURE_ANALYSIS.md#f922-002--nextjs-보안-경고로-공통-빌드와-admission-차단)는 Next.js 16.4.2의 공통 빌드 실패와 production audit 및 admission 차단을 기록한다. 영향 Unit과 Docker의 통과는 같은 source의 개별 검사 결과다.
 
 [F922-003](ISSUE_922_FAILURE_ANALYSIS.md#f922-003--v2-동시-하위-실행-한도-해석)은 설치 CLI V2 한도가 root를 포함한다는 합성 실측과 설정값 4로 하위 3개를 검증한 결과를 기록한다.
+
+[F922-004](ISSUE_922_FAILURE_ANALYSIS.md#f922-004--문서-지문-테스트-하네스의-중복-json)은 D/E 검토 하네스 실패와 모듈 import 인수 구분 후 회복을 기록한다.
