@@ -377,7 +377,7 @@ describe("Issue #699 — process and existing-data safety", () => {
   });
 });
 
-describe("Issue #699/#752/#762/#556 — immutable historical capture with reviewed Next/Zod security patches", () => {
+describe("Issue #699/#752/#762/#556 — immutable historical capture with reviewed Next/Zod security patches (#922)", () => {
   it("allows only the exact local CLI alias while preserving all captured dependencies and scripts", () => {
     const dir = mkdtempSync(resolve(tmpdir(), "mastergantt-capture-test-"));
     created.push(dir);
@@ -435,12 +435,12 @@ describe("Issue #699/#752/#762/#556 — immutable historical capture with review
     manifest.dependencies["@next/env"] = "16.3.8";
     write();
     expect(() => assertCapturedInstall(dir)).toThrow(/Historical capture requires unchanged package metadata/);
-    manifest.dependencies["@next/env"] = "16.4.2";
+    manifest.dependencies["@next/env"] = "16.4.6";
 
     lock.packages[""].dependencies["@next/env"] = "16.3.8";
     write();
     expect(() => assertCapturedInstall(dir)).toThrow(/same complete locked dependency tree/);
-    lock.packages[""].dependencies["@next/env"] = "16.4.2";
+    lock.packages[""].dependencies["@next/env"] = "16.4.6";
 
     const originalReact = lock.packages["node_modules/react"].version;
     lock.packages["node_modules/react"].version = "0.0.0";
@@ -451,7 +451,7 @@ describe("Issue #699/#752/#762/#556 — immutable historical capture with review
     // Preserve Issue #752's extra negative contracts while retaining #762's
     // stricter, reviewed Next.js lock/SRI/SWC metadata allowlist.
     const savedNextVersion = manifest.dependencies.next;
-    manifest.dependencies.next = "16.4.3";
+    manifest.dependencies.next = "16.4.2";
     write();
     expect(() => assertCapturedInstall(dir)).toThrow(/unchanged package metadata/);
     manifest.dependencies.next = savedNextVersion;

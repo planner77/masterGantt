@@ -617,3 +617,7 @@ Never promote unknown API `error.message` to an internationalization key merely 
 신뢰되지 않은 응답 code를 고정 안내 사전에 매핑할 때는 `Object.hasOwn`으로 명시 등록한 키인지 확인한다. `__proto__`/`constructor`/`toString` 등 상속 속성을 승인 메시지 배열·번역 key로 사용하지 않는다. 승인 domain message는 정확한 code/message 쌍에만 허용하며 알 수 없는 code는 화면별 고정 fallback을 사용한다. WBS의 HTTP401/403/409/412 우선순위와 Import warning 원문 code/path는 유지한다.
 
 국가 캘린더는 서버에서 실제 받은 문자열·검토된 field/row 상세를 opaque React text로 보존한다. 메시지가 없는 오류의 앱 소유 fallback은 현재 언어로 번역하며, 동일한 글자라는 이유로 서버 원문을 번역 key로 승격하지 않는다. 이 경계 검증은 인증·Origin·CAS·전체 오류 소비자의 보안 감사 또는 새 Head Trusted/Owner 승인 PASS가 아니다. [실패·보완 근거](ISSUE_866_FAILURE_ANALYSIS.md)의 C005를 따른다.
+
+## Issue #922 — Next.js 16.4.6 보안 수정
+
+16.4.2 설치가 [공식 보안 권고](https://github.com/vercel/next.js/releases/tag/v16.4.5)의 영향 범위에 포함되어 Phase A의 production build와 admission이 차단됐다. npm audit의 안정판 수정안인 [16.4.6](https://github.com/vercel/next.js/releases/tag/v16.4.6)으로 `next`, `@next/env`, 8개 SWC 패키지를 고정한다. #762의 과거 잠금 승인 자료와 Core 캡처는 기존 상태로 보존한다. 현재 캡처 검증은 16.4.6의 전체 정확한 잠금 기록을 대조한 뒤 역사적 데이터와의 strict 비교를 수행한다. 재검증 방법과 원래 실패는 [Work Packet](exec-plans/active/ISSUE_922.md#f922-002-보안-패치-재작업) 및 [실패 원장](ISSUE_922_FAILURE_ANALYSIS.md#f922-002--nextjs-보안-경고로-공통-빌드와-admission-차단)에 있다.

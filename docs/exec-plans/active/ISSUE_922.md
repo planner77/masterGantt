@@ -54,3 +54,9 @@
 
 - 수집기에서 실제 네 보고서를 읽어 상태와 Unit 실행 건수를 대조했다. 수집용 Codex CLI는 합성 응답 3개, 세션 유지 및 SIGINT 후 재개를 확인했다. 0.171.0의 새 Multi-Agent 실행, 업무 전체 절감률 및 독립 QA는 미실행이다.
 - 보안 차단은 [F922-002](../../ISSUE_922_FAILURE_ANALYSIS.md#f922-002--nextjs-보안-경고로-공통-빌드와-admission-차단)에 있다. 이 후속 증거 기록의 exact-source 전수 검증은 미실행이다. 위 결과의 source는 `d52464f4`에 귀속된다.
+
+## F922-002 보안 패치 재작업
+
+- Owner의 계속 진행 요청을 직전 보고의 Next.js 보안 패치와 Phase A 로컬 재검증 승인으로 적용한다. base는 원격 main `5d840bd99d62ddbc8a74352fcc1362de8cacbf37`, 작업 시작 `a2e95f8d`, 위험도 HIGH다. npm production audit가 제시한 현행 안정판 16.4.6으로 `next`·`@next/env`와 8개 SWC 잠금을 고정한다. 제품 버전 0.147.1을 사용한다. [보안 수정](https://github.com/vercel/next.js/releases/tag/v16.4.5) · [선택 버전](https://github.com/vercel/next.js/releases/tag/v16.4.6).
+- `REUSE_DECISION=EXTEND`로 #762의 정확 npm registry/SRI 잠금 예외와 테스트를 사용한다. 16.4.2 승인 기록과 역사적 캡처는 보존하며 현재 입력은 16.4.6의 정확한 잠금 메타데이터를 대조한다. 기존 보안 취약 버전 거부, 변조된 Next SRI/SWC URL 거부, 다른 패키지 strict 비교를 검사한다. 기존 실행기·admission·정책은 계속 사용한다.
+- `TEST_LIFECYCLE_REVIEW`는 기존 #762·#552의 runtime fixture 및 브라우저 테스트를 유지한다. production audit, lock diff 및 clean install, `fast`, `targeted`(Gantt runtime, auth 및 task 저장 소비자), `docker`, `admit`를 동일 source에서 수행한다. 매니저 단독이며 종료점은 로컬 재검증이다.

@@ -222,7 +222,7 @@ const RULES = [
   },
   {
     id: "historical-capture", risk: "HIGH",
-    re: /^tests\/fixtures\/gantt-state-consistency\/capture-install\.ts$/,
+    re: /^tests\/fixtures\/gantt-state-consistency\/(?:capture-install\.ts|approved-next-16\.4\.6-lock\.json)$/,
     unitPaths: [
       "tests/features/gantt/axis-transaction-runtime-fixture.test.ts",
       "tests/features/gantt/canonical-recovery-runtime.test.ts",
