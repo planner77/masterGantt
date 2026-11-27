@@ -1,0 +1,42 @@
+# Issue #922 Work Packet
+
+## PLAN · Phase A
+
+- Primary [#922](https://github.com/planner77/masterGantt/issues/922), 관련 #895(재사용), #908(로컬 검증), [#920 F920-008](../../ISSUE_920_FAILURE_ANALYSIS.md#f920-008--후속-문서-admission에-실제-targeted-실행-누락). Owner가 이 대화에서 Phase A 로컬 계측 및 기준선 수집 착수를 승인했다. 종료점은 Phase A 로컬 결과 보고다. B–F 및 Push/GHCR/배포/이슈 종료는 미승인이다.
+- 범위는 AC01의 기준선, 수집기, 사용량 정의와 중복·누락 검증 및 그에 해당하는 AC09 기록이다. 검증 정책을 다루는 상위 이슈 위험도 HIGH. Phase A 계측은 로컬 읽기 전용 소비자이며 제품 UI·런타임·모델 설정·검증 정책을 변경하지 않는다.
+- Base/수집 시작 source `5d840bd99d62ddbc8a74352fcc1362de8cacbf37`, package `0.147.1` 유지, 독립 `local/issue-922-phase-a` 작업 트리, lock SHA-256 `d23294c2e4024bac722b2c2544092c23b9de5183989c12b44ff2f720fb315521`. Node 22.14.0, npm 11.10.0, Codex CLI 0.171.0. 합성 프롬프트와 로컬 원본 근거는 `.prepr-reports/issue-922/`와 Codex 세션 저장소에 접근 제한하여 보관한다.
+- Manager 단독(`SINGLE`, 위임·추가 spawn 0), 변경 범위는 계측 CLI·테스트·이 Work Packet과 필요한 영향 매핑이다. 제품 빌드 입력 조사 및 이미지 판단은 로컬 검증 기록에 연결한다. 독립 QA는 별도 검토로 기록한다. 이 Work Packet과 원장 증거는 GitHub Issue 댓글 없이 로컬에 보존한다.
+
+## REUSE_REVIEW
+
+- `REUSE_DECISION=EXTEND`로 기존 `verify:prepr`의 구조화 보고·`reportChecksum`을 읽기 전용으로 소비하고, Work Packet과 Regression Index를 재사용한다. Owner 근거는 #922 §3의 기존 자산 우선 재사용 및 Phase A 승인이다. `admit`의 판단·실행 의무와 원장 계약은 `REUSE_AS_IS`다. 기존 `scripts/`, `tests/scripts/` 검색에서 Codex usage 어댑터가 확인되지 않아 Node 내장 모듈로 독립 호출 가능한 계측 소비자만 추가한다.
+- `TEST_LIFECYCLE_REVIEW`는 기존 prepr 테스트를 유지한다. 고유 경계(누적·증분·중단·재개·중복 thread·자식 누락·원시 자료 비노출·검증 보고 소비)에 합성 입력으로 직접 회귀를 추가한다. 기존 assertion/timeout/retry/skip/fixture는 유지한다.
+- `AC_TEST_COVERAGE`는 합성 입력으로 보고 계산·음성 경계를, 고정 base의 Codex 실행/세션으로 현재 설치 버전의 관측을 확인한다. 역사 입력의 근거와 관측 불가 값은 구분한다. 공통 `fast`, 직접 `targeted`, 필요한 `docker`와 `admit`의 실제 실행 및 이미지 판단은 최종 실행 상태에 기록한다.
+
+## Phase A 사용법과 계산 계약
+
+1. `umask 077`로 생성 권한을 제한한다. `codex exec --json` 표준출력과 표준오류, CLI exit·wall time, 실제 턴에 대응하는 로컬 rollout 파일 경로를 ignored `.prepr-reports/<run>/`에 보관한다. `--ephemeral`에서는 rollout이 수집되지 않아 thread family 검산이 불가능하다. 동일 스레드를 재개한 출력은 같은 attempt의 `exec` 배열에 시간 순서대로 넣고, 각 rollout 파일은 한 번 넣는다.
+2. 같은 폴더에 `{"issue":922,"phase":"A","attempts":[{"source":"<40자 Git SHA>","rollouts":["<root.jsonl>","<child.jsonl>"],"exec":[{"file":"initial.jsonl","exitCode":0,"wallTimeMs":6200}],"reports":["<verify-prepr report.json>"],"wallTimeMs":6200}]}` 형태로 `manifest.json`을 작성한다. 각 attempt는 스레드 트리 한 개다. 경로는 manifest 기준이며 과거 Codex 저장소의 절대 경로도 지원한다. `reportIssue`, `reworkCount`, `operationalRegressionCount`는 근거가 있는 경우에만 입력한다. `exec`와 `reports`는 선택이다.
+3. `node scripts/codex-usage.mjs .prepr-reports/<run>/manifest.json > .prepr-reports/<run>/summary.json`으로 집계한다. Exit 0은 제출한 범위의 계측 대조 완료, 1은 부분 또는 미수집, 2는 입력 오류다. 요약은 순번과 체크섬으로 원본을 참조한다. 원문·원래 식별자·파일 경로는 접근 제한된 로컬에 보관한다.
+
+- `turn.completed.usage`와 롤아웃 `total_token_usage`는 스레드 누적값이다. 스레드별 최신 검산값을 1회 사용하고 `last_token_usage`는 변화량 점검에 사용한다. 입력+출력을 관측 총 토큰으로 정의한다. 캐시 입력과 추론 출력은 각각 해당 토큰의 부분집합이다. 이 값은 API 가격 추정 및 실제 Codex 구독 청구량과 단위가 다르다. [설치 버전 exec 소스](https://github.com/openai/codex/blob/rust-v0.171.0/codex-rs/exec/src/event_processor_with_jsonl_output.rs), [프로토콜 소스](https://github.com/openai/codex/blob/rust-v0.171.0/codex-rs/protocol/src/protocol.rs).
+- v2 하위 스레드의 선행 복제 이벤트는 `subagent_history_start_ordinal`로 구분한다. 부모·자식 ID 및 세션을 대조하고, 자식 파일 수와 관측된 `spawn_agent` 호출 수가 일치하는지 점검한다. `delegationRequests`는 생성·명시적 조향 요청 수이고 `collaborationMessages`는 구분 가능한 협업 메시지 수다. 모델과 effort는 rollout 턴에 기록된 값이다. 닫힌 수집 범위 밖의 세션은 알 수 없다. `PARTIAL`의 관측값 전체를 완료 기준선으로 승계할 수 없으며, 회귀·재작업 집계와 파일별 소요시간처럼 근거가 없는 값은 `null`로 둔다.
+- `verify:prepr` 보고는 issue/source/schema/checksum을 비교하고 단계별 건수·소요시간·실행 결과를 추출한다. 파일별 assertion 수는 원본이 제공하는 경우에 한해 파일명 해시와 함께 기록한다. 성공 여부 및 admission은 기존 검사기가 판단한다.
+
+## Phase A 기준선 관측
+
+| 수집 범위 | 입력 | 캐시 입력 | 출력 | 추론 출력 | 입력+출력 | 판정 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| CLI 0.171.0, 합성 초기 턴 및 같은 세션 재개 | 32,378 | 28,160 | 16 | 0 | 32,394 | MEASURED, root 1 및 spawn 0, CLI 합계 11.43초 |
+| CLI 0.171.0, SIGINT 후 동일 세션 재개 | 14,478 | 0 | 9 | 0 | 14,487 관측 | PARTIAL, 중단된 턴 UNKNOWN, CLI 합계 8.00초 |
+| 과거 프로젝트 롤아웃 0.167.2, 완료 root 1 및 자식 2 | 7,354,344 | 7,145,984 | 26,736 | 5,335 | 7,381,080 | 제출 스레드 MEASURED, 전체 업무·시간·품질 baseline UNKNOWN |
+| 과거 프로젝트 롤아웃 0.169.0, root 1 및 자식 4 | 59,579,364 | 58,758,656 | 135,377 | 44,949 | 59,714,741 관측 | PARTIAL, 미완료 턴 포함 |
+
+- 초기 CLI exit 0의 누적은 16,179, 재개 exit 0의 누적은 32,394다. 재개 증분 16,215는 롤아웃 변화량과 일치한다. SIGINT 실행은 exit 1, 재개는 exit 0이었다. 실행 요청 모델은 `gpt-6.1-sol/high`이며 정상 턴의 롤아웃 기록과 일치한다.
+- 0.167.2의 root 누적 4,025,484와 자식 누적 2,824,200·531,396은 각 스레드의 자체 증분과 일치한다. 0.169.0에서 자식 합계가 root보다 큰 기록도 있어 root 총량으로 스레드 가족 전체를 대체할 수 없다. 현재 설치 버전에서 새 Multi-Agent smoke 및 Phase F의 동일 AC/품질 조건 비교는 미실행이다. 두 과거 샘플은 기존 프로젝트 기록에 대한 계측 사례이고, 합성 CLI 범위와 업무가 달라 절감률 비교에서 제외한다.
+- 정제 요약 `LOCAL:922-baseline-summary`, `LOCAL:922-interruption-summary`, `LOCAL:922-historical-3-summary`, `LOCAL:922-historical-1-summary`. 최초 WIP 실패 및 회복은 [Phase A 원장](../../ISSUE_922_FAILURE_ANALYSIS.md)에 있다.
+
+## 문서와 로컬 검증 범위
+
+- Work Packet과 실패 원장·Regression Index를 갱신했다. 제품 요구·UI·API·DB·스케줄링 및 i18n 계약 영향은 N/A(로컬 CLI). Agent 구성·운영·QA 정책은 적용 변경 없음이다. `.dockerignore`는 문서와 테스트를 제외하지만 build stage `COPY . .`에 스크립트 변경이 포함되어 기존 기준대로 Docker 검증을 실행한다. 영향 Chromium은 브라우저 소비 경로가 없어 선정 0이다.
+- 현재 실행 근거는 `LOCAL:922-workflow-reports`에 연결한다. QA 방식은 `OWNER_MANAGED_LOCAL`, 별도 독립 검토 N/A(미수행). 제품 이미지 게시, 배포, 이슈 종료는 승인된 Phase A 범위 밖이다.

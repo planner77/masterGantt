@@ -210,3 +210,7 @@ F898-009~012를 [Primary 원장](ISSUE_898_FAILURE_ANALYSIS.md)에 추가했다.
 ## #920 후속 docs admission의 미실행 차단
 
 F920-008을 추가해 현재14Issue·118Failure·258event다. 앞 절의117/257은 당시 보존된 상태다. source54ff의 공통 fast4013PASS와 실제 targeted 실행이 없는 admission BLOCKED를 구분한다. 새로운 최종 docs source에서 같은 고정 base/include로 공통·실제 targeted Unit·admission을 실행하며 이전 보고서와 dry-run을 지우지 않는다. 제품0.147.1의 게시·배포·Owner UAT PASS와 이 문서 검증 차단은 별도다.
+
+### #922 Phase A 계측 입력
+
+[F922-001](ISSUE_922_FAILURE_ANALYSIS.md#f922-001--잘못된-jsonl-레코드-분류)은 scalar JSONL을 미수집으로 분류한 최초 WIP 실패와 구조 검증 추가 후 재실행을 보존한다. 합성 [CLI 회귀](../tests/scripts/codex-usage.test.ts)가 입력 오류의 분류와 원문 비노출을 확인한다.

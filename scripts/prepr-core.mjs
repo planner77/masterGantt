@@ -356,6 +356,12 @@ const RULES = [
     reason: "브라우저 exact source snapshot·Next 생성 metadata·실제 Chromium 실행 경계",
   },
   {
+    id: "codex-usage", risk: "HIGH",
+    re: /^(?:scripts\/(?:codex-usage|prepr-core)\.mjs)$/,
+    unitPaths: ["tests/scripts/codex-usage.test.ts"],
+    reason: "Local Codex usage aggregation and prepr report consumption",
+  },
+  {
     id: "prepr-tooling", risk: "HIGH",
     re: /^(?:scripts\/prepr-core\.(?:mjs|d\.mts)|scripts\/verify-prepr\.mjs|tests\/scripts\/prepr-verifier\.test\.ts|docs\/LOCAL_PREPR\.md|package\.json|\.gitignore|\.dockerignore)$/,
     unitPaths: ["tests/scripts/prepr-verifier.test.ts"],

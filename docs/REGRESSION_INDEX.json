@@ -70,6 +70,11 @@
       "issue": 920,
       "primaryIssue": 920,
       "ledger": "docs/ISSUE_920_FAILURE_ANALYSIS.md"
+    },
+    {
+      "issue": 922,
+      "primaryIssue": 922,
+      "ledger": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
     }
   ],
   "failures": [
@@ -15483,6 +15488,128 @@
             {
               "kind": "DOCUMENT",
               "reference": "docs/ISSUE_920_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F922-001",
+      "issue": 922,
+      "ledger": "docs/ISSUE_922_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        908
+      ],
+      "domain": "codex-usage",
+      "layer": "jsonl-parser",
+      "keywords": [
+        "jsonl",
+        "scalar",
+        "invalid-input",
+        "token-coverage"
+      ],
+      "cause": "JSON parser accepted scalar values without validating the event envelope",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/scripts/codex-usage.test.ts",
+          "case": "rejects unparseable input without echoing private content",
+          "historical": false
+        }
+      ],
+      "residualRisk": "Raw rollout coverage remains limited to observed valid events",
+      "events": [
+        {
+          "id": "wip-scalar-jsonl-misclassified",
+          "at": "2026-11-27T14:38:45Z",
+          "timeNote": "Vitest WIP start time, KST converted to UTC",
+          "stage": "UNIT",
+          "sourceSha": "5d840bd99d62ddbc8a74352fcc1362de8cacbf37",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "WIP at fixed HEAD; dirty source fingerprint not captured",
+          "environment": "isolated Linux worktree; Node 22.14.0; npm 11.10.0",
+          "environmentVersion": "masterGantt 0.147.1",
+          "command": [
+            "npm",
+            "test",
+            "--",
+            "--maxWorkers=2",
+            "tests/scripts/codex-usage.test.ts",
+            "tests/scripts/prepr-verifier.test.ts"
+          ],
+          "exitNote": null,
+          "expected": "Reject scalar JSONL as invalid input without echoing raw data",
+          "input": "Synthetic string encoded as a JSONL scalar",
+          "classification": "TOOLING",
+          "residualRisk": "WIP test result; exact-source validation runs separately",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "status": "FAIL",
+          "exit": 1,
+          "actual": "Exit 1; 56 passed and 1 failed because scalar record was treated as absent evidence",
+          "recovery": "Require an event object with a string type after parsing",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-wip-targeted"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "wip-scalar-jsonl-rechecked",
+          "at": "2026-11-27T14:39:54Z",
+          "timeNote": "Vitest WIP start time, KST converted to UTC",
+          "stage": "UNIT",
+          "sourceSha": "5d840bd99d62ddbc8a74352fcc1362de8cacbf37",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "WIP at fixed HEAD; dirty source fingerprint not captured",
+          "environment": "isolated Linux worktree; Node 22.14.0; npm 11.10.0",
+          "environmentVersion": "masterGantt 0.147.1",
+          "command": [
+            "npm",
+            "test",
+            "--",
+            "--maxWorkers=2",
+            "tests/scripts/codex-usage.test.ts",
+            "tests/scripts/prepr-verifier.test.ts"
+          ],
+          "exitNote": null,
+          "expected": "Reject scalar JSONL as invalid input without echoing raw data",
+          "input": "Synthetic string encoded as a JSONL scalar",
+          "classification": "TOOLING",
+          "residualRisk": "WIP test result; exact-source validation runs separately",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "status": "PASS",
+          "exit": 0,
+          "actual": "Exit 0; 57 passed, including invalid record classification",
+          "verification": {
+            "sourceSha": "5d840bd99d62ddbc8a74352fcc1362de8cacbf37",
+            "environment": "isolated Linux worktree; Node 22.14.0; npm 11.10.0",
+            "imageDigest": null,
+            "backupId": null
+          },
+          "recovery": "Run exact-source common and impacted verification separately",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-wip-targeted-fixed"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
             }
           ]
         }
