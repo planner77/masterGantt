@@ -97,3 +97,40 @@ D 실제 그림자 검토에서 source `93dcc990`과 `tests/scripts/codex-usage.
 E 독립 `qa_docs` 검토에서 기존 Work Packet allowlist와 replay 회귀 누락을 발견했다. 관측 전용 경로와 행 계약으로 수정했고 [F922-006](../../ISSUE_922_FAILURE_ANALYSIS.md#f922-006--관측-경로와-승인-자료가-섞인-문서-허용-범위)에 지적과 실제 WIP 31건을 보존했다. E 승인 전 Work Packet은 full gate가 필요하다.
 
 B 권한 실측은 쓰기 가능 부모의 V2 read-only 역할이 부모 filesystem 권한을 상속한다는 추가 차단을 확인했다. 네이티브 쓰기 역할 다섯 개를 유지하고 읽기 전용 역할 세 개는 독립 launcher로 실행한다. 세 역할 각각의 실제 모델·effort·read-only sandbox, 쓰기 거부 및 이전 네이티브 역할 호출 거부를 합성 입력으로 확인했다. 집중 회귀 79건은 WIP 증거다. [F922-007](../../ISSUE_922_FAILURE_ANALYSIS.md#f922-007--v2-읽기-전용-역할의-부모-권한-상속) · [실행 설정](../../AGENT_CONFIGURATION.md#읽기-전용-위임).
+
+### 검증된 A–E의 통합 근거
+
+- 현재 CLI 0.171.0의 별도 합성 Multi 실행은 root 151,156과 자식 16,862·16,843·16,912를 실제 롤아웃 증분으로 대조했다. 중복을 제거한 합계는 201,773이다. 중단 초기 턴의 미관측 사용량은 UNKNOWN으로 유지한다. `LOCAL:922-current-cli-family-counter-check`.
+- V2 쓰기 가능 부모에서 하위 역할이 권한을 상속하는 문제를 재현했다. 독립 read-only 실행기의 researcher, ui_ux, qa_docs 세 역할에서 실제 읽기·모델·effort 및 read-only sandbox를 확인했다. 대표 합성 쓰기는 OS에서 거부됐고, 쓰기 가능 부모의 이전 researcher 요청은 unknown agent type으로 차단됐다. 기본 Single smoke는 spawn 0이며 root 포함 한도와 세 하위 실행은 합성 Multi로 확인했다. [F922-007](../../ISSUE_922_FAILURE_ANALYSIS.md#f922-007--v2-읽기-전용-역할의-부모-권한-상속). `LOCAL:922-verified-read-only-route`.
+- 통합 후보 `3b5567322d42f4a928c0f65519bd9e62aea9404e`, base `5d840bd99d62ddbc8a74352fcc1362de8cacbf37`, fixture `82a75da94ec7540ff2041872b06468b686c9c048d5eb6b8822f24f8691b1afc9`에 `node scripts/verify-prepr.mjs --mode=workflow --base=5d840bd99d62ddbc8a74352fcc1362de8cacbf37 --issue=922 --include=tests/scripts/issue-ledger-verifier.test.ts --include=tests/e2e/project-edit-authorization.spec.ts --include=tests/e2e/project-task-persistence.spec.ts --report-dir=.prepr-reports/issue-922/role-safe-retry`를 실행했다. Node 22.14.0, npm 11.10.0, Git 밖 전용 임시 경로, 환경 지문 `f78baceb9993196ffe9e6545fe3a680e629dd173bf0b18b83d1cf92ff6ae5734` 및 시작·종료 source가 각 단계에서 일치했다. 아래 결과는 해당 SHA에 귀속한다. `LOCAL:922-role-safe-retry`.
+
+| 통합 로컬 모드 | 실제 exit | 결과 |
+| --- | ---: | --- |
+| fast | 0 | 정적 검사와 production build PASS, Unit·Integration 4,048 PASS, 기존 3 SKIP |
+| targeted | 0 | Unit 149 PASS, Chromium 12 PASS |
+| docker | 0 | 10단계 PASS, 격리 API·SQLite 영속성 및 무결성 확인 |
+| admit | 0 | 현재 소스 보고서에서 `publishAllowed=true` |
+
+- 위 재실행 전 처음 전체 Unit에서 기존 게시 검증 4건이 실패했다. 해당 suite 단독 37건과 전용 임시 경로에서의 전체 재실행 결과를 최초 실패와 별도로 보존했다. [F922-008](../../ISSUE_922_FAILURE_ANALYSIS.md#f922-008--전체-unit-임시-경로의-git-ancestor-검사-실패).
+- D는 기존 전수 게이트를 통과한 `f9f43d6e4cf25df335aab799225db311634b1e2b`의 실제 fast·targeted 결과, 새 읽기 전용 발견의 같은 고유 케이스 7개를 대조했다. E는 같은 source의 원본 `admit` 재실행과 관측 문서만 추가한 `7e4fe4bc4ae68a978e21235f460bfa2f6fd18df6`의 Markdown·원장 검사에서 모두 exit 0이었다. E의 설치 바이트와 제품 지문은 두 source에서 일치했다. `qa_docs`의 최초 범위 지적과 수정 재검토를 보존했다. D/E 모두 `COMPARISON_PASS`, `authorizesReuse=false`이며 각각 Owner 적용 결정 대기 중이다. 사용자 승인용 세부 계약과 로컬 원본은 `LOCAL:922-reuse-approval-packet`, `LOCAL:922-phase-d-final`, `LOCAL:922-phase-e-final`에 연결한다.
+
+### F 파일럿의 구현 관측
+
+공통 base `3b5567322d42f4a928c0f65519bd9e62aea9404e`. 모든 실행은 local Codex CLI 0.171.0 및 실제 모델/effort 롤아웃으로 확인했고, 모드와 모델을 동시에 비교했다. 각 위험 한 쌍이며 검증 결과와 대기시간은 여기에 포함하지 않았다.
+
+| 범위·순서 | 커밋 | 모델·effort | 입력+출력 | 캐시 입력 | 추론 출력 | 구현 초 | 독립 수용 | 재작업 | 가정 API USD |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| low-control · 1 | `cd76222e` | gpt-6.1-sol/high | 129,123 | 92,672 | 169 | 26.411 | 통과 | 0 | $0.0888 |
+| low-treatment · 2 | `bfa9c4e9` | gpt-6.2-sol/medium | 57,327 | 44,416 | 0 | 17.533 | 통과 | 0 | $0.0339 |
+| medium-treatment · 3 | `e0a6fca9` | gpt-6.2-sol/medium | 194,664 | 140,672 | 232 | 57.229 | 통과 | 0 | $0.1399 |
+| medium-control · 4 | `93631df8` | gpt-6.1-sol/high | 387,976 | 339,840 | 814 | 91.812 | 통과 | 0 | $0.1585 |
+| high-control · 5 | `3088756c` | gpt-6.1-sol/high | 461,432 | 406,400 | 804 | 88.804 | 통과 | 0 | $0.1764 |
+| high-treatment · 6 | `7603ec60` | gpt-6.2-sol/high | 717,315 | 655,488 | 1,869 | 156.672 | 통과 | 0 | $0.2384 |
+
+실행 6건은 각각 root 1개, spawn 0개다. 기록된 요청의 최대 입력은 60,263이다. API Standard 단가는 일반 입력 2달러, 캐시 입력 0.10달러, 출력 10달러를 100만 토큰당 적용했다. 캐시 쓰기 요금과 Codex 구독 실청구는 미수집이다. [OpenAI API Pricing](https://developers.openai.com/api/docs/pricing).
+
+시행 전 추가 독립 검사에서 LOW는 두 변경 문서가 바이트 단위로 일치했고, MEDIUM은 유효/무효 기간·기준선·마일스톤 경계 모두 통과했다. HIGH의 실행기 파일은 같은 바이트였고, 반복 include는 dry-run 선택, 반복 reports는 실제 누락 근거 차단까지 확인했다. 두 dry-run은 실행 검증 증거가 아니다. MEDIUM 합성 확인 도구 자체의 최초 입력 구성 오류와 HIGH 초기 확인의 모드 전용 응답은 로컬 원본으로 남겼다.
+
+구현 단계의 입력+출력은 대조 978,531, 실험 969,306(−0.9%)이다. LOW −55.6%, MEDIUM −49.8%, HIGH +55.5%였다. 구현 wall time은 대조 207.027초, 실험 231.434초다. API Standard 가정값은 대조 $0.4237, 실험 $0.4122다. 구독 청구와 장기 운영 회귀는 UNKNOWN이다. 캐시 상태는 로컬 측정치이며 코호트 간 상태를 고정하지 않았다. 위험도별 한 쌍이고 모델·effort·실행 방식이 함께 변하므로 원인별 절감 효과를 분리할 수 없다.
+
+구현 세션을 추가로 재개한 사례는 0건이다. 구현 중 모델이 호출한 Unit은 대조 MEDIUM/HIGH 각 1회, 실험 MEDIUM 1회/HIGH 4회였다. HIGH 실험군은 같은 세션 안에서 세 번 실패한 뒤 테스트 하네스를 수정해 집중 6건을 통과했다. 30~50% 절감 가설을 통합 결과로 뒷받침하지 못했고, HIGH 비교에서는 기존 품질 게이트·단독 high와 필요한 독립 검토 경계를 유지한다. 추가 관측은 같은 모델·effort·캐시 조건으로 기존 모드와 workflow를 각각 비교해야 한다. [F922-009](../../ISSUE_922_FAILURE_ANALYSIS.md#f922-009--high-파일럿-내-unit-재실행). `LOCAL:922-pilot-paired-summary` `LOCAL:922-pilot-api-standard-price-scenario`.

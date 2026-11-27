@@ -226,3 +226,7 @@ F920-008을 추가해 현재14Issue·118Failure·258event다. 앞 절의117/257�
 [F922-006](ISSUE_922_FAILURE_ANALYSIS.md#f922-006--관측-경로와-승인-자료가-섞인-문서-허용-범위)은 E 독립 검토 결과와 append-only 순수 관측 범위, 실행 경계 회귀를 연결한다.
 
 [F922-007](ISSUE_922_FAILURE_ANALYSIS.md#f922-007--v2-읽기-전용-역할의-부모-권한-상속)은 Codex V2 역할 sandbox 상속 실측과 독립 read-only 실행기·프로필을 연결한다.
+
+[F922-008](ISSUE_922_FAILURE_ANALYSIS.md#f922-008--전체-unit-임시-경로의-git-ancestor-검사-실패)은 기존 게시 검증의 실제 임시 경로 실패와 전용 Git 외부 임시 디렉터리에서 같은 source로 전체 검증을 새로 통과한 결과를 연결한다. 당시 경로가 달라진 원인은 UNKNOWN이다.
+
+[F922-009](ISSUE_922_FAILURE_ANALYSIS.md#f922-009--high-파일럿-내-unit-재실행)은 HIGH 파일럿 실험군에서 실제로 관측된 세 번의 Unit 실패, 하위 프로세스 오류와 하네스 수정 이후 집중 결과에 연결한다.

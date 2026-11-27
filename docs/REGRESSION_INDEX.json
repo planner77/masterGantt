@@ -16630,6 +16630,350 @@
           }
         }
       ]
+    },
+    {
+      "id": "F922-008",
+      "issue": 922,
+      "ledger": "docs/ISSUE_922_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        909,
+        920
+      ],
+      "domain": "local-verification",
+      "layer": "UNIT",
+      "keywords": [
+        "TMPDIR",
+        "worktree",
+        "temporary directory",
+        "Git ancestor",
+        "local-publish",
+        "비공개 증거"
+      ],
+      "cause": "Existing synthetic local-publish evidence path was rejected by the Git ancestor guard in a shared temporary environment. The reason the ancestor result changed remains UNKNOWN.",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/scripts/local-publish.test.ts",
+          "case": "#909 로컬 단일 OCI 수동 게시 실패 원문을 실행별 AES-GCM으로 정확 보존하고 plaintext·재사용·wrongAAD를 차단한다",
+          "historical": false
+        },
+        {
+          "path": "tests/scripts/local-publish.test.ts",
+          "case": "#909 로컬 단일 OCI 수동 게시 실제 첫 실패 stage/category/exit와 암호화 원문을 보존하며 후속 cp는 실행하지 않는다",
+          "historical": false
+        },
+        {
+          "path": "tests/scripts/local-publish.test.ts",
+          "case": "#909 로컬 단일 OCI 수동 게시 같은 OCI@digest만 한번 게시하고 exactgraph와runtime PASS 뒤에만 최종 PASS한다",
+          "historical": false
+        },
+        {
+          "path": "tests/scripts/local-publish.test.ts",
+          "case": "#909 로컬 단일 OCI 수동 게시 verify는 모든 사전조건을 검사하되 cp/runtime을 실행하지 않는다",
+          "historical": false
+        }
+      ],
+      "residualRisk": "Repeat between clean isolated worktrees and newly isolated temporary directories. A focused pass alone does not satisfy the full gate.",
+      "events": [
+        {
+          "id": "f922-008-role-safe-exact",
+          "at": "2026-11-27T23:23:08.087Z",
+          "timeNote": "Unit step start in retained local receipt (UTC)",
+          "stage": "UNIT",
+          "status": "FAIL",
+          "sourceSha": "3b5567322d42f4a928c0f65519bd9e62aea9404e",
+          "fixSourceSha": null,
+          "sourceFingerprint": "b2d95645c14cd0b8aa673373ab3cb07aba1cdcd3eb15a3589bc9ffc182e16176",
+          "sourceNote": "Exact Git source and fixture 82a75da94ec7540ff2041872b06468b686c9c048d5eb6b8822f24f8691b1afc9",
+          "environment": "WSL2, Node v22.14.0, npm 11.10.0, local environment fingerprint 1626fdbb398c5249364d8348a7fd0ed0606ef7afea969d89adc3f30ed347bd9e",
+          "environmentVersion": "masterGantt 0.147.1",
+          "command": [
+            "npm",
+            "test",
+            "--",
+            "--maxWorkers=2",
+            "--reporter=default",
+            "--reporter=json",
+            "--outputFile=LOCAL:922-role-safe-exact/fast/vitest-results.json"
+          ],
+          "exit": 1,
+          "exitNote": null,
+          "expected": "All Unit succeeds and fast continues to production build.",
+          "actual": "4044 PASS, 4 FAIL, 3 existing SKIP; exact workflow did not execute targeted, Docker, or admit.",
+          "input": "Existing synthetic local-publish evidence fixture and unchanged source/lock. The shared and private temporary environments were recorded separately.",
+          "classification": "ENVIRONMENT",
+          "recovery": "Preserve original, validate the existing suite in isolation, and run the same exact source again under a private non-Git TMPDIR.",
+          "residualRisk": "The exact transient cause in the original shared path remains UNKNOWN. Keep independent exact evidence for later commits.",
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-role-safe-exact"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "f922-008-role-safe-retry",
+          "at": "2026-11-27T23:29:16.177Z",
+          "timeNote": "Unit step start in retained local receipt (UTC)",
+          "stage": "UNIT",
+          "status": "PASS",
+          "sourceSha": "3b5567322d42f4a928c0f65519bd9e62aea9404e",
+          "fixSourceSha": null,
+          "sourceFingerprint": "b2d95645c14cd0b8aa673373ab3cb07aba1cdcd3eb15a3589bc9ffc182e16176",
+          "sourceNote": "Exact Git source and fixture 82a75da94ec7540ff2041872b06468b686c9c048d5eb6b8822f24f8691b1afc9",
+          "environment": "WSL2, Node v22.14.0, npm 11.10.0, local environment fingerprint f78baceb9993196ffe9e6545fe3a680e629dd173bf0b18b83d1cf92ff6ae5734",
+          "environmentVersion": "masterGantt 0.147.1",
+          "command": [
+            "npm",
+            "test",
+            "--",
+            "--maxWorkers=2",
+            "--reporter=default",
+            "--reporter=json",
+            "--outputFile=LOCAL:922-role-safe-retry/fast/vitest-results.json"
+          ],
+          "exit": 0,
+          "exitNote": null,
+          "expected": "Unit succeeds in a separate non-Git TMPDIR with unchanged exact source, lock, and fixture.",
+          "actual": "4048 PASS, 0 FAIL, 3 existing SKIP and fast production build PASS.",
+          "input": "Existing synthetic local-publish evidence fixture and unchanged source/lock. The shared and private temporary environments were recorded separately.",
+          "classification": "ENVIRONMENT",
+          "recovery": "Continue full local verification in the same isolated environment.",
+          "residualRisk": "The exact transient cause in the original shared path remains UNKNOWN. Keep independent exact evidence for later commits.",
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-role-safe-retry"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "verification": {
+            "sourceSha": "3b5567322d42f4a928c0f65519bd9e62aea9404e",
+            "environment": "WSL2, Node v22.14.0, npm 11.10.0, local environment fingerprint f78baceb9993196ffe9e6545fe3a680e629dd173bf0b18b83d1cf92ff6ae5734",
+            "imageDigest": null,
+            "backupId": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "F922-009",
+      "issue": 922,
+      "ledger": "docs/ISSUE_922_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        699,
+        908
+      ],
+      "domain": "local-verification",
+      "layer": "UNIT",
+      "keywords": [
+        "Codex",
+        "HIGH pilot",
+        "spawnSync",
+        "EPERM",
+        "rework",
+        "Vitest",
+        "duplicate flags"
+      ],
+      "cause": "The HIGH treatment session had three nonzero WIP Unit invocations before a corrected focused harness. One full sandbox run explicitly reported spawnSync git EPERM. Selected runs initially reported unmatched child exit or output.",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/scripts/prepr-verifier.test.ts",
+          "case": "exposes a safe help entry and rejects unknown modes without launching tests",
+          "historical": false
+        }
+      ],
+      "residualRisk": "One synthetic pair and different models, cache state and launch style. Reduced checking or extra agents based on this high-risk token result would require separate efficacy and quality evidence.",
+      "events": [
+        {
+          "id": "f922-009-high-treatment-item-14",
+          "at": null,
+          "timeNote": "Chronological exec item order retained. Individual command start timestamps were not exported.",
+          "stage": "UNIT",
+          "status": "FAIL",
+          "sourceSha": "3b5567322d42f4a928c0f65519bd9e62aea9404e",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "Pilot commands ran within an uncommitted same-turn worktree. The hash is the starting base, plus the committed pilot candidate when known.",
+          "environment": "Codex CLI 0.171.0 workspace-write isolated pilot, Node 22.14.0, Vitest 5.0.0",
+          "environmentVersion": "masterGantt 0.147.1 / Codex CLI 0.171.0",
+          "command": [
+            "/bin/bash",
+            "-lc",
+            "node node_modules/vitest/vitest.mjs run --config tests/config/vitest.config.ts --configLoader runner --no-cache tests/scripts/prepr-verifier.test.ts -t 'rejects repeated'"
+          ],
+          "exit": 1,
+          "exitNote": null,
+          "expected": "The selected synthetic runner tests check duplicate singleton flags and preserve existing access boundaries.",
+          "actual": "0 PASS, 6 FAIL, 54 filter-skip, 595ms, subprocess exit or output did not match assertions",
+          "input": "Synthetic duplicate --base/--issue/--mode and existing local verification fixtures in a disposable worktree.",
+          "classification": "TEST_HARNESS",
+          "recovery": "Retain WIP failures. Direct subprocess verification and separate file descriptor handling were exercised before a passing focused run. The exact-source local gate remains required.",
+          "residualRisk": "The failed selected and full runs are separate from final gate results. Per-command sandbox behavior can vary with environment.",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-pilot-high-treatment-exec"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "f922-009-high-treatment-item-18",
+          "at": null,
+          "timeNote": "Chronological exec item order retained. Individual command start timestamps were not exported.",
+          "stage": "UNIT",
+          "status": "FAIL",
+          "sourceSha": "3b5567322d42f4a928c0f65519bd9e62aea9404e",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "Pilot commands ran within an uncommitted same-turn worktree. The hash is the starting base, plus the committed pilot candidate when known.",
+          "environment": "Codex CLI 0.171.0 workspace-write isolated pilot, Node 22.14.0, Vitest 5.0.0",
+          "environmentVersion": "masterGantt 0.147.1 / Codex CLI 0.171.0",
+          "command": [
+            "/bin/bash",
+            "-lc",
+            "GIT_OPTIONAL_LOCKS=0 node node_modules/vitest/vitest.mjs run --config tests/config/vitest.config.ts --configLoader runner --no-cache tests/scripts/prepr-verifier.test.ts"
+          ],
+          "exit": 1,
+          "exitNote": null,
+          "expected": "The selected synthetic runner tests check duplicate singleton flags and preserve existing access boundaries.",
+          "actual": "30 PASS, 30 FAIL, 0 filter-skip, 1.78s, includes observed spawnSync git EPERM",
+          "input": "Synthetic duplicate --base/--issue/--mode and existing local verification fixtures in a disposable worktree.",
+          "classification": "ENVIRONMENT",
+          "recovery": "Retain WIP failures. Direct subprocess verification and separate file descriptor handling were exercised before a passing focused run. The exact-source local gate remains required.",
+          "residualRisk": "The failed selected and full runs are separate from final gate results. Per-command sandbox behavior can vary with environment.",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-pilot-high-treatment-exec"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "f922-009-high-treatment-item-21",
+          "at": null,
+          "timeNote": "Chronological exec item order retained. Individual command start timestamps were not exported.",
+          "stage": "UNIT",
+          "status": "FAIL",
+          "sourceSha": "3b5567322d42f4a928c0f65519bd9e62aea9404e",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "Pilot commands ran within an uncommitted same-turn worktree. The hash is the starting base, plus the committed pilot candidate when known.",
+          "environment": "Codex CLI 0.171.0 workspace-write isolated pilot, Node 22.14.0, Vitest 5.0.0",
+          "environmentVersion": "masterGantt 0.147.1 / Codex CLI 0.171.0",
+          "command": [
+            "/bin/bash",
+            "-lc",
+            "node node_modules/vitest/vitest.mjs run --config tests/config/vitest.config.ts --configLoader runner --no-cache tests/scripts/prepr-verifier.test.ts -t 'process and existing-data safety'"
+          ],
+          "exit": 1,
+          "exitNote": null,
+          "expected": "The selected synthetic runner tests check duplicate singleton flags and preserve existing access boundaries.",
+          "actual": "3 PASS, 7 FAIL, 50 filter-skip, 490ms, subprocess exit or output did not match assertions",
+          "input": "Synthetic duplicate --base/--issue/--mode and existing local verification fixtures in a disposable worktree.",
+          "classification": "TEST_HARNESS",
+          "recovery": "Retain WIP failures. Direct subprocess verification and separate file descriptor handling were exercised before a passing focused run. The exact-source local gate remains required.",
+          "residualRisk": "The failed selected and full runs are separate from final gate results. Per-command sandbox behavior can vary with environment.",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-pilot-high-treatment-exec"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "f922-009-high-treatment-item-27",
+          "at": null,
+          "timeNote": "Chronological exec item order retained. Individual command start timestamps were not exported.",
+          "stage": "UNIT",
+          "status": "PASS",
+          "sourceSha": "3b5567322d42f4a928c0f65519bd9e62aea9404e",
+          "fixSourceSha": "7603ec600e91775b3f6877ae3133f09fbd018655",
+          "sourceFingerprint": null,
+          "sourceNote": "Pilot commands ran within an uncommitted same-turn worktree. The hash is the starting base, plus the committed pilot candidate when known.",
+          "environment": "Codex CLI 0.171.0 workspace-write isolated pilot, Node 22.14.0, Vitest 5.0.0",
+          "environmentVersion": "masterGantt 0.147.1 / Codex CLI 0.171.0",
+          "command": [
+            "/bin/bash",
+            "-lc",
+            "node node_modules/vitest/vitest.mjs run --config tests/config/vitest.config.ts --configLoader runner --no-cache tests/scripts/prepr-verifier.test.ts -t 'rejects repeated'"
+          ],
+          "exit": 0,
+          "exitNote": null,
+          "expected": "The selected synthetic runner tests check duplicate singleton flags and preserve existing access boundaries.",
+          "actual": "6 PASS, 0 FAIL, 54 filter-skip, 533ms",
+          "input": "Synthetic duplicate --base/--issue/--mode and existing local verification fixtures in a disposable worktree.",
+          "classification": "TEST_HARNESS",
+          "recovery": "Retain WIP failures. Direct subprocess verification and separate file descriptor handling were exercised before a passing focused run. The exact-source local gate remains required.",
+          "residualRisk": "The failed selected and full runs are separate from final gate results. Per-command sandbox behavior can vary with environment.",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-pilot-high-treatment-exec"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "verification": {
+            "sourceSha": "3b5567322d42f4a928c0f65519bd9e62aea9404e",
+            "environment": "Codex CLI 0.171.0 workspace-write isolated pilot, Node 22.14.0, Vitest 5.0.0",
+            "imageDigest": null,
+            "backupId": null
+          }
+        }
+      ]
     }
   ]
 }

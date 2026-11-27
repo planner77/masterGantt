@@ -41,3 +41,15 @@ D의 첫 실제 case discovery에서 `--json` 바로 뒤의 대상이 선택 인
 읽기 전용 역할 세 개를 독립 `codex exec --sandbox read-only` 경로로 옮겨 역할 8개를 유지했다. 세 역할 모두 실제 샌드박스·모델·effort와 합성 읽기를 확인했다. 쓰기 가능 부모의 이전 역할 요청은 `unknown agent_type`으로 거부됐다. 독립 read-only 환경의 합성 쓰기는 파일시스템 검사에서 거부됐다. `LOCAL:922-verified-read-only-route`
 
 런처 인자 회귀의 최초 WIP 문자열 표기 오류로 해당 suite가 transform 단계에서 실패했다. 인용부호 수정 뒤 같은 3개 파일의 79건이 통과했다. `LOCAL:922-role-safety-focused` `LOCAL:922-role-safety-focused-recovered`
+
+## F922-008 — 전체 Unit 임시 경로의 Git ancestor 검사 실패
+
+2026-11-28 KST, 고정 source `3b5567322d42f4a928c0f65519bd9e62aea9404e`에서 첫 workflow `fast`의 기존 `tests/scripts/local-publish.test.ts` 합성 게시 검증이 비공개 증거 경로의 Git ancestor 검사에서 막혔다. 전체 Unit exit 1, 4044 PASS, 4 FAIL, 기존 3 SKIP이다. Production build와 후속 targeted·Docker·admission은 미실행이다. 당시 공용 임시 경로의 Git 상태가 달라진 원인은 UNKNOWN이다. `LOCAL:922-role-safe-exact`
+
+같은 source의 해당 suite를 집중 실행해 37건 통과를 확인했다. Git 밖의 권한 0700 임시 경로를 전체 workflow에 고정해, fixture와 lock을 보존한 별도 환경에서 다시 검증했다. 재실행 fast Unit exit 0, 4048 PASS, 0 FAIL, 기존 3 SKIP이며 production build도 통과했다. 같은 환경에 연결된 전체 재실행에서 targeted Unit 149건, Chromium 12건, Docker 10단계와 최종 admission이 통과했다. `LOCAL:922-role-safe-retry`
+
+## F922-009 — HIGH 파일럿 내 Unit 재실행
+
+HIGH 실험군 `7603ec60`의 구현 턴에서 동일 suite를 네 번 실행했다. 최초 집중 실행 exit 1, 6 FAIL과 필터 제외 54였다. 전체 suite 실행 exit 1, 30 PASS·30 FAIL에는 `spawnSync git EPERM`가 있었다. 다음 집중 실행 exit 1, 3 PASS·7 FAIL과 필터 제외 50이었다. 하위 프로세스 stdout·stderr를 별도 파일 descriptor로 받도록 합성 하네스를 수정한 뒤 집중 실행 exit 0, 6 PASS와 필터 제외 54를 확인했다. 독립 실행은 중복 옵션을 차단한 실제 CLI 결과와 반복 가능한 옵션의 허용 경계를 확인했다. `LOCAL:922-pilot-high-treatment-exec`.
+
+위 실행은 같은 턴 안의 세 번 재실행과 테스트 하네스 수정으로 집계한다. 별도 Codex 재개는 없었다. 집중 실행의 필터 제외와 파일럿의 전체 공통·영향 검사에서 적용하는 기존 skip을 구분한다. 합성 변경은 파일럿 작업 트리에 한정해 보존한다. `LOCAL:922-pilot-implementation-unit-calls`.
