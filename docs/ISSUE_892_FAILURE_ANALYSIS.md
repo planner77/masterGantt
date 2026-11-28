@@ -77,3 +77,7 @@ Node 22.14.0, npm 11.10.0에서 `npm run typecheck -- --pretty false` exit 2였�
 독립 원래 케이스 재실행은 24.1초에 PASS였다. 실제 메뉴를 여는 대상 행을 먼저 중앙으로 스크롤하고 기존 Gantt 정착 검사로 현재 API/HTTP revision·행·native geometry를 확인한 다음 우클릭한다. 범위는 390px의 기존 준비 동작이다. 기존 메뉴·다이얼로그·5폭 단언과 시간 제한을 유지했다. 교정 진단은 17.2초 PASS였으며 두 우클릭 전후 HTML scrollTop이 52px에서 동일했다.
 
 두 원본 실패가 포함된 영향 검사 `06:01:56.348–06:50:28.669 UTC`는 Unit 795 PASS, Chromium 210 PASS/2 FAIL/0 SKIP, exit 1이다. source/환경 stable, Chromium snapshot audit PASS다. 당시 Docker 및 admission은 미실행이다.
+
+## F892-018 — 보존 HTML trace 산출물의 lint 혼입
+
+`9f7c620df02060b7817e24f855d0543c31aaf2df`의 fast 첫 실행은 06:52:48.792 UTC에 lint exit 1로 끝났다. 오류 259건은 모두 이전 workflow02가 생성한 HTML trace viewer assets에서 나왔다. 같은 checkout의 원본 실행 결과·runner JSON·trace zip을 보존하고 HTML viewer 디렉터리만 저장소 밖 전용 증거 폴더로 옮겼다. ESLint 규칙 및 제품 코드를 바꾸지 않았다. [F921-019](ISSUE_921_FAILURE_ANALYSIS.md)의 기존 산출물 보존 절차를 재사용했다. 이후 필수 단계는 이 실행에서 미실행이다.

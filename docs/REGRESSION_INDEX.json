@@ -20321,6 +20321,86 @@
         }
       ],
       "issue": 892
+    },
+    {
+      "id": "F892-018",
+      "ledger": "docs/ISSUE_892_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        866,
+        889,
+        890,
+        891
+      ],
+      "domain": "fixed-ui-i18n",
+      "layer": "local-validation",
+      "keywords": [
+        "i18n",
+        "Project Master",
+        "translation override"
+      ],
+      "cause": "기존 보존 HTML viewer의 생성 JS가 루트 lint 입력에 포함",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/scripts/prepr-verifier.test.ts",
+          "case": "preserves first command failure and withholds admission and subsequent required execution",
+          "historical": false
+        }
+      ],
+      "residualRisk": "최종 exact source의 전체 admission과 정식 게시 확인 필요",
+      "events": [
+        {
+          "id": "initial",
+          "at": "2026-11-28T06:52:48.792Z",
+          "timeNote": "2026-11-28 독립 진단 snapshot, 종료 시각 초 단위 미수집",
+          "stage": "STATIC",
+          "status": "FAIL",
+          "sourceSha": "9f7c620df02060b7817e24f855d0543c31aaf2df",
+          "fixSourceSha": null,
+          "sourceFingerprint": "b036af2ad0e9daecbf0b2ef27ed0f79b2f9663e96a849812a610a45571906bf6",
+          "sourceNote": "실제 9f7c 후보 fast; source/env stable",
+          "environment": "adb04cfbe9046a988ac95c139220112f35650c2e2f43f7d2ea544e28e204628a",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Next16.4.6/Playwright1.63.0",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=workflow",
+            "--base=111a897b0dd6e463d1d5e3ad1269351685938c68",
+            "--issue=892",
+            "--keyword=i18n",
+            "--keyword=SVAR",
+            "--report-dir=.prepr-reports/892-final-workflow03"
+          ],
+          "exit": 1,
+          "exitNote": "실제 종료 상태",
+          "expected": "현재 제품 계약과 합성 fixture가 명령에서 검증됨",
+          "actual": "lint exit 1. 오류 259개 전부 이전 HTML viewer 생성 JS, 후속 Unit/build/Chromium/Docker/admit 미실행",
+          "input": "합성 테스트 fixture 및 정적 source",
+          "classification": "ENVIRONMENT",
+          "recovery": "테스트 및 guard 변경 없이 생성 HTML viewer만 별도 로컬 폴더로 이동 보존",
+          "residualRisk": "최종 exact source의 전체 admission과 정식 게시 확인 필요",
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:892-final-workflow03-fast"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_892_FAILURE_ANALYSIS.md"
+            },
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:892-workflow02-playwright-report"
+            }
+          ]
+        }
+      ],
+      "issue": 892
     }
   ]
 }
