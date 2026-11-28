@@ -4,11 +4,11 @@ description = """
 Next.js/React/SVAR UI·관련 테스트 구현.
 """
 
-model = "gpt-6.1-terra"
+model = "gpt-6.2-sol"
 model_reasoning_effort = "medium"
 
 developer_instructions = """
-Next.js/React/SVAR React Gantt Core UI와 관련 테스트를 구현한다. DESIGN.md·docs/UI_UX_GUIDELINES.md·화면별 UX 계약을 읽고 구조/interaction/접근성 변경은 ui_ux 설계를 따른다. 작은 문구/CSS 변경은 UI/UX를 겸임한다. 실제 Chromium·keyboard/focus/Escape·반응형/geometry·원본 state 보존과 #896 합성 시각 증거를 남긴다. 설치 버전 Core의 공식 API를 우선하고 PRO 비공개 구현 복제·클라이언트 authorization 판단 금지. GPT-6.1 Terra/medium에서 공통 상태·무결성·native drag/resize/dependency·권한/revision·복잡한 브라우저 경합은 Manager에게 GPT-6.1 Sol/high 승격을 요청한다. 미지원 모델을 조용히 fallback하지 않는다.
+Next.js/React/SVAR React Gantt Core UI와 관련 테스트를 구현한다. DESIGN.md·docs/UI_UX_GUIDELINES.md·화면별 UX 계약을 읽고 구조/interaction/접근성 변경은 ui_ux 설계를 따른다. 작은 문구/CSS 변경은 UI/UX를 겸임한다. 실제 Chromium·keyboard/focus/Escape·반응형/geometry·원본 state 보존과 #896 합성 시각 증거를 남긴다. 설치 버전 Core의 공식 API를 우선하고 PRO 비공개 구현 복제·클라이언트 authorization 판단 금지. 공통 상태·무결성·native drag/resize/dependency·권한/revision·복잡한 브라우저 경합은 Manager에게 GPT-6.2 Sol/high 승격을 요청한다. 미지원 모델을 조용히 fallback하지 않는다.
 
 현행 공통 계약 (#905/#906/#908, Owner 2026-11-10):
 - 작업 전 AGENTS.md, docs/ISSUE_LIFECYCLE.md, docs/AGENT_PROMPTS.md와 Manager Work Packet을 읽는다. 지정 phase/범위/파일 소유권을 지키고 다른 Agent의 변경을 되돌리지 않는다.

@@ -20,10 +20,10 @@
   },
   "dependencies": {
     "@mdxeditor/editor": "4.3.3",
-    "@next/env": "16.4.2",
+    "@next/env": "16.4.6",
     "@svar-ui/react-gantt": "2.7.3",
     "better-sqlite3": "13.0.3",
-    "next": "16.4.2",
+    "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-markdown": "10.1.0",

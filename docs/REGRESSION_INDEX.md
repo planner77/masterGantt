@@ -211,6 +211,28 @@ F898-009~012를 [Primary 원장](ISSUE_898_FAILURE_ANALYSIS.md)에 추가했다.
 
 F920-008을 추가해 현재14Issue·118Failure·258event다. 앞 절의117/257은 당시 보존된 상태다. source54ff의 공통 fast4013PASS와 실제 targeted 실행이 없는 admission BLOCKED를 구분한다. 새로운 최종 docs source에서 같은 고정 base/include로 공통·실제 targeted Unit·admission을 실행하며 이전 보고서와 dry-run을 지우지 않는다. 제품0.147.1의 게시·배포·Owner UAT PASS와 이 문서 검증 차단은 별도다.
 
+### #922 Phase A 계측 입력
+
+[F922-001](ISSUE_922_FAILURE_ANALYSIS.md#f922-001--잘못된-jsonl-레코드-분류)은 scalar JSONL을 미수집으로 분류한 최초 WIP 실패와 구조 검증 추가 후 재실행을 보존한다. 합성 [CLI 회귀](../tests/scripts/codex-usage.test.ts)가 입력 오류의 분류와 원문 비노출을 확인한다.
+
+[F922-002](ISSUE_922_FAILURE_ANALYSIS.md#f922-002--nextjs-보안-경고로-공통-빌드와-admission-차단)는 Next.js 16.4.2의 공통 빌드 실패와 production audit 및 admission 차단을 기록한다. 영향 Unit과 Docker의 통과는 같은 source의 개별 검사 결과다.
+
+[F922-003](ISSUE_922_FAILURE_ANALYSIS.md#f922-003--v2-동시-하위-실행-한도-해석)은 설치 CLI V2 한도가 root를 포함한다는 합성 실측과 설정값 4로 하위 3개를 검증한 결과를 기록한다.
+
+[F922-004](ISSUE_922_FAILURE_ANALYSIS.md#f922-004--문서-지문-테스트-하네스의-중복-json)은 D/E 검토 하네스 실패와 모듈 import 인수 구분 후 회복을 기록한다.
+
+[F922-005](ISSUE_922_FAILURE_ANALYSIS.md#f922-005--vitest-선택-인자가-출력-경로로-소비됨)은 실제 발견 CLI 인자로 인한 source 변경과 stdout 인자 순서 교정을 연결한다.
+
+[F922-006](ISSUE_922_FAILURE_ANALYSIS.md#f922-006--관측-경로와-승인-자료가-섞인-문서-허용-범위)은 E 독립 검토 결과와 append-only 순수 관측 범위, 실행 경계 회귀를 연결한다.
+
+[F922-007](ISSUE_922_FAILURE_ANALYSIS.md#f922-007--v2-읽기-전용-역할의-부모-권한-상속)은 Codex V2 역할 sandbox 상속 실측과 독립 read-only 실행기·프로필을 연결한다.
+
+[F922-008](ISSUE_922_FAILURE_ANALYSIS.md#f922-008--전체-unit-임시-경로의-git-ancestor-검사-실패)은 기존 게시 검증의 실제 임시 경로 실패와 전용 Git 외부 임시 디렉터리에서 같은 source로 전체 검증을 새로 통과한 결과를 연결한다. 당시 경로가 달라진 원인은 UNKNOWN이다.
+
+[F922-009](ISSUE_922_FAILURE_ANALYSIS.md#f922-009--high-파일럿-내-unit-재실행)은 HIGH 파일럿 실험군에서 실제로 관측된 세 번의 Unit 실패, 하위 프로세스 오류와 하네스 수정 이후 집중 결과에 연결한다.
+
+[F922-010](ISSUE_922_FAILURE_ANALYSIS.md#f922-010--파일럿-구현-토큰-절감-가설-미달)은 파일럿 구현 토큰 절감 가설과 실제 0.94% 결과, HIGH 사용량 증가, 비교 한계와 필수 검증 유지 근거를 연결한다.
+
 ## Issue #921 — Issue 설비·유형 선택
 
 [F921-001~004](ISSUE_921_FAILURE_ANALYSIS.md): 이전 환경 차단과 현재 격리 checkout, native migration 기대 목록·신규 fixture 오류를 append-only 보존한다. 새 source의 전체검증·GHCR/종료는 집중PASS와 구별한다. Project Issue/Task handoff/Catalog/nullable 소비자는 [Packet](exec-plans/active/ISSUE_921.md)을 따른다.

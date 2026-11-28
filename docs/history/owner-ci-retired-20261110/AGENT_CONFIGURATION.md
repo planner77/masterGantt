@@ -195,7 +195,7 @@ researcher는 반복 조사·비교 처리량을 위해 gpt-6-luna / medium으�
 - [AGENTS.md](../../../AGENTS.md): 모든 역할의 공통 진입점과 Manager의 명시적 위임 지시.
 - [ISSUE_LIFECYCLE.md](../../ISSUE_LIFECYCLE.md): 선택표, 위임/반환 계약, 파일 소유권, 단계 gate, REWORK/재개, GHCR 게시와 종료 조건.
 - [UI_UX_GUIDELINES.md](../../UI_UX_GUIDELINES.md): #76 UX-01~12 선행 기준과 SVAR demo/API 확인, 상태·접근성·반응형 검증.
-- [.codex/agents/ui-ux.toml](../../../.codex/agents/ui-ux.toml): 새 역할의 Source of Truth. frontend/qa_docs 설정에도 협업 계약을 연결한다.
+- [.codex/agents/ui-ux.toml](https://github.com/planner77/masterGantt/blob/5d840bd99d62ddbc8a74352fcc1362de8cacbf37/.codex/agents/ui-ux.toml): 새 역할의 Source of Truth. frontend/qa_docs 설정에도 협업 계약을 연결한다.
 
 ui_ux와 qa_docs는 읽기 중심으로 결과를 반환한다. 설계 문서 반영은 Manager/지정 작성자, UI/test 수정은 frontend다. GHCR 게시에 새 Agent를 추가하지 않고 기존 infra에 배정한다. 정식 release가 필요한 이슈는 version/tag/Release CI/digest 검증 전 종료하지 않는다. 임시 ci-image는 정식 배포 이미지가 아니다.
 

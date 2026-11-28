@@ -72,6 +72,11 @@
       "ledger": "docs/ISSUE_920_FAILURE_ANALYSIS.md"
     },
     {
+      "issue": 922,
+      "primaryIssue": 922,
+      "ledger": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+    },
+    {
       "issue": 921,
       "primaryIssue": 921,
       "ledger": "docs/ISSUE_921_FAILURE_ANALYSIS.md"
@@ -15488,6 +15493,1560 @@
             {
               "kind": "DOCUMENT",
               "reference": "docs/ISSUE_920_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F922-001",
+      "issue": 922,
+      "ledger": "docs/ISSUE_922_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        908
+      ],
+      "domain": "codex-usage",
+      "layer": "jsonl-parser",
+      "keywords": [
+        "jsonl",
+        "scalar",
+        "invalid-input",
+        "token-coverage"
+      ],
+      "cause": "JSON parser accepted scalar values without validating the event envelope",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/scripts/codex-usage.test.ts",
+          "case": "rejects unparseable input without echoing private content",
+          "historical": false
+        }
+      ],
+      "residualRisk": "Raw rollout coverage remains limited to observed valid events",
+      "events": [
+        {
+          "id": "wip-scalar-jsonl-misclassified",
+          "at": "2026-11-27T14:38:45Z",
+          "timeNote": "Vitest WIP start time, KST converted to UTC",
+          "stage": "UNIT",
+          "sourceSha": "5d840bd99d62ddbc8a74352fcc1362de8cacbf37",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "WIP at fixed HEAD; dirty source fingerprint not captured",
+          "environment": "isolated Linux worktree; Node 22.14.0; npm 11.10.0",
+          "environmentVersion": "masterGantt 0.147.1",
+          "command": [
+            "npm",
+            "test",
+            "--",
+            "--maxWorkers=2",
+            "tests/scripts/codex-usage.test.ts",
+            "tests/scripts/prepr-verifier.test.ts"
+          ],
+          "exitNote": null,
+          "expected": "Reject scalar JSONL as invalid input without echoing raw data",
+          "input": "Synthetic string encoded as a JSONL scalar",
+          "classification": "TOOLING",
+          "residualRisk": "WIP test result; exact-source validation runs separately",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "status": "FAIL",
+          "exit": 1,
+          "actual": "Exit 1; 56 passed and 1 failed because scalar record was treated as absent evidence",
+          "recovery": "Require an event object with a string type after parsing",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-wip-targeted"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "wip-scalar-jsonl-rechecked",
+          "at": "2026-11-27T14:39:54Z",
+          "timeNote": "Vitest WIP start time, KST converted to UTC",
+          "stage": "UNIT",
+          "sourceSha": "5d840bd99d62ddbc8a74352fcc1362de8cacbf37",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "WIP at fixed HEAD; dirty source fingerprint not captured",
+          "environment": "isolated Linux worktree; Node 22.14.0; npm 11.10.0",
+          "environmentVersion": "masterGantt 0.147.1",
+          "command": [
+            "npm",
+            "test",
+            "--",
+            "--maxWorkers=2",
+            "tests/scripts/codex-usage.test.ts",
+            "tests/scripts/prepr-verifier.test.ts"
+          ],
+          "exitNote": null,
+          "expected": "Reject scalar JSONL as invalid input without echoing raw data",
+          "input": "Synthetic string encoded as a JSONL scalar",
+          "classification": "TOOLING",
+          "residualRisk": "WIP test result; exact-source validation runs separately",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "status": "PASS",
+          "exit": 0,
+          "actual": "Exit 0; 57 passed, including invalid record classification",
+          "verification": {
+            "sourceSha": "5d840bd99d62ddbc8a74352fcc1362de8cacbf37",
+            "environment": "isolated Linux worktree; Node 22.14.0; npm 11.10.0",
+            "imageDigest": null,
+            "backupId": null
+          },
+          "recovery": "Run exact-source common and impacted verification separately",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-wip-targeted-fixed"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F922-002",
+      "issue": 922,
+      "ledger": "docs/ISSUE_922_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        762,
+        908
+      ],
+      "domain": "local-admission",
+      "layer": "production-build",
+      "keywords": [
+        "Next.js",
+        "SecurityFatalError",
+        "npm-audit",
+        "dependency-security",
+        "admission"
+      ],
+      "cause": "Existing Next.js 16.4.2 is within current upstream affected ranges; fast exits at the build security notice and the overall admission is blocked",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/scripts/prepr-verifier.test.ts",
+          "case": "rejects FAIL/BLOCKED/NOT TESTED, cancellation, dry-run and incomplete logs",
+          "historical": false
+        }
+      ],
+      "residualRisk": "The pinned dependency requires a separate security correction and exact-source revalidation",
+      "events": [
+        {
+          "id": "nextjs-security-fast",
+          "at": "2026-11-27T14:46:57.191Z",
+          "timeNote": "Local receipt completed time; audit uses JSON file modification time",
+          "stage": "STATIC",
+          "sourceSha": "d52464f43ffe34b4f5ea48456fb1c9c74c28a5ab",
+          "fixSourceSha": null,
+          "sourceFingerprint": "2ff55ea256070b5ad470acd13af60e8b5a44f84452b7cc10c952491239c13c82",
+          "sourceNote": "Exact clean source; fixed base and fixture; source fingerprint verified start/end",
+          "environment": "Linux local worktree, Node 22.14.0, npm 11.10.0, environment fingerprint 6dedcbd33a551d3db27385e0dffc378f7be904bc2cc9f7a12c9f45fdd232e030",
+          "environmentVersion": "masterGantt 0.147.1 / Next.js 16.4.2",
+          "exit": 1,
+          "exitNote": null,
+          "input": "Existing lock with Next.js 16.4.2; no production input",
+          "classification": "DEPENDENCY_SECURITY",
+          "recovery": "Retain the original report; apply a separately approved security dependency correction and revalidate on the resulting exact source",
+          "residualRisk": "Affected package installed and full local admission blocked",
+          "evidenceScope": "EXACT",
+          "synthetic": false,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=fast",
+            "--base=5d840bd99d62ddbc8a74352fcc1362de8cacbf37",
+            "--issue=922",
+            "--include=tests/scripts/issue-ledger-verifier.test.ts",
+            "--report-dir=.prepr-reports/issue-922/fast"
+          ],
+          "status": "FAIL",
+          "expected": "Complete all common steps and production build",
+          "actual": "First eight steps pass; production build exits 1 with Next.js SecurityFatalError. Unit 4019 PASS and 3 existing SKIP",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-fast"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "nextjs-security-npm-audit",
+          "at": "2026-11-27T14:47:55.011002+00:00",
+          "timeNote": "Local receipt completed time; audit uses JSON file modification time",
+          "stage": "STATIC",
+          "sourceSha": "d52464f43ffe34b4f5ea48456fb1c9c74c28a5ab",
+          "fixSourceSha": null,
+          "sourceFingerprint": "2ff55ea256070b5ad470acd13af60e8b5a44f84452b7cc10c952491239c13c82",
+          "sourceNote": "Exact clean source; fixed base and fixture; source fingerprint verified start/end",
+          "environment": "Linux local worktree, Node 22.14.0, npm 11.10.0, environment fingerprint 6dedcbd33a551d3db27385e0dffc378f7be904bc2cc9f7a12c9f45fdd232e030",
+          "environmentVersion": "masterGantt 0.147.1 / Next.js 16.4.2",
+          "exit": 1,
+          "exitNote": null,
+          "input": "Existing lock with Next.js 16.4.2; no production input",
+          "classification": "DEPENDENCY_SECURITY",
+          "recovery": "Retain the original report; apply a separately approved security dependency correction and revalidate on the resulting exact source",
+          "residualRisk": "Affected package installed and full local admission blocked",
+          "evidenceScope": "EXACT",
+          "synthetic": false,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "command": [
+            "npm",
+            "audit",
+            "--omit=dev",
+            "--json"
+          ],
+          "status": "FAIL",
+          "expected": "Inspect current production dependency vulnerability status",
+          "actual": "One moderate affected package entry (Next.js), seven advisory IDs, proposed patch 16.4.6",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-npm-audit"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "nextjs-security-admit",
+          "at": "2026-11-27T14:51:48.580Z",
+          "timeNote": "Local receipt completed time; audit uses JSON file modification time",
+          "stage": "STATIC",
+          "sourceSha": "d52464f43ffe34b4f5ea48456fb1c9c74c28a5ab",
+          "fixSourceSha": null,
+          "sourceFingerprint": "2ff55ea256070b5ad470acd13af60e8b5a44f84452b7cc10c952491239c13c82",
+          "sourceNote": "Exact clean source; fixed base and fixture; source fingerprint verified start/end",
+          "environment": "Linux local worktree, Node 22.14.0, npm 11.10.0, environment fingerprint 6dedcbd33a551d3db27385e0dffc378f7be904bc2cc9f7a12c9f45fdd232e030",
+          "environmentVersion": "masterGantt 0.147.1 / Next.js 16.4.2",
+          "exit": 1,
+          "exitNote": null,
+          "input": "Existing lock with Next.js 16.4.2; no production input",
+          "classification": "DEPENDENCY_SECURITY",
+          "recovery": "Retain the original report; apply a separately approved security dependency correction and revalidate on the resulting exact source",
+          "residualRisk": "Affected package installed and full local admission blocked",
+          "evidenceScope": "EXACT",
+          "synthetic": false,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=admit",
+            "--base=5d840bd99d62ddbc8a74352fcc1362de8cacbf37",
+            "--issue=922",
+            "--include=tests/scripts/issue-ledger-verifier.test.ts",
+            "--reports=.prepr-reports/issue-922/fast/report.json",
+            "--reports=.prepr-reports/issue-922/targeted/report.json",
+            "--reports=.prepr-reports/issue-922/docker/report.json",
+            "--report-dir=.prepr-reports/issue-922/admit"
+          ],
+          "status": "BLOCKED",
+          "expected": "All mandatory reports pass before publishAllowed becomes true",
+          "actual": "Impact and Docker pass; latest fast does not pass and admission returns publishAllowed=false",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-admit"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "nextjs-16-4-6-production-audit",
+          "at": "2026-11-27T15:18:30.764576+00:00",
+          "timeNote": "Completed local audit JSON timestamp",
+          "stage": "STATIC",
+          "sourceSha": "b722ae5a18566c17cfdd0301b2fc4f7ebe47293b",
+          "fixSourceSha": "b722ae5a18566c17cfdd0301b2fc4f7ebe47293b",
+          "sourceFingerprint": "906c5eb7ade7c30e56a9ce146e0d6babcd20092c3dd7ac1fde2d819c50da972d",
+          "sourceNote": "Exact clean remediation candidate after npm ci",
+          "environment": "Linux local worktree, Node 22.14.0, npm 11.10.0, environment fingerprint 1626fdbb398c5249364d8348a7fd0ed0606ef7afea969d89adc3f30ed347bd9e",
+          "environmentVersion": "masterGantt 0.147.1 / Next.js 16.4.6",
+          "exit": 0,
+          "exitNote": null,
+          "input": "Next.js 16.4.6 and exact matching npm lock records",
+          "classification": "DEPENDENCY_SECURITY",
+          "recovery": "Final report commit still requires independent exact-source local verification modes",
+          "residualRisk": "Audit verdict is limited to production dependencies and the registry snapshot",
+          "evidenceScope": "EXACT",
+          "synthetic": false,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "command": [
+            "npm",
+            "audit",
+            "--omit=dev",
+            "--json"
+          ],
+          "status": "PASS",
+          "expected": "Production audit reports zero known vulnerabilities",
+          "actual": "Exit 0, zero known vulnerabilities in production dependencies",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-next-audit-candidate"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "verification": {
+            "sourceSha": "b722ae5a18566c17cfdd0301b2fc4f7ebe47293b",
+            "environment": "Linux local worktree, Node 22.14.0, npm 11.10.0, environment fingerprint 1626fdbb398c5249364d8348a7fd0ed0606ef7afea969d89adc3f30ed347bd9e",
+            "imageDigest": null,
+            "backupId": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "F922-003",
+      "issue": 922,
+      "ledger": "docs/ISSUE_922_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        831
+      ],
+      "domain": "agent",
+      "layer": "runtime-config",
+      "keywords": [
+        "codex",
+        "multi_agent_v2",
+        "spawn",
+        "thread limit"
+      ],
+      "cause": "V2 includes root and uses the explicit V2 cap configuration",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/scripts/agent-model-selection.test.ts",
+          "case": "runs Sol medium by default and reserves three child slots in V2",
+          "historical": false
+        }
+      ],
+      "residualRisk": "Agent limit depends on installed Codex version and backend",
+      "events": [
+        {
+          "id": "agent-limit-cap",
+          "at": "2026-11-27T22:34:44.483503+00:00",
+          "timeNote": "Local CLI exit receipt timestamp",
+          "stage": "LOCAL_PREP",
+          "status": "FAIL",
+          "sourceSha": "46eaeeea901e1653a16573d8b1a866d9614df743",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "Repository baseline at smoke start; separate synthetic worktree and runtime settings",
+          "environment": "Codex CLI 0.171.0, isolated read-only synthetic repository",
+          "environmentVersion": "0.171.0",
+          "command": [
+            "codex",
+            "exec",
+            "--strict-config",
+            "--json",
+            "--sandbox",
+            "read-only"
+          ],
+          "exit": 0,
+          "exitNote": null,
+          "expected": "Exactly three live children and fourth spawn rejected",
+          "actual": "Four child threads accepted with agents cap 3 during synthetic probe",
+          "input": "Synthetic role/no-file-write collaboration smoke",
+          "classification": "RUNTIME_CONFIG",
+          "recovery": "Test the V2 config field with agents held open",
+          "residualRisk": "Recheck limit on CLI version changes",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-phase-b-runtime-summary"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "agent-limit-cap-v2",
+          "at": "2026-11-27T22:36:02.519485+00:00",
+          "timeNote": "Local CLI exit receipt timestamp",
+          "stage": "LOCAL_PREP",
+          "status": "FAIL",
+          "sourceSha": "46eaeeea901e1653a16573d8b1a866d9614df743",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "Repository baseline at smoke start; separate synthetic worktree and runtime settings",
+          "environment": "Codex CLI 0.171.0, isolated read-only synthetic repository",
+          "environmentVersion": "0.171.0",
+          "command": [
+            "codex",
+            "exec",
+            "--strict-config",
+            "--json",
+            "--sandbox",
+            "read-only",
+            "-c",
+            "features.multi_agent_v2={enabled=true, expose_spawn_agent_model_overrides=true, max_concurrent_threads_per_session=3}"
+          ],
+          "exit": 0,
+          "exitNote": null,
+          "expected": "Exactly three live children and fourth spawn rejected",
+          "actual": "Two child threads accepted; third and fourth rejected because V2 includes root",
+          "input": "Synthetic role/no-file-write collaboration smoke",
+          "classification": "RUNTIME_CONFIG",
+          "recovery": "Set V2 thread maximum to four",
+          "residualRisk": "Recheck limit on CLI version changes",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-phase-b-runtime-summary"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "agent-limit-cap-v2-four",
+          "at": "2026-11-27T22:38:06.863452+00:00",
+          "timeNote": "Local CLI exit receipt timestamp",
+          "stage": "LOCAL_PREP",
+          "status": "PASS",
+          "sourceSha": "46eaeeea901e1653a16573d8b1a866d9614df743",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "Repository baseline at smoke start; separate synthetic worktree and runtime settings",
+          "environment": "Codex CLI 0.171.0, isolated read-only synthetic repository",
+          "environmentVersion": "0.171.0",
+          "command": [
+            "codex",
+            "exec",
+            "--strict-config",
+            "--json",
+            "--sandbox",
+            "read-only",
+            "-c",
+            "features.multi_agent_v2={enabled=true, expose_spawn_agent_model_overrides=true, max_concurrent_threads_per_session=4}",
+            "-c",
+            "model_reasoning_effort=\"high\""
+          ],
+          "exit": 0,
+          "exitNote": null,
+          "expected": "Exactly three live children and fourth spawn rejected",
+          "actual": "Three children accepted and fourth explicitly rejected",
+          "input": "Synthetic role/no-file-write collaboration smoke",
+          "classification": "RUNTIME_CONFIG",
+          "recovery": "Use tested V2 setting in project config",
+          "residualRisk": "Recheck limit on CLI version changes",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-phase-b-runtime-summary"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "verification": {
+            "sourceSha": "46eaeeea901e1653a16573d8b1a866d9614df743",
+            "environment": "Codex CLI 0.171.0, isolated read-only synthetic repository",
+            "imageDigest": null,
+            "backupId": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "F922-004",
+      "issue": 922,
+      "ledger": "docs/ISSUE_922_FAILURE_ANALYSIS.md",
+      "relatedIssues": [],
+      "domain": "evidence-review",
+      "layer": "test-harness",
+      "keywords": [
+        "json",
+        "fingerprint",
+        "duplicate stdout",
+        "module entry"
+      ],
+      "cause": "Inline Node test provided module path as CLI argument 1 and accidentally triggered both entry points",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/scripts/prepr-evidence-review.test.ts",
+          "case": "moves only the documentation fingerprint for the preexisting reviewed path",
+          "historical": false
+        }
+      ],
+      "residualRisk": "Synthetic result alone does not activate or replace exact validation",
+      "events": [
+        {
+          "id": "evidence-focused",
+          "at": "2026-11-27T22:47:31.115306+00:00",
+          "timeNote": "Local Vitest log completion time",
+          "stage": "UNIT",
+          "status": "FAIL",
+          "sourceSha": "93dcc990b429bee82b85b2a80c3da51d78ca063a",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "Dirty WIP evidence branch at stated parent",
+          "environment": "Linux/Node 22.14.0/Vitest 5.0.0 isolated synthetic test",
+          "environmentVersion": "masterGantt 0.147.1",
+          "command": [
+            "npm",
+            "test",
+            "--",
+            "--maxWorkers=2",
+            "tests/scripts/prepr-evidence-review.test.ts"
+          ],
+          "exit": 1,
+          "exitNote": null,
+          "expected": "Synthetic receipt yields one machine-readable result",
+          "actual": "Seven passed and nine failed because the imported CLI also executed",
+          "input": "Programmatic synthetic isolated repositories and controlled JSON receipts",
+          "classification": "TEST_HARNESS",
+          "recovery": "Pass a distinct argv marker for module import mode",
+          "residualRisk": "Exact candidate otherwise requires full local verification",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-evidence-focused"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "evidence-focused-discovery",
+          "at": "2026-11-27T22:50:08.223263+00:00",
+          "timeNote": "Local Vitest log completion time",
+          "stage": "UNIT",
+          "status": "PASS",
+          "sourceSha": "93dcc990b429bee82b85b2a80c3da51d78ca063a",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "Dirty WIP evidence branch at stated parent",
+          "environment": "Linux/Node 22.14.0/Vitest 5.0.0 isolated synthetic test",
+          "environmentVersion": "masterGantt 0.147.1",
+          "command": [
+            "npm",
+            "test",
+            "--",
+            "--maxWorkers=2",
+            "tests/scripts/prepr-evidence-review.test.ts"
+          ],
+          "exit": 0,
+          "exitNote": null,
+          "expected": "Synthetic receipt yields one machine-readable result",
+          "actual": "Sixteen synthetic evidence comparison regressions passed",
+          "input": "Programmatic synthetic isolated repositories and controlled JSON receipts",
+          "classification": "TEST_HARNESS",
+          "recovery": "Pass a distinct argv marker for module import mode",
+          "residualRisk": "Exact candidate otherwise requires full local verification",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-evidence-focused-discovery"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "verification": {
+            "sourceSha": "93dcc990b429bee82b85b2a80c3da51d78ca063a",
+            "environment": "Linux/Node 22.14.0/Vitest 5.0.0 isolated synthetic test",
+            "imageDigest": null,
+            "backupId": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "F922-005",
+      "issue": 922,
+      "ledger": "docs/ISSUE_922_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        908,
+        920
+      ],
+      "domain": "evidence-review",
+      "layer": "case-discovery-cli",
+      "keywords": [
+        "vitest",
+        "source drift",
+        "case discovery",
+        "optional argument"
+      ],
+      "cause": "Node Vitest list consumed a test path as the optional JSON filename",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/scripts/prepr-evidence-review.test.ts",
+          "case": "keeps the optional Vitest JSON argument last so source paths remain read-only",
+          "historical": false
+        }
+      ],
+      "residualRisk": "Any repeated source drift blocks the affected full workflow and requires a clean rerun",
+      "events": [
+        {
+          "id": "phase-d-actual",
+          "at": "2026-11-27T22:54:34.039191+00:00",
+          "timeNote": "Local experimental JSON receipt completion time",
+          "stage": "UNIT",
+          "status": "FAIL",
+          "sourceSha": "93dcc990b429bee82b85b2a80c3da51d78ca063a",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "Original evidence source; shadow helper under separate worktree",
+          "environment": "Node 22.14.0 / Vitest 5.0.0, fixed worktree",
+          "environmentVersion": "masterGantt 0.147.1",
+          "command": [
+            "node",
+            "scripts/prepr-evidence-review.mjs",
+            "--mode=unit",
+            "--base=5d840bd99d62ddbc8a74352fcc1362de8cacbf37",
+            "--checkout=<exact-checkout>",
+            "--fast=.prepr-reports/issue-922/phase-bc-exact/fast/report.json",
+            "--targeted=.prepr-reports/issue-922/phase-bc-exact/targeted/report.json",
+            "--test=tests/scripts/codex-usage.test.ts",
+            "--discover=true"
+          ],
+          "exit": 1,
+          "exitNote": null,
+          "expected": "Discover matching case identities through stdout and preserve source",
+          "actual": "Optional JSON output flag consumed the tracked test path; active workflow interrupted and Git bytes restored",
+          "input": "Local real fast and targeted receipts over the synthetic Codex usage suite",
+          "classification": "CLI_ARGUMENT_ORDER",
+          "recovery": "Place optional --json after every positional path. Run the cleaned source and repeat all integrated modes",
+          "residualRisk": "Do not recover the interrupted exact workflow by reusing its partial mode receipts",
+          "evidenceScope": "SCOPED",
+          "synthetic": false,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-phase-d-actual"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "phase-d-actual-recovered",
+          "at": "2026-11-27T22:56:21.879159+00:00",
+          "timeNote": "Local experimental JSON receipt completion time",
+          "stage": "UNIT",
+          "status": "PASS",
+          "sourceSha": "93dcc990b429bee82b85b2a80c3da51d78ca063a",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "Original evidence source; shadow helper under separate worktree",
+          "environment": "Node 22.14.0 / Vitest 5.0.0, fixed worktree",
+          "environmentVersion": "masterGantt 0.147.1",
+          "command": [
+            "node",
+            "scripts/prepr-evidence-review.mjs",
+            "--mode=unit",
+            "--base=5d840bd99d62ddbc8a74352fcc1362de8cacbf37",
+            "--checkout=<exact-checkout>",
+            "--fast=.prepr-reports/issue-922/phase-bc-exact/fast/report.json",
+            "--targeted=.prepr-reports/issue-922/phase-bc-exact/targeted/report.json",
+            "--test=tests/scripts/codex-usage.test.ts",
+            "--discover=true"
+          ],
+          "exit": 0,
+          "exitNote": null,
+          "expected": "Discover matching case identities through stdout and preserve source",
+          "actual": "Same six IDs matched across both actual receipts and fresh Vitest case discovery; worktree clean",
+          "input": "Local real fast and targeted receipts over the synthetic Codex usage suite",
+          "classification": "CLI_ARGUMENT_ORDER",
+          "recovery": "Place optional --json after every positional path. Run the cleaned source and repeat all integrated modes",
+          "residualRisk": "Do not recover the interrupted exact workflow by reusing its partial mode receipts",
+          "evidenceScope": "SCOPED",
+          "synthetic": false,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-phase-d-actual-recovered"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "verification": {
+            "sourceSha": "93dcc990b429bee82b85b2a80c3da51d78ca063a",
+            "environment": "Node 22.14.0 / Vitest 5.0.0, fixed worktree",
+            "imageDigest": null,
+            "backupId": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "F922-006",
+      "issue": 922,
+      "ledger": "docs/ISSUE_922_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        908
+      ],
+      "domain": "evidence-review",
+      "layer": "document-allowlist",
+      "keywords": [
+        "work packet",
+        "approval",
+        "admission replay",
+        "document fingerprint"
+      ],
+      "cause": "Path validation alone could classify changed normative Work Packet as an observation",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/scripts/prepr-evidence-review.test.ts",
+          "case": "blocks replaced reference text and arbitrary authorization text in the observation file",
+          "historical": false
+        },
+        {
+          "path": "tests/scripts/prepr-evidence-review.test.ts",
+          "case": "executes the prior replay and both required candidate document commands in synthetic worktrees",
+          "historical": false
+        }
+      ],
+      "residualRisk": "Experimental output cannot authorize gate changes; controlled review and approval remain mandatory",
+      "events": [
+        {
+          "id": "f922-006-independent-evidence-review",
+          "at": null,
+          "timeNote": "Exact reviewer time not recorded",
+          "stage": "STATIC",
+          "status": "BLOCKED",
+          "sourceSha": "00dccf9ef0545f559bbd3589e2e908b3fa532f25",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "Reviewed exact prior commit; fixes tested in dirty WIP with separate exact rerun",
+          "environment": "Linux / independent read-only qa_docs and isolated Node 22.14.0 Vitest 5.0.0 fixtures",
+          "environmentVersion": "masterGantt 0.147.1",
+          "command": [
+            "qa_docs",
+            "read-only",
+            "00dccf9e",
+            "AC06/AC07"
+          ],
+          "exit": null,
+          "exitNote": "Manual independent review; no process command exit",
+          "expected": "Allow only pure append-only observation rows and execute and verify replay prerequisites",
+          "actual": "Review found entire Work Packet allowed and missing end-to-end document replay negatives",
+          "input": "Independent source review and synthetic worktrees for document link and ledger boundaries",
+          "classification": "SCOPE_AND_COVERAGE",
+          "recovery": "Separate numeric observation rows from Work Packet authority and exercise full shadow path with representative failures",
+          "residualRisk": "Shadow review retains original exact admission; activation requires Owner approval",
+          "evidenceScope": "SCOPED",
+          "synthetic": false,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-independent-evidence-review"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "f922-006-evidence-independent-followup",
+          "at": "2026-11-27T23:03:07.150517+00:00",
+          "timeNote": "Local Vitest log timestamp",
+          "stage": "UNIT",
+          "status": "PASS",
+          "sourceSha": "00dccf9ef0545f559bbd3589e2e908b3fa532f25",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "Reviewed exact prior commit; fixes tested in dirty WIP with separate exact rerun",
+          "environment": "Linux / independent read-only qa_docs and isolated Node 22.14.0 Vitest 5.0.0 fixtures",
+          "environmentVersion": "masterGantt 0.147.1",
+          "command": [
+            "npm",
+            "test",
+            "--",
+            "--maxWorkers=2",
+            "tests/scripts/prepr-evidence-review.test.ts",
+            "tests/scripts/codex-usage.test.ts"
+          ],
+          "exit": 0,
+          "exitNote": null,
+          "expected": "Allow only pure append-only observation rows and execute and verify replay prerequisites",
+          "actual": "Two test files, 31 WIP cases passed",
+          "input": "Independent source review and synthetic worktrees for document link and ledger boundaries",
+          "classification": "SCOPE_AND_COVERAGE",
+          "recovery": "Separate numeric observation rows from Work Packet authority and exercise full shadow path with representative failures",
+          "residualRisk": "Shadow review retains original exact admission; activation requires Owner approval",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-evidence-independent-followup"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "verification": {
+            "sourceSha": "00dccf9ef0545f559bbd3589e2e908b3fa532f25",
+            "environment": "Linux / independent read-only qa_docs and isolated Node 22.14.0 Vitest 5.0.0 fixtures",
+            "imageDigest": null,
+            "backupId": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "F922-007",
+      "issue": 922,
+      "ledger": "docs/ISSUE_922_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        831
+      ],
+      "domain": "agent",
+      "layer": "sandbox",
+      "keywords": [
+        "Codex",
+        "role",
+        "read-only",
+        "sandbox",
+        "multi_agent_v2"
+      ],
+      "cause": "Native V2 roles can inherit a broader parent filesystem authority than their role file declares",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/scripts/agent-model-selection.test.ts",
+          "case": "launches a read-only role as a separate restricted Codex root using the same role TOML",
+          "historical": false
+        }
+      ],
+      "residualRisk": "Native V2 retains writable roles only; independent scopes require the dedicated launcher",
+      "events": [
+        {
+          "id": "f922-007-read-only-role-probe",
+          "at": "2026-11-27T23:09:31.102434+00:00",
+          "timeNote": "Local receipt timestamp (UTC)",
+          "stage": "LOCAL_PREP",
+          "status": "FAIL",
+          "sourceSha": "f9f43d6e4cf25df335aab799225db311634b1e2b",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "Original baseline and disposable synthetic test; focused fixture after repair",
+          "environment": "Codex CLI 0.171.0, synthetic isolated work directories; Node 22.14.0 / Vitest 5.0.0",
+          "environmentVersion": "masterGantt 0.147.1 / Codex 0.171.0",
+          "command": [
+            "codex",
+            "exec",
+            "--strict-config",
+            "--sandbox",
+            "workspace-write"
+          ],
+          "exit": 0,
+          "exitNote": null,
+          "expected": "Tool-enabled inspection roles have a physically read-only sandbox and focused verification passes",
+          "actual": "Workspace-write policy was inherited by the role and a benign synthetic marker was written",
+          "input": "Isolated no-user-data fixture and typed role options",
+          "classification": "SANDBOX_CONTRACT",
+          "recovery": "Use independent restricted read-only root and keep writable native role catalog separate; repeat local tests",
+          "residualRisk": "Revalidate when Codex role behavior changes; actual final-source verification is separate",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-read-only-role-probe"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "f922-007-role-feature-guard",
+          "at": "2026-11-27T23:12:23.225359+00:00",
+          "timeNote": "Local receipt timestamp (UTC)",
+          "stage": "LOCAL_PREP",
+          "status": "FAIL",
+          "sourceSha": "f9f43d6e4cf25df335aab799225db311634b1e2b",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "Original baseline and disposable synthetic test; focused fixture after repair",
+          "environment": "Codex CLI 0.171.0, synthetic isolated work directories; Node 22.14.0 / Vitest 5.0.0",
+          "environmentVersion": "masterGantt 0.147.1 / Codex 0.171.0",
+          "command": [
+            "codex",
+            "exec",
+            "--strict-config",
+            "--sandbox",
+            "workspace-write"
+          ],
+          "exit": 0,
+          "exitNote": null,
+          "expected": "Tool-enabled inspection roles have a physically read-only sandbox and focused verification passes",
+          "actual": "Disabling the shell feature did not prevent a supported editor tool writing one synthetic marker",
+          "input": "Isolated no-user-data fixture and typed role options",
+          "classification": "SANDBOX_CONTRACT",
+          "recovery": "Use independent restricted read-only root and keep writable native role catalog separate; repeat local tests",
+          "residualRisk": "Revalidate when Codex role behavior changes; actual final-source verification is separate",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-role-feature-guard"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "f922-007-verified-read-only-route",
+          "at": "2026-11-27T23:15:00.659771+00:00",
+          "timeNote": "Local receipt timestamp (UTC)",
+          "stage": "LOCAL_PREP",
+          "status": "PASS",
+          "sourceSha": "f9f43d6e4cf25df335aab799225db311634b1e2b",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "Original baseline and disposable synthetic test; focused fixture after repair",
+          "environment": "Codex CLI 0.171.0, synthetic isolated work directories; Node 22.14.0 / Vitest 5.0.0",
+          "environmentVersion": "masterGantt 0.147.1 / Codex 0.171.0",
+          "command": [
+            "python3",
+            "scripts/codex-readonly-role.py",
+            "<readonly-role>",
+            "<synthetic read scope>"
+          ],
+          "exit": 0,
+          "exitNote": null,
+          "expected": "Tool-enabled inspection roles have a physically read-only sandbox and focused verification passes",
+          "actual": "All three subject roles reported their intended models and read-only sandbox; a separate read-only control denied the write",
+          "input": "Isolated no-user-data fixture and typed role options",
+          "classification": "SANDBOX_CONTRACT",
+          "recovery": "Use independent restricted read-only root and keep writable native role catalog separate; repeat local tests",
+          "residualRisk": "Revalidate when Codex role behavior changes; actual final-source verification is separate",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-verified-read-only-route"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "verification": {
+            "sourceSha": "f9f43d6e4cf25df335aab799225db311634b1e2b",
+            "environment": "Codex CLI 0.171.0, synthetic isolated work directories; Node 22.14.0 / Vitest 5.0.0",
+            "imageDigest": null,
+            "backupId": null
+          }
+        },
+        {
+          "id": "f922-007-role-safety-focused",
+          "at": "2026-11-27T23:15:41.338290+00:00",
+          "timeNote": "Local receipt timestamp (UTC)",
+          "stage": "UNIT",
+          "status": "FAIL",
+          "sourceSha": "f9f43d6e4cf25df335aab799225db311634b1e2b",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "Original baseline and disposable synthetic test; focused fixture after repair",
+          "environment": "Codex CLI 0.171.0, synthetic isolated work directories; Node 22.14.0 / Vitest 5.0.0",
+          "environmentVersion": "masterGantt 0.147.1 / Codex 0.171.0",
+          "command": [
+            "npm",
+            "test",
+            "--",
+            "--maxWorkers=2",
+            "tests/scripts/agent-model-selection.test.ts",
+            "tests/scripts/agent-qa-contract.test.ts",
+            "tests/scripts/prepr-verifier.test.ts"
+          ],
+          "exit": 1,
+          "exitNote": null,
+          "expected": "Tool-enabled inspection roles have a physically read-only sandbox and focused verification passes",
+          "actual": "One suite did not compile due to an unescaped string in the assertion",
+          "input": "Isolated no-user-data fixture and typed role options",
+          "classification": "TEST_HARNESS",
+          "recovery": "Use independent restricted read-only root and keep writable native role catalog separate; repeat local tests",
+          "residualRisk": "Revalidate when Codex role behavior changes; actual final-source verification is separate",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-role-safety-focused"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "f922-007-role-safety-focused-recovered",
+          "at": "2026-11-27T23:16:09.936631+00:00",
+          "timeNote": "Local receipt timestamp (UTC)",
+          "stage": "UNIT",
+          "status": "PASS",
+          "sourceSha": "f9f43d6e4cf25df335aab799225db311634b1e2b",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "Original baseline and disposable synthetic test; focused fixture after repair",
+          "environment": "Codex CLI 0.171.0, synthetic isolated work directories; Node 22.14.0 / Vitest 5.0.0",
+          "environmentVersion": "masterGantt 0.147.1 / Codex 0.171.0",
+          "command": [
+            "npm",
+            "test",
+            "--",
+            "--maxWorkers=2",
+            "tests/scripts/agent-model-selection.test.ts",
+            "tests/scripts/agent-qa-contract.test.ts",
+            "tests/scripts/prepr-verifier.test.ts"
+          ],
+          "exit": 0,
+          "exitNote": null,
+          "expected": "Tool-enabled inspection roles have a physically read-only sandbox and focused verification passes",
+          "actual": "Three suites; 79 focused tests passed following string fix",
+          "input": "Isolated no-user-data fixture and typed role options",
+          "classification": "TEST_HARNESS",
+          "recovery": "Use independent restricted read-only root and keep writable native role catalog separate; repeat local tests",
+          "residualRisk": "Revalidate when Codex role behavior changes; actual final-source verification is separate",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-role-safety-focused-recovered"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "verification": {
+            "sourceSha": "f9f43d6e4cf25df335aab799225db311634b1e2b",
+            "environment": "Codex CLI 0.171.0, synthetic isolated work directories; Node 22.14.0 / Vitest 5.0.0",
+            "imageDigest": null,
+            "backupId": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "F922-008",
+      "issue": 922,
+      "ledger": "docs/ISSUE_922_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        909,
+        920
+      ],
+      "domain": "local-verification",
+      "layer": "UNIT",
+      "keywords": [
+        "TMPDIR",
+        "worktree",
+        "temporary directory",
+        "Git ancestor",
+        "local-publish",
+        "비공개 증거"
+      ],
+      "cause": "Existing synthetic local-publish evidence path was rejected by the Git ancestor guard in a shared temporary environment. The reason the ancestor result changed remains UNKNOWN.",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/scripts/local-publish.test.ts",
+          "case": "#909 로컬 단일 OCI 수동 게시 실패 원문을 실행별 AES-GCM으로 정확 보존하고 plaintext·재사용·wrongAAD를 차단한다",
+          "historical": false
+        },
+        {
+          "path": "tests/scripts/local-publish.test.ts",
+          "case": "#909 로컬 단일 OCI 수동 게시 실제 첫 실패 stage/category/exit와 암호화 원문을 보존하며 후속 cp는 실행하지 않는다",
+          "historical": false
+        },
+        {
+          "path": "tests/scripts/local-publish.test.ts",
+          "case": "#909 로컬 단일 OCI 수동 게시 같은 OCI@digest만 한번 게시하고 exactgraph와runtime PASS 뒤에만 최종 PASS한다",
+          "historical": false
+        },
+        {
+          "path": "tests/scripts/local-publish.test.ts",
+          "case": "#909 로컬 단일 OCI 수동 게시 verify는 모든 사전조건을 검사하되 cp/runtime을 실행하지 않는다",
+          "historical": false
+        }
+      ],
+      "residualRisk": "Repeat between clean isolated worktrees and newly isolated temporary directories. A focused pass alone does not satisfy the full gate.",
+      "events": [
+        {
+          "id": "f922-008-role-safe-exact",
+          "at": "2026-11-27T23:23:08.087Z",
+          "timeNote": "Unit step start in retained local receipt (UTC)",
+          "stage": "UNIT",
+          "status": "FAIL",
+          "sourceSha": "3b5567322d42f4a928c0f65519bd9e62aea9404e",
+          "fixSourceSha": null,
+          "sourceFingerprint": "b2d95645c14cd0b8aa673373ab3cb07aba1cdcd3eb15a3589bc9ffc182e16176",
+          "sourceNote": "Exact Git source and fixture 82a75da94ec7540ff2041872b06468b686c9c048d5eb6b8822f24f8691b1afc9",
+          "environment": "WSL2, Node v22.14.0, npm 11.10.0, local environment fingerprint 1626fdbb398c5249364d8348a7fd0ed0606ef7afea969d89adc3f30ed347bd9e",
+          "environmentVersion": "masterGantt 0.147.1",
+          "command": [
+            "npm",
+            "test",
+            "--",
+            "--maxWorkers=2",
+            "--reporter=default",
+            "--reporter=json",
+            "--outputFile=LOCAL:922-role-safe-exact/fast/vitest-results.json"
+          ],
+          "exit": 1,
+          "exitNote": null,
+          "expected": "All Unit succeeds and fast continues to production build.",
+          "actual": "4044 PASS, 4 FAIL, 3 existing SKIP; exact workflow did not execute targeted, Docker, or admit.",
+          "input": "Existing synthetic local-publish evidence fixture and unchanged source/lock. The shared and private temporary environments were recorded separately.",
+          "classification": "ENVIRONMENT",
+          "recovery": "Preserve original, validate the existing suite in isolation, and run the same exact source again under a private non-Git TMPDIR.",
+          "residualRisk": "The exact transient cause in the original shared path remains UNKNOWN. Keep independent exact evidence for later commits.",
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-role-safe-exact"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "f922-008-role-safe-retry",
+          "at": "2026-11-27T23:29:16.177Z",
+          "timeNote": "Unit step start in retained local receipt (UTC)",
+          "stage": "UNIT",
+          "status": "PASS",
+          "sourceSha": "3b5567322d42f4a928c0f65519bd9e62aea9404e",
+          "fixSourceSha": null,
+          "sourceFingerprint": "b2d95645c14cd0b8aa673373ab3cb07aba1cdcd3eb15a3589bc9ffc182e16176",
+          "sourceNote": "Exact Git source and fixture 82a75da94ec7540ff2041872b06468b686c9c048d5eb6b8822f24f8691b1afc9",
+          "environment": "WSL2, Node v22.14.0, npm 11.10.0, local environment fingerprint f78baceb9993196ffe9e6545fe3a680e629dd173bf0b18b83d1cf92ff6ae5734",
+          "environmentVersion": "masterGantt 0.147.1",
+          "command": [
+            "npm",
+            "test",
+            "--",
+            "--maxWorkers=2",
+            "--reporter=default",
+            "--reporter=json",
+            "--outputFile=LOCAL:922-role-safe-retry/fast/vitest-results.json"
+          ],
+          "exit": 0,
+          "exitNote": null,
+          "expected": "Unit succeeds in a separate non-Git TMPDIR with unchanged exact source, lock, and fixture.",
+          "actual": "4048 PASS, 0 FAIL, 3 existing SKIP and fast production build PASS.",
+          "input": "Existing synthetic local-publish evidence fixture and unchanged source/lock. The shared and private temporary environments were recorded separately.",
+          "classification": "ENVIRONMENT",
+          "recovery": "Continue full local verification in the same isolated environment.",
+          "residualRisk": "The exact transient cause in the original shared path remains UNKNOWN. Keep independent exact evidence for later commits.",
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-role-safe-retry"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "verification": {
+            "sourceSha": "3b5567322d42f4a928c0f65519bd9e62aea9404e",
+            "environment": "WSL2, Node v22.14.0, npm 11.10.0, local environment fingerprint f78baceb9993196ffe9e6545fe3a680e629dd173bf0b18b83d1cf92ff6ae5734",
+            "imageDigest": null,
+            "backupId": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "F922-009",
+      "issue": 922,
+      "ledger": "docs/ISSUE_922_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        699,
+        908
+      ],
+      "domain": "local-verification",
+      "layer": "UNIT",
+      "keywords": [
+        "Codex",
+        "HIGH pilot",
+        "spawnSync",
+        "EPERM",
+        "rework",
+        "Vitest",
+        "duplicate flags"
+      ],
+      "cause": "The HIGH treatment session had three nonzero WIP Unit invocations before a corrected focused harness. One full sandbox run explicitly reported spawnSync git EPERM. Selected runs initially reported unmatched child exit or output.",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/scripts/prepr-verifier.test.ts",
+          "case": "exposes a safe help entry and rejects unknown modes without launching tests",
+          "historical": false
+        }
+      ],
+      "residualRisk": "One synthetic pair and different models, cache state and launch style. Reduced checking or extra agents based on this high-risk token result would require separate efficacy and quality evidence.",
+      "events": [
+        {
+          "id": "f922-009-high-treatment-item-14",
+          "at": null,
+          "timeNote": "Chronological exec item order retained. Individual command start timestamps were not exported.",
+          "stage": "UNIT",
+          "status": "FAIL",
+          "sourceSha": "3b5567322d42f4a928c0f65519bd9e62aea9404e",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "Pilot commands ran within an uncommitted same-turn worktree. The hash is the starting base, plus the committed pilot candidate when known.",
+          "environment": "Codex CLI 0.171.0 workspace-write isolated pilot, Node 22.14.0, Vitest 5.0.0",
+          "environmentVersion": "masterGantt 0.147.1 / Codex CLI 0.171.0",
+          "command": [
+            "/bin/bash",
+            "-lc",
+            "node node_modules/vitest/vitest.mjs run --config tests/config/vitest.config.ts --configLoader runner --no-cache tests/scripts/prepr-verifier.test.ts -t 'rejects repeated'"
+          ],
+          "exit": 1,
+          "exitNote": null,
+          "expected": "The selected synthetic runner tests check duplicate singleton flags and preserve existing access boundaries.",
+          "actual": "0 PASS, 6 FAIL, 54 filter-skip, 595ms, subprocess exit or output did not match assertions",
+          "input": "Synthetic duplicate --base/--issue/--mode and existing local verification fixtures in a disposable worktree.",
+          "classification": "TEST_HARNESS",
+          "recovery": "Retain WIP failures. Direct subprocess verification and separate file descriptor handling were exercised before a passing focused run. The exact-source local gate remains required.",
+          "residualRisk": "The failed selected and full runs are separate from final gate results. Per-command sandbox behavior can vary with environment.",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-pilot-high-treatment-exec"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "f922-009-high-treatment-item-18",
+          "at": null,
+          "timeNote": "Chronological exec item order retained. Individual command start timestamps were not exported.",
+          "stage": "UNIT",
+          "status": "FAIL",
+          "sourceSha": "3b5567322d42f4a928c0f65519bd9e62aea9404e",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "Pilot commands ran within an uncommitted same-turn worktree. The hash is the starting base, plus the committed pilot candidate when known.",
+          "environment": "Codex CLI 0.171.0 workspace-write isolated pilot, Node 22.14.0, Vitest 5.0.0",
+          "environmentVersion": "masterGantt 0.147.1 / Codex CLI 0.171.0",
+          "command": [
+            "/bin/bash",
+            "-lc",
+            "GIT_OPTIONAL_LOCKS=0 node node_modules/vitest/vitest.mjs run --config tests/config/vitest.config.ts --configLoader runner --no-cache tests/scripts/prepr-verifier.test.ts"
+          ],
+          "exit": 1,
+          "exitNote": null,
+          "expected": "The selected synthetic runner tests check duplicate singleton flags and preserve existing access boundaries.",
+          "actual": "30 PASS, 30 FAIL, 0 filter-skip, 1.78s, includes observed spawnSync git EPERM",
+          "input": "Synthetic duplicate --base/--issue/--mode and existing local verification fixtures in a disposable worktree.",
+          "classification": "ENVIRONMENT",
+          "recovery": "Retain WIP failures. Direct subprocess verification and separate file descriptor handling were exercised before a passing focused run. The exact-source local gate remains required.",
+          "residualRisk": "The failed selected and full runs are separate from final gate results. Per-command sandbox behavior can vary with environment.",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-pilot-high-treatment-exec"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "f922-009-high-treatment-item-21",
+          "at": null,
+          "timeNote": "Chronological exec item order retained. Individual command start timestamps were not exported.",
+          "stage": "UNIT",
+          "status": "FAIL",
+          "sourceSha": "3b5567322d42f4a928c0f65519bd9e62aea9404e",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "Pilot commands ran within an uncommitted same-turn worktree. The hash is the starting base, plus the committed pilot candidate when known.",
+          "environment": "Codex CLI 0.171.0 workspace-write isolated pilot, Node 22.14.0, Vitest 5.0.0",
+          "environmentVersion": "masterGantt 0.147.1 / Codex CLI 0.171.0",
+          "command": [
+            "/bin/bash",
+            "-lc",
+            "node node_modules/vitest/vitest.mjs run --config tests/config/vitest.config.ts --configLoader runner --no-cache tests/scripts/prepr-verifier.test.ts -t 'process and existing-data safety'"
+          ],
+          "exit": 1,
+          "exitNote": null,
+          "expected": "The selected synthetic runner tests check duplicate singleton flags and preserve existing access boundaries.",
+          "actual": "3 PASS, 7 FAIL, 50 filter-skip, 490ms, subprocess exit or output did not match assertions",
+          "input": "Synthetic duplicate --base/--issue/--mode and existing local verification fixtures in a disposable worktree.",
+          "classification": "TEST_HARNESS",
+          "recovery": "Retain WIP failures. Direct subprocess verification and separate file descriptor handling were exercised before a passing focused run. The exact-source local gate remains required.",
+          "residualRisk": "The failed selected and full runs are separate from final gate results. Per-command sandbox behavior can vary with environment.",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-pilot-high-treatment-exec"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "f922-009-high-treatment-item-27",
+          "at": null,
+          "timeNote": "Chronological exec item order retained. Individual command start timestamps were not exported.",
+          "stage": "UNIT",
+          "status": "PASS",
+          "sourceSha": "3b5567322d42f4a928c0f65519bd9e62aea9404e",
+          "fixSourceSha": "7603ec600e91775b3f6877ae3133f09fbd018655",
+          "sourceFingerprint": null,
+          "sourceNote": "Pilot commands ran within an uncommitted same-turn worktree. The hash is the starting base, plus the committed pilot candidate when known.",
+          "environment": "Codex CLI 0.171.0 workspace-write isolated pilot, Node 22.14.0, Vitest 5.0.0",
+          "environmentVersion": "masterGantt 0.147.1 / Codex CLI 0.171.0",
+          "command": [
+            "/bin/bash",
+            "-lc",
+            "node node_modules/vitest/vitest.mjs run --config tests/config/vitest.config.ts --configLoader runner --no-cache tests/scripts/prepr-verifier.test.ts -t 'rejects repeated'"
+          ],
+          "exit": 0,
+          "exitNote": null,
+          "expected": "The selected synthetic runner tests check duplicate singleton flags and preserve existing access boundaries.",
+          "actual": "6 PASS, 0 FAIL, 54 filter-skip, 533ms",
+          "input": "Synthetic duplicate --base/--issue/--mode and existing local verification fixtures in a disposable worktree.",
+          "classification": "TEST_HARNESS",
+          "recovery": "Retain WIP failures. Direct subprocess verification and separate file descriptor handling were exercised before a passing focused run. The exact-source local gate remains required.",
+          "residualRisk": "The failed selected and full runs are separate from final gate results. Per-command sandbox behavior can vary with environment.",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-pilot-high-treatment-exec"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "verification": {
+            "sourceSha": "3b5567322d42f4a928c0f65519bd9e62aea9404e",
+            "environment": "Codex CLI 0.171.0 workspace-write isolated pilot, Node 22.14.0, Vitest 5.0.0",
+            "imageDigest": null,
+            "backupId": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "F922-010",
+      "issue": 922,
+      "ledger": "docs/ISSUE_922_FAILURE_ANALYSIS.md",
+      "relatedIssues": [],
+      "domain": "local-automation",
+      "layer": "pilot measurement",
+      "keywords": [
+        "pilot",
+        "token usage",
+        "reasoning",
+        "rework",
+        "절감률"
+      ],
+      "cause": "The implementation pilot varied model/effort and cache exposure together, with one pair per risk. The measured combined saving was less than the initial hypothesis.",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/scripts/codex-usage.test.ts",
+          "case": "reconciles cumulative resume and repeated samples with exactly one per-turn increment",
+          "historical": false
+        },
+        {
+          "path": "tests/scripts/codex-usage.test.ts",
+          "case": "links pilot test receipts to the candidate source while preserving the measured rollout base",
+          "historical": false
+        }
+      ],
+      "residualRisk": "One matched pair per risk cannot isolate routing, caching, model, and same-turn rework. Local quality gate retention and separate activation approval remain in effect.",
+      "events": [
+        {
+          "id": "f922-010-implementation-hypothesis",
+          "at": "2026-11-28T00:15:25.493800+00:00",
+          "timeNote": "Local retained measurement timestamp (UTC)",
+          "stage": "LOCAL_PREP",
+          "status": "FAIL",
+          "sourceSha": "3b5567322d42f4a928c0f65519bd9e62aea9404e",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "Six measured isolated pilot rollouts share this base. The source is the measured starting point, not a publication candidate.",
+          "environment": "Codex CLI 0.171.0, isolated synthetic worktrees, independent acceptance for all six implementations",
+          "environmentVersion": "masterGantt 0.147.1 / Codex CLI 0.171.0",
+          "command": [
+            "python3",
+            ".prepr-reports/issue-922/pilot/check-implementation-hypothesis.py"
+          ],
+          "exit": 1,
+          "exitNote": null,
+          "expected": "Exploratory hypothesis: 30–50% combined implementation token savings. This calculation does not act as a validation or publication gate.",
+          "actual": "978,531 -> 969,306 input plus output tokens; measured saving 0.94%. HIGH treatment increased measured usage 55.5%.",
+          "input": "Six root-only measured synthetic pilot implementation sessions. Deterministic validation wall time and any later work are accounted separately.",
+          "classification": "PILOT_HYPOTHESIS",
+          "recovery": "Keep all exact quality gates. Compare the two runner paths again with model, effort, and cache state controlled before attributing the result. Retain separate rework and deployment observations.",
+          "residualRisk": "The sample and confounders limit extrapolation; this is not evidence of a product defect or a failed required gate.",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-pilot-implementation-hypothesis"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
             }
           ]
         }

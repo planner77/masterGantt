@@ -229,7 +229,7 @@ const RULES = [
   },
   {
     id: "historical-capture", risk: "HIGH",
-    re: /^tests\/fixtures\/gantt-state-consistency\/capture-install\.ts$/,
+    re: /^tests\/fixtures\/gantt-state-consistency\/(?:capture-install\.ts|approved-next-16\.4\.6-lock\.json)$/,
     unitPaths: [
       "tests/features/gantt/axis-transaction-runtime-fixture.test.ts",
       "tests/features/gantt/canonical-recovery-runtime.test.ts",
@@ -363,8 +363,26 @@ const RULES = [
     reason: "브라우저 exact source snapshot·Next 생성 metadata·실제 Chromium 실행 경계",
   },
   {
+    id: "codex-usage", risk: "HIGH",
+    re: /^(?:scripts\/(?:codex-usage|prepr-core)\.mjs)$/,
+    unitPaths: ["tests/scripts/codex-usage.test.ts"],
+    reason: "Local Codex usage aggregation and prepr report consumption",
+  },
+  {
+    id: "agent-configuration", risk: "HIGH",
+    re: /^(?:AGENTS\.md|docs\/AGENT_(?:CONFIGURATION|PROMPTS)\.md|\.codex\/(?:config\.toml|agents\/(?:backend|excel-vba|frontend|infra|qa-docs|researcher|scheduler|ui-ux)\.toml|read-only-roles\/(?:qa-docs|researcher|ui-ux)\.toml)|scripts\/codex-readonly-role\.py)$/,
+    unitPaths: ["tests/scripts/agent-model-selection.test.ts", "tests/scripts/agent-qa-contract.test.ts"],
+    reason: "Agent configuration, permissions and local verification contract",
+  },
+  {
+    id: "prepr-evidence-review", risk: "HIGH",
+    re: /^(?:scripts\/prepr-evidence-review\.mjs|tests\/scripts\/prepr-evidence-review\.test\.ts)$/,
+    unitPaths: ["tests/scripts/prepr-evidence-review.test.ts", "tests/scripts/prepr-verifier.test.ts"],
+    reason: "Inactive experiments for exact unit evidence and documentation fingerprint contracts",
+  },
+  {
     id: "prepr-tooling", risk: "HIGH",
-    re: /^(?:scripts\/prepr-core\.(?:mjs|d\.mts)|scripts\/verify-prepr\.mjs|tests\/scripts\/prepr-verifier\.test\.ts|docs\/LOCAL_PREPR\.md|package\.json|\.gitignore|\.dockerignore)$/,
+    re: /^(?:scripts\/prepr-core\.(?:mjs|d\.mts)|scripts\/(?:verify-prepr|prepr-workflow)\.mjs|tests\/scripts\/prepr-verifier\.test\.ts|docs\/LOCAL_PREPR\.md|package\.json|\.gitignore|\.dockerignore)$/,
     unitPaths: ["tests/scripts/prepr-verifier.test.ts"],
     browser: [],
     reason: "Local tool parser, source provenance, failure and safety regression",

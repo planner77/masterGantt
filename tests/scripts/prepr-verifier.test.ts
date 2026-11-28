@@ -391,7 +391,7 @@ describe("Issue #699 — process and existing-data safety", () => {
   });
 });
 
-describe("Issue #699/#752/#762/#556 — immutable historical capture with reviewed Next/Zod security patches", () => {
+describe("Issue #699/#752/#762/#556 — immutable historical capture with reviewed Next/Zod security patches (#922)", () => {
   it("allows only the exact local CLI alias while preserving all captured dependencies and scripts", () => {
     const dir = mkdtempSync(resolve(tmpdir(), "mastergantt-capture-test-"));
     created.push(dir);
@@ -449,12 +449,12 @@ describe("Issue #699/#752/#762/#556 — immutable historical capture with review
     manifest.dependencies["@next/env"] = "16.3.8";
     write();
     expect(() => assertCapturedInstall(dir)).toThrow(/Historical capture requires unchanged package metadata/);
-    manifest.dependencies["@next/env"] = "16.4.2";
+    manifest.dependencies["@next/env"] = "16.4.6";
 
     lock.packages[""].dependencies["@next/env"] = "16.3.8";
     write();
     expect(() => assertCapturedInstall(dir)).toThrow(/same complete locked dependency tree/);
-    lock.packages[""].dependencies["@next/env"] = "16.4.2";
+    lock.packages[""].dependencies["@next/env"] = "16.4.6";
 
     const originalReact = lock.packages["node_modules/react"].version;
     lock.packages["node_modules/react"].version = "0.0.0";
@@ -465,7 +465,7 @@ describe("Issue #699/#752/#762/#556 — immutable historical capture with review
     // Preserve Issue #752's extra negative contracts while retaining #762's
     // stricter, reviewed Next.js lock/SRI/SWC metadata allowlist.
     const savedNextVersion = manifest.dependencies.next;
-    manifest.dependencies.next = "16.4.3";
+    manifest.dependencies.next = "16.4.2";
     write();
     expect(() => assertCapturedInstall(dir)).toThrow(/unchanged package metadata/);
     manifest.dependencies.next = savedNextVersion;
@@ -795,7 +795,7 @@ describe("Issue #908 — local-only publication admission", () => {
   it("checks actual log bytes and every artifact symlink before admission", () => {
     const repo = repository();
     mkdirSync(resolve(repo.dir, "scripts"), { recursive: true });
-    for (const file of ["verify-prepr.mjs", "prepr-core.mjs", "prepr-snapshot.mjs", "prepr-docker.mjs"]) copyFileSync(resolve(root, "scripts", file), resolve(repo.dir, "scripts", file));
+    for (const file of ["verify-prepr.mjs", "prepr-core.mjs", "prepr-snapshot.mjs", "prepr-docker.mjs", "prepr-workflow.mjs"]) copyFileSync(resolve(root, "scripts", file), resolve(repo.dir, "scripts", file));
     copyFileSync(resolve(root, "package.json"), resolve(repo.dir, "package.json"));
     copyFileSync(resolve(root, "package-lock.json"), resolve(repo.dir, "package-lock.json"));
     writeFileSync(resolve(repo.dir, ".gitignore"), ".prepr-reports/\n");
@@ -832,7 +832,7 @@ describe("Issue #908 — local-only publication admission", () => {
   it("recovers same-source admission after a cancelled run without runner JSON while preserving its history", () => {
     const repo = repository();
     mkdirSync(resolve(repo.dir, "scripts"), { recursive: true });
-    for (const file of ["verify-prepr.mjs", "prepr-core.mjs", "prepr-snapshot.mjs", "prepr-docker.mjs"]) copyFileSync(resolve(root, "scripts", file), resolve(repo.dir, "scripts", file));
+    for (const file of ["verify-prepr.mjs", "prepr-core.mjs", "prepr-snapshot.mjs", "prepr-docker.mjs", "prepr-workflow.mjs"]) copyFileSync(resolve(root, "scripts", file), resolve(repo.dir, "scripts", file));
     for (const file of ["package.json", "package-lock.json"]) copyFileSync(resolve(root, file), resolve(repo.dir, file));
     writeFileSync(resolve(repo.dir, ".gitignore"), ".prepr-reports/\n");
     mkdirSync(resolve(repo.dir, "tests")); writeFileSync(resolve(repo.dir, "tests/synthetic.test.ts"), "// synthetic receipt parsing fixture only\n");
@@ -877,4 +877,63 @@ describe("Issue #908 — local-only publication admission", () => {
     expect(latestFailure.report.admission.publishAllowed).toBe(false);
     expect(latestFailure.report.errors.join(" ")).toContain("최신 실행");
   }, 20000);
+});
+
+describe("#922 existing prepr workflow orchestration", () => {
+  function workflowFixture() {
+    const repo = repository();
+    for (const name of ["scripts", "docs", "node_modules/@playwright/test"]) mkdirSync(resolve(repo.dir, name), { recursive: true });
+    for (const file of ["verify-prepr.mjs", "prepr-core.mjs", "prepr-snapshot.mjs", "prepr-docker.mjs", "prepr-workflow.mjs"]) {
+      copyFileSync(resolve(root, "scripts", file), resolve(repo.dir, "scripts", file));
+    }
+    for (const file of ["package.json", "package-lock.json"]) copyFileSync(resolve(root, file), resolve(repo.dir, file));
+    copyFileSync(resolve(root, "node_modules/@playwright/test/package.json"), resolve(repo.dir, "node_modules/@playwright/test/package.json"));
+    writeFileSync(resolve(repo.dir, "node_modules/.package-lock.json"), "{}\n");
+    writeFileSync(resolve(repo.dir, ".gitignore"), ".prepr-reports/\nnode_modules/\n");
+    writeFileSync(resolve(repo.dir, "scripts/verify-release-version.mjs"), "console.error('Error: synthetic version contract failure'); process.exitCode = 1;\n");
+    writeFileSync(resolve(repo.dir, "docs/ISSUE_922_FAILURE_ANALYSIS.md"), "# Fixture\n\n## F922-01 — Original evidence\n");
+    writeFileSync(resolve(repo.dir, "docs/REGRESSION_INDEX.json"), JSON.stringify({ schemaVersion: 1, failures: [{
+      id: "F922-01", issue: 922, relatedIssues: [], ledger: "docs/ISSUE_922_FAILURE_ANALYSIS.md",
+      domain: "testing", layer: "local", keywords: ["version-contract"], tests: [],
+    }] }));
+    repo.git("add", "."); repo.git("commit", "-m", "synthetic baseline runner");
+    const base = repo.git("rev-parse", "HEAD");
+    writeFileSync(resolve(repo.dir, "docs/changed.md"), "synthetic documentation change\n");
+    repo.git("add", "."); repo.git("commit", "-m", "synthetic exact candidate");
+    const run = (extra: string[], env = process.env) => {
+      const folder = ".prepr-reports/workflow-test";
+      const child = spawnSync(process.execPath, ["scripts/verify-prepr.mjs", "--mode=workflow", `--base=${base}`, "--issue=922", `--report-dir=${folder}`, ...extra], { cwd: repo.dir, encoding: "utf8", env });
+      return { child, folder, report: JSON.parse(readFileSync(resolve(repo.dir, folder, "workflow.json"), "utf8")) };
+    };
+    return { ...repo, run };
+  }
+
+  it("reports explicit N/A, local regression source and NOT TESTED during dry run", () => {
+    const fixture = workflowFixture();
+    const { child, report } = fixture.run(["--dry-run", "--keyword=version-contract"]);
+    expect(child.status).toBe(0);
+    expect(report.status).toBe("NOT TESTED");
+    expect(report.workflow.stages.map(({ status }: {status: string}) => status)).toEqual(["NOT TESTED", "N/A", "N/A", "NOT TESTED"]);
+    expect(report.workflow.regressions).toEqual([{ id: "F922-01", ledger: "docs/ISSUE_922_FAILURE_ANALYSIS.md", line: 3, tests: [] }]);
+  });
+
+  it("blocks an unsafe environment before launching any mode", () => {
+    const fixture = workflowFixture();
+    const { child, report } = fixture.run([], { ...process.env, DATABASE_PATH: "/synthetic-do-not-read.sqlite" });
+    expect(child.status).toBe(1);
+    expect(report.errors.join(" ")).toContain("DATABASE_PATH");
+    expect(report.workflow.stages[0]).toMatchObject({ mode: "fast", status: "NOT TESTED", exitCode: null });
+  });
+
+  it("preserves first command failure and withholds admission and subsequent required execution", () => {
+    const fixture = workflowFixture();
+    const { child, folder, report } = fixture.run([]);
+    expect(child.status).toBe(1);
+    expect(report.status).toBe("FAIL");
+    expect(report.workflow.stages[0]).toMatchObject({ mode: "fast", status: "FAIL", exitCode: 1, receipt: `${folder}/fast/report.json` });
+    expect(report.workflow.stages[3]).toMatchObject({ mode: "admit", status: "NOT TESTED" });
+    expect(report.workflow.firstFailure.fingerprint).toMatch(/^[a-f0-9]{64}$/);
+    expect(readFileSync(resolve(fixture.dir, report.workflow.firstFailure.excerptFile), "utf8")).toContain("synthetic version contract failure");
+    expect(child.stdout).not.toContain("synthetic version contract failure");
+  });
 });

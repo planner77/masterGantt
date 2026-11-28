@@ -4,8 +4,8 @@ description = """
 AC/code/test/docs·실제 로컬 증거의 read-only 독립 검토.
 """
 
-model = "gpt-6.1-sol"
-model_reasoning_effort = "high"
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
 
 # 기본적으로 독립 Reviewer로 운용
 sandbox_mode = "read-only"

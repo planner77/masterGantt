@@ -17,11 +17,11 @@ const nextSecurityPackagePaths = [
   "node_modules/@next/swc-win32-arm64-msvc",
   "node_modules/@next/swc-win32-x64-msvc",
 ] as const;
-const approvedPatchUrl = new URL("./approved-next-16.4.2-lock.json", import.meta.url);
+const approvedPatchUrl = new URL("./approved-next-16.4.6-lock.json", import.meta.url);
 const approvedZodUrl = new URL("./approved-zod-4.6.7-lock.json", import.meta.url);
 const approvedMdxUrl = new URL("./approved-issue-885-mdx-lock.json", import.meta.url);
 
-/** Verify immutable Core capture provenance with exact reviewed Next.js 16.4.2
+/** Verify immutable Core capture provenance with exact reviewed Next.js 16.4.6
  * and Zod 4.6.7 security patches. All other packages/scripts/metadata and the
  * original captured files remain subject to strict equality. */
 export function assertCapturedInstall(root: string): void {
@@ -43,7 +43,7 @@ export function assertCapturedInstall(root: string): void {
   const approved = JSON.parse(readFileSync(approvedPatchUrl, "utf8"));
   assert.equal(approved.schema, "mastergantt-next-security-patch-v1");
   assert.equal(approved.capturedVersion, "16.3.8");
-  assert.equal(approved.patchedVersion, "16.4.2");
+  assert.equal(approved.patchedVersion, "16.4.6");
   assert.deepEqual(Object.keys(approved.packages).sort(), [...nextSecurityPackagePaths].sort(),
     "Only the ten reviewed Next.js security packages may differ from historical capture");
   for (const name of ["next", "@next/env"] as const) {
