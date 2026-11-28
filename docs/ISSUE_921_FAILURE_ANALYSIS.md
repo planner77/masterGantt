@@ -101,3 +101,12 @@ targeted02 audit: before/copied/originalAfterCopy/snapshotAfterRun hash5f0dfc007
 ### F921-016 순차설치감사 회복
 
 같은96source의source/index/허용Next출력과원본·복사5개dependency hash가52818afae8ee1b36248792280b34cb86da872c7db734335599d495a7f93b91e5로일치했다. validateSnapshotAudit 실제exit0이며앞선환경차단을규칙완화없이해소했다. 전체E2E는위폭기대FAIL로BLOCKED다.
+
+
+## F921-018 — 새 v2 캡처의 언어 의존 selector timeout
+
+77ed969b의 최신 main 통합 후보에서 fast는4058PASS/기존opt-in3SKIP·type/lint/build PASS, 영향Unit538PASS였다. Chromium은90계획 중24PASS/1FAIL/1중단/64미실행으로Manager가중단했다. 새captureSyntheticUiEvidence 호출에 한국어group 이름locator를 넘겨 KO5폭 PNG 뒤 EN전환시 boundingBox가240000ms timeout됐다. error-context에는영어선택기와초안이유지됐다. 이는제품선택소실이아닌새증거수집테스트의locale의존오류다.
+
+최초command는 node scripts/verify-prepr.mjs --mode=workflow --base=53194713caf5a26dbc29327bdbd629db3eb95674 --issue=921 --keyword=equipment --report-dir=.prepr-reports/921-resume-workflow01 (최종exit1/BLOCKED)이다. source/environment stable, 실제Playwright testcase FAIL·trace·5개KOmanifest와전체중단보고를보존했다. Manager가본실행의workflow와Playwright PID에만SIGINT를보냈으며타작업은중지하지않았다.
+
+관련fieldsets의고정aria-describedby로동일선택기DOM을식별하고기존한국어accessible name단언을별도로보존한다. 캡처는legend를관찰가능한위치로스크롤해유형/현재대상설명을볼수있게한다. timeout/retry/geometry·저장/동적선택단언은완화하지않는다. 교정source의집중사례와fast→targeted90→Docker/복구→admit를다시실행하며이전source성공은승계하지않는다.

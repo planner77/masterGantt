@@ -71,3 +71,8 @@ AC7: 최종 exact source 로컬 runner/admission·Docker·문서/원장·live ga
 
 - helper 원본의 dirty/workingDiffSha256와 runner snapshot audit를 함께 보존한다. Next 생성 metadata가 있는 dirty capture도 clean이라고 수정하지 않는다. 다른 source/fixture/image·이전수용/dirty/drift를승격하지않고최종인계에한계를명시한다. native125%는 viewport상당만확인하며실장치확대/AT/운영DB/offhost는미검증이다.
 - DOCUMENTATION_SYNC: 기존 #921 계약 문서·CHANGELOG 유지, 본Packet/UI_EVIDENCE/TEST_PLAN에#897인계추가. SECURITY/LOGGING/I18N/import/export/scheduling/CI_CD/DEPLOYMENT의이전N/A근거는변하지않는다. 실행후근거는Issue STATUS/FINAL에exactSHA와보고서digest로추가한다.
+
+
+### 재개 workflow01의 F921-018 / 새 source 경계
+
+77ed969b는공통fast4058PASS/기존3SKIP와영향Unit538PASS였으나새v2캡처의한국어group locator가EN에서timeout되어24PASS/1FAIL/1중단/64미실행이다. Manager가이실행만중단했다. 원본보고/trace/KO5manifest·source/dependency감사는보존한다. 언어독립동일fieldset식별과기존accessible name단언을유지하고새clean source에서전체순차검증을다시실행한다. 최초새source집중결과도전체gate와구분한다.

@@ -560,7 +560,8 @@ test("#921 real Issue mixed Catalog types and equipment, canonical Task defaults
   await taskEditor.getByRole("button",{name:"Issue 등록",exact:true}).click();
   const dialog=page.locator('[role="dialog"]').filter({has:page.locator("#project-issue-title")});
   await expect(dialog.getByTestId("issue-equipment-count")).toContainText("명시 설비 4개");
-  const selector=dialog.getByRole("group",{name:"관련 설비/설비군",exact:true});
+  const selector=dialog.locator('fieldset[aria-describedby="issue-equipment-help"]');
+  await expect(selector).toHaveAccessibleName("관련 설비/설비군");
   await selector.locator("summary").filter({hasText:"설비 유형(설비군)"}).click();
   await expect(selector.getByRole("checkbox",{name:/ · agv(?: ·|$)/})).not.toBeChecked();
   await selector.getByRole("checkbox",{name:/ · agv(?: ·|$)/}).check();
@@ -569,6 +570,7 @@ test("#921 real Issue mixed Catalog types and equipment, canonical Task defaults
   await selector.getByRole("checkbox",{name:/Equipment E2 · E2/}).uncheck();
   await selector.getByRole("checkbox",{name:/Equipment E5 · E5/}).check();
   await dialog.locator("#project-issue-title").fill("Issue #921 synthetic mixed draft");
+  await selector.locator("summary").filter({hasText:"개별 설비"}).click();
   const titleHandle=await dialog.locator("#project-issue-title").elementHandle();
   const locales=page.getByRole("combobox",{name:/^(표시 언어|Display language|Ngôn ngữ hiển thị)$/}).first();
   const evidenceFixture = {
@@ -592,6 +594,7 @@ test("#921 real Issue mixed Catalog types and equipment, canonical Task defaults
       expect(await titleHandle!.evaluate(element=>element===document.getElementById("project-issue-title"))).toBe(true);
       await expect(dialog.locator("#project-issue-title")).toHaveValue("Issue #921 synthetic mixed draft");
       await info.attach(`issue921-${locale}-${width}`,{body:JSON.stringify(geometry),contentType:"application/json"});
+      await selector.locator("legend").scrollIntoViewIfNeeded();
       await captureSyntheticUiEvidence(page, info, {
         issue: 921, acceptanceCriteria: ["AC01", "AC02", "AC03", "AC04"],
         state: `issue-mixed-${locale}-${width}`, fixture: "issue921-real-task-logistics",

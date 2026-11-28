@@ -18732,6 +18732,84 @@
           ]
         }
       ]
+    },
+    {
+      "id": "F921-018",
+      "issue": 921,
+      "ledger": "docs/ISSUE_921_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        897,
+        896,
+        854,
+        891,
+        917,
+        726
+      ],
+      "domain": "issue-equipment",
+      "layer": "local-validation",
+      "keywords": [
+        "equipment-type",
+        "migration",
+        "Task-handoff",
+        "Catalog"
+      ],
+      "cause": "새 v2 capture의 한국어 group locator를 EN locale에서도 재사용하여 boundingBox timeout",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/e2e/issue-726-task-logistics.spec.ts",
+          "case": "#921 real Issue mixed Catalog types and equipment, canonical Task defaults, locale/geometry and dynamic roundtrip",
+          "historical": false
+        }
+      ],
+      "residualRisk": "최종 same-source 공통/Chromium/Docker/backup/restore/admission 미완료",
+      "events": [
+        {
+          "id": "resume77-capture-locale-timeout",
+          "at": "2026-11-28T02:52:06.809Z",
+          "timeNote": "실제 targeted report 완료",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "77ed969b5658f0a328df877e7b2eb4b69dd8cf19",
+          "fixSourceSha": null,
+          "sourceFingerprint": "1bfd572be1e974f73a5ede2ebe7685435d2bbd364828465d0b8bf037b7cb2e94",
+          "sourceNote": "실제최종source77ed969b;후속교정source전체PASS아님",
+          "environment": "controlled environment e6be0707b7232d574069effb81ceec189aee7ece2b56fd0ee167004c1963b03b",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Next16.4.6/Playwright1.63.0",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=workflow",
+            "--base=53194713caf5a26dbc29327bdbd629db3eb95674",
+            "--issue=921",
+            "--keyword=equipment",
+            "--report-dir=.prepr-reports/921-resume-workflow01"
+          ],
+          "exit": 1,
+          "exitNote": "최종 workflow exit1/BLOCKED; Chromium testcase1FAIL 후 Manager SIGINT, step exit null",
+          "expected": "15개locale/viewport canonical manifest 및 전체90Chromium 통과",
+          "actual": "24PASS/1FAIL/1중단/64미실행. 새캡처의KOgroup locator가EN에서미매칭: boundingBox240초timeout. KO5manifest만수집. fullfast4058PASS/3기존SKIP,영향Unit538PASS는이전source결과.",
+          "input": "합성 fixture; 운영 데이터 사용 없음",
+          "classification": "TOOLING",
+          "recovery": "동일fieldsets의언어독립aria-describedby로식별;KOaccessible name단언보존;새source전체검증",
+          "residualRisk": "최종source fast/targeted90Chromium/Docker/복구/admission/게시/수동종료미완료",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:921-resume-workflow01"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_921_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
