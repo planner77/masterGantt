@@ -1,3 +1,6 @@
+import { ResourceDashboardService } from "../../../src/server/resources/resource-dashboard-service-core";
+import { TaskTargetBindingRepository } from "../../../src/server/repositories/task-target-binding-repository-core";
+import type { WbsViewReportDto } from "../../../src/contracts/wbs-dashboard-views";
 import { randomUUID } from "node:crypto";
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -221,6 +224,39 @@ describe("Issue #925 migration 0042", () => {
     expect(restored.prepare("SELECT * FROM schema_migrations ORDER BY version").all()).toEqual(ledger);
     expect(survivingRows(restored)).toEqual(before); expect(restored.pragma("foreign_key_check")).toEqual([]);
     expect(runMigrations(restored, migrationDir).applied).toEqual(["0042_retire_control_coordination.sql"]); expect(survivingRows(restored)).toEqual(before);
+  });
+  it("#925 migrated MCS→ACS→equipment DB selects only valid direct/Summary/archive Tasks and deduplicates shared Assignment", () => {
+    const dir=directory(), oldDir=migrations(join(dir,"through41-aggregate"),41), db=open(join(dir,"aggregate.sqlite3"),oldDir);
+    const f=oldFixture(db,"shared-inactive-legacy"), schedules=new ScheduleRepository(db), catalog=new ResourceCatalogRepository(db);
+    const resource=catalog.listResources()[0], tasks=new Map<string,ReturnType<ScheduleRepository["insertTask"]>>(), assignments=new Map<string,string>();
+    f.repo.replaceTaskSystemLinks(f.project.id,schedules.listTasks(f.project.id).find(row=>row.externalId==="TASK")!.id,[],stamp);
+    for(const code of ["SUMMARY","DIRECT","INHERITED","ARCHIVE","SHARED","ACS_ONLY","EQUIPMENT_ONLY"]){
+      const row=schedules.insertTask({projectId:f.project.id,publicId:randomUUID(),externalId:code,name:code,type:code==="SUMMARY"?"summary":"task",parentId:["INHERITED","SHARED"].includes(code)?tasks.get("SUMMARY")!.id:null,scheduleMode:"auto",requestedStart:code==="SUMMARY"?null:"2026-11-13",startDate:"2026-11-13",endDate:"2026-11-13",duration:1,progress:0,sortOrder:tasks.size,createdAt:stamp,updatedAt:stamp});
+      tasks.set(code,row);
+      if(code!=="SUMMARY"){
+        const assignment= randomUUID();assignments.set(code,assignment);
+        catalog.replaceTaskAssignments({projectId:f.project.id,taskId:row.id,now:stamp,targets:[{publicId:resource.publicId,internalId:resource.id,kind:"resource",assignmentPublicId:assignment,assignmentStart:null,assignmentEnd:null,allocationPercent:100}]});
+      }
+    }
+    f.repo.replaceTaskSystemLinks(f.project.id,tasks.get("SUMMARY")!.id,[{systemId:f.systems[0],scope:"subtree"}],stamp);
+    for(const code of ["DIRECT","SHARED"]) f.repo.replaceTaskSystemLinks(f.project.id,tasks.get(code)!.id,[{systemId:f.systems[0],scope:"self"}],stamp);
+    f.repo.replaceTaskSystemLinks(f.project.id,tasks.get("ACS_ONLY")!.id,[{systemId:f.systems[1],scope:"self"}],stamp);
+    f.repo.replaceTaskEquipmentLinks(f.project.id,tasks.get("EQUIPMENT_ONLY")!.id,[{equipmentId:f.equipment.id,scope:"self"}],stamp);
+    const archive=db.prepare("SELECT public_id FROM logistics_targets WHERE project_id=? AND code='SYSTEM-T'").pluck().get(f.project.id) as string;
+    const bindings=new TaskTargetBindingRepository(db);
+    for(const code of ["ARCHIVE","SHARED"]) bindings.replace(f.project.id,tasks.get(code)!.id,[{id:randomUUID(),taskId:tasks.get(code)!.publicId,targetId:archive,scope:"self",selection:"whole",memberIds:[]}],stamp);
+    const expected=["DIRECT","INHERITED","ARCHIVE","SHARED"];
+    const before=survivingRows(db);
+    expect(runMigrations(db,migrationDir).applied).toEqual(["0042_retire_control_coordination.sql"]);
+    expect(survivingRows(db)).toEqual(before);
+    const system=f.repo.findSystemById(f.project.id,f.systems[0])!;
+    const service=new ResourceDashboardService(db,{clock:()=>new Date(stamp),mdPerMmEnvironment:"20"});
+    const report=service.queryWbsView(f.project.publicId,{spec:{version:"wbs-view:v1",contextSourceVersion:"explicit-task-context:v1",root:"system",systemIds:[system.publicId],levels:["equipment","resource"]},filters:{from:"2026-11-13",to:"2026-11-13",asOfDate:"2026-11-13",mdPerMm:20}}) as WbsViewReportDto;
+    expect([...report.taskIds].sort()).toEqual(expected.map(code=>tasks.get(code)!.publicId).sort());
+    expect([...report.assignmentIds].sort()).toEqual(expected.map(code=>assignments.get(code)!).sort());
+    expect(report.totals.assignments.effort.knownMd).toBe(4);
+    expect(report.totals.configurationReference.equipmentIds).toEqual([]);
+    expect(survivingRows(db)).toEqual(before);expect(db.pragma("foreign_key_check")).toEqual([]);
   });
   it.each([1,2,3,4])("rolls back schema, all data and checksum ledger after statement %i failure, then restarts successfully", statement => {
     const dir = directory(), oldDir = migrations(join(dir,"through41"),41), badDir = migrations(join(dir,"bad42"),42), filename = join(dir,"failure42.sqlite3");

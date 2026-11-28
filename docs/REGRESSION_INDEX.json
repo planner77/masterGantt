@@ -22523,6 +22523,50 @@
               "reference": "docs/ISSUE_925_FAILURE_ANALYSIS.md"
             }
           ]
+        },
+        {
+          "id": "F925-003-browser-history-fixture",
+          "at": null,
+          "timeNote": "로컬 WIP/독립 검토의 원본 보존;완료 시각은 private 보고서 원본",
+          "stage": "CHROMIUM",
+          "status": "FAIL",
+          "sourceSha": "3fc0918e85a4adf2034251043101e35c5828c05b",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "baseline 위 dirty WIP 또는 unchanged recovery CLI;final exact admission 아님",
+          "environment": "local-WIP",
+          "environmentVersion": "Node22.14.0/npm11.10.0/better-sqlite3 13.0.3/SQLite3.53.4;runtime image 별도 결속",
+          "command": [
+            "npm",
+            "run",
+            "test:e2e",
+            "--",
+            "tests/e2e/project-logistics-management.spec.ts",
+            "--grep=#925"
+          ],
+          "exit": 1,
+          "exitNote": "실제 SCOPED 실행;final gate/게시/운영 미실행과 구분",
+          "expected": "같은 원본 ID/업무 자료 보존 및 필수 검사",
+          "actual": "SCOPED6FAIL/기존음성1PASS; 탭은replaceState인데 history entry 없이 goBack해 이전문서로 이탈",
+          "input": "합성 fixture 또는 승인된 readonly 운영 snapshot;공개 원본 자료 없음",
+          "classification": "TOOLING",
+          "recovery": "테스트에서 명시 history.pushState+popstate로 실제 entry 생성; 제품 navigation 정책 유지",
+          "residualRisk": "final clean source 전체 검증/게시 gate 별도;운영 배포·파괴적 운영 migration 제외",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:925-private-evidence"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_925_FAILURE_ANALYSIS.md"
+            }
+          ]
         }
       ]
     },
@@ -22639,6 +22683,100 @@
           "input": "합성 fixture 또는 승인된 readonly 운영 snapshot;공개 원본 자료 없음",
           "classification": "TOOLING",
           "recovery": "최종 fixed source 독립 재검토 및 workflow는 별도",
+          "residualRisk": "final clean source 전체 검증/게시 gate 별도;운영 배포·파괴적 운영 migration 제외",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:925-private-evidence"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_925_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "verification": {
+            "sourceSha": "3fc0918e85a4adf2034251043101e35c5828c05b",
+            "environment": "local-WIP",
+            "imageDigest": null,
+            "backupId": null
+          }
+        },
+        {
+          "id": "F925-004-upgrade-to-wbs-review",
+          "at": null,
+          "timeNote": "로컬 WIP/독립 검토의 원본 보존;완료 시각은 private 보고서 원본",
+          "stage": "SQLITE",
+          "status": "FAIL",
+          "sourceSha": "3fc0918e85a4adf2034251043101e35c5828c05b",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "baseline 위 dirty WIP 또는 unchanged recovery CLI;final exact admission 아님",
+          "environment": "local-WIP",
+          "environmentVersion": "Node22.14.0/npm11.10.0/better-sqlite3 13.0.3/SQLite3.53.4;runtime image 별도 결속",
+          "command": [
+            "python3",
+            "scripts/codex-readonly-role.py",
+            "qa_docs",
+            "--effort",
+            "high"
+          ],
+          "exit": 0,
+          "exitNote": "실제 SCOPED 실행;final gate/게시/운영 미실행과 구분",
+          "expected": "같은 원본 ID/업무 자료 보존 및 필수 검사",
+          "actual": "독립 후속2회차 FAIL: 기존 DB보강 확인, 동일0041 관계 fixture 업그레이드 후 공통 WBS 검증 누락",
+          "input": "합성 fixture 또는 승인된 readonly 운영 snapshot;공개 원본 자료 없음",
+          "classification": "TOOLING",
+          "recovery": "기존 migration suite의 동일DB queryWbsView로 직접/Summary/archive/shared Task·Assignment dedup4MD 및 ACS/설비-only 제외 검사 추가",
+          "residualRisk": "final clean source 전체 검증/게시 gate 별도;운영 배포·파괴적 운영 migration 제외",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:925-private-evidence"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_925_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "F925-004-upgrade-to-wbs-scoped-recovery",
+          "at": null,
+          "timeNote": "로컬 WIP/독립 검토의 원본 보존;완료 시각은 private 보고서 원본",
+          "stage": "INTEGRATION",
+          "status": "PASS",
+          "sourceSha": "3fc0918e85a4adf2034251043101e35c5828c05b",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "baseline 위 dirty WIP 또는 unchanged recovery CLI;final exact admission 아님",
+          "environment": "local-WIP",
+          "environmentVersion": "Node22.14.0/npm11.10.0/better-sqlite3 13.0.3/SQLite3.53.4;runtime image 별도 결속",
+          "command": [
+            "npm",
+            "run",
+            "test",
+            "--",
+            "tests/server/db/optional-equipment-process-migration.test.ts",
+            "--reporter=json",
+            "--outputFile=/tmp/mg925-unit11.json"
+          ],
+          "exit": 0,
+          "exitNote": "실제 SCOPED 실행;final gate/게시/운영 미실행과 구분",
+          "expected": "같은 원본 ID/업무 자료 보존 및 필수 검사",
+          "actual": "SCOPED13PASS/0FAIL; 동일0041→0042 관계DB에서 유효Task4/Assignment4/4MD, 다른ACS/설비Task제외·모든유지행동등/FK0. 최초12PASS/1FAIL은 기존seed의MCS직접연결을 음성fixture로분리",
+          "input": "합성 fixture 또는 승인된 readonly 운영 snapshot;공개 원본 자료 없음",
+          "classification": "TOOLING",
+          "recovery": "최종 source 독립 재검토/전체workflow 필요",
           "residualRisk": "final clean source 전체 검증/게시 gate 별도;운영 배포·파괴적 운영 migration 제외",
           "evidenceScope": "SCOPED",
           "synthetic": true,

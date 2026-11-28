@@ -41,3 +41,11 @@
 ### F925-003 후속 — 신규 Chromium 증거 fixture 교정
 
 SCOPED #925 edit/readonly×3언어 최초6건은 숨겨진 Gantt에 toBeVisible을 요구해 FAIL했다. 먼저 일정에 진입해 인스턴스를 기억하고 실제 뒤로가기로 systems 복귀 후 숨은 동일 DOM을 비교하도록 수정했다. 증거 AC 식별자는 기존 v2 규격 AC01/AC05/AC07을 사용한다. 최초 trace/화면은 private 보존하며 final source 전체 Chromium 재검증 전 PASS로 표시하지 않는다.
+
+### F925-004 후속 — 동일 upgrade DB와 공통 WBS 연결
+
+독립 후속 qa_docs2회차는 기존 DB 지적의 보강을 확인했지만 AC4의 동일 업그레이드 DB→공통 WBS 연결 누락을 FAIL로 반환했다. 기존0041 fixture에 MCS→ACS A/B·ACS→설비·비활성 legacy를 유지한 채 직접·Summary subtree·Target archive·세 경로 공유 Task/Assignment를 넣어 0042 후 실제 queryWbsView를 실행하도록 기존 migration suite를 확장했다. 신규 assertion 최초12PASS/1FAIL은 기존 seed Task에도 유효 MCS 직접 연결이 남아 기대 Task4개와 달랐기 때문이며, 이 검사의 기존 seed는 시스템 링크를 비워 설비-only 음성 사례로 명시했다. 후속13PASS/0FAIL에서 유효 Task4/Assignment4/4MD·다른 ACS/설비 Task 제외·유지 행 동등/FK0를 확인했다(SCOPED). 고정 source 독립 재검토와 final workflow는 별도다.
+
+### F925-003 후속 — browser history fixture
+
+두 번째 SCOPED browser는6FAIL/기존음성1PASS였다. 제품의 탭 전환은 replaceState이므로 실제 history entry를 생성하지 않은 뒤로가기가 이전 문서로 이탈했다. 테스트에서 명시 history.pushState+popstate로 일정 entry를 만든 후 실제 goBack을 사용하도록 수정했다. 제품 navigation/history 정책은 바꾸지 않았다.

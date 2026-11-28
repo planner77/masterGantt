@@ -21,7 +21,7 @@ for (const editable of [false,true]) for (const locale of ["ko","en","vi"] as co
     page.on("request",r=>{if(/\/logistics\/(?:systems\/[^/]+\/children|equipment\/[^/]+\/systems)(?:\?|$)/.test(r.url()))requests.push(r.url());});
     await page.goto("/projects/"+publicId+"?screen=master.relations");
     await expect(page.locator("#panel-systems")).toBeVisible();
-    await page.locator('[id="project-tab-schedule"]').click();
+    await page.evaluate(()=>{history.pushState({},"","?screen=schedule");dispatchEvent(new PopStateEvent("popstate"));});
     const identity=await rememberGanttRoot(page);
     await page.goBack();
     await expect(page.locator("#panel-systems")).toBeVisible();
