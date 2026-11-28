@@ -125,3 +125,7 @@ node scripts/prepr-evidence-review.mjs --mode=docs --base=<고정-main-sha> \
 ### #925 간접 fixture 소비자 보완
 
 #730 공통 구성기/#737 Target0 교차 수치와 Milestone HTTP fixture의 실제 모든 importer를 선정한다. 기존 mode positive는 폐기 입력 부재/거부와 보존된 전체·선택 모집단 검산으로 전환했다. 신규 importer가 매핑에서 빠지면 selector 회귀가 FAIL하며 UNKNOWN/missing을 면제하지 않는다. [최초 drift와 교정](ISSUE_925_FAILURE_ANALYSIS.md#f925-007--간접-chromium-소비자의-폐기-mode-기대선정-누락).
+
+## #925 영향 Chromium의 기존 증거 출력
+
+선정된 기존 8개 화면·geometry 생산자는 새 PNG/JSON을 `test.info().outputPath`로 기록한다. 물류 요청/연결 오류·파생 dialog·이름 우선/도움말·Milestone Grid·리소스 현황·Workspace 화면이며, committed `output/playwright`와 `docs/evidence`의 역사 자료를 덮지 않는다. 이는 기존 #898 출력 경계 적용이며 source/의존성 guard, ignored 입력, snapshot 허용 생성물, 필수 검증 조건을 변경하지 않는다. [최초 차단과 범위 한정 회복](ISSUE_925_FAILURE_ANALYSIS.md).

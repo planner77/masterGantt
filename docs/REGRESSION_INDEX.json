@@ -23933,6 +23933,54 @@
               "reference": "docs/ISSUE_925_FAILURE_ANALYSIS.md"
             }
           ]
+        },
+        {
+          "id": "F925-011-eight-producer-scoped-recovery",
+          "at": null,
+          "timeNote": "925-exact04 원본 보고서에 실제 시작/종료 시각 보존",
+          "stage": "PLAYWRIGHT",
+          "status": "PASS",
+          "sourceSha": "ebd53de6bfaf75e58caef5083f47047237d67ecf",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "clean ebd53de6의기존8producer전체파일SCOPED실행",
+          "environment": "local-925-controlled-TMPDIR",
+          "environmentVersion": "Node22.14.0/npm11.10.0/better-sqlite3 13.0.3/SQLite3.53.4;runtime image 별도 결속",
+          "command": [
+            "env",
+            "TMPDIR=LOCAL:925-private-temp",
+            "node",
+            "LOCAL:925-private-artifact-probe"
+          ],
+          "exit": 0,
+          "exitNote": "Chromiumexit0/112PASS;기존snapshot/dependency auditPASS",
+          "expected": "현행 계약 및 Gantt 상태/기하 보존; 필수 전체 검사 통과",
+          "actual": "8개실제기존파일112PASS/0FAIL. 새PNG/JSON은Playwright outputDir에만생성. snapshotAuditPASS/sourceStable=true/자기worktree보존PASS. 모든화면/geometry/키보드/데이터단언유지",
+          "input": "합성 fixture; 공개 운영 원문 없음",
+          "classification": "FIXTURE",
+          "recovery": "새finalsource전체workflow fast/targeted/docker/admit실행. SCOPED112PASS를admission으로승계하지않음",
+          "residualRisk": "정식전체검사·최종candidate복원사본검산·게시/종료별도",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:925-exact04-original"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_925_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "verification": {
+            "sourceSha": "ebd53de6bfaf75e58caef5083f47047237d67ecf",
+            "environment": "local-925-controlled-TMPDIR",
+            "imageDigest": null,
+            "backupId": null
+          }
         }
       ]
     }
