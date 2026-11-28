@@ -38,6 +38,24 @@ test("#892 관리자가 초안을 저장하고 게시·철회하며 동시 수�
   await readerPage.reload();
   await expect(readerPage.getByRole("navigation", { name: "합성 메뉴 문구" })).toBeVisible();
   await draft.fill("충돌 후 보존된 초안");
+  let releaseRefresh!: () => void;
+  let refreshStarted!: () => void;
+  let refreshContinued!: () => void;
+  const started = new Promise<void>(resolve => { refreshStarted = resolve; });
+  const release = new Promise<void>(resolve => { releaseRefresh = resolve; });
+  const continued = new Promise<void>(resolve => { refreshContinued = resolve; });
+  await page.route("**/api/i18n/admin", async route => { refreshStarted(); await release; await route.continue(); refreshContinued(); });
+  try {
+    await workspace.getByRole("button", { name: "새로고침" }).click();
+    await started;
+    await expect(draft).toBeDisabled();
+    await expect(korean.getByRole("button", { name: "Override 제거" })).toBeDisabled();
+    await expect(detail.getByRole("button", { name: "초안 저장" })).toBeDisabled();
+  } finally { releaseRefresh(); }
+  await continued;
+  await page.unroute("**/api/i18n/admin");
+  await expect(draft).toBeEnabled();
+  await expect(draft).toHaveValue("충돌 후 보존된 초안");
   const snapshot = await (await page.request.get("/api/i18n/admin")).json();
   const other = await page.request.post("/api/i18n/admin/commands", { headers: { Origin: baseURL!, "If-Match": `"${snapshot.data.revision}"` }, data: { action: "withdraw", id: "app:주요 메뉴", signature: snapshot.data.records.find((record: { id: string }) => record.id === "app:주요 메뉴").signature } });
   expect(other.ok()).toBeTruthy();

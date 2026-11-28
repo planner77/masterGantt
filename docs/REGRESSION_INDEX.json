@@ -19791,6 +19791,156 @@
         }
       ],
       "issue": 892
+    },
+    {
+      "id": "F892-012",
+      "ledger": "docs/ISSUE_892_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        866,
+        889,
+        890,
+        891
+      ],
+      "domain": "fixed-ui-i18n",
+      "layer": "local_prep",
+      "keywords": [
+        "i18n",
+        "Project Master",
+        "translation override"
+      ],
+      "cause": "후보 fast 정적 통과 뒤 독립 QA 경합 교정이 필요해 실행 중단",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/e2e/i18n-overrides.spec.ts",
+          "case": "#892 관리자가 초안을 저장하고 게시·철회하며 동시 수정 시 입력을 보존한다",
+          "historical": false
+        }
+      ],
+      "residualRisk": "최종 exact source의 전체 admission과 정식 게시 확인 필요",
+      "events": [
+        {
+          "id": "initial",
+          "at": "2026-11-28T05:50:42.777Z",
+          "timeNote": "2026-11-28 독립 진단 snapshot, 종료 시각 초 단위 미수집",
+          "stage": "LOCAL_PREP",
+          "status": "BLOCKED",
+          "sourceSha": "717390cbaacb76f9cd4cf377a2490c50c0a654f4",
+          "fixSourceSha": null,
+          "sourceFingerprint": "39c4f64e2cf64f436a42b0780ab6cdb2306b1b05e7daa706b353b384f64429c8",
+          "sourceNote": "실제 선행 후보",
+          "environment": "adb04cfbe9046a988ac95c139220112f35650c2e2f43f7d2ea544e28e204628a",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Next16.4.6/Playwright1.63.0",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=fast",
+            "--base=111a897b0dd6e463d1d5e3ad1269351685938c68",
+            "--issue=892",
+            "--report-dir=.prepr-reports/892-candidate/fast"
+          ],
+          "exit": 1,
+          "exitNote": "실제 종료 상태",
+          "expected": "현재 제품 계약과 합성 fixture가 명령에서 검증됨",
+          "actual": "정적 7개 단계 PASS, Unit 중단, build 미실행",
+          "input": "합성 테스트 fixture 및 정적 source",
+          "classification": "REWORK",
+          "recovery": "명시 최신 조회 중 편집 잠금과 새 source에서 전체 검증",
+          "residualRisk": "최종 exact source의 전체 admission과 정식 게시 확인 필요",
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:892-candidate-fast"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_892_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ],
+      "issue": 892
+    },
+    {
+      "id": "F892-013",
+      "ledger": "docs/ISSUE_892_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        866,
+        889,
+        890,
+        891
+      ],
+      "domain": "fixed-ui-i18n",
+      "layer": "playwright",
+      "keywords": [
+        "i18n",
+        "Project Master",
+        "translation override"
+      ],
+      "cause": "Playwright 지연 GET의 continue 완료와 unroute 순서 경합",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/e2e/i18n-overrides.spec.ts",
+          "case": "#892 관리자가 초안을 저장하고 게시·철회하며 동시 수정 시 입력을 보존한다",
+          "historical": false
+        }
+      ],
+      "residualRisk": "최종 exact source의 전체 admission과 정식 게시 확인 필요",
+      "events": [
+        {
+          "id": "initial",
+          "at": null,
+          "timeNote": "2026-11-28 독립 진단 snapshot, 종료 시각 초 단위 미수집",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "111a897b0dd6e463d1d5e3ad1269351685938c68",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "고정 baseline 위 dirty 후보; 최종 source가 아님",
+          "environment": "로컬 격리 개발 checkout, 합성 입력",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Next16.4.6/Playwright1.63.0",
+          "command": [
+            "npx",
+            "playwright",
+            "test",
+            "--config",
+            "tests/config/playwright.config.ts",
+            "tests/e2e/i18n-overrides.spec.ts",
+            "--grep=관리자가 초안을",
+            "--output=/tmp/mastergantt-892-ui-probe-11"
+          ],
+          "exit": 1,
+          "exitNote": "실제 종료 상태",
+          "expected": "현재 제품 계약과 합성 fixture가 명령에서 검증됨",
+          "actual": "잠금 단언은 도달; route cleanup 'Route is already handled'",
+          "input": "합성 테스트 fixture 및 정적 source",
+          "classification": "FIXTURE",
+          "recovery": "계속된 GET 응답을 기다린 뒤 fixture 정리",
+          "residualRisk": "최종 exact source의 전체 admission과 정식 게시 확인 필요",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:892-ui-probe-11"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_892_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ],
+      "issue": 892
     }
   ]
 }

@@ -23,6 +23,7 @@ export interface OverrideRecord {
   draftSignatures?: Partial<Record<AppLocale, string>>;
   publishedSignatures?: Partial<Record<AppLocale, string>>;
   validationIssues?: Partial<Record<AppLocale, string[]>>;
+  publishedValidationIssues?: Partial<Record<AppLocale, string[]>>;
   updatedAt: string;
   actor: string;
   revision: number;

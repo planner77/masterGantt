@@ -93,7 +93,10 @@ export class I18nService {
   admin(token: string | undefined): OverrideAdminResponse {
     return this.database.transaction(() => {
       this.requireAdmin(token);
-      const records = new Map<string, AdminRecord & { publishedSignatures: Partial<Record<AppLocale, string>>; draftSignatures: Partial<Record<AppLocale, string>>; validationIssues: Partial<Record<AppLocale, string[]>> }>();
+      type RecordWithValidation = AdminRecord & Required<Pick<AdminRecord,
+        "publishedSignatures" | "draftSignatures" | "validationIssues" | "publishedValidationIssues"
+      >>;
+      const records = new Map<string, RecordWithValidation>();
       const rows = this.repository.rows();
       const currentRows = new Set(rows.filter(row => getOverrideEntry(row.key)?.namespace === row.namespace)
         .map(row => JSON.stringify([row.key, row.locale])));
@@ -101,7 +104,7 @@ export class I18nService {
         if (getOverrideEntry(row.key)?.namespace !== row.namespace && currentRows.has(JSON.stringify([row.key, row.locale]))) continue;
         let record = records.get(row.key);
         if (!record) {
-          record = { id: row.key, signature: row.sourceSignature, draft: {}, published: {}, updatedAt: row.updatedAt, actor: row.updatedBy, revision: row.revision, publishedSignatures: {}, draftSignatures: {}, validationIssues: {} };
+          record = { id: row.key, signature: row.sourceSignature, draft: {}, published: {}, updatedAt: row.updatedAt, actor: row.updatedBy, revision: row.revision, publishedSignatures: {}, draftSignatures: {}, validationIssues: {}, publishedValidationIssues: {} };
           records.set(row.key, record);
         }
         if (row.draftPresent) {
@@ -116,7 +119,10 @@ export class I18nService {
           record.publishedSignatures[row.locale] = row.publishedSignature ?? "";
           const entry = getOverrideEntry(row.key);
           const errors = parsed.malformed ? ["STORED_VALUE_INVALID"] : validateOverride(entry, row.locale, parsed.value);
-          if (errors.length) record.validationIssues[row.locale] = [...new Set([...(record.validationIssues[row.locale] ?? []), ...errors])];
+          if (errors.length) {
+            record.publishedValidationIssues[row.locale] = errors;
+            record.validationIssues[row.locale] = [...new Set([...(record.validationIssues[row.locale] ?? []), ...errors])];
+          }
         }
         if (row.revision >= record.revision) Object.assign(record, { signature: row.sourceSignature, revision: row.revision, updatedAt: row.updatedAt, actor: row.updatedBy });
       }

@@ -103,6 +103,22 @@ describe("Issue #892 authenticated translation transactions", () => {
     expect(allData(f.database)).toEqual(before);
   });
 
+  it("reports malformed saved drafts without hiding an independently valid published value", () => {
+    const f = fixture();
+    f.save(); f.publish();
+    f.save({ en: "Later draft" });
+    f.database.prepare("UPDATE i18n_overrides SET draft_value = ?").run("[true]");
+    const record = f.service.admin(f.session.rawToken).records[0];
+    expect(record.validationIssues?.en).toEqual(["STORED_VALUE_INVALID"]);
+    expect(record.publishedValidationIssues).toEqual({});
+    expect(record.published.en).toBe("Save changes");
+    expect(f.service.runtime().entries[entry.id].values.en).toBe("Save changes");
+
+    f.database.prepare("UPDATE i18n_overrides SET published_value = ?").run("[true]");
+    expect(f.service.admin(f.session.rawToken).records[0].publishedValidationIssues?.en).toEqual(["STORED_VALUE_INVALID"]);
+    expect(f.service.runtime().entries).toEqual({});
+  });
+
   it("retains safe unregistered proposals and blocks their publication", () => {
     const f = fixture();
     f.command({ action: "save", id: "proposal:review-label", signature: "", values: { en: "Review label" } });

@@ -49,3 +49,11 @@ Node 22.14.0, npm 11.10.0에서 `npm run typecheck -- --pretty false` exit 2였�
 ## 독립 소스 검토에서 보완한 항목
 
 공식 native Gantt의 header 정규화가 다른 문자열 키와 동일한 게시 최종값을 다시 번역하는 경계를 검토했다. 충돌 때 Grid 공개 header cell에서 문구를 text로 한 번만 렌더한다. 실제 게시 browser 테스트에 동시 충돌 값을 넣었다. 기존 관리자 수동 갱신과 저장 후 조회의 revision 경합, 공개 snapshot의 실제 백업 복원 이후 낮아진 revision, 언어별 게시 검증 결과를 현재 적용 문구 대조와 함께 검토했다. 정확 source의 재검증 결과를 업무 이슈에 연결한다.
+
+## F892-012 — 새로고침 중 초안 경합 검토로 후보 fast 중단
+
+`717390cbaacb76f9cd4cf377a2490c50c0a654f4`의 fast가 정적 7단계를 통과했다. 독립 검토가 지연된 관리자 GET 도중 새로 입력한 초안도 보호해야 함을 찾아 Unit 실행 중 이 후보를 중단했다. 실제 05:47:11.511~05:50:42.777 UTC, exit 1, report BLOCKED, source/환경 stable이다. Unit 전체·production build 결과는 미완료이며 후속 커밋에서 다시 검사한다.
+
+## F892-013 — 지연 GET의 Playwright 정리 경합
+
+격리 브라우저의 지연된 목록 조회 중 언어 입력, Override 제거, 저장이 비활성임을 확인했다. 다만 요청 재개 완료 전 `unroute`가 실행되어 Playwright가 `Route is already handled`로 실패했다. 응답 진행 완료를 먼저 기다리도록 진단 harness 순서를 교정했다.

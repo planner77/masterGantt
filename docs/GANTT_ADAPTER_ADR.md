@@ -307,4 +307,4 @@ Tooltip의 Escape 후 같은 focused 가상화 셀 재사용은 별도 fixture �
 
 ## Issue #892 — SVAR 게시 문구 적용
 
-유효한 게시 문구의 해당 locale words가 변경되면 #890의 캡처/공개 restore 구간을 기존 native Gantt에서 재사용한다. App·MDX 문구만 바뀌는 revision은 동일 SVAR words 객체를 사용해 Core 재초기화 입력을 만들지 않는다. WBS와 두 조회 View의 고정 열 제목은 같은 표시 source로 해석한다. [다국어 관리](I18N_OVERRIDES.md)
+유효한 게시 문구의 해당 locale words가 변경되면 #890의 캡처/공개 restore 구간을 기존 native Gantt에서 재사용한다. App·MDX 문구만 바뀌는 revision은 동일 SVAR words 객체를 사용해 Core 재초기화 입력을 만들지 않는다. WBS와 두 조회 View의 고정 열 제목은 같은 표시 source로 해석한다. 문구가 다른 키와 같을 때는 공개 header cell로 최종 문구를 렌더한다. [다국어 관리](I18N_OVERRIDES.md) · [SVAR columns API](https://docs.svar.dev/react/gantt/api/properties/columns/)
