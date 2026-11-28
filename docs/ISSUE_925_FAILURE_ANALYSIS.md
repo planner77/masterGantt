@@ -61,3 +61,9 @@ SCOPED #925 edit/readonly×3언어 최초6건은 숨겨진 Gantt에 toBeVisible�
 ### F925-003 후속 — Next history state 보존
 
 공유 포트와 분리한3102의 SCOPED browser04에서 첫 matrix1건은 실제 뒤로가기 후 Gantt identity 변경으로 FAIL했다. 수동 history fixture가 Next가 소유한 history.state를 빈 객체로 교체해 router 전이를 유발했다. 제품의 replaceState(window.history.state)와 같은 기존 Next state를 보존한 pushState로 fixture를 교정하고 실제 goBack·동일 DOM assertion은 유지한다. 이 대체 포트 진단은 정식 실행기/admission을 대신하지 않는다.
+
+### F925-003 후속 — history 원인 확정과 진단 격리
+
+진단06은3FAIL/4PASS였다. edit×3언어와 기존음성은PASS였고 readonly×3언어만 identity가 달랐다. 이전 Next state 가설만으로 해결되지 않았음을 보존한다. 실제 원인은 기존 ProjectPermissionRecheckBoundary가 popstate에서 readonly/만료 권한이면 의도적으로 hard reload하는 보안 계약이다. 제품 권한/복귀 정책은 변경하지 않았다. matrix의 화면 내 탭/폭 전환은 모두 같은 Gantt DOM을 요구하고, 실제 구URL history 복귀는 edit만 같은 DOM·readonly는 새 DOM과 올바른 systems 복귀를 요구하도록 보안 계약에 맞췄다.
+
+final01-fast는 자체 보존한 진단 snapshot의 생성 JS가 루트 ESLint 탐색에 섞여 lint에서 중단됐다. 해당 실행기의 자체 lint process만 종료했고 보고서는 FAIL로 보존했다. 자기 진단5개 worktree 및 결과를 전용 private root로 git worktree move해 원본을 보존했으며 다른 작업/서버는 변경하지 않았다. ESLint ignore나 gate를 수정하지 않았다. 이전 source fast/admission은 재사용하지 않고 새 source에서 실행한다.

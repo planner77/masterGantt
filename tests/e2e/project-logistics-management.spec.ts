@@ -21,9 +21,9 @@ for (const editable of [false,true]) for (const locale of ["ko","en","vi"] as co
     page.on("request",r=>{if(/\/logistics\/(?:systems\/[^/]+\/children|equipment\/[^/]+\/systems)(?:\?|$)/.test(r.url()))requests.push(r.url());});
     await page.goto("/projects/"+publicId+"?screen=master.relations");
     await expect(page.locator("#panel-systems")).toBeVisible();
-    await page.evaluate(()=>{history.pushState(history.state,"","?screen=schedule");dispatchEvent(new PopStateEvent("popstate"));});
+    await page.locator('[id="project-tab-schedule"]').click();
     const identity=await rememberGanttRoot(page);
-    await page.goBack();
+    await page.locator('[id="project-tab-master"]').click();
     await expect(page.locator("#panel-systems")).toBeVisible();
     for(const width of [390,768,1024,1440,1920]){
       await page.setViewportSize({width,height:1000});
@@ -50,10 +50,19 @@ for (const editable of [false,true]) for (const locale of ["ko","en","vi"] as co
         exclusions:[{scope:"Owner UAT/AT/real device",reason:"automated synthetic Chromium evidence only"}],
       });
     }
-    await page.evaluate(()=>{history.pushState(history.state,"","?screen=schedule");dispatchEvent(new PopStateEvent("popstate"));});
+    await page.evaluate(()=>{
+      history.replaceState(history.state,"","?screen=master.relations");
+      history.pushState(history.state,"","?screen=schedule");
+    });
+    await page.locator('[id="project-tab-schedule"]').click();
     await expect(page.locator("#project-panel-schedule")).toBeVisible();
+    await expectSameGanttRoot(page,identity);
     await page.goBack();await expect(page.locator("#panel-systems")).toBeVisible();
-    await expectSameGanttRoot(page,identity);expect(requests).toEqual([]);
+    // Existing security boundary intentionally reloads readonly/expired history
+    // restores. A valid edit session preserves the same Gantt DOM instead.
+    if(editable) await expectSameGanttRoot(page,identity);
+    else await expect(page.locator(".project-gantt-frame")).not.toHaveAttribute("data-project-gantt-instance",identity.instanceId);
+    expect(requests).toEqual([]);
   });
 }
 

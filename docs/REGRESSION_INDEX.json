@@ -22611,6 +22611,91 @@
               "reference": "docs/ISSUE_925_FAILURE_ANALYSIS.md"
             }
           ]
+        },
+        {
+          "id": "F925-003-readonly-history-security",
+          "at": null,
+          "timeNote": "로컬 WIP/독립 검토의 원본 보존;완료 시각은 private 보고서 원본",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "8e2e9288c1bcdb659a63778eea1af66007f0a1f1",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "baseline 위 dirty WIP 또는 unchanged recovery CLI;final exact admission 아님",
+          "environment": "local-WIP",
+          "environmentVersion": "Node22.14.0/npm11.10.0/better-sqlite3 13.0.3/SQLite3.53.4;runtime image 별도 결속",
+          "command": [
+            "LOCAL:925-snapshot-diagnostic",
+            "--port=3102",
+            "--grep=#925"
+          ],
+          "exit": 1,
+          "exitNote": "실제 SCOPED 실행;final gate/게시/운영 미실행과 구분",
+          "expected": "같은 원본 ID/업무 자료 보존 및 필수 검사",
+          "actual": "SCOPED3FAIL/4PASS: readonly history는 기존 권한 재검사 hard reload; edit3언어와 기존 음성은PASS",
+          "input": "합성 fixture 또는 승인된 readonly 운영 snapshot;공개 원본 자료 없음",
+          "classification": "FIXTURE",
+          "recovery": "기존 보안 계약을 유지하고 화면 내 전환은 동일DOM, 실제history복귀는edit동일DOM/readonly새DOM+systems검증",
+          "residualRisk": "final clean source 전체 검증/게시 gate 별도;운영 배포·파괴적 운영 migration 제외",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:925-private-evidence"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_925_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "F925-003-diagnostic-lint-interrupted",
+          "at": null,
+          "timeNote": "로컬 WIP/독립 검토의 원본 보존;완료 시각은 private 보고서 원본",
+          "stage": "STATIC",
+          "status": "FAIL",
+          "sourceSha": null,
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "clean e7967b6c source; 정확 fullSHA는 해당 final01-fast 원본 report에 보존",
+          "environment": "local-WIP",
+          "environmentVersion": "Node22.14.0/npm11.10.0/better-sqlite3 13.0.3/SQLite3.53.4;runtime image 별도 결속",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=fast",
+            "--issue=925",
+            "--base=3fc0918e85a4adf2034251043101e35c5828c05b",
+            "--report-dir=.prepr-reports/925-final01-fast"
+          ],
+          "exit": 1,
+          "exitNote": "실제 SCOPED 실행;final gate/게시/운영 미실행과 구분",
+          "expected": "같은 원본 ID/업무 자료 보존 및 필수 검사",
+          "actual": "자체 진단 browser-source 생성JS가 루트 lint 탐색에 섞임; 자체eslint만SIGTERM해FAIL보존. 버전/discovery/문서/ledger/typecheck 등 선행PASS는전체admission아님",
+          "input": "합성 fixture 또는 승인된 readonly 운영 snapshot;공개 원본 자료 없음",
+          "classification": "ENVIRONMENT",
+          "recovery": "자체5진단worktree/결과를private외부로move, source/gate/ESLintignore변경없이새source전체실행",
+          "residualRisk": "final clean source 전체 검증/게시 gate 별도;운영 배포·파괴적 운영 migration 제외",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:925-private-evidence"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_925_FAILURE_ANALYSIS.md"
+            }
+          ]
         }
       ]
     },
