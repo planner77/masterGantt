@@ -70,12 +70,12 @@ test("#456 동일 유효 자료로 다섯 폭의 Task Resource Relation과 neste
           if (width >= 1024) expect((await dialog.locator('select[name="task-schedule-mode"]').boundingBox())!.width).toBeLessThanOrEqual(208);
         }
       }
-      await page.screenshot({ path: `${output}/${key}-${width}.png` });
+      await page.screenshot({ animations: "disabled", path: `${output}/${key}-${width}.png` });
       await writeFile(`${output}/${key}-${width}.json`, JSON.stringify(await geometry(dialog), null, 2));
     }
     await dialog.getByRole("button", { name: "관계 추가", exact: true }).click();
     await expect(relationEditor(page)).toBeVisible();
-    await page.screenshot({ path: `${output}/nested-${width}.png` });
+    await page.screenshot({ animations: "disabled", path: `${output}/nested-${width}.png` });
     await writeFile(`${output}/nested-${width}.json`, JSON.stringify(await geometry(relationEditor(page)), null, 2));
     await page.keyboard.press("Escape");
     await expect(relationEditor(page)).toHaveCount(0);
@@ -89,7 +89,7 @@ test("#456 동일 유효 자료로 다섯 폭의 Task Resource Relation과 neste
       expect(Math.abs(bounds[2]!.height - bounds[3]!.height)).toBeLessThanOrEqual(1);
       if (width >= 768) { expect(bounds[2]!.width).toBeLessThan(104); expect(bounds[3]!.width).toBeLessThan(104); }
     }
-    await page.screenshot({ path: `${output}/baseline-${width}.png` });
+    await page.screenshot({ animations: "disabled", path: `${output}/baseline-${width}.png` });
     await writeFile(`${output}/baseline-${width}.json`, JSON.stringify(await geometry(dialog), null, 2));
     await dialog.getByRole("button", { name: "취소", exact: true }).click();
     await expect(dialog).toHaveCount(0);
@@ -121,7 +121,7 @@ test("#456 Milestone 동적 소속과 물류 탭의 조회 geometry를 다섯 �
         await expect(panel.getByRole("button", { name: "물류 연결 저장", exact: true })).toBeEnabled();
         await expect(panel.getByRole("alert").filter({ hasText: "물류 연결 정보를 불러오지 못했습니다." })).toHaveCount(0);
       }
-      await page.screenshot({ path: `${output}/${key}-${width}.png` });
+      await page.screenshot({ animations: "disabled", path: `${output}/${key}-${width}.png` });
       await writeFile(`${output}/${key}-${width}.json`, JSON.stringify(await geometry(dialog), null, 2));
     }
     await dialog.getByRole("button", { name: "취소", exact: true }).click();
@@ -145,12 +145,12 @@ test("#456 실제 keyboard 100%·날짜 오류·pending action 폭과 닫기 잠
   expect(progressGeometry.text).toBe("100%"); expect(progressGeometry.focused).toBe(true); expect(progressGeometry.outline).not.toBe("none");
   expect(progressGeometry.right).toBeLessThanOrEqual(progressGeometry.ownerRight + 1);
   await writeFile(`${output}/progress100-keyboard.json`, JSON.stringify(progressGeometry, null, 2));
-  await page.screenshot({ path: `${output}/progress100-keyboard.png` });
+  await page.screenshot({ animations: "disabled", path: `${output}/progress100-keyboard.png` });
   const end = dialog.getByLabel("요청 종료일", { exact: true }); await end.fill("2026-09-19");
   await expect(end).toHaveAttribute("aria-invalid", "true"); await expect(end).toHaveAttribute("aria-describedby", "task-requested-end-error");
   await expect(dialog.locator("#task-requested-end-error")).toBeVisible();
   await expect(dialog.getByRole("button", { name: "저장", exact: true })).toBeEnabled();
-  await page.screenshot({ path: `${output}/date-error.png` }); await writeFile(`${output}/date-error.json`, JSON.stringify(await geometry(dialog), null, 2));
+  await page.screenshot({ animations: "disabled", path: `${output}/date-error.png` }); await writeFile(`${output}/date-error.json`, JSON.stringify(await geometry(dialog), null, 2));
   await end.fill("2026-09-18");
   let release!: () => void; fixture.gate = new Promise<void>((resolve) => { release = resolve; });
   const save = dialog.getByRole("button", { name: "저장", exact: true }), before = await save.boundingBox();
@@ -163,7 +163,7 @@ test("#456 실제 keyboard 100%·날짜 오류·pending action 폭과 닫기 잠
   await page.keyboard.press("Escape"); await page.keyboard.press("Escape"); await expect(dialog).toBeVisible();
   expect(await pendingGantt()).toEqual(pendingBeforeEscape);
   expect(fixture.patches).toHaveLength(1);
-  await page.screenshot({ path: `${output}/saving.png` }); await writeFile(`${output}/saving.json`, JSON.stringify({ before, during, controls: await geometry(dialog), patchCount: fixture.patches.length, pendingBeforeEscape, pendingAfterEscape: await pendingGantt(), bodyFocused: await page.evaluate(() => document.activeElement === document.body) }, null, 2));
+  await page.screenshot({ animations: "disabled", path: `${output}/saving.png` }); await writeFile(`${output}/saving.json`, JSON.stringify({ before, during, controls: await geometry(dialog), patchCount: fixture.patches.length, pendingBeforeEscape, pendingAfterEscape: await pendingGantt(), bodyFocused: await page.evaluate(() => document.activeElement === document.body) }, null, 2));
   release(); await expect(dialog).toHaveCount(0); expect(fixture.patches).toHaveLength(1);
 });
 
@@ -253,7 +253,7 @@ test("#456 비기본 WBS fullscreen scroll tree column scale selection은 Editor
   await writeFile(`${output}/gantt-public-events.json`, (await frame.getAttribute("data-gantt-public-scroll-events")) ?? "[]");
   await expect.poll(state).toEqual(before); expect(fixture.patches).toHaveLength(1); expect(fixture.patches[0].postDataJSON()).toEqual({ name: "State preserved metadata" });
   await writeFile(`${output}/gantt-state.json`, JSON.stringify({ before, after: await state(), patchCount: fixture.patches.length, path: `/projects/${publicId}` }, null, 2));
-  await page.screenshot({ path: `${output}/gantt-state.png` });
+  await page.screenshot({ animations: "disabled", path: `${output}/gantt-state.png` });
   await frame.getByRole("button", { name: "Gantt 전체 화면 종료", exact: true }).click();
 });
 
@@ -331,7 +331,7 @@ test("#456 active name filter의 metadata 저장으로 실제 ID 집합이 바�
   const after = await viewport(); expect(after.api).toBe(before.api); expect(after.instance).toBe(before.instance);
   expect(fixture.patches).toHaveLength(1); expect(fixture.patches[0].postDataJSON()).toEqual({ name: "Filtered name changed" });
   await writeFile(`${output}/gantt-filter-membership.json`, JSON.stringify({ before, after, query: await search.inputValue(), visibleRows: 0, patchCount: fixture.patches.length }, null, 2));
-  await page.screenshot({ path: `${output}/gantt-filter-membership.png` });
+  await page.screenshot({ animations: "disabled", path: `${output}/gantt-filter-membership.png` });
 });
 
 test("#570 metadata 복원 뒤 늦은 native zero는 차단하고 실제 wheel과 동일 검색의 빈집합은 존중한다", async ({ page }) => {

@@ -81,3 +81,9 @@ Node 22.14.0, npm 11.10.0에서 `npm run typecheck -- --pretty false` exit 2였�
 ## F892-018 — 보존 HTML trace 산출물의 lint 혼입
 
 `9f7c620df02060b7817e24f855d0543c31aaf2df`의 fast 첫 실행은 06:52:48.792 UTC에 lint exit 1로 끝났다. 오류 259건은 모두 이전 workflow02가 생성한 HTML trace viewer assets에서 나왔다. 같은 checkout의 원본 실행 결과·runner JSON·trace zip을 보존하고 HTML viewer 디렉터리만 저장소 밖 전용 증거 폴더로 옮겼다. ESLint 규칙 및 제품 코드를 바꾸지 않았다. [F921-019](ISSUE_921_FAILURE_ANALYSIS.md)의 기존 산출물 보존 절차를 재사용했다. 이후 필수 단계는 이 실행에서 미실행이다.
+
+## F892-019 — #456 Chromium 화면 캡처 응답 timeout
+
+`1e5367ba9e2cd95880dda3987af244b73c97d944`의 동일 source 영향 실행 `06:58:45.114–07:57:57.222 UTC`은 Unit 795 PASS 뒤 Chromium 209 PASS/3 FAIL/0 SKIP, exit 1이었다. 이전 32px 준비와 #891 390px 메뉴 케이스 및 #892 신규 네 케이스는 이 실행에서 모두 PASS였다. 새 세 실패는 #456 첫 screenshot에서 글꼴 로드 완료 후 화면 캡처가 각각 약 117초, 88초, 25초 동안 반환되지 않은 경우다. 해당 호출 전 UI 경로에 도달했다. 원본 screenshot trace에는 캡처 시작 뒤 새 main-frame document 요청이 없어 캡처 지연의 하위 원인은 UNKNOWN이다. source/환경 stable과 browser snapshot audit PASS는 전체 Chromium 실패와 구분한다.
+
+같은 Git source의 독립 Chromium 3건은 33.7초에 PASS였고 캡처 옵션만 기존 UI 증거 방식인 `animations: "disabled"`로 일치시킨 독립 실행도 29.2초에 3건 PASS였다. 독립 환경에서 지연을 재현하지 못했으므로 원인 규명으로 해석하지 않는다. 캡처 때만 애니메이션을 안정화하고 다섯 폭의 실제 이미지·geometry와 상호작용 단언, 시간 제한을 유지한다. [Playwright screenshot API](https://playwright.dev/docs/api/class-page#page-screenshot)
