@@ -76,3 +76,5 @@ exact04의 최신 실제 선정은144파일(89Unit/55Chromium 전체파일), UNK
 F925-008/009분리case4PASS(대량Gantt20.4초)는진단audit경로BLOCKED와분리기록했다. 제품Gantt수정/timeout증가/skip추가는없다. 최종source는기존workflow의정상snapshot경로·같은전용TMPDIR에서전체fast/targeted/docker/admit를새로실행하며분리결과를admission으로승계하지않는다.
 
 exact06(bd8c1e86)의전체4109PASS/buildPASS·targetedUnitPASS/Chromium455PASS/1FAIL/기존before1SKIP를F925-010에보존했다. #925matrix·이전수정3건·3000행Gantt21.5초는PASS였고추가실패는좁은Grid fixture의오래된page좌표클릭이다. cell상대실제포인터교정외제품Gantt/기존예산/단언은변경하지않고새source전체검증으로판단한다.
+
+F925-010의기존5폭/fullscreen1case는cell상대실제포인터교정후13.7초PASS, snapshot/dependency audit/sourceStablePASS였다(SCOPED). 새finalsource의전체workflow결과와정식게시·복원증거는Issue FINAL에exactSHA/보고checksum/digest로결속하며소급PASS나서로다른source결과합산을하지않는다.

@@ -115,3 +115,7 @@ exact05의clean88954a86는공통정적검사/typecheck후lint에서FAIL했다. �
 clean bd8c1e86의정식exact06은공통4109PASS/0FAIL/기존opt-in3SKIP·buildPASS·targetedUnitPASS였고 Chromium455PASS/1FAIL/기존before캡처1SKIP였다. 기존수정3건과대량3000행Gantt(21.5초)는전체실행에서PASS였다. 새실패는#514의390px fullscreen에서두번째Task선택이다. trace의첫클릭77,318.5는Task의placeholder였지만다음클릭77,284.5는columnheader를가리켰고page.mouse.click가그절대좌표로클릭해선택단언이기존5초안에충족되지않았다. fixture가레이아웃사이에저장한page좌표를재사용했다. 제품Gantt변경이원인이라고확대하지않는다.
 
 동일한visible Grid/cell intersection을현재cell상대좌표로전달하는locator.click의실제포인터입력으로교정해Playwright의stable/receives-events검사를받도록한다. force·timeout증가·retry·fixture축소·선택/날짜reveal/viewport/identity단언제거는없다. 모든5폭·일반/fullscreen검증을유지하고새clean source에서분리재현후정식전체workflow를다시실행한다. 최초report/trace/SHA256은소스밖privatearchive에원본그대로보존한다.
+
+### F925-010 후속 — cell상대실제포인터 회복
+
+clean c897e053의기존#514 narrow1case는390/768/1024/1440/1920px·fullscreen·각두Task선택/날짜reveal·넓은폭pageintersection등원본단언을그대로13.7초에PASS했다. 기존snapshot/dependency audit와원본sourceStable도PASS였다. 진단은기존허용보고경로에서audit후자기snapshot을소스밖으로이동보존했다. SCOPED이며새finalsource전체workflow/admission을대신하지않는다.
