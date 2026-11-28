@@ -28,7 +28,7 @@ async function openRoot(page: Page, root: typeof roots[number]) {
   await expect(dashboard(page)).toHaveAttribute("data-ready", "true");
 }
 function report(page: Page, root: typeof roots[number], levels: WbsViewSpec["levels"] = []) {
-  return waitForWbsReport(page, { spec: { version: "wbs-view:v1", contextSourceVersion: "explicit-task-context:v1", root, levels, ...(root === "system" ? { systemView: "direct" as const } : {}) }, filters: {} }).then(async response => (await response.json()).data);
+  return waitForWbsReport(page, { spec: { version: "wbs-view:v1", contextSourceVersion: "explicit-task-context:v1", root, levels }, filters: {} }).then(async response => (await response.json()).data);
 }
 
 async function composer(page: Page) {
@@ -96,12 +96,13 @@ test("#737 Target0 동일 원본으로 기준정보·일정·6관점 왕복, 사
     const received = report(page, root, []);
     await openRoot(page, root);
     const current = await received;
-    // The System consumer's direct default excludes unlinked Tasks. Compare its
-    // raw link population and matching KPI breakdown, rather than Project totals.
-    const scopedTaskIds = root === "system" ? before.data.logistics!.taskSystemLinks!.filter(link => link.systemId === f.system.id).map(link => link.taskId).sort() : taskIds;
+    // No systemIds means the preserved all-task population, including unlinked Tasks.
+    // Explicit system selection is covered by #735; no retired mode is inferred.
+    const scopedTaskIds = taskIds;
     if (root === "system") {
-      expect(current.spec).toMatchObject({ root: "system", systemView: "direct", levels: [] });
-      expect(current.metadata.systemSelection).toEqual({ systemView: "direct", systemIds: [f.system.id] });
+      expect(current.spec).toMatchObject({ root: "system", levels: [] });
+      expect(current.spec).not.toHaveProperty("systemView");
+      expect(current.metadata).not.toHaveProperty("systemSelection");
       expect(current.filters.taskIds ?? []).toEqual([]);
       expect(current.filters.taskSearch ?? "").toBe("");
       expect(before.data.logistics!.taskSystemLinks).toEqual([{ taskId: f.task.taskId, systemId: f.system.id, scope: "self" }]);
@@ -109,7 +110,7 @@ test("#737 Target0 동일 원본으로 기준정보·일정·6관점 왕복, 사
     const scopedTasks = ordinary.filter(task => scopedTaskIds.includes(task.taskId));
     const scopedDuration = scopedTasks.reduce((sum, task) => sum + (task.duration ?? 0), 0);
     const scopedProgress = scopedTasks.reduce((sum, task) => sum + (task.duration ?? 0) * (task.progress ?? 0), 0) / scopedDuration;
-    const scopedKpi = root === "system" ? kpi.breakdowns.systems.find(system => system.id === f.system.id)! : { taskIds: kpi.includedTaskIds, ...kpi.kpi, plannedMd: kpi.effort.plannedMd };
+    const scopedKpi = { taskIds: kpi.includedTaskIds, ...kpi.kpi, plannedMd: kpi.effort.plannedMd };
     expect([...scopedKpi.taskIds].sort()).toEqual(scopedTaskIds);
     expect([...current.taskIds].sort()).toEqual(scopedTaskIds);
     expect([...current.assignmentIds].sort()).toEqual(assignmentIds);

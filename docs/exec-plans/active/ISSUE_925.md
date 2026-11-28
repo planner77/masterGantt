@@ -66,3 +66,7 @@ UI_EVIDENCE_CONTRACT: 기존 captureSyntheticUiEvidence v2를 사용해 합성 f
 full 관련 Chromium 선정은 실제136개(89 Unit/Integration 직접·인접/47 Chromium 전체파일)다. Task 물류/권한·저장·수정·복사/JSON·Issue·3언어 관리·기준정보4/대시보드6·Milestone/Gantt/View/viewport·Resource/Calendar 소비자를 포함한다. 새 #925 matrix는 edit/readonly×3언어×5폭을 수행한다. 비선정 독립 화면은 해당 producer/consumer 영향이 없는 기존 실행기 판정이며 전체 제품 Chromium을 실행했다고 주장하지 않는다. 최종 actual selection·case 수·환경·잔여 skip/미실행은 같은 source report/Issue FINAL에 기록한다.
 
 최종 controlled launcher는 env TMPDIR=<Git밖 소유자0700 전용925 임시루트> node로 고정한다(F925-006). source/base/fixture/lock/PATH와 이 TMPDIR를 fast/targeted/docker/admit/고유SHA publisher/정식승격에 동일 적용한다. 기본임시루트의이전FAIL과 새환경PASS를 구분하며 이전source/환경결과를 admission으로승계하지 않는다. 실제 경로는 private 보고서에만 보존한다.
+
+F925-007 추가 inventory로 #730/#737/#719와 Milestone HTTP fixture 실제11개 importer를 보강했다. API warm-up/mock·서비스 내부의 폐기 positive를 없애고 부재/거부·systemIds 생략=전체/명시선택·미연결 의미와 원시 Task/Assignment·공수 검산을 유지했다. 이전136개 선정은 당시 계획이며 최신 actual selection을 최종보고에 사용한다. 전용TMPDIR의 exact03 공통4108PASS/buildPASS·targetedUnitPASS/Chromium38partial은 역사 증거로 보존하고 새 finalsource 전체실행으로 대체한다.
+
+현재 실제 운영 readonly 재조회는 schema40·관계equipment/system1행/coordination0·System1·TaskSystemLinks2·unversionedTemplate1·integrityok/FK0였다. 기존암호화backup의복원사본에서 실제unversionedTemplate1개의정규화가폐기3필드만제거하고나머지입력을보존하며 프로젝트생성이성공함을 native서비스로검증했다. probe의모든쓰기는사본outertransaction에서rollback했고운영쓰기0이다. 원문자료는private에보존하며 finalcandidate의동일backup격리upgrade/이전digest복원검산은별도gate다.

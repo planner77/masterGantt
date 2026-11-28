@@ -81,3 +81,9 @@ final03-fast는 version/discovery/문서/원장/dependency/typecheck/lint PASS �
 ### F925-006 후속 — 실행 도구 런타임 교체로 중단
 
 전용TMPDIR의 final04-fast는 version/discovery/문서/원장/dependency/typecheck PASS 후 lint SIGTERM으로 Interrupted/BLOCKED였다. 도구가 exec runtime 교체를 알렸으며 source/environment는 안정적이었다. Unit 이후 검사는 미실행이다. 중단 전 결과를 admission으로 재사용하지 않는다. 포트가 해제되면 같은 전용TMPDIR와 새 exact source로 우선 workflow를 다시 실행한다.
+
+## F925-007 — 간접 Chromium 소비자의 폐기 mode 기대/선정 누락
+
+정식 exact03의 source4ffbf189는 공통 전체4108PASS/0FAIL/기존opt-in3SKIP·production build PASS였다. targeted Unit도PASS였으나 추가 source inventory에서 #730/#737의 systemView 정상 응답 기대, 일부 KPI mock/밀도 fixture·Milestone warm-up의 폐기 필드, Milestone HTTP fixture의 구 mode 전달을 발견했다. 이 알려진 소비자 drift를 남긴 채 게시하지 않도록 자기 workflow/Chromium만 중단했다.38개 browser PASS·0FAIL은 partial이며 나머지 미실행/중단·snapshot audit BLOCKED를 보존하고 final admission에 사용하지 않는다.
+
+기존 #730/#737 비교는 폐기 mode/metadata 부재와 systemIds 생략=미연결 포함 전체라는 현행 의미로 전환했고 raw Task/Assignment·진척·공수·범위·원본 무변경 단언을 유지했다. live API 거부와 legacy 저장 변환 음성은 유지한다. KPI mock의 폐기 응답/진단 필드·내부 positive mode와 warm-up query를 제거했다. Milestone fixture 실제11개 import 소비자를 전부 선정하고 기존 selector가 신규 fixture importer 누락을 검출하는 검사를 추가했다. SCOPED76PASS/0FAIL은 영향 매핑·KPI 교정 확인이다. 새 exact source 전체 workflow는 별도다.

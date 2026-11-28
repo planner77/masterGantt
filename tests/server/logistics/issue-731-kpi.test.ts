@@ -66,7 +66,7 @@ describe("#731 explicit integrated logistics KPI consumer", () => {
 
   it("Target0 direct-only keeps historical headline/filter/effort/quality behavior", () => {
     const f = fixture("direct");
-    for (const filter of [{}, { activeOnly: true }, { systemIds: [f.systems[2].publicId] }, { equipmentIds: [f.equipment[0].publicId], horizonDays: 1 }, { systemView: "coordination" as const }]) {
+    for (const filter of [{}, { activeOnly: true }, { systemIds: [f.systems[2].publicId] }, { equipmentIds: [f.equipment[0].publicId], horizonDays: 1 }]) {
       const input = { asOfDate: "2026-10-12", ...filter };
       const old = f.legacy.getDashboard(f.project.publicId, input)!, current = f.service.getDashboard(f.project.publicId, input)!;
       for (const key of ["kpi", "effort", "quality", "includedTaskIds", "includedMilestoneIds", "milestoneStages"] as const) expect(current[key]).toEqual(old[key]);

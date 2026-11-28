@@ -41,7 +41,7 @@ async function composer(root: Locator) {
   await expect(disclosure).toHaveJSProperty("open", true);
   return disclosure;
 }
-const reportSpec = (root: Root, levels: WbsViewSpec["levels"] = []): WbsViewSpec => ({ version: "wbs-view:v1", contextSourceVersion: "explicit-task-context:v1", root, levels, ...(root === "system" ? { systemView: "direct" as const } : {}) });
+const reportSpec = (root: Root, levels: WbsViewSpec["levels"] = []): WbsViewSpec => ({ version: "wbs-view:v1", contextSourceVersion: "explicit-task-context:v1", root, levels });
 function nextReport(page: Page, condition: WbsReportCondition) {
   return waitForWbsReport(page, condition);
 }

@@ -5,7 +5,7 @@ import type { StatefulProjectFixture } from "./stateful-project";
 /** HTTP/UI fixture only. Gate and effort values are fixed server outputs, not a client calculation. */
 export function dashboardFixture(project: StatefulProjectFixture, params: URLSearchParams, asOfDate = "2026-10-06", catalogRevision = 1): MilestoneDashboardDto {
   const input: MilestoneDashboardFilterInput = {};
-  for (const key of ["search", "asOfDate", "from", "to", "systemView"] as const) if (params.has(key)) Object.assign(input, { [key]: params.get(key) });
+  for (const key of ["search", "asOfDate", "from", "to"] as const) if (params.has(key)) Object.assign(input, { [key]: params.get(key) });
   for (const key of ["milestoneIds", "resourceIds", "assignmentRoles", "developerGrades", "processIds", "equipmentIds", "systemIds", "roleResourceIds"] as const) if (params.has(key)) Object.assign(input, { [key]: params.getAll(key) });
   if (params.has("horizonDays")) input.horizonDays = Number(params.get("horizonDays"));
   for (const key of ["activeOnly", "includeDescendantProcesses"] as const) if (params.has(key)) input[key] = params.get(key) === "true";

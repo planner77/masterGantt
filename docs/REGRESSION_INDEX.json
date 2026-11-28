@@ -23267,6 +23267,144 @@
           ]
         }
       ]
+    },
+    {
+      "id": "F925-007",
+      "issue": 925,
+      "ledger": "docs/ISSUE_925_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        730,
+        731,
+        737,
+        912
+      ],
+      "domain": "logistics-retirement-consumers",
+      "layer": "test-inventory",
+      "keywords": [
+        "systemView",
+        "Chromium",
+        "KPI",
+        "fixture",
+        "consumer",
+        "WBS"
+      ],
+      "cause": "간접 Chromium 소비자의 폐기 mode positive 기대와 실제 Milestone fixture importer 선정 누락",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/e2e/issue-730-view-composer.spec.ts",
+          "case": "폐기 mode 부재와 유지 Task/Assignment 모집단·실제 전체 importer 선정",
+          "historical": false
+        },
+        {
+          "path": "tests/e2e/issue-737-target0-acceptance.spec.ts",
+          "case": "폐기 mode 부재와 유지 Task/Assignment 모집단·실제 전체 importer 선정",
+          "historical": false
+        },
+        {
+          "path": "tests/scripts/prepr-verifier.test.ts",
+          "case": "폐기 mode 부재와 유지 Task/Assignment 모집단·실제 전체 importer 선정",
+          "historical": false
+        }
+      ],
+      "residualRisk": "새finalsource전체workflow/admission/게시검증필수; partial PASS 승계금지",
+      "events": [
+        {
+          "id": "F925-007-indirect-consumer-review-blocked",
+          "at": null,
+          "timeNote": "로컬 WIP/독립 검토의 원본 보존;완료 시각은 private 보고서 원본",
+          "stage": "LOCAL_PREP",
+          "status": "BLOCKED",
+          "sourceSha": "4ffbf189dada377fe9c2b9c9a653e2853c0c26f3",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "동일 clean source의 final01-fast 원본 report; SCOPED 실패 보존",
+          "environment": "local-WIP",
+          "environmentVersion": "Node22.14.0/npm11.10.0/better-sqlite3 13.0.3/SQLite3.53.4;runtime image 별도 결속",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=workflow",
+            "--issue=925",
+            "--base=3fc0918e85a4adf2034251043101e35c5828c05b",
+            "--report-dir=.prepr-reports/925-exact03"
+          ],
+          "exit": null,
+          "exitNote": "Manager stopped only owned run for known consumer drift; browser SIGTERM/partial/snapshot audit BLOCKED preserved",
+          "expected": "같은 원본 ID/업무 자료 보존 및 필수 검사",
+          "actual": "fast全4108PASS/0FAIL/기존3SKIP 및buildPASS; targetedUnitPASS, browser38PASS/0FAIL partial. inventory에서 #730/#737 oldmodepositive·mock/warmup/fixture drift·간접소비자선정누락 발견",
+          "input": "합성 fixture 또는 승인된 readonly 운영 snapshot;공개 원본 자료 없음",
+          "classification": "FIXTURE",
+          "recovery": "기존positive를mode부재/전체·선택계약으로전환, mock폐기필드삭제, Milestone실제11importer전수선정; guard/테스트skip/timeout/retry완화없음",
+          "residualRisk": "final clean source 전체 검증/게시 gate 별도;운영 배포·파괴적 운영 migration 제외",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:925-private-evidence"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_925_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "F925-007-scoped-consumer-recovery",
+          "at": null,
+          "timeNote": "로컬 WIP/독립 검토의 원본 보존;완료 시각은 private 보고서 원본",
+          "stage": "UNIT",
+          "status": "PASS",
+          "sourceSha": "4ffbf189dada377fe9c2b9c9a653e2853c0c26f3",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "동일 clean source의 final01-fast 원본 report; SCOPED 실패 보존",
+          "environment": "local-WIP",
+          "environmentVersion": "Node22.14.0/npm11.10.0/better-sqlite3 13.0.3/SQLite3.53.4;runtime image 별도 결속",
+          "command": [
+            "npm",
+            "run",
+            "test",
+            "--",
+            "tests/scripts/prepr-verifier.test.ts",
+            "tests/server/logistics/issue-731-kpi.test.ts",
+            "--reporter=json"
+          ],
+          "exit": 0,
+          "exitNote": "Actual SCOPED runner exit0; final full workflow separate",
+          "expected": "같은 원본 ID/업무 자료 보존 및 필수 검사",
+          "actual": "SCOPED76PASS/0FAIL: actual Milestone fixture11importer全선정/UNKNOWN0 및 KPI 현행경계 검증",
+          "input": "합성 fixture 또는 승인된 readonly 운영 snapshot;공개 원본 자료 없음",
+          "classification": "FIXTURE",
+          "recovery": "최종same-source환경전체실행",
+          "residualRisk": "final clean source 전체 검증/게시 gate 별도;운영 배포·파괴적 운영 migration 제외",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:925-private-evidence"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_925_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "verification": {
+            "sourceSha": "4ffbf189dada377fe9c2b9c9a653e2853c0c26f3",
+            "environment": "local-WIP",
+            "imageDigest": null,
+            "backupId": null
+          }
+        }
+      ]
     }
   ]
 }
