@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { getOverrideEntry } from "../../src/lib/i18n/override-manifest";
 import { expectSameGanttRoot, ganttRoot, installStatefulProjectFixture, publicId, rememberGanttRoot } from "../fixtures/stateful-project";
 import { openRow, setup as setupTaskEditor } from "./fixtures/task-editor-density";
 import { waitForGanttReadiness } from "./helpers/gantt-readiness";
@@ -505,4 +506,66 @@ test("#890 active single/multi sort survives locale round trips and newer user s
   await expectFixedGridHeaders(root, "en"); await fresh(latest.order); await preserve(latest);
   expect(fixture.patchRequests).toEqual([]); expect(fixture.posts).toEqual([]); expect(writes).toEqual([]);
   await info.attach("issue-890-active-sort-receipts", { contentType: "application/json", body: JSON.stringify({ receipts, latest, final: await read(), writes }, null, 2) });
+});
+
+test("#892 published text refresh preserves the native Gantt and open Markdown draft", async ({ page }) => {
+  let revision = 0;
+  let unavailable = false;
+  let conditionalReads = 0;
+  const app = getOverrideEntry("app:작업 정보")!;
+  const header = getOverrideEntry("svar.gantt:시작")!;
+  const undo = getOverrideEntry("mdx:toolbar.undo")!;
+  await page.route("**/api/i18n/runtime", async route => {
+    if (unavailable) { await route.fulfill({ status: 503 }); return; }
+    const etag = `"fixture-${revision}"`;
+    if (route.request().headers()["if-none-match"] === etag) {
+      conditionalReads++;
+      await route.fulfill({ status: 304, headers: { ETag: etag } });
+      return;
+    }
+    const entries = revision === 1 ? {
+      [app.id]: { signature: app.signature, values: { ko: "합성 작업 상세" } },
+      [header.id]: { signature: header.signature, values: { ko: "합성 시작일" } },
+      [undo.id]: { signature: undo.signature, values: { ko: "합성 실행 취소 {{shortcut}}" } },
+    } : {};
+    await route.fulfill({ headers: { ETag: etag }, json: { data: { revision, entries } } });
+  });
+  const fixture = await setupTaskEditor(page);
+  const originalTasks = JSON.stringify(fixture.tasks);
+  const originalRevision = fixture.project.revision;
+  const root = ganttRoot(page);
+  const identity = await rememberGanttRoot(page);
+  const start = root.locator('[role="columnheader"][data-header-id=":projectStart"]');
+  await expect(start).toHaveText("시작");
+  await openRow(page, "Alpha leaf");
+  const dialog = page.locator("dialog[open]");
+  await dialog.getByRole("button", { name: "Markdown 편집으로 전환" }).click();
+  const rich = dialog.locator('.mastergantt-markdown-contenteditable[contenteditable="true"]');
+  await rich.fill("보존되는 합성 초안");
+  const savedNode = await rich.elementHandle();
+  const refresh = () => page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  revision++;
+  await refresh();
+  await expect(dialog.locator("#task-editor-title")).toHaveText("합성 작업 상세");
+  await expect(start).toHaveText("합성 시작일");
+  await expect(dialog.getByRole("button", { name: /합성 실행 취소/ })).toBeVisible();
+  await expect(rich).toHaveText("보존되는 합성 초안");
+  expect(await rich.evaluate((node, previous) => node === previous, savedNode)).toBe(true);
+  await expectSameGanttRoot(page, identity);
+
+  await refresh();
+  await expect.poll(() => conditionalReads).toBeGreaterThan(0);
+  unavailable = true;
+  await refresh();
+  await expect(dialog.locator("#task-editor-title")).toHaveText("작업 정보");
+  await expect(start).toHaveText("시작");
+  await expect(dialog.getByRole("button", { name: /^실행 취소/ })).toBeVisible();
+  await expect(rich).toHaveText("보존되는 합성 초안");
+  expect(await rich.evaluate((node, previous) => node === previous, savedNode)).toBe(true);
+  await expectSameGanttRoot(page, identity);
+  expect(fixture.patches).toEqual([]);
+  expect(fixture.linkMutations).toEqual([]);
+  expect(fixture.assignmentMutations).toEqual([]);
+  expect(fixture.project.revision).toBe(originalRevision);
+  expect(JSON.stringify(fixture.tasks)).toBe(originalTasks);
 });

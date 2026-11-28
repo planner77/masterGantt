@@ -1,0 +1,51 @@
+# Issue #892 로컬 실패 원장
+
+[Issue #892](https://github.com/planner77/masterGantt/issues/892) · [Work Packet](exec-plans/active/ISSUE_892.md) · [Regression Index](REGRESSION_INDEX.md)
+
+## F892-001 — 초안 TypeScript 검사 실패
+
+Node 22.14.0, npm 11.10.0에서 `npm run typecheck -- --pretty false` exit 2였다. Catalog literal union을 manifest에서 `MessageEntry`로 읽는 경계 3개와 등록 키 narrowing 1개가 실패했다. 초기 작성 단계의 미고정 후보 결과다. 공용 manifest와 서버의 타입 경계를 교정한 뒤 집중 typecheck exit 0을 확인했다.
+
+## F892-002 — 집중 Vitest의 경로 alias 실패
+
+14:30:01 KST 집중 실행에서 3개 suite가 import에 실패했고 테스트가 실행되지 않았다. Vitest 설정은 신규 manifest가 쓰던 TypeScript `@/` 경로를 해석하지 못했다. 상대경로로 교정하고 14:30:18 KST 재실행에서 i18n 3개 파일, 17건 PASS를 확인했다. 이 결과는 작업 중 후보의 제한 검사다.
+
+## F892-003 — 합성 관리자 인증 fixture 401
+
+2026-11-28 Chromium 예비 실행에서 최초 POST /api/project-master/admin-sessions 및 뒤이은 private GET이 401로 끝났다. 관리자 로그인 입력으로 돌아가 검색 요소를 찾지 못했으며 120초 elapsed, 0 PASS/1 FAIL, exit 1이다. trace의 HTTP 상태와 설치 코드를 대조해 합성 초기 비밀번호 길이 13자가 기존 bootstrap 조건의 제외 구간에 있음을 확인했다. 합성 fixture를 17자로 조정했다. 브라우저 renderer의 실제 동작과 최종 같은 source 검증은 재실행에서 판정한다. 원시 trace는 로컬에 보존한다.
+
+## F892-004 — 백엔드 집중 검사의 기존 테이블명 오타
+
+백엔드 집중 Vitest의 이전 카탈로그 revision 비영향 테스트가 `logistics_catalog_state`를 조회해 실제 테이블이 없다는 오류로 실패했다. 11건 중 10 PASS/1 FAIL, exit 1이다. 테스트의 조회를 현재 schema에 있는 `logistics_type_catalog_state`로 교정했다.
+
+## F892-005 — 브라우저 시험의 필드 locator 범위 오류
+
+05:33~05:35 UTC 두 번째 집중 실행은 기존 Project Master 로그인, 다국어 목록과 상세 열기까지 성공했다. 중첩된 `has` locator가 상세 영역을 중복 스코프에 넣어 한국어 초안 입력을 찾지 못했다. 120초 timeout, exit 1, 0 PASS/1 FAIL이다. UI와 일치하는 언어 영역별 locator로 교정하며 최초 예비 trace는 로컬에 보존한다.
+
+## F892-006 — 신규 원장 레코드의 필드명 및 case 누락
+
+추가한 네 failure에서 Primary Issue 필드명이 schema와 달랐고 연결한 테스트 case 이름이 비어 있었다. 고정 base를 지정한 `verify-issue-ledger.mjs` 검산이 여덟 오류로 실패했다. 기존 레코드는 보존하고 새 레코드만 교정한 뒤 같은 명령이 exit 0을 반환했다.
+
+## F892-007 — 독립 Chromium snapshot의 의존성 symlink
+
+소스 불변 확인용 진단 snapshot에서 checkout 바깥 node_modules symlink를 Turbopack이 거부했다. 준비 중 실행을 중단해 exit 130이며 제품 테스트는 실행되지 않았다. 같은 설치 내용을 hardlink로 연결한 독립 snapshot을 만들었다.
+
+## F892-008 — 412 오류의 테스트 locator 중복
+
+독립 Chromium에서 실제 로그인, 초안 저장·검증, 게시와 별도 브라우저 적용 및 철회에 도달했다. 412 이후 전역 alert 검사에 Next route announcer까지 매칭되어 strict mode가 실패했다. 관리자 영역으로 locator를 한정했다. 세션 회수와 반응형 후속 확인은 이 케이스에서 미도달이다. 같은 진단의 별도 native 125%·KO/EN/VI·장문/Tab 검사는 18초에 PASS였다.
+
+## F892-009 — Markdown 본문과 placeholder의 locator 중복
+
+독립 Chromium의 #892 Task·Gantt 케이스에서 selector가 실제 contenteditable과 placeholder 모두에 매칭되어 strict mode로 실패했다. 8.5초 scoped 실패다. 실제 contenteditable로 범위를 제한했다. 게시 갱신과 fallback 후 동일 편집 상태 확인은 재실행에서 판정한다.
+
+## F892-010 — 412 이후 초안 검사 locator 범위 불일치
+
+독립 probe 4에서 412 다음 `toHaveValue`가 상세 영역의 input을 찾지 못했다. 같은 실패 snapshot에는 해당 locale의 보존된 실제 값이 표시됐다. 실제 KR 편집 영역과 input을 고정한 probe 6은 수동 새로고침 경합까지 포함한 단일 관리자 흐름 30.2초 PASS였다. 최종 source gate와 별개로 보존한다.
+
+## F892-011 — additive migration의 기대 목록 갱신
+
+14:41:29 KST 영향 Unit 19파일 197건 중 195 PASS/2 FAIL이었다. 새 테이블 4개와 전체 pending migration 갯수를 기존 테스트가 반영하지 않았다. 14:42:38 KST 후속 198건 중 196 PASS/2 FAIL은 새 index 목록과 기존 Project cascade 기대에 전역 번역 테이블을 잘못 넣은 교정 오류였다. 기존 Project cascade 범위는 복구하고 전체 schema의 정확 목록을 갱신했다. 14:43:02 KST 해당 영향 검사는 19파일 198건 모두 PASS였다.
+
+## 독립 소스 검토에서 보완한 항목
+
+공식 native Gantt의 header 정규화가 다른 문자열 키와 동일한 게시 최종값을 다시 번역하는 경계를 검토했다. 충돌 때 Grid 공개 header cell에서 문구를 text로 한 번만 렌더한다. 실제 게시 browser 테스트에 동시 충돌 값을 넣었다. 기존 관리자 수동 갱신과 저장 후 조회의 revision 경합, 공개 snapshot의 실제 백업 복원 이후 낮아진 revision, 언어별 게시 검증 결과를 현재 적용 문구 대조와 함께 검토했다. 정확 source의 재검증 결과를 업무 이슈에 연결한다.

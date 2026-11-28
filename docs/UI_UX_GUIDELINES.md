@@ -596,3 +596,7 @@ F4의 실제 관리자 inline 등록은 별도 세션을 확인한 후에만 활
 ## Issue #921 — 설비 선택의 접근성과 범위
 
 기존 Issue Editor token/44px 입력·sticky header/본문 scroll/MDX resize를 유지한다. native fieldset/legend·details/summary·label 연결 checkbox를 사용하고 live 선택 수·loading과 role=alert 오류를 구별한다. 설비 유형code/이름과 설비code/이름/모델/유형/inactive를 표시하고 관리형 이름만 locale fallback을 적용한다. 좁은 화면 버튼은 내부에서 wrap하며 source 오류를0건으로 안내하지 않는다. all→selected snapshot 전환과 유형해제 후 일부 개별 선택의 의미를 명시한다. [5폭/3언어/키보드 실제 결과](ISSUE_921_FAILURE_ANALYSIS.md)는 실행 후 기록한다.
+
+## 다국어 관리 (#892)
+
+실제 UI의 이름과 원문을 우선하고 복사 가능한 기술 키를 식별에 사용한다. 상태는 색과 함께 텍스트로 식별하며 언어별 기본/현재 적용/편집/검증을 같은 그룹에 둔다. 표는 내부 스크롤에서 헤더를 유지하고, 상세는 좁은 화면에서 세로로 구성한다. 게시 전에 의미·표현을 확인하고 최신본 비교 또는 재인증 중에는 편집 초안을 보존한다. [관리 가이드](I18N_OVERRIDES.md)

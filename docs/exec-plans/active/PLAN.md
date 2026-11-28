@@ -68,3 +68,7 @@ SQLite Online Backup과 격리 복원·HTTP/권한/쓰기/export/restart 검증 
 ## 2026-11-15 #920 운영 수정·Owner 수용 후속
 
 제품 source df146825/정식0.147.1은 동일 source 공통4013Unit·영향164Unit/133Chromium·Docker/admission PASS 후 main 반영, 고유 SHA/annotatedv0.147.1/SemVer·0.147/0/latest 승격, 새 백업/격리 복원, 실제 운영 교체를 완료했다. index는 `sha256:a87b9a3e2157aae2e5bb4e8f4a84bc2ba03c19d59e1fc01e3b446a200121f54a`이며 schema39→39와 원본 행·설정·volume을 보존했다. Owner의 실제 Windows Chrome Ctrl+휠 정상 확인과 #919/#920 종료 위임을 받았으며, 남은 단계는 후속 docs-only 공통 검사/admission, 정상 main Push와 FINAL/종료 API다. 실제 최종 상태는 [#920](https://github.com/planner77/masterGantt/issues/920)·[#919](https://github.com/planner77/masterGantt/issues/919)를 따른다. 제품/빌드 변경0으로 후속 문서 source의 새 image/tag는 N/A이며 정식 제품/tag/digest source는 df를 유지한다.
+
+## Issue #892 — 고정 UI 번역 관리와 정식 게시
+
+[Work Packet](ISSUE_892.md)의 AC01–08 및 [관리 계약](../../I18N_OVERRIDES.md)을 적용한다. 기존 Project Master 인증, Phase C source, SVAR Locale 상태 복원과 MDX 번역 갱신을 재사용한다.

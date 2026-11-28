@@ -1,7 +1,8 @@
+import { createElement } from "react";
 import type { ViewportStamp } from "./viewport-coordinator";
 import type { IApi, IColumnConfig, ITask } from "@svar-ui/react-gantt";
 import type { AppLocale } from "@/lib/i18n/locales";
-import { ganttColumnHeader } from "../svar-locales";
+import { ganttColumnHeader, SVAR_LOCALES } from "../svar-locales";
 
 export type CanonicalSortField = "start" | "duration" | "baselineStart" | "baselineEnd";
 type SortFieldValue = Readonly<{ ok: true; value: string | number | null }> | Readonly<{ ok: false }>;
@@ -44,10 +45,21 @@ export function compareCanonicalTaskField(first: ITask, second: ITask, field: Ca
  * layout by id, but give every fixed header a fresh current-language value.
  * Neither the captured columns nor their native header objects are mutated.
  */
-export function currentLocaleColumns(columns: readonly IColumnConfig[], locale: AppLocale): IColumnConfig[] {
-  return columns.map(column => ({ ...column,
-    header: (column.id === undefined ? undefined : ganttColumnHeader(column.id, locale)) ?? column.header,
-  }));
+export function currentLocaleColumns(columns: readonly IColumnConfig[], locale: AppLocale, words = SVAR_LOCALES[locale]): IColumnConfig[] {
+  return columns.map(column => {
+    const label = column.id === undefined ? undefined : ganttColumnHeader(column.id, locale, words);
+    if (!label) return { ...column };
+    // Use Grid's public header.cell slot when a final value is also another
+    // key. It bypasses Core's in-place translation without changing sort or
+    // resize ownership. The add-task column keeps its native action cell.
+    if (column.id !== "add-task" && Object.hasOwn(words.gantt, label) && words.gantt[label] !== label) {
+      return { ...column, header: { cell: () => createElement("div", {
+        className: "wx-text",
+        style: { textOverflow: "ellipsis", whiteSpace: "nowrap", overflow: "hidden" },
+      }, label) } };
+    }
+    return { ...column, header: label };
+  });
 }
 
 export const LOCALE_SORT_EVENT_SOURCE = "project-locale-presentation";

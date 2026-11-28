@@ -64,3 +64,7 @@ Issue #61의 리소스 관리자 인증 진단도 동일 공통 logger를 사용
 3. `docker logs`에서 같은 `requestId`의 `http_request_rejected`, `http_request_unexpected_error`, `http_request_completed` 이벤트를 검색한다.
 4. readiness 장애라면 `reasonCode`를 확인해 configuration, DB open/connectivity, foreign key, migration 문제를 분리한다.
 5. 인증 장애라면 외부 오류 코드와 내부 `reason_code`를 함께 확인하되 비밀번호 자체는 수집하지 않는다.
+
+## Issue #892 — 번역 관리 감사
+
+감사 이력은 번역 변경 action, 키/locale, 일반 표시 문자열의 변경, 관리자 surrogate, revision, 시각을 SQLite에 보관한다. HTTP 로그에 관리자 password, 쿠키 및 편집 문구를 넣지 않는다. 공개 런타임 응답은 감사에서 분리한다. [다국어 관리](I18N_OVERRIDES.md)

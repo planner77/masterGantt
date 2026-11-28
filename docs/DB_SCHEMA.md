@@ -868,3 +868,16 @@ Project가 계산하는 authority는 기존 `work_calendar_rules/work_calendar_d
 ## Issue #921 — forward-only 0040
 
 0040_project_issue_equipment.sql은 project_issues.equipment_scope NOT NULL DEFAULT none CHECK를 추가한다. 기존 Issue/credential/description/status/Task/audit/soft-delete와001~0039 checksum은 변경하지 않는다. project_issue_equipment(project_id,issue_public_id,equipment_public_id) 및 project_issue_equipment_types(project_id,issue_public_id,equipment_type_code)는 복합 PK/Project-Issue FK·인덱스를 가진 선택 규칙 원장이다. 유형/all의 해석 결과를 row로 확장하지 않는다. 개별 설비는 Project+UUID FK(NO ACTION DEFERRABLE), 유형code는 immutable Catalog FK(RESTRICT)로 이력을 보호한다. soft-deleted Issue도 참조 보호를 유지하며 Project 전체 삭제는 Issue 관계 cascade 후 완료된다. scope별 관계 모순은 trigger와 단일 service validator가 차단하며 selected 비어있음은 service transaction에서 거부한다. 설비 hard-delete는 EQUIPMENT_IN_USE409, 비활성화는 허용한다. 코드 rollback은 downmigration이 아니며 이전 image에는 호환39백업을 복원해야 한다. [실제 검증](ISSUE_921_FAILURE_ANALYSIS.md).
+
+## Issue #892 — additive migration 0041
+
+`0041_ui_translation_overrides.sql`은 고정 UI 번역 전용 STRICT 테이블4개를 추가한다. 0001~0040 원본/checksum과0036 owner별 표시명 번역 테이블은 유지한다.
+
+- `i18n_catalog_state`는 singleton id1, revision/published_revision>=1와 updated_at을 저장한다. draft 변경은 revision만 증가시키고 게시 변경은 두 revision을 증가시킨다.
+- `i18n_overrides`는 namespace·stable key ID·ko/en/vi 복합 PK를 사용한다. source_signature는 현재 초안의 소스 signature다. draft_present는 null로 표현한 명시적 static 복귀와 초안 부재를 구별한다. draft_value/published_value는 string 또는 plural object의 JSON 문자열이고 published_signature를 별도로 보존한다. updated_by는 session ID에서 파생한 hash surrogate이며 raw cookie/token은 저장하지 않는다.
+- `i18n_published_history`는 published revision별 전체 유효 게시 snapshot JSON, action·actor·created_at을 보존한다. revision1의 빈 snapshot은 초기 static 상태다. restore는 새 published revision을 생성하고 기존 history를 보존한다.
+- `i18n_audit`는 locale별 SAVE_DRAFT/VALIDATE/PUBLISH/RETRACT/RESTORE의 before/after JSON·catalog/published revision·시각·actor를 누적한다. revision/id index는 조회를 지원한다.
+
+각 변경은 IMMEDIATE transaction 안에서 Project Master session·catalog CAS·manifest signature·문구 검증을 다시 확인한다. publish의 실제 saved draft와 요청 값이 다르면409, stale CAS는412로 전체 rollback한다. withdraw/restore는 저장된 다른 draft를 보존한다. 공개 runtime는 저장된 published_value도 매번 현재 signature/locale/검증 계약에 대조하고 부적합 항목은 static fallback한다. DB schema CHECK는 ko/en/vi·길이·JSON history 형식을 제한하며 문구와 manifest의 권위 있는 검증은 service에서 수행한다.
+
+합성 v40→v41 upgrade, 원본 checksum 보존, migration 실패 DDL/ledger rollback, 실제 SQLite online backup·격리 reopen·restart·integrity/FK 검사는 `tests/server/i18n/i18n-overrides.test.ts`에 있다. migration은 forward-only이며 운영 복원은 호환 DB snapshot과 release digest 쌍을 사용한다. 로컬 합성 복원 결과를 운영 복원 결과로 확장하지 않는다.

@@ -22,6 +22,8 @@ export type RouteSecurityPolicy =
   | "origin-logistics-admin-logout"
   | "origin-logistics-admin-password"
   | "origin-logistics-admin-if-match"
+  | "i18n-admin-read"
+  | "origin-i18n-admin-if-match"
   | "country-calendar-admin-read"
   | "origin-country-calendar-admin-if-match"
   | "project-master-catalog-read"
@@ -195,6 +197,9 @@ export const ROUTE_SECURITY_INVENTORY = Object.freeze([
   { template: "/api/projects/{publicId}/tasks/{taskId}/logistics-links", method: "PUT", policy: "origin-session-if-match", mutatesState: true },
   { template: "/api/projects/{publicId}/logistics/dashboard", method: "GET", policy: "public-read", mutatesState: false },
   { template: "/api/projects/{publicId}/logistics/kpi", method: "GET", policy: "public-read", mutatesState: false },
+  { template: "/api/i18n/runtime", method: "GET", policy: "public-read", mutatesState: false },
+  { template: "/api/i18n/admin", method: "GET", policy: "i18n-admin-read", mutatesState: false },
+  { template: "/api/i18n/admin/commands", method: "POST", policy: "origin-i18n-admin-if-match", mutatesState: true },
 ] satisfies readonly RouteSecurityInventoryEntry[]);
 
 export const NEXT_AUTOMATIC_METHOD_SECURITY = Object.freeze({

@@ -736,3 +736,7 @@ locale 변경은 데이터 mutation이나 Gantt/Editor 재초기화의 근거가
 ## Issue #921 — Issue의 관련 설비·유형 규칙
 
 설비군은 글로벌 logistics_equipment_types.code이며 managementUnit=fleet가 아니다. none은 미지정, selected는 명시 개별 UUID와 유형 코드 합집합, all은 미래 등록을 포함한 해당 Project 전체다. 유형0건 선택도 보존하며 유형 해석은 현재 Project 설비만 포함한다. Task-origin 최초1회 canonical effectiveEquipmentIds를 개별 기본값으로 적용하고 유형/all로 승격하지 않는다. 사용자 추가/해제·Task 변경·locale·재조회가 이를 자동 초기화하지 않는다. 오류는0건으로 위장하지 않고 명시 none 확인 또는 재조회한다. [Packet](exec-plans/active/ISSUE_921.md).
+
+## Issue #892 — 고정 UI 번역 관리
+
+전역 관리자 세션을 사용해 KO·EN·VI 고정 문구를 검색·비교·검증하고 초안을 게시/철회/복원한다. 유효한 게시 문구만 앱의 표시 경로에 반영하며 정적 사전은 서비스 이용과 초기 렌더링을 지원한다. [제품 흐름 및 기술 경계](I18N_OVERRIDES.md)

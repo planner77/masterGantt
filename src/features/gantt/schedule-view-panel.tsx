@@ -11,6 +11,7 @@ import { useI18n } from "@/lib/i18n/provider";
 import { projectScheduleView, type ScheduleViewRow } from "./schedule-view-projection";
 import { GANTT_CELL_WIDTH, type GanttScaleMode } from "./timeline-range";
 import { ganttColumnHeader } from "./svar-locales";
+import { getSvarOverrideWords } from "./svar-override-words";
 import { formatLocaleDateOnly } from "../../lib/date-display";
 import { scheduleScaleCells } from "./schedule-view-scale";
 import { projectedTaskReveal, type ProjectedTaskRevealStatus } from "./schedule-view-reveal";
@@ -63,7 +64,8 @@ type Props = {
 
 /** Read-only presentation: neither synthetic identities nor mutations reach Core. */
 export function ScheduleViewPanel(props: Props) {
-  const { t, locale, formatLocale } = useI18n();
+  const { t, locale, overrides, formatLocale } = useI18n();
+  const ganttWords = getSvarOverrideWords(locale, overrides);
   const { view, projectPublicId, projectRevision, readApi, scaleMode, cellHeight } = props;
   const [refresh, setRefresh] = useState(0);
   const [gridScrollLeft, setGridScrollLeft] = useState(0);
@@ -413,8 +415,8 @@ export function ScheduleViewPanel(props: Props) {
           <div className="project-schedule-view-grid" style={{ width: gridWidth, height: headerHeight }}>
             {gridColumns.map(column => <div key={column.id} role="columnheader" data-column-id={column.id}
               className="project-schedule-view-cell" style={{ width: column.width, textAlign: column.align ?? "start", transform: `translateX(${-gridOffset}px)` }}
-              title={ganttColumnHeader(column.id ?? "", locale)} aria-label={ganttColumnHeader(column.id ?? "", locale)}
-              aria-disabled={column.id === "add-task" || undefined}>{column.id === "add-task" ? null : ganttColumnHeader(column.id ?? "", locale) ?? ""}</div>)}
+              title={ganttColumnHeader(column.id ?? "", locale, ganttWords)} aria-label={ganttColumnHeader(column.id ?? "", locale, ganttWords)}
+              aria-disabled={column.id === "add-task" || undefined}>{column.id === "add-task" ? null : ganttColumnHeader(column.id ?? "", locale, ganttWords) ?? ""}</div>)}
           </div>
           <div role="columnheader" aria-label={t("일정 축")} className="project-schedule-view-axis" style={{ left: gridWidth, width: chartWidth, height: headerHeight }}>
             {[scaleCells.upper, scaleCells.lower].map((cells, tier) => <div key={tier} className="project-schedule-view-scale-row" style={{ top: tier * headerHeight / 2, height: headerHeight / 2 }}>

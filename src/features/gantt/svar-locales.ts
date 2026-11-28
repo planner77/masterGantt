@@ -43,12 +43,9 @@ const columnHeaderSources: Readonly<Record<string, string>> = {
 };
 
 /** A native normalized header is presentation data, never a translation key. */
-export function ganttColumnHeader(id: string | number, locale: AppLocale): string | undefined {
+export function ganttColumnHeader(id: string | number, locale: AppLocale, words = SVAR_LOCALES[locale]): string | undefined {
   if (!Object.hasOwn(columnHeaderSources, id)) return undefined;
-  const source = columnHeaderSources[id];
-  if (source === "Milestone") return source;
-  const words = appColumnTerms[source];
-  return locale === "ko" ? source : words[locale === "en" ? 0 : 1];
+  return words.gantt[columnHeaderSources[id]];
 }
 
 function calendarTerms(locale: AppLocale) {

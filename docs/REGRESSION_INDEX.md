@@ -248,3 +248,9 @@ F921-012~016: 기존출력사전차단,오류건수미확인,합성복구primary
 
 
 #921의기존HTMLtrace가루트lint입력에혼입된 [F921-019](ISSUE_921_FAILURE_ANALYSIS.md#f921-019--보존된-html-trace의-루트-lint-입력-혼입)를연결한다. 기존F898원시산출물배치근거에따라저장소밖에원본을보존하며lint/ignore·admission규칙을완화하지않는다.
+
+## Issue #892 — 고정 UI 번역 source/관리 HTTP 회귀
+
+[F892-001~004](ISSUE_892_FAILURE_ANALYSIS.md)의 집중 컴파일·경로 alias·관리자 fixture·기존 테이블명 불일치를 추적한다. 최종 현행 source의 테스트와 SQLite upgrade/restart/restore 및 기존 #866·#889·#890·#891 소비자 연속성을 [Work Packet](exec-plans/active/ISSUE_892.md)과 연결한다.
+
+F892-005~011은 독립 Chromium locator/의존성, 새 원장 schema, additive migration 기대 목록을 다룬다. 125%·3언어, 독립 브라우저 게시/철회, 여러 일정 View 및 Markdown 초안 집중 결과는 최종 공통 admission과 별개로 기록했다.

@@ -5,7 +5,7 @@ export const descriptionUi: Record<AppLocale, Record<string, string>> = {
   en: { convert: "Switch to Markdown editor", markdown: "Markdown · Visual / Source", plain: "Legacy plain text · Original preserved", length: "Description exceeds the length limit. Shorten it before saving.", recover: "Correct the text in Source mode." },
   vi: { convert: "Chuyển sang trình soạn thảo Markdown", markdown: "Markdown · Trực quan / Mã nguồn", plain: "Văn bản thuần cũ · Giữ nguyên bản gốc", length: "Mô tả vượt giới hạn độ dài. Hãy rút ngắn trước khi lưu.", recover: "Có thể sửa trong chế độ mã nguồn." }
 };
-const translations: Record<string, [string,string]> = {
+export const markdownToolbarTranslations: Record<string, [string,string]> = {
   "toolbar.richText": ["시각적 편집", "Chỉnh sửa trực quan"], "toolbar.source": ["원문 모드", "Chế độ mã nguồn"],
   "toolbar.undo": ["실행 취소 {{shortcut}}", "Hoàn tác {{shortcut}}"], "toolbar.redo": ["다시 실행 {{shortcut}}", "Làm lại {{shortcut}}"],
   "toolbar.bold": ["굵게", "Đậm"], "toolbar.removeBold": ["굵게 해제", "Bỏ đậm"],
@@ -24,6 +24,24 @@ const translations: Record<string, [string,string]> = {
   "toolbar.toggleGroup": ["편집 도구 그룹", "Nhóm công cụ chỉnh sửa"]
 };
 
+// English defaults from the configured MDXEditor 4.3.3 toolbar and our three custom controls.
+export const markdownEnglishDefaults: Readonly<Record<string, string>> = {
+  "toolbar.richText": "Rich text", "toolbar.source": "Source mode",
+  "toolbar.undo": "Undo {{shortcut}}", "toolbar.redo": "Redo {{shortcut}}",
+  "toolbar.bold": "Bold", "toolbar.removeBold": "Remove bold",
+  "toolbar.italic": "Italic", "toolbar.removeItalic": "Remove italic",
+  "toolbar.underline": "Underline", "toolbar.removeUnderline": "Remove underline",
+  "toolbar.strikethrough": "Strikethrough", "toolbar.removeStrikethrough": "Remove strikethrough",
+  "toolbar.inlineCode": "Inline code format", "toolbar.removeInlineCode": "Remove code format",
+  "toolbar.bulletedList": "Bulleted list", "toolbar.numberedList": "Numbered list",
+  "toolbar.checkList": "Check list", "toolbar.table": "Insert Table",
+  "toolbar.codeBlock": "Insert Code Block", "toolbar.thematicBreak": "Insert thematic break",
+  "toolbar.link": "Create link", "toolbar.blockTypes.paragraph": "Paragraph",
+  "toolbar.blockTypes.quote": "Quote", "toolbar.blockTypes.heading": "Heading {{level}}",
+  "toolbar.blockTypeSelect.selectBlockTypeTooltip": "Select block type",
+  "toolbar.blockTypeSelect.placeholder": "Block type", "toolbar.toggleGroup": "toggle group",
+};
+
 const toolbarActions = new Set([
   "toolbar.richText", "toolbar.source", "toolbar.undo", "toolbar.redo", "toolbar.bold", "toolbar.removeBold",
   "toolbar.italic", "toolbar.removeItalic", "toolbar.underline", "toolbar.removeUnderline",
@@ -33,9 +51,11 @@ const toolbarActions = new Set([
 ]);
 
 /** Bindings verified against the installed Lexical key matcher and link-dialog plugin; typing shortcuts are not hotkeys. */
-export function translateMarkdownToolbar(locale: AppLocale, key: string, fallback: string, vars?: Record<string, unknown>, apple = false): string {
-  const pair = translations[key];
-  let translated = locale === "en" || !pair ? fallback : pair[locale === "ko" ? 0 : 1];
+export function translateMarkdownToolbar(locale: AppLocale, key: string, fallback: string, vars?: Record<string, unknown>, apple = false, override?: string): string {
+  const pair = Object.hasOwn(markdownToolbarTranslations, key) ? markdownToolbarTranslations[key] : undefined;
+  // An updated library fallback requires a fresh manifest before it can receive overrides.
+  let translated = override && fallback === markdownEnglishDefaults[key] ? override
+    : locale === "en" || !pair ? fallback : pair[locale === "ko" ? 0 : 1];
   if (toolbarActions.has(key)) {
     translated = translated.replace(/\s*\{\{shortcut\}\}/g, "");
     const modifier = apple ? "⌘" : "Ctrl+";

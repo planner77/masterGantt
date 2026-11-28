@@ -90,3 +90,7 @@ Windows Excel/VBA/DRM, 실제 reverse proxy/TLS, off-host backup/restore·운영
 
 
 #921의 #897 연계 검수는 기존 실제HTTP/SQLite Chromium 사례에서 #896 v2 helper를 재사용한다. 같은 source의5폭×3언어PNG/geometry/합성fixture/flow와 runner최종결과를대조하며Owner실제UAT는NOT TESTED/UAT_ACCEPTED/REWORK로분리한다. [Packet](exec-plans/active/ISSUE_921.md)의범위·출처/drift·미검증을보존하고자동PASS로사람의수용을대체하지않는다.
+
+## Issue #892 — 고정 UI 번역 Override
+
+App/MDX/SVAR manifest와 기존 충돌 우선순위, source drift·검증·ETag/오류 및 소비자 인스턴스 보존을 검사한다. 실제 HTTP/SQLite 관리 흐름과 strong revision/세션 격리, 0041 upgrade/rollback/restart·격리 backup restore를 추가한다. 기존 #866, #889, #890, #891의 locale·Project/Task·조회 View·원본 검사와 Phase B owner별 표시명 사례를 실행한다. [AC 및 실행 범위](exec-plans/active/ISSUE_892.md)

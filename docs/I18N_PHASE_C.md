@@ -76,3 +76,7 @@ The deferred C002 E P2 is addressed in the current branch. Country-calendar API 
 C004 이후 Full #3526.1의 직접 Unit3실패는 승인 메시지 사전의 상속 속성 조회에서 발생했다. `safeApiError`와 WBS 고정 code 안내, Phase C Import warning 안내는 직접 소유한 키만 사용한다. 기존 exact code/message·known code/status 우선순위와 fallback을 보존하며 unknown prototype-name을 번역 key로 전달하지 않는다.
 
 국가 캘린더는 실제 서버 문자열과 앱이 만든 기본 안내를 구별한다. 서버 문자열이 UI key와 같아도 원문을 유지하고, 메시지가 없으면 로컬 fallback을 현재 ko/en/vi로 번역한다. row/field/country/year 상세와 열린 오류·초안·요청 상태는 locale 변경으로 다시 쓰지 않는다. 실제 회귀 결과·미검증·별도 발견한 기존 Project 생성 코드 사전 보완은 [누적 원장 C005](ISSUE_866_FAILURE_ANALYSIS.md)에 기록한다. 과거 C004의 보완 표현과 #3525 성공은 당시 Head의 기록이며 신규 Head 승인 근거가 아니다.
+
+## Issue #892 — 고정 UI 번역의 관리자 게시
+
+고정 KO/EN/VI 사전을 source manifest로 사용하면서 전역 관리자가 검증한 문구는 UI 표시 단계에 한해 적용한다. [다국어 관리/런타임](I18N_OVERRIDES.md), [API](API.md), [DB schema](DB_SCHEMA.md)와 [검증 범위](exec-plans/active/ISSUE_892.md)를 따른다. 기준정보 표시명은 [Phase B](I18N_PHASE_B.md)의 owner별 저장·복제 계약을 계속 사용한다.
