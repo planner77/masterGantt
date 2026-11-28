@@ -22479,6 +22479,50 @@
               "reference": "docs/ISSUE_925_FAILURE_ANALYSIS.md"
             }
           ]
+        },
+        {
+          "id": "F925-003-browser-hidden-fixture",
+          "at": null,
+          "timeNote": "로컬 WIP/독립 검토의 원본 보존;완료 시각은 private 보고서 원본",
+          "stage": "CHROMIUM",
+          "status": "FAIL",
+          "sourceSha": "3fc0918e85a4adf2034251043101e35c5828c05b",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "baseline 위 dirty WIP 또는 unchanged recovery CLI;final exact admission 아님",
+          "environment": "local-WIP",
+          "environmentVersion": "Node22.14.0/npm11.10.0/better-sqlite3 13.0.3/SQLite3.53.4;runtime image 별도 결속",
+          "command": [
+            "npm",
+            "run",
+            "test:e2e",
+            "--",
+            "tests/e2e/project-logistics-management.spec.ts",
+            "--grep=#925"
+          ],
+          "exit": 1,
+          "exitNote": "실제 SCOPED 실행;final gate/게시/운영 미실행과 구분",
+          "expected": "같은 원본 ID/업무 자료 보존 및 필수 검사",
+          "actual": "SCOPED6FAIL; 기준정보 활성 중 hidden Gantt에 visible assertion을 요구한 신규 fixture 오류",
+          "input": "합성 fixture 또는 승인된 readonly 운영 snapshot;공개 원본 자료 없음",
+          "classification": "TOOLING",
+          "recovery": "실제 일정 진입/뒤로가기 후 동일 Gantt identity 검증 및 기존 v2 AC01 식별자 사용; final 전체 Chromium 필요",
+          "residualRisk": "final clean source 전체 검증/게시 gate 별도;운영 배포·파괴적 운영 migration 제외",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:925-private-evidence"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_925_FAILURE_ANALYSIS.md"
+            }
+          ]
         }
       ]
     },

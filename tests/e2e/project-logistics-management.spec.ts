@@ -21,7 +21,10 @@ for (const editable of [false,true]) for (const locale of ["ko","en","vi"] as co
     page.on("request",r=>{if(/\/logistics\/(?:systems\/[^/]+\/children|equipment\/[^/]+\/systems)(?:\?|$)/.test(r.url()))requests.push(r.url());});
     await page.goto("/projects/"+publicId+"?screen=master.relations");
     await expect(page.locator("#panel-systems")).toBeVisible();
+    await page.locator('[id="project-tab-schedule"]').click();
     const identity=await rememberGanttRoot(page);
+    await page.goBack();
+    await expect(page.locator("#panel-systems")).toBeVisible();
     for(const width of [390,768,1024,1440,1920]){
       await page.setViewportSize({width,height:1000});
       const master=page.locator('.project-secondary-tabs[role="tablist"]');
@@ -39,10 +42,10 @@ for (const editable of [false,true]) for (const locale of ["ko","en","vi"] as co
       const geometry=await page.evaluate(()=>({document:document.documentElement.scrollWidth,width:innerWidth}));
       expect(geometry.document).toBeLessThanOrEqual(width+1);
       await captureSyntheticUiEvidence(page,info,{
-        issue:925,acceptanceCriteria:["AC1","AC5","AC7"],state:(editable?"edit":"readonly")+"-"+locale+"-"+width,
+        issue:925,acceptanceCriteria:["AC01","AC05","AC07"],state:(editable?"edit":"readonly")+"-"+locale+"-"+width,
         fixture:"existing-logistics-synthetic",fixtureData:{permission:editable?"edit":"readonly",systemCount:fixture.logistics!.systems.length,equipmentCount:fixture.logistics!.equipment.length},locale,
         flow:{id:"retired-relations",steps:["legacy URL and saved screen normalized","four master tabs","no relationship DOM/fetch","keyboard equipment/systems","same Gantt identity"],outcome:"PASS"},
-        checks:[{ac:"AC1",designRef:"DESIGN.md",measurement:"document width",expected:width,actual:geometry.document,tolerance:1,outcome:"PASS"}],
+        checks:[{ac:"AC01",designRef:"DESIGN.md",measurement:"document width",expected:width,actual:geometry.document,tolerance:1,outcome:"PASS"}],
         elements:[{name:"systems",locator:page.locator("#panel-systems")}],
         exclusions:[{scope:"Owner UAT/AT/real device",reason:"automated synthetic Chromium evidence only"}],
       });

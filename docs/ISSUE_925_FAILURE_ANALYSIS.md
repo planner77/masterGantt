@@ -37,3 +37,7 @@
 ### F925-003 후속 — 요청 음성 경계 보강
 
 최종 준비의 신규4경계 테스트에서46PASS/4FAIL을 관측했다. 폐기 field 거부가 설비 PATCH 대신 무관한 공정 POST에 들어가 설비 수정에서 조용히 무시되는 원인을 확인하고 올바른 parser로 이동했다. null/문자열/배열 입력과 revision·원본 무변경을 재검증하며 검사 완화 없이 final source 검증을 요구한다.
+
+### F925-003 후속 — 신규 Chromium 증거 fixture 교정
+
+SCOPED #925 edit/readonly×3언어 최초6건은 숨겨진 Gantt에 toBeVisible을 요구해 FAIL했다. 먼저 일정에 진입해 인스턴스를 기억하고 실제 뒤로가기로 systems 복귀 후 숨은 동일 DOM을 비교하도록 수정했다. 증거 AC 식별자는 기존 v2 규격 AC01/AC05/AC07을 사용한다. 최초 trace/화면은 private 보존하며 final source 전체 Chromium 재검증 전 PASS로 표시하지 않는다.
