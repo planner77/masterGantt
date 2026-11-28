@@ -29,7 +29,7 @@ export function wbsDashboardViewsFixture(mode: "direct" | "target" | "mixed" = "
   const areaBLink = { processId: processB.id, occurrenceId: occurrenceBId, workAreaId: areaBId };
   contexts.replaceEquipment(f.project.id, f.equipment[0].id, [areaA, areaBLink]);
   const idleEquipment = f.logistics.insertEquipment({ publicId: randomUUID(), projectId: f.project.id, processId: processA.id, code: "IDLE", name: "등록만 설비", equipmentType: "amr", managementUnit: "fleet", quantity: 7, now });
-  const idleSystem = f.logistics.insertSystem({ publicId: randomUUID(), projectId: f.project.id, code: "IDLE-S", name: "등록만 시스템", systemType: "mcs", layer: "coordinator", scope: "project", now });
+  const idleSystem = f.logistics.insertSystem({ publicId: randomUUID(), projectId: f.project.id, code: "IDLE-S", name: "등록만 시스템", systemType: "mcs", scope: "project", now });
   const ids = ["S", "M", "T0", "T1", "T2", "T3", "UNASSIGNED", "GROUP_ONLY"];
   for (const id of ids) {
     const type = id === "S" ? "summary" : id === "M" ? "milestone" : "task";

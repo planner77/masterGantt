@@ -6,7 +6,6 @@ import { randomUUID } from "node:crypto";
 import type Database from "better-sqlite3";
 
 import type {
-  ControlRole,
   CreateEquipmentRequest,
   CreateLogisticsSystemRequest,
   CreateProcessRequest,
@@ -23,11 +22,8 @@ import type {
   ProjectLogisticsDto,
   ReplaceTaskLogisticsLinksRequest,
   SetEquipmentResourceRolesRequest,
-  SetEquipmentSystemsRequest,
-  SetSystemChildrenRequest,
   SetSystemProcessesRequest,
   SetSystemResourceRolesRequest,
-  SystemLinkDto,
   SystemResourceRoleDto,
   SystemRole,
   TaskEquipmentLinkItem,
@@ -157,28 +153,13 @@ export class LogisticsService {
       const processTranslations = displayNameTranslationFieldMap(this.database,"project_processes",processes.map(row=>row.id));
       const equipmentTranslations = displayNameTranslationFieldMap(this.database,"project_equipment",equipment.map(row=>row.id));
       const systemTranslations = displayNameTranslationFieldMap(this.database,"project_logistics_systems",systems.map(row=>row.id));
-      const allEqSystems = this.logisticsRepo.listAllEquipmentSystems(projectId);
       const allSysProcesses = this.logisticsRepo.listAllSystemProcesses(projectId);
-      const systemLinks = this.logisticsRepo.listSystemLinks(projectId);
       const allEqRoles = this.logisticsRepo.listEquipmentResourceRoles(projectId);
       const allSysRoles = this.logisticsRepo.listSystemResourceRoles(projectId);
 
       const processPublicIdById = new Map<number, string>(
         processes.map((p) => [p.id, p.publicId]),
       );
-      const systemPublicIdById = new Map<number, string>(
-        systems.map((s) => [s.id, s.publicId]),
-      );
-
-      const eqSystemsByEqId = new Map<number, { systemId: string; controlRole: ControlRole }[]>();
-      for (const row of allEqSystems) {
-        const sysPub = systemPublicIdById.get(row.systemId);
-        if (!sysPub) continue;
-        const list = eqSystemsByEqId.get(row.equipmentId) ?? [];
-        list.push({ systemId: sysPub, controlRole: row.controlRole });
-        eqSystemsByEqId.set(row.equipmentId, list);
-      }
-
       const sysProcessesBySysId = new Map<number, string[]>();
       for (const row of allSysProcesses) {
         const procPub = processPublicIdById.get(row.processId);
@@ -186,15 +167,6 @@ export class LogisticsService {
         const list = sysProcessesBySysId.get(row.systemId) ?? [];
         list.push(procPub);
         sysProcessesBySysId.set(row.systemId, list);
-      }
-
-      const coordinatedBySysId = new Map<number, string[]>();
-      for (const link of systemLinks) {
-        const targetPub = systemPublicIdById.get(link.targetSystemId);
-        if (!targetPub) continue;
-        const list = coordinatedBySysId.get(link.sourceSystemId) ?? [];
-        list.push(targetPub);
-        coordinatedBySysId.set(link.sourceSystemId, list);
       }
 
       const eqRolesByEqId = new Map<number, EquipmentResourceRoleDto[]>();
@@ -261,7 +233,6 @@ export class LogisticsService {
           active: e.active === 1,
           workAreaIds: equipmentWorkAreas.filter(link => link.equipmentId === e.publicId).map(link => link.workAreaId),
           workAreaLinks: equipmentWorkAreas.filter(link => link.equipmentId === e.publicId).map(({ processId, workAreaId }) => ({ processId, workAreaId })),
-          controlSystems: eqSystemsByEqId.get(e.id) ?? [],
           resourceRoles: eqRolesByEqId.get(e.id) ?? [],
           createdAt: e.createdAt,
           updatedAt: e.updatedAt,
@@ -274,22 +245,14 @@ export class LogisticsService {
         name: s.name,
         ...systemTranslations.get(String(s.id)),
         systemType: s.systemType,
-        layer: s.layer,
         scope: s.scope,
         processIds: sysProcessesBySysId.get(s.id) ?? [],
-        coordinatedSystemIds: coordinatedBySysId.get(s.id) ?? [],
         resourceRoles: sysRolesBySysId.get(s.id) ?? [],
         vendor: s.vendor,
         description: s.description,
         active: s.active === 1,
         createdAt: s.createdAt,
         updatedAt: s.updatedAt,
-      }));
-
-      const systemLinkDtos: SystemLinkDto[] = systemLinks.map((link) => ({
-        sourceSystemId: systemPublicIdById.get(link.sourceSystemId) ?? "",
-        targetSystemId: systemPublicIdById.get(link.targetSystemId) ?? "",
-        relationType: "coordinates",
       }));
 
       const allTaskEquipmentLinks = this.logisticsRepo.listAllTaskEquipmentLinks(projectId);
@@ -301,7 +264,6 @@ export class LogisticsService {
         processes: processDtos,
         equipment: equipmentDtos,
         systems: systemDtos,
-        systemLinks: systemLinkDtos,
         taskEquipmentLinks: allTaskEquipmentLinks.map((l) => ({
           taskId: l.taskPublicId,
           equipmentId: l.equipmentPublicId,
@@ -843,10 +805,9 @@ export class LogisticsService {
         }
         if (this.database.prepare("SELECT 1 FROM project_issue_equipment WHERE project_id=? AND equipment_public_id=? LIMIT 1").get(projectId, equipmentPublicId))
           throw new LogisticsConflictError("EQUIPMENT_IN_USE", "Issue에서 참조하는 설비는 영구 삭제할 수 없습니다.");
-        const systemMappings = this.logisticsRepo.listEquipmentSystems(projectId, current.id).length;
         const resourceRoles = this.logisticsRepo.listEquipmentResourceRoles(projectId, current.id).length;
-        if (systemMappings > 0 || resourceRoles > 0) {
-          throw new LogisticsConflictError("EQUIPMENT_IN_USE", `Cannot permanently delete equipment with ${systemMappings} system mapping(s) and ${resourceRoles} resource role(s).`);
+        if (resourceRoles > 0) {
+          throw new LogisticsConflictError("EQUIPMENT_IN_USE", `Cannot permanently delete equipment with ${resourceRoles} resource role(s).`);
         }
         const linkCount = this.logisticsRepo.countTaskEquipmentLinks(projectId, current.id);
         if (linkCount > 0) {
@@ -872,66 +833,6 @@ export class LogisticsService {
         kind: "logisticsMutation",
         entity: "equipment",
         action: "delete",
-        targetPublicId: equipmentPublicId,
-      });
-    });
-
-    return transaction.immediate();
-  }
-
-  setEquipmentSystems(
-    authorization: AuthorizedEditSession,
-    expectedRevision: number,
-    equipmentPublicId: string,
-    input: SetEquipmentSystemsRequest,
-  ): LogisticsMutationResponse {
-    const now = this.clock();
-    const nowText = now.toISOString();
-
-    const transaction = this.database.transaction(() => {
-      this.verifyEditAccess(authorization, expectedRevision, now);
-      const projectId = authorization.projectId;
-
-      const current = this.logisticsRepo.findEquipmentByPublicId(projectId, equipmentPublicId);
-      if (!current) {
-        throw new LogisticsEntityNotFoundError("Equipment", equipmentPublicId);
-      }
-
-      const mapped: { systemId: number; controlRole: ControlRole }[] = [];
-      let primaryCount = 0;
-
-      for (const item of input.systems) {
-        const sys = this.logisticsRepo.findSystemByPublicId(projectId, item.systemId);
-        if (!sys) {
-          throw new LogisticsEntityNotFoundError("LogisticsSystem", item.systemId);
-        }
-        // Constraint: only controller layer systems can directly control equipment!
-        if (sys.layer !== "controller") {
-          throw new LogisticsConflictError(
-            "COORDINATOR_CANNOT_DIRECTLY_CONTROL_EQUIPMENT",
-            `System '${sys.code}' has layer '${sys.layer}'. Only controller systems can directly control equipment.`,
-          );
-        }
-        if (item.controlRole === "primary") {
-          primaryCount += 1;
-        }
-        mapped.push({ systemId: sys.id, controlRole: item.controlRole });
-      }
-
-      if (primaryCount > 1) {
-        throw new LogisticsConflictError("MULTIPLE_PRIMARY_SYSTEMS", "An equipment can have at most one primary control system.");
-      }
-
-      this.logisticsRepo.setEquipmentSystems(projectId, current.id, mapped, nowText);
-      const updatedProject = this.projectRepo.advanceRevision(projectId, expectedRevision, nowText);
-      if (!updatedProject) {
-        throw new RevisionMismatchError();
-      }
-
-      return this.buildMutationResponse(projectId, {
-        kind: "logisticsMutation",
-        entity: "equipmentSystems",
-        action: "replace",
         targetPublicId: equipmentPublicId,
       });
     });
@@ -979,7 +880,6 @@ export class LogisticsService {
         code: input.code,
         name: input.name,
         systemType: input.systemType,
-        layer: input.layer,
         scope: input.scope,
         vendor: input.vendor,
         description: input.description,
@@ -1050,28 +950,6 @@ export class LogisticsService {
         }
       }
 
-      // If layer changed from controller to coordinator, make sure it does not control equipment
-      if (input.layer === "coordinator" && current.layer !== "coordinator") {
-        const controllingCount = this.logisticsRepo.countControllingEquipment(projectId, current.id);
-        if (controllingCount > 0) {
-          throw new LogisticsConflictError(
-            "CANNOT_CHANGE_LAYER_WHILE_CONTROLLING_EQUIPMENT",
-            `System controls ${controllingCount} equipment. Cannot change layer to coordinator.`,
-          );
-        }
-      }
-
-      // If layer changed from coordinator to controller, make sure it does not coordinate other systems
-      if (input.layer === "controller" && current.layer !== "controller") {
-        const coordinatingCount = this.logisticsRepo.countCoordinatedTargets(projectId, current.id);
-        if (coordinatingCount > 0) {
-          throw new LogisticsConflictError(
-            "CANNOT_CHANGE_LAYER_WHILE_COORDINATING_SYSTEMS",
-            `System coordinates ${coordinatingCount} other systems. Cannot change layer to controller.`,
-          );
-        }
-      }
-
       const existingProcessIds = this.logisticsRepo.listSystemProcesses(projectId, current.id);
       const finalScope = input.scope ?? current.scope;
       let finalProcessIds = existingProcessIds;
@@ -1101,7 +979,6 @@ export class LogisticsService {
         code: input.code,
         name: input.name,
         systemType: input.systemType,
-        layer: input.layer,
         scope: input.scope,
         vendor: input.vendor,
         description: input.description,
@@ -1152,18 +1029,6 @@ export class LogisticsService {
         if (targetMemberships>0) {
           throw new LogisticsConflictError("SYSTEM_IN_USE",
             "기존 물류 연결 "+targetMemberships+"곳에서 사용 중인 물류 시스템을 삭제할 수 없습니다.");
-        }
-        const controllingCount = this.logisticsRepo.countControllingEquipment(projectId, current.id);
-        if (controllingCount > 0) {
-          throw new LogisticsConflictError("SYSTEM_IN_USE", `Cannot permanently delete system controlling ${controllingCount} equipment.`);
-        }
-        const coordinatingSources = this.logisticsRepo.countCoordinatingSources(projectId, current.id);
-        if (coordinatingSources > 0) {
-          throw new LogisticsConflictError("SYSTEM_IN_USE", `Cannot permanently delete system coordinated by ${coordinatingSources} coordinators.`);
-        }
-        const coordinatedTargets = this.logisticsRepo.countCoordinatedTargets(projectId, current.id);
-        if (coordinatedTargets > 0) {
-          throw new LogisticsConflictError("SYSTEM_IN_USE", `Cannot permanently delete coordinator with ${coordinatedTargets} coordinated systems.`);
         }
         const taskLinkCount = this.logisticsRepo.countTaskSystemLinks(projectId, current.id);
         if (taskLinkCount > 0) {
@@ -1247,104 +1112,6 @@ export class LogisticsService {
     });
 
     return transaction.immediate();
-  }
-
-  setCoordinatedSystems(
-    authorization: AuthorizedEditSession,
-    expectedRevision: number,
-    coordinatorPublicId: string,
-    input: SetSystemChildrenRequest,
-  ): LogisticsMutationResponse {
-    const now = this.clock();
-    const nowText = now.toISOString();
-
-    const transaction = this.database.transaction(() => {
-      this.verifyEditAccess(authorization, expectedRevision, now);
-      const projectId = authorization.projectId;
-
-      const coordinator = this.logisticsRepo.findSystemByPublicId(projectId, coordinatorPublicId);
-      if (!coordinator) {
-        throw new LogisticsEntityNotFoundError("LogisticsSystem", coordinatorPublicId);
-      }
-
-      if (coordinator.layer !== "coordinator") {
-        throw new LogisticsConflictError(
-          "CONTROLLER_CANNOT_COORDINATE",
-          `System '${coordinator.code}' has layer '${coordinator.layer}'. Only coordinator layer systems can coordinate other systems.`,
-        );
-      }
-
-      const targetIds: number[] = [];
-      const seen = new Set<string>();
-
-      const requestedChildSystemIds = input.childSystemIds ?? input.targetSystemIds ?? [];
-      for (const tPub of requestedChildSystemIds) {
-        if (tPub === coordinatorPublicId) {
-          throw new LogisticsConflictError("COORDINATOR_CANNOT_COORDINATE_SELF", "A coordinator cannot coordinate itself.");
-        }
-        if (seen.has(tPub)) continue;
-        seen.add(tPub);
-
-        const target = this.logisticsRepo.findSystemByPublicId(projectId, tPub);
-        if (!target) {
-          throw new LogisticsEntityNotFoundError("LogisticsSystem", tPub);
-        }
-        targetIds.push(target.id);
-      }
-
-      // Check cycle: none of targetIds can reach coordinator in the existing graph (excluding current edges)
-      for (const targetId of targetIds) {
-        if (this.canReachSystem(projectId, targetId, coordinator.id, coordinator.id)) {
-          throw new LogisticsConflictError(
-            "SYSTEM_COORDINATION_CYCLE_DETECTED",
-            "Coordinating this system would introduce a cycle into the coordination hierarchy.",
-          );
-        }
-      }
-
-      this.logisticsRepo.setCoordinatedSystems(projectId, coordinator.id, targetIds, nowText);
-      const updatedProject = this.projectRepo.advanceRevision(projectId, expectedRevision, nowText);
-      if (!updatedProject) {
-        throw new RevisionMismatchError();
-      }
-
-      return this.buildMutationResponse(projectId, {
-        kind: "logisticsMutation",
-        entity: "systemChildren",
-        action: "replace",
-        targetPublicId: coordinatorPublicId,
-      });
-    });
-
-    return transaction.immediate();
-  }
-
-  private canReachSystem(
-    projectId: number,
-    sourceId: number,
-    targetId: number,
-    skipSourceId?: number,
-  ): boolean {
-    const queue: number[] = [sourceId];
-    const visited = new Set<number>();
-
-    while (queue.length > 0) {
-      const current = queue.shift()!;
-      if (current === targetId) return true;
-      if (visited.has(current)) continue;
-      visited.add(current);
-
-      if (current === skipSourceId) continue;
-
-      const children = this.logisticsRepo.listCoordinatedSystems(projectId, current);
-      for (const childId of children) {
-        if (!visited.has(childId)) {
-          queue.push(childId);
-        }
-      }
-    }
-
-    return false;
   }
 
   setEquipmentResourceRoles(

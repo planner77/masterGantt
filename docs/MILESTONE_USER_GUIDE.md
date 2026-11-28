@@ -1,3 +1,9 @@
+## Issue #925 — 시스템 선택과 전체 Gate (2026-11-28)
+
+시스템 조율 mode를 폐기했다. 명시 시스템의 유효 Task/Summary/보존 원본 연관을 조회하며 같은 Milestone의 다른 Task로 확장하지 않는다. 선택 진척/공수와 전체 Gate·선행 조건을 구별한다.
+
+[설계·AC·실제 검증·원장](exec-plans/active/ISSUE_925.md)을 따른다. 최종 검증·게시 완료의 선기록이 아니다.
+
 # Milestone 사용 가이드 — 운영 marker OFF 기준선
 
 > 적용 경계: Issue #552의 native Milestone 행 분리 이후, Issue #553의 데이터 교환/출력 확인용. 현재 PR CI/배포 수용과 사용자 가이드의 문서 게시 여부는 별도로 확인한다.

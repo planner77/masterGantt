@@ -13,7 +13,7 @@ export function normalizeDashboardFilters(input: MilestoneDashboardFilterInput):
     from: input.from || null, to: input.to || null,
     resourceIds: unique(input.resourceIds), assignmentRoles: unique(input.assignmentRoles), developerGrades: unique(input.developerGrades),
     processIds: unique(input.processIds), equipmentIds: unique(input.equipmentIds), systemIds: unique(input.systemIds), roleResourceIds: unique(input.roleResourceIds),
-    systemView: input.systemView ?? "direct", activeOnly: input.activeOnly ?? false,
+    activeOnly: input.activeOnly ?? false,
     includeDescendantProcesses: input.includeDescendantProcesses ?? true, mdPerMm: input.mdPerMm ?? null, mdPerMmProvided: input.mdPerMm !== undefined,
   };
 }
@@ -25,7 +25,6 @@ export function dashboardQuery(input: MilestoneDashboardFilterInput): string {
   for (const key of arrayKeys) for (const value of normalized[key]) query.append(key, value);
   for (const key of ["asOfDate", "from", "to"] as const) if (normalized[key]) query.set(key, normalized[key]);
   query.set("horizonDays", String(normalized.horizonDays));
-  query.set("systemView", normalized.systemView);
   query.set("activeOnly", String(normalized.activeOnly));
   query.set("includeDescendantProcesses", String(normalized.includeDescendantProcesses));
   if (input.mdPerMm !== undefined) query.set("mdPerMm", input.mdPerMm === null ? "null" : String(input.mdPerMm));

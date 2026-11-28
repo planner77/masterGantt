@@ -50,7 +50,7 @@ export interface LogisticsTargetInlineSystem {
   kind: "system";
   create: {
     code: string; name?: string; systemType: string;
-    layer: "controller" | "coordinator"; scope: "project" | "processes";
+    scope: "project" | "processes";
     processIds?: string[]; vendor?: string; description?: string;
     confirmDuplicateLabel?: boolean;
   };

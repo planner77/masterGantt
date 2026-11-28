@@ -10,7 +10,6 @@ import { ContextHelp } from "@/components/ui/context-help";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type {
   MilestoneDashboardFilterInput,
-  MilestoneDashboardFiltersDto,
 } from "../../contracts/milestone-dashboard";
 import { IdentifierDetails } from "../../components/identifier-details";
 import type { ResourceDrillSourceContext } from "../../contracts/resource-drill";
@@ -439,21 +438,7 @@ export function ProjectMilestoneDashboard({
               onChange={(event) => setTo(event.target.value)}
             />
           </label>
-          <label>
-            {t("시스템 범위")}<select
-              value={filters.systemView ?? "direct"}
-              onChange={(event) =>
-                setFilters((current) => ({
-                  ...current,
-                  systemView: event.target
-                    .value as MilestoneDashboardFiltersDto["systemView"],
-                }))
-              }
-            >
-              <option value="direct">{t("직접 연결")}</option>
-              <option value="coordination">{t("조율 범위 포함")}</option>
-            </select>
-          </label>
+
           <label className={styles.inline}>
             <input
               type="checkbox"

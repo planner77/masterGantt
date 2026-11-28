@@ -1064,49 +1064,9 @@ export const domainsMessages = {
     "en": "E.g. stocker 1",
     "vi": "Ví dụ: kho tự động số 1"
   },
-  "예: 통합 반송 조율 시스템": {
-    "en": "E.g. integrated transport coordination system",
-    "vi": "Ví dụ: hệ thống điều phối vận chuyển tích hợp"
-  },
   "계층 (Layer) *": {
     "en": "Layer *",
     "vi": "Tầng *"
-  },
-  "제어 계층 (Controller - e.g. ACS, SCS)": {
-    "en": "Controller layer (e.g. ACS, SCS)",
-    "vi": "Tầng điều khiển (ví dụ ACS, SCS)"
-  },
-  "조율 계층 (Coordinator - e.g. MCS)": {
-    "en": "Coordinator layer (e.g. MCS)",
-    "vi": "Tầng điều phối (ví dụ MCS)"
-  },
-  "상위 조율 시스템 (Coordinator)": {
-    "en": "Parent coordinator system",
-    "vi": "Hệ thống điều phối cấp trên"
-  },
-  "상위 조율 시스템(": {
-    "en": "Parent coordinator system (",
-    "vi": "Hệ thống điều phối cấp trên ("
-  },
-  "하위 제어 시스템 (Controller)": {
-    "en": "Child controller systems",
-    "vi": "Hệ thống điều khiển cấp dưới"
-  },
-  "제어 대상 설비 (Equipment)": {
-    "en": "Controlled equipment",
-    "vi": "Thiết bị được điều khiển"
-  },
-  "제어 시스템": {
-    "en": "Controller system",
-    "vi": "Hệ thống điều khiển"
-  },
-  "제어·조율 관계": {
-    "en": "Control and coordination relationships",
-    "vi": "Liên kết điều khiển và điều phối"
-  },
-  "제어·조율 관계 도움말": {
-    "en": "Control and coordination help",
-    "vi": "Trợ giúp điều khiển và điều phối"
   },
   "시스템 계층": {
     "en": "System hierarchy",
@@ -1132,14 +1092,6 @@ export const domainsMessages = {
     "en": "Direct links only (Direct)",
     "vi": "Chỉ liên kết trực tiếp (Direct)"
   },
-  "조율 범위 포함": {
-    "en": "Include coordination scope",
-    "vi": "Bao gồm phạm vi điều phối"
-  },
-  "조율 범위 포함 (Coordination Roll-up)": {
-    "en": "Include coordination scope (Coordination Roll-up)",
-    "vi": "Bao gồm phạm vi điều phối (Coordination Roll-up)"
-  },
   "이 시스템이 관할하는 공정을 다중 선택합니다.": {
     "en": "Select the processes covered by this system.",
     "vi": "Chọn các công đoạn thuộc phạm vi hệ thống này."
@@ -1147,10 +1099,6 @@ export const domainsMessages = {
   "순환 연계(DAG cycle)는 서버에서 자동으로 검증 및 방지됩니다.": {
     "en": "The server validates and prevents cyclic relationships (DAG cycles).",
     "vi": "Máy chủ kiểm tra và ngăn liên kết vòng (chu trình DAG)."
-  },
-  "설비를 제어하는 제어 시스템(Controller)을 선택하고 주 제어 시스템(Primary, 최대 1개)을 지정합니다.": {
-    "en": "Select controllers for this equipment and at most one primary controller.",
-    "vi": "Chọn các hệ thống điều khiển thiết bị và tối đa một hệ thống điều khiển chính."
   },
   "주 담당자(★ Primary)는 최대 1명의 Owner에만 지정 가능합니다.": {
     "en": "At most one Owner can be marked as primary (★).",
@@ -2704,10 +2652,6 @@ export const domainsMessages = {
     "en": "Missing / inconsistent system diagnostics",
     "vi": "Chẩn đoán hệ thống thiếu / không khớp"
   },
-  "시스템 속성·제어·조율 원본": {
-    "en": "System attributes, control and coordination sources",
-    "vi": "Thuộc tính hệ thống và nguồn điều khiển, điều phối"
-  },
   "시스템 조회 범위": {
     "en": "System query scope",
     "vi": "Phạm vi truy vấn hệ thống"
@@ -2816,14 +2760,6 @@ export const domainsMessages = {
     "en": "Process reference needs review",
     "vi": "Cần kiểm tra tham chiếu công đoạn"
   },
-  "주 제어기 미매핑 설비": {
-    "en": "Equipment without primary controller mapping",
-    "vi": "Thiết bị chưa ánh xạ bộ điều khiển chính"
-  },
-  "주제어 미연결": {
-    "en": "No primary control link",
-    "vi": "Chưa liên kết điều khiển chính"
-  },
   "Owner 미설정": {
     "en": "Owner not configured",
     "vi": "Chưa đặt Owner"
@@ -2872,66 +2808,6 @@ export const domainsMessages = {
     "en": "Supporting",
     "vi": "Hỗ trợ (Supporting)"
   },
-  "제어 (Controller)": {
-    "en": "Controller",
-    "vi": "Điều khiển (Controller)"
-  },
-  "제어": {
-    "en": "Control",
-    "vi": "Điều khiển"
-  },
-  "조율": {
-    "en": "Coordinate",
-    "vi": "Điều phối"
-  },
-  "제어 관계": {
-    "en": "Control relationships",
-    "vi": "Liên kết điều khiển"
-  },
-  "조율 관계": {
-    "en": "Coordination relationships",
-    "vi": "Liên kết điều phối"
-  },
-  "제어 설비": {
-    "en": "Controlled equipment",
-    "vi": "Thiết bị được điều khiển"
-  },
-  "제어 설비 없음": {
-    "en": "No controlled equipment",
-    "vi": "Không có thiết bị được điều khiển"
-  },
-  "제어 설비:": {
-    "en": "Controlled equipment:",
-    "vi": "Thiết bị được điều khiển:"
-  },
-  "제어 설비 관리단위": {
-    "en": "Controlled equipment management units",
-    "vi": "Đơn vị quản lý thiết bị được điều khiển"
-  },
-  "제어 설비 원본 수량": {
-    "en": "Controlled equipment source quantity",
-    "vi": "Số lượng thiết bị gốc được điều khiển"
-  },
-  "제어 연결 없음": {
-    "en": "No control relationships",
-    "vi": "Không có liên kết điều khiển"
-  },
-  "제어시스템": {
-    "en": "Controller system",
-    "vi": "Hệ thống điều khiển"
-  },
-  "주 제어 시스템": {
-    "en": "Primary controller",
-    "vi": "Hệ thống điều khiển chính"
-  },
-  "실제 제어 시스템": {
-    "en": "Actual controller system",
-    "vi": "Hệ thống điều khiển thực tế"
-  },
-  "주 제어 (Primary)": {
-    "en": "Primary control",
-    "vi": "Điều khiển chính"
-  },
   "주 담당자 (Owner)": {
     "en": "Primary Owner",
     "vi": "Người phụ trách chính (Owner)"
@@ -2964,10 +2840,6 @@ export const domainsMessages = {
     "en": "Unset primary PI",
     "vi": "Bỏ PI chính"
   },
-  "하위 조율:": {
-    "en": "Child coordination:",
-    "vi": "Điều phối cấp dưới:"
-  },
   "하위연계": {
     "en": "Child relationships",
     "vi": "Liên kết cấp dưới"
@@ -2979,14 +2851,6 @@ export const domainsMessages = {
   "직접": {
     "en": "Direct",
     "vi": "Trực tiếp"
-  },
-  "직접 controls:": {
-    "en": "Direct controls:",
-    "vi": "controls trực tiếp:"
-  },
-  "직접 coordinates:": {
-    "en": "Direct coordinates:",
-    "vi": "coordinates trực tiếp:"
   },
   "단일 출처": {
     "en": "Single source",
@@ -3636,10 +3500,6 @@ export const domainsMessages = {
     "en": "Enter an equipment code and name to save.",
     "vi": "Nhập mã và tên thiết bị để lưu."
   },
-  "물류 설비(Stocker, AGV, AMR 등)를 등록하고 필요에 따라 공정과 제어 시스템을 연결하세요.": {
-    "en": "Register logistics equipment (Stocker, AGV, AMR, etc.) and optionally link a process and control system.",
-    "vi": "Đăng ký thiết bị logistics (Stocker, AGV, AMR, v.v.) và liên kết công đoạn và hệ thống điều khiển nếu cần."
-  },
   "전체 공정": {
     "en": "All processes",
     "vi": "Tất cả công đoạn"
@@ -4151,10 +4011,6 @@ export const domainsMessages = {
   ") · M/M 기준:": {
     "en": ") · M/M factor:",
     "vi": ") · hệ số M/M:"
-  },
-  ")이 명령/작업을 조율할 하위 제어/조율 시스템을 선택합니다.": {
-    "en": ") coordinates commands and Tasks for the selected child controllers/coordinators.",
-    "vi": ") điều phối lệnh và Task cho các hệ thống điều khiển/điều phối cấp dưới đã chọn."
   },
   "+ 공정 추가": {
     "en": "+ Add process",
@@ -4684,10 +4540,6 @@ export const domainsMessages = {
     "en": " items · read only)",
     "vi": " mục · chỉ đọc)"
   },
-  "개 · 주제어 미연결": {
-    "en": " items · no primary control link",
-    "vi": " mục · chưa liên kết điều khiển chính"
-  },
   "개 · 직접 연결 작업": {
     "en": " items · directly linked Tasks",
     "vi": " mục · Task liên kết trực tiếp"
@@ -4944,14 +4796,6 @@ export const domainsMessages = {
     "en": "{value0} exact Assignments",
     "vi": "{value0} phân công chính xác"
   },
-  "제어 시스템 설정 - {value0}": {
-    "en": "Controller settings – {value0}",
-    "vi": "Cấu hình hệ thống điều khiển – {value0}"
-  },
-  "조율 (Coordinator)": {
-    "en": "Coordinator",
-    "vi": "Điều phối (Coordinator)"
-  },
   "조회 snapshot·원본 출처": {
     "en": "Query snapshot and source provenance",
     "vi": "Snapshot truy vấn và nguồn gốc"
@@ -5027,10 +4871,6 @@ export const domainsMessages = {
   "프로젝트 전체 canonical 참고 · 명시 공정 없음 엔터티": {
     "en": "Project-wide canonical reference · entities without explicit processes",
     "vi": "Tham khảo chuẩn toàn dự án · đối tượng chưa chỉ định công đoạn"
-  },
-  "하위 조율 시스템 연계 - {value0}": {
-    "en": "Child coordinator relationships – {value0}",
-    "vi": "Liên kết điều phối cấp dưới – {value0}"
   },
   "현재 범위:": {
     "en": "Current scope:",
@@ -5132,14 +4972,6 @@ export const domainsMessages = {
     "en": "Process, WorkArea, equipment, system, Task, Milestone, period and search do not reduce the Capacity population. Capacity uses 1 M/D per valid working day; Group/Milestone Capacity is non-additive reference. The population comes from this Project's individual assignment history, not organization-wide availability.",
     "vi": "Công đoạn, khu vực, thiết bị, hệ thống, Task, Milestone, kỳ và tìm kiếm không thu hẹp tập tính năng lực. Năng lực dùng 1 M/D mỗi ngày làm việc hợp lệ; năng lực nhóm/Milestone là tham khảo không cộng gộp. Tập dựa trên lịch sử phân công cá nhân của dự án, không phải nhân lực sẵn có toàn công ty."
   },
-  "공정·설비·제어 및 조율 시스템은 Gantt WBS와 독립적으로 관리하며, 아래 KPI는 같은 프로젝트의 Task·Assignment 연결을 조회합니다. 직접 연결, 상속 연결과 기존 연결 출처를 합친 고유 Task·Assignment를 집계합니다. 기존 연결 출처만 있는 작업도 포함합니다. 공정별 현황은 Task에 명시한 공정 기준이며, 조상 공정만 연결된 작업이나 legacy 문맥을 같은 공정 실적으로 합치지 않습니다. 시스템 조율 범위는 위 선택에 따릅니다. 등록 구성·전체 프로젝트 진단, 현재 KPI 선택 범위, 관련 Milestone의 전체 상태는 서로 다른 범위입니다.": {
-    "en": "Processes, equipment, controllers and coordinators are managed independently of Gantt WBS. KPIs query this Project's Task/Assignment links, deduplicating direct, inherited and legacy provenance; legacy-only Tasks are included. Process views follow explicit Task processes, not ancestor-only or legacy context. Coordination scope follows the selection above. Registered configuration/project-wide diagnostics, current KPI selection and related Milestones' full state are separate scopes.",
-    "vi": "Công đoạn, thiết bị, điều khiển và điều phối được quản lý độc lập với Gantt WBS. KPI truy vấn liên kết Task/phân công của dự án, loại trùng nguồn trực tiếp, kế thừa và cũ; gồm Task chỉ có liên kết cũ. Tổng quan công đoạn theo công đoạn chỉ định của Task, không gộp ngữ cảnh tổ tiên hoặc cũ. Phạm vi điều phối theo lựa chọn phía trên. Cấu hình/chẩn đoán toàn dự án, lựa chọn KPI và trạng thái đầy đủ của Milestone liên quan là các phạm vi riêng."
-  },
-  "공정에 물류 설비(Stocker, AGV, AMR 등)를 등록하고 제어 시스템을 연결하세요.": {
-    "en": "Register logistics equipment (Stocker, AGV, AMR, etc.) under a process and link controllers.",
-    "vi": "Đăng ký thiết bị logistics (Stocker, AGV, AMR...) vào công đoạn và liên kết hệ thống điều khiển."
-  },
   "공정은 Project에 등록된 공정이며 공정 유형·현장 occurrence와 구별합니다. 공정 구성은 주관리 공정 또는 명시 WorkArea 소속의 관련 구성 합집합이며 구역 구성은 해당 소속 원본입니다. 구성 수량은 등록 원본, 작업 지표는 현재 필터의 고유 Task·Assignment입니다. 여러 구역의 관련 수량과 공수를 합산하지 않습니다.": {
     "en": "Project processes differ from process types and site occurrences. Process configuration is the union of primary-process and explicit WorkArea memberships; area configuration uses those source memberships. Configuration quantities are registered sources; Task metrics use unique Tasks/Assignments under current filters. Do not sum related quantities or effort across areas.",
     "vi": "Công đoạn dự án khác loại công đoạn và occurrence tại cơ sở. Cấu hình công đoạn là hợp các thành viên theo công đoạn chính và khu vực chỉ định; cấu hình khu vực dùng thành viên nguồn đó. Số lượng cấu hình là nguồn đăng ký; chỉ số Task dùng Task/phân công không trùng theo bộ lọc. Không cộng số lượng hay công sức liên quan giữa khu vực."
@@ -5171,10 +5003,6 @@ export const domainsMessages = {
   "구역 미사용·공정 미매핑·프로젝트 공통은 조회 상태입니다. Task의 명시 공정·구역과 구성 소속은 서로를 자동 생성하지 않습니다. Coverage는 작업 범위이며 설비 배치대수·설치실적이나 공수 배율이 아닙니다.": {
     "en": "No WorkArea, unmapped process and project-wide are query states. Explicit Task process/area and configuration membership do not auto-create one another. Coverage is Task scope, not equipment placement, installations or an effort multiplier.",
     "vi": "Không dùng khu vực, chưa ánh xạ công đoạn và toàn dự án là trạng thái truy vấn. Công đoạn/khu vực chỉ định của Task và thành viên cấu hình không tự tạo nhau. Coverage là phạm vi Task, không phải bố trí/lắp thiết bị hay hệ số công sức."
-  },
-  "구역 미사용은 오류가 아닙니다. 비활성 설비와 작업0 설비도 등록 정보로 남습니다. Owner·제어 누락이 Task Assignment나 실제 설치 상태를 뜻하지 않습니다.": {
-    "en": "Not using WorkAreas is valid. Inactive equipment and equipment with no Tasks remain registered. Missing Owner/controller information does not imply Task assignments or actual installation state.",
-    "vi": "Không dùng khu vực là hợp lệ. Thiết bị ngừng dùng và không có Task vẫn được đăng ký. Thiếu Owner/điều khiển không biểu thị phân công Task hay trạng thái lắp đặt thực tế."
   },
   "구역을 삭제하시겠습니까? 사용 여부는 서버에서 다시 확인합니다.": {
     "en": "Delete this WorkArea? The server will recheck usage.",
@@ -5292,10 +5120,6 @@ export const domainsMessages = {
     "en": "Registered configuration and unique filtered Tasks have different scopes. Do not add overlapping child subtotals. Tasks without equipment links remain in unique totals and unlinked rows. No individual assignee differs from no equipment link.",
     "vi": "Cấu hình đăng ký và Task không trùng đã lọc có phạm vi khác nhau. Không cộng tổng phụ con chồng lặp. Task chưa liên kết thiết bị vẫn có trong tổng không trùng và hàng chưa liên kết. Chưa phân công cá nhân khác với chưa liên kết thiết bị."
   },
-  "등록 구성은 관련 일반 Task·Assignment 집계와 별개입니다. 설비는 고유 인스턴스와 수량을 구별합니다. 미배정과 개인 투입률 미설정은 서로 다른 진단이며 설정된 0%는 미설정이 아닙니다. 진단은 전체 프로젝트의 일반 Task 기준이며 Owner·PI·주 제어기는 활성 마스터 기준입니다. 일정 이동은 서버가 반환한 정확한 Task ID로 제한합니다.": {
-    "en": "Registered configuration is separate from ordinary Task/Assignment aggregation. Equipment instances and quantity differ. Unassigned and unset individual rates are separate diagnostics; explicit 0% is not unset. Diagnostics use all Project ordinary Tasks, while Owner/PI/primary controller use active masters. Schedule navigation is limited to exact Task IDs returned by the server.",
-    "vi": "Cấu hình đăng ký tách biệt tổng hợp Task thường/phân công. Đối tượng thiết bị khác số lượng. Chưa phân công và chưa đặt tỷ lệ cá nhân là chẩn đoán khác nhau; 0% đã đặt không phải chưa đặt. Chẩn đoán dùng toàn Task thường của dự án; Owner/PI/điều khiển chính dùng danh mục đang hoạt động. Chuyển lịch chỉ theo ID Task chính xác máy chủ trả về."
-  },
   "등록되었거나 작업 배정·책임 역할에서 사용 중인 리소스가 없습니다. 필터를 해제하거나 기존 공용 리소스를 등록해 주세요.": {
     "en": "No resources are registered or used in Task assignments/responsibility roles. Clear filters or register existing shared resources.",
     "vi": "Không có nguồn lực đăng ký hoặc dùng trong phân công Task/vai trò trách nhiệm. Bỏ bộ lọc hoặc đăng ký nguồn lực dùng chung hiện có."
@@ -5307,10 +5131,6 @@ export const domainsMessages = {
   "등록된 물류 시스템이 없습니다.": {
     "en": "No logistics systems registered.",
     "vi": "Chưa có hệ thống logistics."
-  },
-  "등록된 제어 시스템이 없습니다.": {
-    "en": "No controllers registered.",
-    "vi": "Chưa có hệ thống điều khiển."
   },
   "등록된 프로젝트 공정이 없습니다. 아래에서 공정을 추가하세요.": {
     "en": "No Project processes registered. Add a process below.",
@@ -5452,10 +5272,6 @@ export const domainsMessages = {
     "en": "Attributes are filter drafts. Applying also changes server Task/effort query scope. Saving/restoring retains selected systems; draft selections can be changed again.",
     "vi": "Thuộc tính là bản nháp bộ lọc. Áp dụng cũng đổi phạm vi truy vấn Task/công sức máy chủ. Lưu/khôi phục giữ hệ thống đã chọn; có thể chọn lại bản nháp."
   },
-  "시스템 1개는 1식이며 제어 설비 관리단위·원본 수량과 Task·Assignment·계획공수는 별도입니다. 조율 범위는 저장된 coordinates와 Controller의 controls만 따릅니다. 같은 Task의 등장으로 제어·조율 관계를 만들지 않습니다.": {
-    "en": "Each system counts as one system; controlled equipment units/quantities and Task/Assignment/planned effort are separate. Coordination scope follows saved coordinates and Controller controls only. Sharing a Task creates no control/coordination relationship.",
-    "vi": "Mỗi hệ thống tính là một hệ thống; đơn vị/số lượng thiết bị được điều khiển và Task/phân công/công sức kế hoạch tách biệt. Phạm vi điều phối chỉ theo coordinates đã lưu và controls của Controller. Cùng xuất hiện trong Task không tạo liên kết điều khiển/điều phối."
-  },
   "시작일이 종료일보다 늦습니다. 날짜를 수정해 주세요. 이전 결과의 상세는 잠겨 있습니다.": {
     "en": "Start is after end. Correct the dates. Previous-result details are locked.",
     "vi": "Ngày bắt đầu sau ngày kết thúc. Sửa ngày. Chi tiết kết quả cũ bị khóa."
@@ -5467,10 +5283,6 @@ export const domainsMessages = {
   "연계 가능한 다른 시스템이 없습니다.": {
     "en": "No other systems available to link.",
     "vi": "Không có hệ thống khác có thể liên kết."
-  },
-  "연계된 제어·조율 관계가 없습니다.": {
-    "en": "No linked control/coordination relationships.",
-    "vi": "Không có liên kết điều khiển/điều phối."
   },
   "원본 snapshot이 바뀌었습니다. 차트를 다시 선택하세요.": {
     "en": "Source snapshot changed. Select the chart again.",
@@ -5572,10 +5384,6 @@ export const domainsMessages = {
     "en": "Current selection differs from saved members. Review the list before saving members.",
     "vi": "Lựa chọn hiện tại khác thành viên đã lưu. Kiểm tra danh sách trước khi lưu thành viên."
   },
-  "저장된 이전 조회는 시스템 미연결 프로젝트 작업도 포함합니다. 직접 연결만 또는 조율 범위 포함을 선택하면 해당 범위로 전환합니다.": {
-    "en": "Saved legacy queries also include Project Tasks without system links. Selecting direct-only or coordination scope switches to that scope.",
-    "vi": "Truy vấn cũ đã lưu gồm Task dự án chưa liên kết hệ thống. Chọn chỉ trực tiếp hoặc gồm điều phối sẽ chuyển sang phạm vi đó."
-  },
   "저장하려면 시스템 코드와 시스템명을 입력해 주세요.": {
     "en": "Enter the system code and name to save.",
     "vi": "Nhập mã và tên hệ thống để lưu."
@@ -5612,14 +5420,6 @@ export const domainsMessages = {
     "en": "Total covers the selected scope, independent of displayed pages/columns. Group/Role subtotals are not added.",
     "vi": "Tổng gồm toàn bộ phạm vi đã chọn, độc lập trang/cột hiển thị. Không cộng tổng phụ nhóm/vai trò."
   },
-  "제어 시스템(SCS, ACS 등) 및 상위 조율 시스템(MCS)을 등록하세요.": {
-    "en": "Register controllers (SCS, ACS, etc.) and parent coordinators (MCS).",
-    "vi": "Đăng ký hệ thống điều khiển (SCS, ACS...) và điều phối cấp trên (MCS)."
-  },
-  "제어 시스템은 원본 controls 관계입니다. 하위 시스템 조회는 같은 Task 업무 연관이며 실제 제어 관계를 생성하거나 추론하지 않습니다. Owner와 개인 Task Assignment도 별개입니다.": {
-    "en": "Controllers follow source controls relationships. Child-system views show shared-Task associations, without creating or inferring control links. Owners and individual Task Assignments are also separate.",
-    "vi": "Hệ thống điều khiển theo liên kết controls gốc. Tra cứu hệ thống con thể hiện liên quan công việc cùng Task, không tạo hay suy luận liên kết điều khiển. Owner và phân công Task cá nhân cũng tách biệt."
-  },
   "조건에 맞는 공용 리소스가 없습니다. 필터를 해제하거나 공용 리소스 관리에서 원본을 확인해 주세요.": {
     "en": "No shared resources match. Clear filters or review sources in shared resource management.",
     "vi": "Không có nguồn lực dùng chung phù hợp. Bỏ bộ lọc hoặc kiểm tra nguồn trong quản lý nguồn lực dùng chung."
@@ -5627,10 +5427,6 @@ export const domainsMessages = {
   "조건에 맞는 기준정보가 없습니다.": {
     "en": "No master-data items match.",
     "vi": "Không có mục danh mục phù hợp."
-  },
-  "조율 시스템(MCS)과 제어 시스템(ACS, SCS 등), 그리고 제어 설비를 연결하세요.": {
-    "en": "Link coordinators (MCS), controllers (ACS, SCS, etc.) and controlled equipment.",
-    "vi": "Liên kết hệ thống điều phối (MCS), điều khiển (ACS, SCS...) và thiết bị được điều khiển."
   },
   "조회 snapshot이 바뀌어 이전 진단 이동을 차단했습니다. 현재 목록에서 다시 선택하세요.": {
     "en": "Query snapshot changed; previous diagnostic navigation was blocked. Select again from the current list.",
@@ -5699,10 +5495,6 @@ export const domainsMessages = {
   "프로젝트 공정은 아래 목록에서 관리합니다. 현장 공정 연결은 프로젝트 편집 권한으로, 공용 기준정보는 별도 관리자 권한으로 저장합니다.": {
     "en": "Manage Project processes below. Site-process links use project edit authority; shared master data uses separate administrator authority.",
     "vi": "Quản lý công đoạn dự án bên dưới. Liên kết công đoạn tại cơ sở dùng quyền sửa dự án; danh mục dùng chung dùng quyền quản trị riêng."
-  },
-  "프로젝트 내 공정, 설비, 제어 및 조율 시스템과 담당자 배정 관계를 관리합니다.": {
-    "en": "Manage project processes, equipment, controllers/coordinators and responsibility assignments.",
-    "vi": "Quản lý công đoạn, thiết bị, hệ thống điều khiển/điều phối và quan hệ phân công phụ trách trong dự án."
   },
   "프로젝트 분류가 지정되지 않았습니다. 기존 프로젝트 공정은 계속 편집할 수 있으며, 현장 공정 연결에는 유효한 사업부·제품·현장 분류가 필요합니다.": {
     "en": "Project classification is unspecified. Existing Project processes remain editable; site-process links require valid business unit, product and site classification.",
@@ -5851,5 +5643,49 @@ export const domainsMessages = {
   "조회 전용 모드입니다. 편집을 수행하려면 작업공간 상단의 '편집 잠금 해제'를 진행해 주세요.": {
     "en": "Read-only mode. Unlock editing at the top of the workspace to make changes.",
     "vi": "Chế độ chỉ đọc. Mở khóa chỉnh sửa ở đầu không gian làm việc để thay đổi."
+  },
+  "설비 및 물류 시스템 연결은 WBS 일정과 독립된 업무 정보입니다.": {
+    "en": "Equipment and logistics system links are work information independent of the WBS schedule.",
+    "vi": "Liên kết thiết bị và hệ thống logistics là thông tin công việc độc lập với lịch WBS."
+  },
+  "하위 시스템 조회는 같은 Task의 업무 연관입니다. Owner와 개인 Task Assignment는 별개입니다.": {
+    "en": "System drill-down shows work associated with the same Task. Owner responsibilities and personal Task Assignments are separate.",
+    "vi": "Xem hệ thống bên dưới thể hiện công việc liên quan đến cùng một Task. Trách nhiệm Owner và phân công Task cá nhân là riêng biệt."
+  },
+  "프로젝트 내 공정, 설비, 물류 시스템과 담당자를 관리합니다.": {
+    "en": "Manage project processes, equipment, logistics systems and responsibilities.",
+    "vi": "Quản lý quy trình, thiết bị, hệ thống logistics và người phụ trách của dự án."
+  },
+  "물류 설비를 등록하고 필요에 따라 공정과 담당자를 연결하세요.": {
+    "en": "Register logistics equipment and optionally link its process and responsible people.",
+    "vi": "Đăng ký thiết bị logistics và tùy chọn liên kết quy trình cùng người phụ trách."
+  },
+  "물류 시스템을 등록하고 공정 범위와 담당자를 관리하세요.": {
+    "en": "Register logistics systems and manage their process scope and responsibilities.",
+    "vi": "Đăng ký hệ thống logistics và quản lý phạm vi quy trình cùng người phụ trách."
+  },
+  "예: 통합 반송 시스템": {
+    "en": "Example: integrated transport system",
+    "vi": "Ví dụ: hệ thống vận chuyển tích hợp"
+  },
+  "시스템 1개는 1식이며 Task·Assignment·계획공수는 명시된 업무 연결을 기준으로 계산합니다.": {
+    "en": "Each system counts as one instance. Tasks, Assignments and planned effort are calculated from explicit work links.",
+    "vi": "Mỗi hệ thống được tính là một đơn vị. Task, phân công và công sức kế hoạch được tính từ liên kết công việc rõ ràng."
+  },
+  "시스템 속성": {
+    "en": "System properties",
+    "vi": "Thuộc tính hệ thống"
+  },
+  "구역 미사용은 오류가 아닙니다. 비활성 설비와 작업0 설비도 등록 정보로 남습니다. Owner 미설정이 Task Assignment나 실제 설치 상태를 뜻하지 않습니다.": {
+    "en": "An unused work area is valid. Inactive equipment and equipment with no tasks remain registered. A missing Owner does not indicate Task Assignment or installation status.",
+    "vi": "Không sử dụng khu vực làm việc là hợp lệ. Thiết bị không hoạt động hoặc không có công việc vẫn được đăng ký. Thiếu Owner không thể hiện phân công Task hay trạng thái lắp đặt."
+  },
+  "등록 구성은 관련 일반 Task·Assignment 집계와 별개입니다. 설비는 고유 인스턴스와 수량을 구별합니다. 미배정과 개인 투입률 미설정은 서로 다른 진단이며 설정된 0%는 미설정이 아닙니다. 진단은 전체 프로젝트의 일반 Task 기준이며 Owner·PI는 활성 마스터 기준입니다. 일정 이동은 서버가 반환한 정확한 Task ID로 제한합니다.": {
+    "en": "Registered configuration is separate from related Task and Assignment totals. Equipment instances and quantities are distinct. Unassigned work and unset personal allocation are different diagnostics; an explicit 0% is configured. Diagnostics cover all regular project Tasks; Owner and PI checks use active masters. Schedule navigation uses only the exact Task IDs returned by the server.",
+    "vi": "Cấu hình đăng ký tách biệt với tổng Task và phân công liên quan. Phân biệt thực thể thiết bị với số lượng. Chưa phân công khác với chưa đặt tỷ lệ cá nhân; 0% được đặt rõ ràng vẫn là đã cấu hình. Chẩn đoán bao gồm mọi Task thường của dự án; kiểm tra Owner và PI dùng dữ liệu đang hoạt động. Chuyển đến lịch chỉ dùng đúng ID Task do máy chủ trả về."
+  },
+  "공정·설비·물류 시스템은 Gantt WBS와 독립적으로 관리하며, 아래 KPI는 같은 프로젝트의 Task·Assignment 연결을 조회합니다. 직접 연결, 상속 연결과 기존 연결 출처를 합친 고유 Task·Assignment를 집계합니다. 기존 연결 출처만 있는 작업도 포함합니다. 공정별 현황은 Task에 명시한 공정 기준이며, 조상 공정만 연결된 작업이나 legacy 문맥을 같은 공정 실적으로 합치지 않습니다. 등록 구성·전체 프로젝트 진단, 현재 KPI 선택 범위, 관련 Milestone의 전체 상태는 서로 다른 범위입니다.": {
+    "en": "Processes, equipment and logistics systems are managed independently of the Gantt WBS. These KPIs use Task and Assignment links within the same project. Direct, inherited and archived links are combined as unique Tasks and Assignments, including work linked only through archived sources. Process results use explicit Task process selections; ancestor-only and legacy context are not merged into those results. Registered configuration, project-wide diagnostics, the selected KPI scope and full Milestone status each have their own scope.",
+    "vi": "Quy trình, thiết bị và hệ thống logistics được quản lý độc lập với Gantt WBS. KPI này dùng liên kết Task và phân công trong cùng dự án. Kết hợp liên kết trực tiếp, kế thừa và lưu trữ theo Task và phân công duy nhất, kể cả công việc chỉ có nguồn lưu trữ. Kết quả quy trình dựa trên lựa chọn rõ ràng của Task; không gộp ngữ cảnh cha hoặc cũ vào kết quả đó. Cấu hình đăng ký, chẩn đoán toàn dự án, phạm vi KPI đã chọn và trạng thái Milestone đầy đủ có phạm vi riêng."
   }
 } as const;

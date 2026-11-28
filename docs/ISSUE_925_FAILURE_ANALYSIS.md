@@ -1,0 +1,39 @@
+# Issue #925 실패·미검증 원장
+
+선행 환경과 SCOPED 실험을 제품 검증과 분리한다. 최초 관측을 보존하고 후속 결과만 추가한다. 운영 DB·백업·원시 로그는 공개하지 않는다.
+
+## F925-001 — 인수 환경에서 DNS 실패 및 Docker/gh 부재
+
+- LOCAL_PREP/BLOCKED, SCOPED. 선행 ChatGPT 환경;제품검증 미실행
+- 원본: LOCAL:925-wip-preserved. 환경이 다른 SCOPED 인수, 로컬 재검증 필요. 실행하지 않은 제품 검증·게시·종료는 완료로 표시하지 않는다.
+
+## F925-002 — 선행 SQLite3.46.1 합성 실험은 제품 migration admission이 아님
+
+- SQLITE/NOT TESTED, SCOPED. Owner 전달 합성6PASS;명령/원본 bytes 미수신
+- 원본: LOCAL:925-wip-preserved. 제품 better-sqlite3/full schema fresh/upgrade/rollback 필요. 실행하지 않은 제품 검증·게시·종료는 완료로 표시하지 않는다.
+
+## F925-003 — 관계 계약 폐기 후 기존 타입·positive fixture와 schema 기대 목록의 전환 불일치
+
+- UNIT/FAIL, SCOPED. WIP db01=23PASS/2FAIL;db02=26PASS/10FAIL;db03=29PASS/7FAIL. 명시 columns·PI primary 조건 및 제거 schema/index 기대 목록 교정 중
+- 원본: LOCAL:925-wip-preserved. WIP source;최종 정확 source 전체 검증 필요. 실행하지 않은 제품 검증·게시·종료는 완료로 표시하지 않는다.
+
+### F925-003 후속 — WIP 교정과 회복
+
+- 전체 WIP 첫 실행4040PASS/49FAIL/3기존opt-inSKIP, 후속4101PASS/0FAIL/3기존SKIP를 구분 보존한다. 이후 신규 경계/문서/version 변경 뒤 final source 전체 검증이 필요하다.
+- 보조 AST argument/regex·TS import/interop·새 테스트 scope와 UNKNOWN23·미존재 spec3은 준비 오류로 보존하고 실존 spec/직접 server import 및 기존 실행기를 사용했다. gate/timeout/retry/skip 완화 없음.
+
+## F925-004 — 독립 DB QA의 미커버 복원/legacy fixture
+
+- 외부 read-only qa_docs1회(gpt-6.2-sol/high 명시 요청, 실제 세부 메타데이터 미제공). 독립 자체 native6실험과41개 checksum 동일 관측은 SCOPED. #623 old-schema seed·복원본의 폐기 관계 포함 완전 비교 누락·fresh의 inherited0039 FK OFF 설명을 FAIL/BLOCKED로 지적했다.
+- Manager는 historical SQL fixture seam·완전한0041 rows/schema/ledger 복원 비교·ledger INSERT 실패 rollback을 보강했다. native 및 인접 소비자49PASS/0FAIL은 SCOPED 회복이다. 0042는 새 FK toggle/부모 DROP을 요청하지 않고 41→42에서 FK ON이다. fresh/구버전 pending0039의 기존 runner 일시 FK OFF는 commit 전 전체 FK 검사·원상복귀와 데이터 보존을 검증하며 이를 모든 DDL 구간 FK ON으로 보고하지 않는다.
+- 최종 exact source의 독립 후속 검토/전체 workflow 결과는 실제 실행 뒤 Issue FINAL에 결속한다.
+
+## F925-005 — 실제 recovery key root 경로 준비 차단
+
+- 최초 #912 keygen은 PATH_MISSING/BLOCKED였다. 기존 private parent 아래 새 root로 재실행했으며 이전 시도/키/암호문을 임의 삭제하지 않았다.
+- 승인된 운영 readonly Online Backup→AES-GCM backup/verify/격리 restore와 대응 이전 exact digest의 실제 API/auth/SQLite restart smoke PASS. backup ID와 image/source pair는 기계 인덱스에 연결했다. 운영 원본 쓰기0·운영 컨테이너 교체0이며 복원 사본에만 합성 자료를 썼다.
+- runtime은 schema40/source111a897b이며 최신main0041 fixture와 구분한다. 기존 digest/key/암호문은 보존하고 자기 격리 container/volume만 정리했다. 새 candidate upgrade/게시 및 운영 적용은 별도 gate다.
+
+### F925-003 후속 — 요청 음성 경계 보강
+
+최종 준비의 신규4경계 테스트에서46PASS/4FAIL을 관측했다. 폐기 field 거부가 설비 PATCH 대신 무관한 공정 POST에 들어가 설비 수정에서 조용히 무시되는 원인을 확인하고 올바른 parser로 이동했다. null/문자열/배열 입력과 revision·원본 무변경을 재검증하며 검사 완화 없이 final source 검증을 요구한다.

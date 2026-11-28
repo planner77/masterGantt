@@ -1,3 +1,9 @@
+## Issue #925 — 일정 교환 유지 (2026-11-28)
+
+현행 JSON 일정 import/export와 미지원 물류 자료의 명시 손실 차단은 유지한다. Copy/Template의 버전 명시 호환은 별도 물류 전송 경계다.
+
+[설계·AC·실제 검증·원장](exec-plans/active/ISSUE_925.md)을 따른다. 최종 검증·게시 완료의 선기록이 아니다.
+
 ## Issue #785 — 실물 연결과 구형 파일의 명시적 한계
 
 일정 JSON1.0/1.1의 표현 범위는 확대하지 않는다. 직접 공정/구역/실물 관계와 내부 보존 연결을 표현하지 못하는 입력·출력은 기존 손실 방지 오류로 전체 거부한다. 사용자 메시지는 설비·물류 연결과 지원 Copy/Template를 안내하며 폐기된 엔터티의 생성/편집을 안내하지 않는다. unknown field 무시·빈 관계 저장·부분 성공으로 전환하지 않는다. 전체 관계 교환은 지원 versioned Template·Copy, 전체 DB 복구는 대응 backup 계약을 따른다. [Import schema](IMPORT_SCHEMA.md), [#785 실행](exec-plans/active/ISSUE_785.md).

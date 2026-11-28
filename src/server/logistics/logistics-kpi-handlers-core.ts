@@ -7,20 +7,19 @@ import { apiErrorResponse, PublicApiError } from "../http/api-error-core";
 /** Keep the legacy parser and response envelope, with an explicit source boundary. */
 export async function handleGetLogisticsKpi(request: Request, publicId: string, dependencies: Parameters<typeof handleGetLogisticsDashboard>[2] & { dashboardService: LogisticsDashboardService }) {
   const url = new URL(request.url);
-  const allowed = new Set(["source", "snapshotId", "asOfDate", "horizonDays", "systemView", "activeOnly", "includeDescendantProcesses", "mdPerMm", "processIds", "equipmentIds", "systemIds", "taskAssigneeResourceIds", "roleResourceIds"]);
+  const allowed = new Set(["source", "snapshotId", "asOfDate", "horizonDays", "activeOnly", "includeDescendantProcesses", "mdPerMm", "processIds", "equipmentIds", "systemIds", "taskAssigneeResourceIds", "roleResourceIds"]);
   const requestId = (dependencies.requestId ?? randomUUID)();
   try {
     const version=resourceReadVersion(request);
     if (url.searchParams.getAll("source").length !== 1 || url.searchParams.get("source") !== "integrated" || [...url.searchParams.keys()].some(key => !allowed.has(key))) {
       throw new PublicApiError(400, "INVALID_REQUEST", "물류 KPI의 source=integrated 조건을 명시해 주세요.");
     }
-    for (const name of ["snapshotId", "asOfDate", "horizonDays", "systemView", "activeOnly", "includeDescendantProcesses", "mdPerMm"]) {
+    for (const name of ["snapshotId", "asOfDate", "horizonDays", "activeOnly", "includeDescendantProcesses", "mdPerMm"]) {
       if (url.searchParams.getAll(name).length > 1) throw new PublicApiError(400, "INVALID_REQUEST", "KPI 단일 조건은 한 번만 지정해 주세요.");
     }
     for (const name of ["activeOnly", "includeDescendantProcesses"]) {
       if (url.searchParams.has(name) && !["true", "false"].includes(url.searchParams.get(name)!)) throw new PublicApiError(400, "INVALID_REQUEST", "KPI 활성 조건을 확인해 주세요.");
     }
-    if (url.searchParams.has("systemView") && !["direct", "coordination"].includes(url.searchParams.get("systemView")!)) throw new PublicApiError(400, "INVALID_REQUEST", "시스템 보기 조건을 확인해 주세요.");
     if (request.url.length > 16384) throw new PublicApiError(422, "REPORT_LIMIT_EXCEEDED", "물류 KPI 요청 한도를 초과했습니다.");
     for (const name of ["processIds", "equipmentIds", "systemIds", "taskAssigneeResourceIds", "roleResourceIds"]) {
       const raw = url.searchParams.getAll(name);

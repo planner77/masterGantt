@@ -1,3 +1,9 @@
+## Issue #925 — 공통 WBS 소비자 (2026-11-28)
+
+명시 Task/Summary/Target archive 연관만 사용하며 controls/coordinates나 조율 mode로 sourceScope를 확대하지 않는다. 개인 조건 이전 T0·현재 exact Task/Assignment 교집합·Capacity·비가산 소계·full Gate/공수와 Excel bridge는 유지한다.
+
+[설계·AC·실제 검증·원장](exec-plans/active/ISSUE_925.md)을 따른다. 최종 검증·게시 완료의 선기록이 아니다.
+
 ## Issue #819 — 분석 화면 표현의 지속 계약
 
 리소스 6peer는 [DESIGN의 밀도 상속](../DESIGN.md#화면-확장-시-밀도식별정보-계층-상속-issue-819)에 따라 fine36px·13px/20px, coarse44px 제어와 이름 우선·기술ID on-demand를 적용한다. 필터/현재 범위·핵심 지표·차트/표·보조 진단/Export 구획을 구분하며 반복 설명은 명명된 도움말로 제공한다. 주요 KPI 숫자를 강조해도 action label은 제어 typography를 따른다.

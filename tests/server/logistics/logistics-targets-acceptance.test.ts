@@ -1,3 +1,4 @@
+import { insertSystemFixture } from "../../fixtures/legacy-system";
 import { randomUUID } from "node:crypto";
 import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -49,9 +50,9 @@ function setup(filename = ":memory:", migrationsDirectory = migrationDir) {
       ) };
   if (authorization.kind !== "authorized") throw new Error("Fixture edit authorization failed");
   const logistics = new LogisticsRepository(db);
-  const mcs = logistics.insertSystem({
+  const mcs = insertSystemFixture(db, {
     publicId: randomUUID(), projectId: project.id, code: "MCS-1", name: "MCS",
-    systemType: "mcs", layer: "coordinator", scope: "project", now: stamp,
+    systemType: "mcs", scope: "project", now: stamp,
   });
   return {
     db, project, token, sessionId, projectService, auth: authorization.authorization,
@@ -111,7 +112,7 @@ function mappedProcesses(f: Fixture) {
   const system = (code: string, processId: number) => {
     const s = f.logistics.insertSystem({
       publicId: randomUUID(), projectId: f.project.id, code, name: code,
-      systemType: "acs", layer: "controller", scope: "processes", now: stamp,
+      systemType: "acs", scope: "processes", now: stamp,
     });
     f.logistics.setSystemProcesses(f.project.id, s.id, [processId], stamp);
     return s;
@@ -246,11 +247,6 @@ describe("Issue #672 — #616 F2 acceptance: domain and SQL", () => {
     const f = setup();
     try {
       const { A, B, eqA, eqB, acsA, acsB } = mappedProcesses(f);
-      f.logistics.setEquipmentSystems(f.project.id, eqA.id,
-        [{ systemId: acsA.id, controlRole: "primary" }], stamp);
-      f.logistics.setEquipmentSystems(f.project.id, eqB.id,
-        [{ systemId: acsB.id, controlRole: "primary" }], stamp);
-      f.logistics.setCoordinatedSystems(f.project.id, f.mcs.id, [acsA.id, acsB.id], stamp);
       const resourceId = Number(f.db.prepare(
         "INSERT INTO resources(public_id,name,code,description,developer_grade,active,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)",
       ).run(randomUUID(), "F2 Owner", "F2-OWNER", "", "ADVANCED", 1, stamp, stamp).lastInsertRowid);
@@ -263,8 +259,6 @@ describe("Issue #672 — #616 F2 acceptance: domain and SQL", () => {
       const source = () => JSON.stringify([
         f.db.prepare("SELECT * FROM project_equipment ORDER BY id").all(),
         f.db.prepare("SELECT * FROM project_logistics_systems ORDER BY id").all(),
-        f.db.prepare("SELECT * FROM project_equipment_systems ORDER BY id").all(),
-        f.db.prepare("SELECT * FROM project_system_links ORDER BY id").all(),
         f.db.prepare("SELECT * FROM project_equipment_resource_roles ORDER BY id").all(),
         f.db.prepare("SELECT * FROM project_system_resource_roles ORDER BY id").all(),
       ]);
@@ -316,8 +310,7 @@ describe("Issue #672 — #616 F2 acceptance: domain and SQL", () => {
         members: [
           { kind: "equipment", create: { code: "NEW-AMR", name: "New AMR",
             equipmentType: "f2-test-amr", managementUnit: "fleet", quantity: 3 } },
-          { kind: "system", create: { code: "BAD-SYSTEM", systemType: "missing-type",
-            layer: "controller", scope: "project" } },
+          { kind: "system", create: { code: "BAD-SYSTEM", systemType: "missing-type", scope: "project" } },
         ],
       };
       expect(() => f.targets.create(f.auth, before, payload))
@@ -458,7 +451,7 @@ describe("Issue #672 — #616 F2 acceptance: SQLite migration persistence", () =
     f.db.close();
 
     const first = openDatabase({ filename, migrationsDirectory: migrationDir });
-    expect(first.migrations.applied).toEqual(["0026_logistics_targets.sql","0027_task_target_bindings.sql","0028_process_context.sql", "0029_project_resource_memberships.sql", "0030_project_work_areas.sql", "0031_project_visibility.sql", "0032_project_issues.sql", "0033_project_issue_credentials_soft_delete.sql", "0034_project_issue_business_status.sql", "0035_country_calendar_catalog.sql", "0036_display_name_translations.sql", "0037_project_workspace_tabs.sql", "0038_description_formats.sql", "0039_optional_equipment_process.sql", "0040_project_issue_equipment.sql", "0041_ui_translation_overrides.sql"]);
+    expect(first.migrations.applied).toEqual(["0026_logistics_targets.sql","0027_task_target_bindings.sql","0028_process_context.sql", "0029_project_resource_memberships.sql", "0030_project_work_areas.sql", "0031_project_visibility.sql", "0032_project_issues.sql", "0033_project_issue_credentials_soft_delete.sql", "0034_project_issue_business_status.sql", "0035_country_calendar_catalog.sql", "0036_display_name_translations.sql", "0037_project_workspace_tabs.sql", "0038_description_formats.sql", "0039_optional_equipment_process.sql", "0040_project_issue_equipment.sql", "0041_ui_translation_overrides.sql", "0042_retire_control_coordination.sql"]);
     const target = new LogisticsTargetService(first.database, { clock: () => now }).create(auth, 1, {
       code: "PERSIST", name: "Persisted", scope: "project_common",
       members: [{ kind: "system", entityId: mcsId }],
@@ -476,7 +469,7 @@ describe("Issue #672 — #616 F2 acceptance: SQLite migration persistence", () =
       expect(saved.code).toBe("PERSIST");
       expect(second.database.pragma("foreign_key_check")).toEqual([]);
       expect((second.database.prepare("SELECT MAX(version) AS v FROM schema_migrations")
-        .get() as {v:number}).v).toBe(41);
+        .get() as {v:number}).v).toBe(42);
       expect(second.database.prepare("SELECT name FROM schema_migrations WHERE version=37").pluck().get())
         .toBe("0037_project_workspace_tabs.sql");
       expect(second.database.prepare("SELECT name FROM schema_migrations WHERE version=38").pluck().get())

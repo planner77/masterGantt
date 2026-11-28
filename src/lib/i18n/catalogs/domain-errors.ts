@@ -420,10 +420,6 @@ export const domainErrorsMessages = {
     "en": "Changes saved. Existing projects are not changed automatically.",
     "vi": "Đã lưu thay đổi. Các dự án hiện có không tự động thay đổi."
   },
-  "보조제어": {
-    "en": "Auxiliary control",
-    "vi": "Điều khiển phụ"
-  },
   "브라우저 저장소를 사용할 수 없어 이번 화면에서만 구성을 유지합니다.": {
     "en": "Browser storage is unavailable; the configuration will be kept only on this screen.",
     "vi": "Không thể sử dụng bộ nhớ trình duyệt; cấu hình chỉ được giữ trên màn hình này."
@@ -564,10 +560,6 @@ export const domainErrorsMessages = {
     "en": "Equipment type · Instance",
     "vi": "Loại thiết bị · Phiên bản thiết bị"
   },
-  "설비가 연결되어 있거나 하위 시스템으로 조율 중인 시스템은 삭제할 수 없습니다. 연결을 먼저 해제해 주세요.": {
-    "en": "A system linked to equipment or coordinating child systems cannot be deleted. Remove the links first.",
-    "vi": "Không thể xóa hệ thống đang liên kết thiết bị hoặc điều phối hệ thống con. Hãy gỡ liên kết trước."
-  },
   "설비를 등록하려면 먼저 공정을 최소 1개 이상 생성해야 합니다.": {
     "en": "Create at least one process before registering equipment.",
     "vi": "Tạo ít nhất một công đoạn trước khi đăng ký thiết bị."
@@ -592,17 +584,9 @@ export const domainErrorsMessages = {
     "en": "System settings are available only in the logistics-system perspective.",
     "vi": "Thiết lập hệ thống chỉ có trong góc nhìn hệ thống logistics."
   },
-  "시스템 연결 범위: 조율 범위 포함": {
-    "en": "System link scope: including coordination",
-    "vi": "Phạm vi liên kết hệ thống: bao gồm điều phối"
-  },
   "시스템 정보 없음": {
     "en": "No system information",
     "vi": "Không có thông tin hệ thống"
-  },
-  "시스템 조율 관계에서 순환(사이클)이 감지되었습니다. 방향성 연계(DAG) 규칙을 확인해 주세요.": {
-    "en": "A cycle was detected in system coordination relationships. Check the directed acyclic graph (DAG) rules.",
-    "vi": "Phát hiện chu trình trong quan hệ điều phối hệ thống. Hãy kiểm tra quy tắc đồ thị có hướng không chu trình (DAG)."
   },
   "시스템 종류": {
     "en": "System type",
@@ -808,10 +792,6 @@ export const domainErrorsMessages = {
     "en": "Sort order must be an integer from 0 to 1000000.",
     "vi": "Thứ tự sắp xếp phải là số nguyên từ 0 đến 1000000."
   },
-  "제어 시스템에 연결된 설비이므로 삭제할 수 없습니다. 시스템 연결을 먼저 해제하거나 비활성화해 주세요.": {
-    "en": "This equipment is linked to a control system and cannot be deleted. Remove the system link first or deactivate it.",
-    "vi": "Thiết bị này liên kết với hệ thống điều khiển nên không thể xóa. Hãy gỡ liên kết hệ thống trước hoặc chuyển sang không hoạt động."
-  },
   "조회 구성을 초기화해 주세요.": {
     "en": "Reset the view configuration.",
     "vi": "Đặt lại cấu hình chế độ xem."
@@ -864,10 +844,6 @@ export const domainErrorsMessages = {
     "en": "Public-sector employees working five days a week",
     "vi": "Nhân viên khu vực công làm việc năm ngày mỗi tuần"
   },
-  "주제어": {
-    "en": "Main control",
-    "vi": "Điều khiển chính"
-  },
   "중국": {
     "en": "China",
     "vi": "Trung Quốc"
@@ -875,10 +851,6 @@ export const domainErrorsMessages = {
   "지원하는 조회 축을 선택해 주세요.": {
     "en": "Select a supported query axis.",
     "vi": "Chọn trục truy vấn được hỗ trợ."
-  },
-  "직접 또는 조율 조회를 선택해 주세요.": {
-    "en": "Select a direct or coordination query.",
-    "vi": "Chọn truy vấn trực tiếp hoặc điều phối."
   },
   "진척 미산정": {
     "en": "Progress not calculated",

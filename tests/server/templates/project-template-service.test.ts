@@ -151,7 +151,6 @@ describe("ProjectTemplateService (Issue #195)", () => {
         code: "WMS",
         name: "창고관리시스템",
         systemType: "scs",
-        layer: "controller",
         scope: "processes",
         processIds: [p1PublicId],
       });
@@ -171,17 +170,13 @@ describe("ProjectTemplateService (Issue #195)", () => {
       });
       const eq1PublicId = eq1Res.data.logistics.equipment[0].id;
 
-      logisticsService.setEquipmentSystems(sourceAuth.authorization, 5, eq1PublicId, {
-        systems: [{ systemId: sys1PublicId, controlRole: "primary" }],
-      });
-
-      logisticsService.setEquipmentResourceRoles(sourceAuth.authorization, 6, eq1PublicId, {
+      logisticsService.setEquipmentResourceRoles(sourceAuth.authorization, 5, eq1PublicId, {
         roles: [{ resourceId: res1.publicId, role: "owner", isPrimary: true }],
       });
 
       // 태스크-물류 링크 연결: T1 -> CONV-01, T1 -> WMS
       const t1PublicId = (database.prepare("SELECT public_id FROM tasks WHERE id = ?").get(t1) as { public_id: string }).public_id;
-      logisticsService.replaceTaskLogisticsLinks(sourceAuth.authorization, 7, t1PublicId, {
+      logisticsService.replaceTaskLogisticsLinks(sourceAuth.authorization, 6, t1PublicId, {
         equipmentLinks: [{ equipmentId: eq1PublicId, scope: "self" }],
         systemLinks: [{ systemId: sys1PublicId, scope: "self" }],
       });
@@ -192,7 +187,7 @@ describe("ProjectTemplateService (Issue #195)", () => {
       // 4. 프로젝트로부터 템플릿 생성 테스트
       const template = templateService.createTemplateFromProject(
         sourceAuth.authorization,
-        8, // revision
+        7, // revision: retired mapping no longer mutates the project
         {
           name: "표준 입고 자동화 템플릿",
           description: "물류 입고 자동화 표준 일정 및 설비 템플릿",

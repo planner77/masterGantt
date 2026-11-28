@@ -1,3 +1,9 @@
+## Issue #925 — Copy와 Template8 (2026-11-28)
+
+Copy는 local ID/public UUID 재발급·global Resource 참조·번역·WorkArea·Task 링크·Target archive 원자 복사를 유지한다. 제어·조율·layer는 신규 복사/저장하지 않는다. 최신 Template logistics schemaVersion은8이며 nullable process는7 이상에서 지원한다. 구 unversioned/v2~7은 폐기 필드만 제거하고 나머지 원본과 버전별 검증을 유지한다. v8의 폐기 필드 또는 잘못된 유지 참조는 전체 실패한다.
+
+[설계·AC·실제 검증·원장](exec-plans/active/ISSUE_925.md)을 따른다. 최종 검증·게시 완료의 선기록이 아니다.
+
 ## Issue #785 — 실물 중심 모델과 archive 무손실 Copy
 
 신규 직접 모델은 기존 공정/WorkArea/설비/System·Task/Assignment를 복사하며 별도 archive 그룹을 추론 생성하지 않는다. 기존 archive graph가 있으면 whole/subset·coverage·self/subtree·동일/공유 실물의 원형을 지원 Copy/Template 내부 snapshot에서 원자 재매핑한다. 이 보존 복사는 사용자 도메인 재도입이나 공개 writer 허용이 아니다.

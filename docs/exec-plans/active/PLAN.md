@@ -1,3 +1,9 @@
+## 현재 실행: Issue #925 관계 폐기 (2026-11-28)
+
+Owner의 구현·일반 main Push·정식 GHCR·gate 충족 후 수동 종료 위임으로 LOCAL_ONLY를 진행한다. 운영 배포·운영 DB migration/rolling 변경은 제외한다. 아래 다른 Issue의 과거 상태는 이번 작업의 완료 증거가 아니다.
+
+[설계·AC·실제 검증·원장](ISSUE_925.md)을 따른다. 최종 검증·게시 완료의 선기록이 아니다.
+
 ## 현재: #920 하이브리드 PC Ctrl+휠 재작업
 
 [Work Packet](ISSUE_920.md)에 따라 main fc8 baseline에서 실제 touch/mouse 입력별 density를 수정·검증한다. #919에서 정식0.147.0의 운영 배포·사전 백업/38→39 migration·기존 데이터 보존·healthy는 실제 PASS했다. 사용자 UAT는 다른 항목 문제 없음/일정 Grid·Chart Ctrl+휠 실패였고 Windows11 Chrome touch-capable mouse 환경을 #920으로 인계했다. 아래의 과거 미배포/이전 진행 기록과 현재 상태를 구분한다. 신규0.147.1의 최종 gate·정식 게시·운영 교체·Owner 재UAT는 실행/승인 전 완료로 표시하지 않는다.

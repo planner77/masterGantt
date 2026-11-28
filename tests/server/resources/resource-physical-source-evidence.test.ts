@@ -72,7 +72,7 @@ describe("#785 canonical physical source evidence", () => {
     const f = fixture(), bindings = new TaskTargetBindingRepository(f.database), person = f.resources.get("R1")!;
     f.database.transaction(() => {
       for (let index = 0; index < 50; index++) {
-        const system = f.logistics.insertSystem({ publicId: randomUUID(), projectId: f.project.id, code: `SOURCE-${index}`, name: `Source ${index}`, systemType: "mcs", layer: "coordinator", scope: "project", now });
+        const system = f.logistics.insertSystem({ publicId: randomUUID(), projectId: f.project.id, code: `SOURCE-${index}`, name: `Source ${index}`, systemType: "mcs", scope: "project", now });
         f.database.prepare("INSERT INTO logistics_target_members(public_id,project_id,target_id,kind,system_id,created_at) VALUES(?,?,?,?,?,?)").run(randomUUID(), f.project.id, f.targets[0].internalId, "system", system.id, now);
       }
       for (let index = 0; index < 50; index++) {

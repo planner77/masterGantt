@@ -205,7 +205,6 @@ describe("ProjectCopyService with Logistics (Issue #189 LG-06)", () => {
         code: "SCS",
         name: "스토커 제어 시스템",
         systemType: "scs",
-        layer: "controller",
         scope: "processes",
         processIds: [p1PublicId],
       });
@@ -215,36 +214,29 @@ describe("ProjectCopyService with Logistics (Issue #189 LG-06)", () => {
         code: "ACS",
         name: "AGV 제어 시스템",
         systemType: "acs",
-        layer: "controller",
         scope: "processes",
         processIds: [p2PublicId],
       });
-      const acsPublicId = acsRes.data.logistics.systems.find((s) => s.code === "ACS")!.id;
+      expect(acsRes.data.logistics.systems.find((s) => s.code === "ACS")).toBeDefined();
 
       const mcsRes = logisticsService.createSystem(sourceAuth.authorization, 5, {
         code: "MCS",
         name: "통합 조율 시스템",
         systemType: "mcs",
-        layer: "coordinator",
         scope: "project",
       });
       const mcsPublicId = mcsRes.data.logistics.systems.find((s) => s.code === "MCS")!.id;
 
-      // 시스템 조율 링크: MCS -> SCS, ACS
-      logisticsService.setCoordinatedSystems(sourceAuth.authorization, 6, mcsPublicId, {
-        targetSystemIds: [scsPublicId, acsPublicId],
-      });
-
       // 시스템 담당자 배정: MCS에 r1(PI), SCS에 r2(developer)
-      logisticsService.setSystemResourceRoles(sourceAuth.authorization, 7, mcsPublicId, {
+      logisticsService.setSystemResourceRoles(sourceAuth.authorization, 6, mcsPublicId, {
         roles: [{ resourceId: res1.publicId, role: "pi", isPrimary: true }],
       });
-      logisticsService.setSystemResourceRoles(sourceAuth.authorization, 8, scsPublicId, {
+      logisticsService.setSystemResourceRoles(sourceAuth.authorization, 7, scsPublicId, {
         roles: [{ resourceId: res2.publicId, role: "developer", isPrimary: false }],
       });
 
       // 4.3 설비: Stocker(unit1), AGV(fleet4), AMR(fleet3)
-      const eqStockerRes = logisticsService.createEquipment(sourceAuth.authorization, 9, {
+      const eqStockerRes = logisticsService.createEquipment(sourceAuth.authorization, 8, {
         processId: p1PublicId,
         code: "STK-01",
         name: "Stocker unit1",
@@ -254,7 +246,7 @@ describe("ProjectCopyService with Logistics (Issue #189 LG-06)", () => {
       });
       const stkPublicId = eqStockerRes.data.logistics.equipment.find((e) => e.code === "STK-01")!.id;
 
-      const eqAgvRes = logisticsService.createEquipment(sourceAuth.authorization, 10, {
+      const eqAgvRes = logisticsService.createEquipment(sourceAuth.authorization, 9, {
         processId: p2PublicId,
         code: "AGV-01",
         name: "AGV fleet4",
@@ -264,16 +256,8 @@ describe("ProjectCopyService with Logistics (Issue #189 LG-06)", () => {
       });
       const agvPublicId = eqAgvRes.data.logistics.equipment.find((e) => e.code === "AGV-01")!.id;
 
-      // 설비-시스템 매핑: Stocker -> SCS, AGV -> ACS
-      logisticsService.setEquipmentSystems(sourceAuth.authorization, 11, stkPublicId, {
-        systems: [{ systemId: scsPublicId, controlRole: "primary" }],
-      });
-      logisticsService.setEquipmentSystems(sourceAuth.authorization, 12, agvPublicId, {
-        systems: [{ systemId: acsPublicId, controlRole: "primary" }],
-      });
-
       // 설비 담당자 배정: Stocker에 r1(owner)
-      logisticsService.setEquipmentResourceRoles(sourceAuth.authorization, 13, stkPublicId, {
+      logisticsService.setEquipmentResourceRoles(sourceAuth.authorization, 10, stkPublicId, {
         roles: [{ resourceId: res1.publicId, role: "owner", isPrimary: true }],
       });
 
@@ -283,19 +267,19 @@ describe("ProjectCopyService with Logistics (Issue #189 LG-06)", () => {
       const m1PublicId = (database.prepare("SELECT public_id FROM tasks WHERE id = ?").get(m1) as { public_id: string }).public_id;
 
       // Summary(S1)에 Stocker subtree 연결
-      logisticsService.replaceTaskLogisticsLinks(sourceAuth.authorization, 14, s1PublicId, {
+      logisticsService.replaceTaskLogisticsLinks(sourceAuth.authorization, 11, s1PublicId, {
         equipmentLinks: [{ equipmentId: stkPublicId, scope: "subtree" }],
         systemLinks: [],
       });
 
       // T1에 AGV self 연결 및 SCS self 연결
-      logisticsService.replaceTaskLogisticsLinks(sourceAuth.authorization, 15, t1PublicId, {
+      logisticsService.replaceTaskLogisticsLinks(sourceAuth.authorization, 12, t1PublicId, {
         equipmentLinks: [{ equipmentId: agvPublicId, scope: "self" }],
         systemLinks: [{ systemId: scsPublicId, scope: "self" }],
       });
 
       // M1에 MCS self 연결
-      logisticsService.replaceTaskLogisticsLinks(sourceAuth.authorization, 16, m1PublicId, {
+      logisticsService.replaceTaskLogisticsLinks(sourceAuth.authorization, 13, m1PublicId, {
         equipmentLinks: [],
         systemLinks: [{ systemId: mcsPublicId, scope: "self" }],
       });
@@ -411,14 +395,14 @@ describe("ProjectCopyService with Logistics (Issue #189 LG-06)", () => {
 
       // 시스템 조율 링크 검증: MCS -> SCS, ACS
       const copiedMCS = copiedLogistics.systems.find((s) => s.code === "MCS")!;
-      const copiedSCS = copiedLogistics.systems.find((s) => s.code === "SCS")!;
-      const copiedACS = copiedLogistics.systems.find((s) => s.code === "ACS")!;
-      expect(copiedMCS.coordinatedSystemIds).toContain(copiedSCS.id);
-      expect(copiedMCS.coordinatedSystemIds).toContain(copiedACS.id);
+      expect(copiedLogistics.systems.find((s) => s.code === "SCS")).toBeDefined();
+      expect(copiedLogistics.systems.find((s) => s.code === "ACS")).toBeDefined();
+      expect(copiedMCS).not.toHaveProperty("coordinatedSystemIds");
+      expect(copiedLogistics).not.toHaveProperty("systemLinks");
 
       // 설비-시스템 매핑 검증
       const copiedStocker = copiedLogistics.equipment.find((e) => e.code === "STK-01")!;
-      expect(copiedStocker.controlSystems).toEqual([{ systemId: copiedSCS.id, controlRole: "primary" }]);
+      expect(copiedStocker).not.toHaveProperty("controlSystems");
       expect(copiedStocker.resourceRoles[0].resourceId).toBe(res1.publicId);
 
       // 태스크 물류 연결 검증
@@ -522,13 +506,12 @@ describe("Issue #917 process-free Equipment transfer", () => {
       if (auth.kind !== "authorized") throw new Error("Auth failed");
       const projectId = (database.prepare("SELECT id FROM projects WHERE public_id=?").get(publicId) as { id: number }).id;
       const logistics = new LogisticsRepository(database);
-      const system = logistics.insertSystem({ publicId: randomUUID(), projectId, code: "CTRL", name: "Controller", systemType: "scs", layer: "controller", scope: "project", now: stamp });
+      logistics.insertSystem({ publicId: randomUUID(), projectId, code: "CTRL", name: "Controller", systemType: "scs", scope: "project", now: stamp });
       const owner = new ResourceCatalogRepository(database).insertResource({ publicId: randomUUID(), code: "OWNER", name: "Owner", description: "", now: stamp });
       const task = source.createTask(auth.authorization, 1, { externalId: "T1", name: "Direct Task", type: "task", start: "2026-11-13", duration: 1, progress: 0 }).data.tasks[0];
       const taskId = (database.prepare("SELECT id FROM tasks WHERE public_id=?").get(task.taskId) as { id: number }).id;
       for (const [code, managementUnit, quantity] of [["UNIT", "unit", 1], ["FLEET", "fleet", 8]] as const) {
         const eq = logistics.insertEquipment({ publicId: randomUUID(), projectId, processId: null, code, name: code, equipmentType: "amr", managementUnit, quantity, active: code === "UNIT" ? 1 : 0, manufacturer: "Maker", model: "Model", description: "Independent", now: stamp });
-        logistics.setEquipmentSystems(projectId, eq.id, [{ systemId: system.id, controlRole: "primary" }], stamp);
         logistics.replaceEquipmentResourceRoles(projectId, eq.id, [{ resourceId: owner.id, role: "owner", isPrimary: 1 }], stamp);
         logistics.replaceTaskEquipmentLinks(projectId, taskId, [...logistics.listAllTaskEquipmentLinks(projectId).filter(link => link.taskId === taskId).map(link => ({ equipmentId: link.equipmentId, scope: link.scope })), { equipmentId: eq.id, scope: "self" }], stamp);
       }
@@ -539,7 +522,7 @@ describe("Issue #917 process-free Equipment transfer", () => {
         const templates = new ProjectTemplateService(database, { ...options, generateSessionToken: () => ({ rawToken: "template-token", tokenHash: hashSessionToken("template-token") }) });
         const template = templates.createTemplateFromProject(auth.authorization, 2, { name: "Independent Equipment" });
         const payload = JSON.parse((database.prepare("SELECT content_json FROM project_templates WHERE public_id=?").get(template.id) as { content_json: string }).content_json);
-        expect(payload.logistics.schemaVersion).toBe(7);
+        expect(payload.logistics.schemaVersion).toBe(8);
         expect(payload.logistics.equipment.map((eq: { processCode: unknown }) => eq.processCode)).toEqual([null, null]);
         resultId = (await templates.instantiateProject(template.id, { name: "Restored", ownerName: "Owner", editPassword: "password123", projectStartDate: "2026-11-13" })).response.data.project.publicId;
       }
@@ -550,7 +533,7 @@ describe("Issue #917 process-free Equipment transfer", () => {
       expect(dto.equipment.map(eq => [eq.code, eq.processId, eq.managementUnit, eq.quantity, eq.active]).sort()).toEqual([["FLEET", null, "fleet", 8, false], ["UNIT", null, "unit", 1, true]]);
       for (const eq of dto.equipment) {
         expect(eq.manufacturer).toBe("Maker"); expect(eq.model).toBe("Model"); expect(eq.description).toBe("Independent");
-        expect(eq.controlSystems).toEqual([{ systemId: dto.systems[0].id, controlRole: "primary" }]);
+        expect(eq).not.toHaveProperty("controlSystems");
         expect(eq.resourceRoles).toEqual([expect.objectContaining({ resourceId: owner.publicId, role: "owner", isPrimary: true })]);
         expect(logistics.listEquipment(projectId).map(row => row.publicId)).not.toContain(eq.id);
       }

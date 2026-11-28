@@ -12,6 +12,15 @@ import {
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const tests = inventory(root);
+describe("#925 logistics retirement impact mapping",()=>{
+  it("selects real negative, data-preservation and adjacent consumers and keeps unknown producers blocked",()=>{
+    const paths=["src/contracts/logistics-targets.ts","src/features/gantt/task-logistics-link-editor.tsx","src/features/projects/project-workspace-navigation.ts","src/server/repositories/wbs-view-snapshot-repository-core.ts","src/features/logistics/logistics-kpi-validation.ts","tests/fixtures/legacy-system.ts","tests/e2e/fixtures/wbs-view-composer.ts"];
+    const plan=selectImpact({changed:paths,tests,risk:"HIGH"});
+    expect(plan.state).toBe("READY");expect(plan.unknown).toEqual([]);expect(plan.missing).toEqual([]);
+    expect(plan.selected.map(row=>row.path)).toEqual(expect.arrayContaining(["tests/server/db/optional-equipment-process-migration.test.ts","tests/server/resources/issue-735-system-dashboard.test.ts","tests/server/templates/logistics-template-graph.test.ts","tests/e2e/project-logistics-management.spec.ts","tests/e2e/issue-726-task-logistics.spec.ts","tests/e2e/i18n-overrides.spec.ts"]));
+    expect(selectImpact({changed:["src/contracts/unknown-logistics-retirement.ts"],tests,risk:"HIGH"}).state).toBe("BLOCKED");
+  });
+});
 const created: string[] = [];
 afterEach(() => {
   for (const dir of created.splice(0)) rmSync(dir, { recursive: true, force: true });

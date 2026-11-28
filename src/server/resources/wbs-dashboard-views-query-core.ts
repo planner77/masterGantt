@@ -13,11 +13,10 @@ function object(value: unknown, keys: readonly string[]): Record<string, unknown
 const dimension = (value: unknown): WbsViewDimension => typeof value === "string" && WBS_VIEW_DIMENSIONS.includes(value as WbsViewDimension) ? value as WbsViewDimension : invalid();
 const scalarInteger = (value: unknown, fallback: number, min: number, max: number): number => value === undefined ? fallback : typeof value === "number" && Number.isSafeInteger(value) && value >= min && value <= max ? value : invalid();
 export function parseWbsViewQuery(value: unknown): WbsViewQueryInput {
-  const input = object(value, ["spec", "filters", "projection", "scope", "analysis"]), spec = object(input.spec, ["version", "contextSourceVersion", "root", "levels", "systemView", "systemIds"]);
+  const input = object(value, ["spec", "filters", "projection", "scope", "analysis"]), spec = object(input.spec, ["version", "contextSourceVersion", "root", "levels", "systemIds"]);
   if (spec.version !== "wbs-view:v1" || spec.contextSourceVersion !== "explicit-task-context:v1") invalid();
   const root = dimension(spec.root), levels: WbsViewLevel[] = [];
-  if ((spec.systemView !== undefined || spec.systemIds !== undefined) && root !== "system") invalid();
-  if (spec.systemView !== undefined && spec.systemView !== "direct" && spec.systemView !== "coordination") invalid();
+  if (spec.systemIds !== undefined && root !== "system") invalid();
   if (spec.systemIds !== undefined && (!Array.isArray(spec.systemIds) || spec.systemIds.length > WBS_VIEW_LIMITS.fanout || spec.systemIds.some(id => typeof id !== "string" || !isCanonicalUuidV4(id)))) invalid();
   const systemIds = spec.systemIds === undefined ? undefined : [...new Set(spec.systemIds as string[])].sort();
   if (spec.levels !== undefined) {
@@ -98,5 +97,5 @@ export function parseWbsViewQuery(value: unknown): WbsViewQueryInput {
     }
     analysis = { fetchGeneration: raw.fetchGeneration as number, query: { ...query, ...(query.conditions === undefined ? {} : { conditions }) } as ResourceAnalysisQuery };
   }
-  return { spec: { version: "wbs-view:v1", contextSourceVersion: "explicit-task-context:v1", root, levels, ...(spec.systemView === undefined ? {} : { systemView: spec.systemView as "direct" | "coordination" }), ...(systemIds === undefined ? {} : { systemIds }) }, filters: checked, ...(scope ? { scope } : {}), projection, ...(analysis ? { analysis } : {}) };
+  return { spec: { version: "wbs-view:v1", contextSourceVersion: "explicit-task-context:v1", root, levels, ...(systemIds === undefined ? {} : { systemIds }) }, filters: checked, ...(scope ? { scope } : {}), projection, ...(analysis ? { analysis } : {}) };
 }

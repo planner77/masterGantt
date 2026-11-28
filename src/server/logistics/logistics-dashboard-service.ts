@@ -155,7 +155,6 @@ export function calculateLogisticsDashboardPure(input: CalculateDashboardInput):
   parseDateOnly(asOfDate, "asOfDate");
 
   const horizonDays = Math.max(1, Math.min(90, Math.floor(filter.horizonDays ?? 14)));
-  const systemView = filter.systemView ?? "direct";
   const activeOnly = filter.activeOnly ?? false;
   const includeDescendantProcesses = filter.includeDescendantProcesses ?? true;
   const mdPerMm = resolveMdPerMm(filter.mdPerMm, input.mdPerMmEnvironment);
@@ -189,26 +188,6 @@ export function calculateLogisticsDashboardPure(input: CalculateDashboardInput):
   for (const res of resources) {
     resourceById.set(res.id, res);
   }
-
-  // Coordinator 자손 시스템 DAG 순회 헬퍼
-  const getCoordinatorDescendantSystemIds = (rootSystemId: string): Set<string> => {
-    const visited = new Set<string>();
-    const queue = [rootSystemId];
-    visited.add(rootSystemId);
-
-    while (queue.length > 0) {
-      const currentId = queue.shift()!;
-      const currentSys = systemById.get(currentId);
-      if (!currentSys || !currentSys.coordinatedSystemIds) continue;
-      for (const childId of currentSys.coordinatedSystemIds) {
-        if (!visited.has(childId)) {
-          visited.add(childId);
-          queue.push(childId);
-        }
-      }
-    }
-    return visited;
-  };
 
   // 공정 자손 수집 헬퍼
   const getAllDescendantProcessIds = (processId: string): Set<string> => {
@@ -270,31 +249,7 @@ export function calculateLogisticsDashboardPure(input: CalculateDashboardInput):
     ? new Set<string>(filter.equipmentIds)
     : null;
 
-  // 시스템 필터 대상 집합 (coordination 뷰 반영)
-  let filterTargetSystemIds: Set<string> | null = null;
-  let filterCoordinationEquipmentIds: Set<string> | null = null;
-  if (filter.systemIds && filter.systemIds.length > 0) {
-    if (systemView === "coordination") {
-      filterTargetSystemIds = new Set<string>();
-      filterCoordinationEquipmentIds = new Set<string>();
-      for (const sysId of filter.systemIds) {
-        const descendantSysIds = getCoordinatorDescendantSystemIds(sysId);
-        for (const sId of descendantSysIds) {
-          filterTargetSystemIds.add(sId);
-        }
-      }
-      // descendantSysIds 안의 컨트롤러가 제어하는 설비 ID 수집
-      for (const sId of filterTargetSystemIds) {
-        for (const eq of logistics.equipment) {
-          if (eq.controlSystems?.some((s) => s.systemId === sId)) {
-            filterCoordinationEquipmentIds.add(eq.id);
-          }
-        }
-      }
-    } else {
-      filterTargetSystemIds = new Set<string>(filter.systemIds);
-    }
-  }
+  const filterTargetSystemIds = filter.systemIds?.length ? new Set(filter.systemIds) : null;
 
   const filterTaskAssigneeResourceIds = filter.taskAssigneeResourceIds && filter.taskAssigneeResourceIds.length > 0
     ? new Set<string>(filter.taskAssigneeResourceIds)
@@ -362,14 +317,6 @@ export function calculateLogisticsDashboardPure(input: CalculateDashboardInput):
           if (filterTargetSystemIds.has(sysId)) {
             match = true;
             break;
-          }
-        }
-        if (!match && filterCoordinationEquipmentIds) {
-          for (const eqId of effective.effectiveEquipmentIds) {
-            if (filterCoordinationEquipmentIds.has(eqId)) {
-              match = true;
-              break;
-            }
           }
         }
         if (!match) continue;
@@ -541,14 +488,11 @@ export function calculateLogisticsDashboardPure(input: CalculateDashboardInput):
     }
   }
 
-  let equipmentWithoutPrimaryControllerCount = 0;
   let equipmentWithoutOwnerCount = 0;
   let totalEquipmentQuantity = 0;
   for (const eq of logistics.equipment) {
     totalEquipmentQuantity += eq.quantity;
     if (eq.active) {
-      const hasPrimarySys = eq.controlSystems?.some((s) => s.controlRole === "primary");
-      if (!hasPrimarySys) equipmentWithoutPrimaryControllerCount += 1;
 
       const hasPrimaryOwner = eq.resourceRoles?.some((r) =>
         r.role === "owner" &&
@@ -577,7 +521,6 @@ export function calculateLogisticsDashboardPure(input: CalculateDashboardInput):
     unlinkedLeafTaskCount,
     totalLeafTaskCount: allLeafTasks.length,
     unlinkedLeafTaskPercent: allLeafTasks.length > 0 ? round4((unlinkedLeafTaskCount / allLeafTasks.length) * 100) : null,
-    equipmentWithoutPrimaryControllerCount,
     equipmentWithoutOwnerCount,
     systemsWithoutPrimaryPICount,
     totalEquipmentMasterCount: logistics.equipment.length,
@@ -693,8 +636,6 @@ export function calculateLogisticsDashboardPure(input: CalculateDashboardInput):
     }
 
     const proc = eq.processId === null ? undefined : processById.get(eq.processId);
-    const primarySysMap = eq.controlSystems?.find((s) => s.controlRole === "primary");
-    const primarySys = primarySysMap ? systemById.get(primarySysMap.systemId) : null;
     const primaryOwnerRole = eq.resourceRoles?.find((r) => r.role === "owner" && r.isPrimary);
     const primaryOwner = primaryOwnerRole ? resourceById.get(primaryOwnerRole.resourceId) : null;
 
@@ -708,8 +649,6 @@ export function calculateLogisticsDashboardPure(input: CalculateDashboardInput):
       processId: eq.processId,
       processName: proc?.name ?? null,
       ...(proc?.translations?{processTranslations:proc.translations}:{}),
-      primaryControllerName: primarySys?.name ?? null,
-      ...(primarySys?.translations?{primaryControllerTranslations:primarySys.translations}:{}),
       ownerName: primaryOwner?.name ?? null,
       active: eq.active,
       taskCount: matchedTasks.length,
@@ -725,20 +664,7 @@ export function calculateLogisticsDashboardPure(input: CalculateDashboardInput):
     const matchedTasks: (ProjectTaskDto & {start:string;end:string;duration:number;progress:number})[] = [];
     const matchedTaskIds = new Set<string>();
 
-    const targetSysIds = systemView === "coordination"
-      ? getCoordinatorDescendantSystemIds(sys.id)
-      : new Set([sys.id]);
-
-    const coordinationEqIds = new Set<string>();
-    if (systemView === "coordination") {
-      for (const sId of targetSysIds) {
-        for (const eq of logistics.equipment) {
-          if (eq.controlSystems?.some((s) => s.systemId === sId)) {
-            coordinationEqIds.add(eq.id);
-          }
-        }
-      }
-    }
+    const targetSysIds = new Set([sys.id]);
 
     for (const t of breakdownTasks) {
       const eff = taskLogisticsMap.get(t.taskId);
@@ -746,11 +672,6 @@ export function calculateLogisticsDashboardPure(input: CalculateDashboardInput):
       let match = false;
       for (const sId of targetSysIds) {
         if (eff.effectiveSystemIds.has(sId)) { match = true; break; }
-      }
-      if (!match && systemView === "coordination") {
-        for (const eqId of coordinationEqIds) {
-          if (eff.effectiveEquipmentIds.has(eqId)) { match = true; break; }
-        }
       }
       if (match) {
         matchedTasks.push(t);
@@ -790,7 +711,6 @@ export function calculateLogisticsDashboardPure(input: CalculateDashboardInput):
       name: sys.name,
       ...(sys.translations?{translations:sys.translations}:{}),
       systemType: sys.systemType,
-      layer: sys.layer,
       primaryPIName: primaryPI?.name ?? null,
       active: sys.active,
       taskCount: matchedTasks.length,
@@ -812,7 +732,6 @@ export function calculateLogisticsDashboardPure(input: CalculateDashboardInput):
     timezone,
     calculatedAt,
     horizonDays,
-    systemView,
     activeOnly,
     kpi,
     effort,

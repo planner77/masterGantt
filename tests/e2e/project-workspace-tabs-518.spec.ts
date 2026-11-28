@@ -177,7 +177,7 @@ test("#724 auxiliary screen selection has one accessible secondary tab", async (
   for (const [screen, section, fallback] of [
     ["dashboard.target", "대시보드", "공정&WorkArea"],
     ["master.targets", "기준정보", "공정&WorkArea"],
-    ["master.relations", "기준정보", "공정&WorkArea"],
+    ["master.relations", "기준정보", "물류 시스템"],
   ] as const) {
     await page.goto(`/projects/${publicId}?screen=${screen}`);
     const tabs = page.getByRole("tablist", { name: `${section} 보기` });

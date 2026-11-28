@@ -15,7 +15,7 @@ export function canonicalMilestoneDashboard(state: MilestoneDashboardFixture, pa
   if (params.has("milestoneIds")) filter.milestoneIds = params.getAll("milestoneIds");
   return calculateMilestoneDashboard({ project: state.project, tasks: state.tasks,
     stageSnapshot: stageSnapshotFromProject(state.tasks, state.links), catalogRevision: 1,
-    logistics: state.logistics ?? { processes: [], equipment: [], systems: [], systemLinks: [] },
+    logistics: state.logistics ?? { processes: [], equipment: [], systems: [], },
     assignments: [], resources: [], groups: [], calendarForResource: () => createWorkingCalendar(state.project.calendar),
     filter, now: new Date("2026-10-06T00:00:00Z"), mdPerMmEnvironment: "20" });
 }

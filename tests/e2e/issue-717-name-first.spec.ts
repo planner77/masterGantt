@@ -13,7 +13,7 @@ for (const width of [390, 768, 1024, 1440, 1920]) {
     milestone.name = "고객 인수 승인 · 긴 이름의 동일 Milestone";
     milestone.externalId = "MILESTONE-PLANT-VERY-LONG-EXTERNAL-IDENTIFIER-001";
     f.tasks.push({ ...milestone, taskId: "00000000-0000-4000-9000-000000000717", externalId: "MILESTONE-PLANT-VERY-LONG-EXTERNAL-IDENTIFIER-002", siblingOrder: 3 });
-    f.logistics = { processes: [1, 2].map(n => ({ id: `process-canonical-${n}`, name: "동일 공정 · 작업 준비", code: `PROCESS-LONG-EXTERNAL-IDENTIFIER-${n}`, sortOrder: n, parentProcessId: null, active: true, createdAt: "2026-10-01T00:00:00Z", updatedAt: "2026-10-01T00:00:00Z" })), equipment: [], systems: [], systemLinks: [] };
+    f.logistics = { processes: [1, 2].map(n => ({ id: `process-canonical-${n}`, name: "동일 공정 · 작업 준비", code: `PROCESS-LONG-EXTERNAL-IDENTIFIER-${n}`, sortOrder: n, parentProcessId: null, active: true, createdAt: "2026-10-01T00:00:00Z", updatedAt: "2026-10-01T00:00:00Z" })), equipment: [], systems: [], };
     await page.route(`**${projectPath}/milestone-dashboard?*`, route => route.fulfill({ json: { data: dashboardFixture(f, new URL(route.request().url()).searchParams) } }));
     await page.goto(`/projects/${publicId}`);
     const gantt = await rememberGanttRoot(page);

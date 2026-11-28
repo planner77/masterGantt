@@ -1,3 +1,9 @@
+## Issue #925 — 시스템 관계 집계 폐기 (2026-11-28)
+
+직접/조율 mode·descendants roll-up·제어 설비량·주제어 미매핑 진단·layer를 제거했다. System Type/scope/역할과 명시 Task·공수는 유지한다. 등록 구성, 관련 Task/Assignment, full Milestone Gate는 서로 다른 모집단이다. 같은 Task의 교차 분석과 고유 ID dedup을 유지한다. 기존 #735의 관계 mode 보존 조항은 이번 폐기 범위에서 대체한다.
+
+[설계·AC·실제 검증·원장](exec-plans/active/ISSUE_925.md)을 따른다. 최종 검증·게시 완료의 선기록이 아니다.
+
 ## Issue #824 — 공통 조회 표시 밀도와 독립 모집단
 
 Milestone·공정&WorkArea·설비·물류 시스템·리소스의 공통 계층 조회는 같은 글꼴 역할과 포인터별 제어를 사용한다. 본문14px 전후·section16px·도구13px, fine36px/coarse44px이며 넓은 화면의 검색 label과 입력은 수평으로 정렬한다. 좁은 화면은 의미별로 줄바꿈하고 고급 조건수·현재 경로/기간·오류/stale·정확 원본 명령을 유지한다.
@@ -8,7 +14,7 @@ Milestone 계층 조회와 전체 상태·관리는 이름과 경계를 각각 �
 
 프로젝트의 KPI·공정&WorkArea·설비·물류 시스템 탭은 workspace의 가용 폭을 사용한다. 탭 아래의 반복 물류 구성 제목 대신 조건과 데이터가 바로 이어진다. 물류 공정과 Gantt WBS가 독립이라는 설명은 기존 도움말에서 확인할 수 있고, 기준정보의 원본 관리 도움말·조회 전용 안내는 유지한다.
 
-KPI에서는 기준일·자동 기준일 복귀, 임박 기준1~90일, 직접 연결만/조율 범위 포함, 활성 마스터 조건과 새로고침을 같은 조건 영역에서 조작한다. 화면 폭에 맞추어 의미별로 줄바꿈하며 오류를 고정 높이 안에 숨기지 않는다. 현재 snapshot 평가일·timezone·M/D/MM 환산, 전체 Milestone Gate·집계 모집단·미설정/0/부분값은 기존 의미다. 카드 폭 확대는 수치/분모/집계 범위를 바꾸지 않는다.
+KPI에서는 기준일·자동 기준일 복귀, 임박 기준1~90일, 활성 마스터 조건과 새로고침을 같은 조건 영역에서 조작한다. 화면 폭에 맞추어 의미별로 줄바꿈하며 오류를 고정 높이 안에 숨기지 않는다. 현재 snapshot 평가일·timezone·M/D/MM 환산, 전체 Milestone Gate·집계 모집단·미설정/0/부분값은 기존 의미다. 카드 폭 확대는 수치/분모/집계 범위를 바꾸지 않는다.
 
 표는 이름 열이 추가 가용 폭을 사용하고 metadata 최소 폭을 보존한다. 좁은 화면에서는 공정836px/설비1460px/시스템1132px의 기존 최소 예산을 표 container 내부 scroll로 확인한다. document 전체를 가로로 밀지 않는다. 실제 before/after·로컬/원격 구분과 미검증 범위는 [Work Packet](exec-plans/active/ISSUE_825.md)을 따른다.
 
@@ -22,22 +28,22 @@ KPI에서는 기준일·자동 기준일 복귀, 임박 기준1~90일, 직접 �
 
 `대시보드 → 설비`는 설비 인스턴스를 root로 고정한 전용 consumer다. 기본은 하위 없는 단독 조회이며 사용자가 하위 축을 추가·제거·정렬하여 `설비 → 공정 → 물류 시스템 → 리소스`, `설비 → Milestone → 공정`을 구성한다. 유형은 root의 필터이고 상위 Target 등록은 필요 없다. 등록-only·작업0·미배정·비활성 기존 원본을 보존한다.
 
-같은 snapshot의 원본 정보는 이름/유형·단품 또는 Fleet·원본 수량·주관리 공정·모든 WorkArea0..N·Owner·명시 제어 관계를 제공한다. 유형 조건의 고유 구성 수량과 현재 작업 검색/상태/기간 조건의 고유 일반 Task·완료/지연·기간가중 진척·Assignment 계획 M/D/MM·공수 미설정을 구분한다. 정상 구역 미사용과 Owner/주제어 미연결은 별도 진단이며 설치완료 대수/가동률을 추정하지 않는다. 원본 정보 전체 목록과 현재 선택 범위의 숫자는 같은 모집단이라고 주장하지 않는다.
+같은 snapshot의 원본 정보는 이름/유형·단품 또는 Fleet·원본 수량·주관리 공정·모든 WorkArea0..N·Owner를 제공한다. 유형 조건의 고유 구성 수량과 현재 작업 검색/상태/기간 조건의 고유 일반 Task·완료/지연·기간가중 진척·Assignment 계획 M/D/MM·공수 미설정을 구분한다. 정상 구역 미사용과 Owner 미연결은 별도 진단이며 설치완료 대수/가동률을 추정하지 않는다. 원본 정보 전체 목록과 현재 선택 범위의 숫자는 같은 모집단이라고 주장하지 않는다.
 
 구성 수량의 grain은 distinct equipment ID의 quantity, 작업은 distinct 일반 Task, 공수는 distinct 개인 Assignment다. 직접·조상·Target whole/subset은 기존 공통 원장으로 통합하고 Coverage를 수량/공수 배율로 쓰지 않는다. E10이 두 구역에 표시되어도 상위10, AMR10+AMR5는15, Task5 M/D가 여러 Milestone/구역에 반복돼도 고유5 M/D다. 하위 시스템은 같은 Task 업무 연관이며 실제 controls와 별개다. E1→공유 Milestone→공정은 앞서 E1에서 선택한 Task/Assignment 교집합을 유지하고 E2의 다른 Task를 끌어오지 않는다. 관련 Milestone 전체 Gate는 선택 밖 멤버·선행을 포함한다.
 
 기존 KPI와 #624 Target/Resource 통합 조회는 계속 제공한다. 정확한 source 편집·일정 복귀 및 stale/readonly/dirty는 공통 host를 재사용한다. [사용 안내](TARGET_RESOURCE_USER_GUIDE.md#설비-현황), [API](API.md#issue-734--설비-조회-metadata와-유형-필터), [실행 증거와 미검증](exec-plans/active/ISSUE_734.md)을 따른다.
 ## Issue #735 — 물류 시스템 전용 관점
 
-새 조회는 직접 모드로 시작한다. 이전 저장 조회에 시스템 모드/선택 필드가 없으면 **기존 전체 작업 (호환)**으로 명시 유지하며 미연결 작업을 포함한 종전 Project 총계·원본 구성 참고와 접힘/선택/focus를 보존한다. 직접/조율 전환은 사용자 명령이며 새 모드의 Task 모집단 차이를 같은 수치라고 주장하지 않는다.
+시스템 ID 생략은 기존 전체 모집단과 미연결 branch를 유지하고 명시 []는 빈 선택이다. 저장된 구 mode만 입구에서 제거하며 유효 선택·펼침·focus를 보존한다.
 
 `대시보드 → 물류 시스템`은 System 인스턴스를 고정 root로 사용하는 전용 consumer다. Target 생성 없이 시스템 단독, 시스템→공정→WorkArea→설비→리소스, 시스템→Milestone→공정의 조회 구성을 제공하며 하위 축은 사용자가 변경한다. 다른 root의 설비/System 동급 형제 규칙과 기존 #624 호환 조회·KPI는 유지한다.
 
-`직접 연결만`은 직접·상속·Target 유효 System 연관이고 `조율 범위 포함`은 기존 원장의 명시 coordinates 도달 시스템과 해당 controller의 실제 controls 설비까지 포함한다. 같은 Task에 연결된 공정/설비/리소스 교차는 제어관계 없이도 유효하지만 controls/coordinates를 생성하지 않는다. 하위 단계는 앞서 선택한 Task/Assignment 교집합을 유지한다. 공정은 Task 명시0..N만 사용하며 프로젝트 공통 MCS의 담당 공정으로 작업을 자동 펼치지 않는다.
+명시 시스템의 유효 Task/Summary/Target archive 연결만 집계하며 원본 구성과 업무 교차는 구별한다.
 
-시스템 속성 필터는 현재 canonical 원본의 시스템 ID를 서버에 전달하여 KPI·표·상세·일정 범위를 함께 좁힌다. 프로젝트 공통·복수 공정·PI/개발자 역할·유형·Controller/Coordinator는 같은 원본의 속성이다. 구성 System은 고유1개=1식, 제어 설비는 고유 관리단위 수와 원본 quantity이며 관련 Task/공수와 별도다. 작업0·PI/개발자 미설정·공정 범위 누락/불일치는 진단으로 남긴다. 원본 없는 개발 실적·운영 가동률·역할에서 개인 공수를 추정하지 않는다.
+시스템 속성 필터는 현재 canonical 원본의 시스템 ID를 서버에 전달하여 KPI·표·상세·일정 범위를 함께 좁힌다. 프로젝트 공통·복수 공정·PI/개발자 역할·유형은 같은 원본의 속성이다. 구성 System은 고유1개=1식이며 관련 Task/공수와 별도다. 작업0·PI/개발자 미설정·공정 범위 누락/불일치는 진단으로 남긴다. 원본 없는 개발 실적·운영 가동률·역할에서 개인 공수를 추정하지 않는다.
 
-작업·진척·공수·미배정/미설정·full Gate는 공통 서버 원시 합집합을 사용한다. 공유 MCS의 t1(A)3+t2(B)4+t3(A/B)5와 공통 t0=2는 MCS14, A8, B9, 미연결2 M/D이며 소계를 더하지 않는다. [사용 안내](TARGET_RESOURCE_USER_GUIDE.md#물류-시스템-현황), [API](API.md#issue-735--시스템-root의-직접조율-선택), [실행 및 미검증](exec-plans/active/ISSUE_735.md)을 따른다.
+작업·진척·공수·미배정/미설정·full Gate는 공통 서버 원시 합집합을 사용한다. System의 유효 명시·Summary·Target archive 연결 Task/Assignment를 고유 ID로 집계하며 다른 System/설비의 작업으로 확장하지 않는다. [사용 안내](TARGET_RESOURCE_USER_GUIDE.md#물류-시스템-현황), [API](API.md#issue-735--시스템-root의-직접조율-선택), [실행 및 미검증](exec-plans/active/ISSUE_735.md)을 따른다.
 
 ## Issue #733 — 공정&WorkArea 전용 관점
 
@@ -53,13 +59,13 @@ Legacy 문맥·명시 공정 없음의 원본 문맥 진단은 전체 canonical 
 
 ## Issue #731 — 기존 KPI와 통합 출처
 
-`대시보드 → KPI`는 기존 `ProjectLogisticsDashboard`의 네 카드·공정/설비/System 표·기준일/임박 기간·활성/direct-coordination 조건·품질 패널·full Milestone Gate를 유지한다. [기능 보존표와 실행 원장](exec-plans/active/ISSUE_731.md)을 기준으로 검증한다. 일반 조회는 미연결 Task도 포함하며 등록만으로 진척·개인 공수·실적을 만들지 않는다.
+`대시보드 → KPI`는 기존 `ProjectLogisticsDashboard`의 네 카드·공정/설비/System 표·기준일/임박 기간·활성 조건·품질 패널·full Milestone Gate를 유지한다. [기능 보존표와 실행 원장](exec-plans/active/ISSUE_731.md)을 기준으로 검증한다. 일반 조회는 미연결 Task도 포함하며 등록만으로 진척·개인 공수·실적을 만들지 않는다.
 
 이 화면은 전용 `GET /api/projects/{publicId}/logistics/kpi?source=integrated`를 명시 요청한다. source `direct+target:v1`와 `explicit-task-context:v1`는 #728 공통 해석기의 직접·상속·Target 유효 대상 및 Task 명시 공정 원장이다. 한 SQLite read snapshot에서 기존 KPI 산식을 재사용하며 원시 Task/Assignment는 한 번만 계산한다. 구 `/logistics/dashboard`의 default·구 Target/Resource API의 의미는 바뀌지 않는다. 동일 direct-only 원시 집합의 수치는 보존하지만 Target-only의 종전 누락 보완과 신규 명시 공정 선택에 따른 모집단 변화는 source 근거와 구별한다. 구 공정은 설비/System 구성에서 유도하고 신규 공정은 Task 명시0..N이므로 양쪽 공정별 수치가 항상 같다는 보장은 없다.
 
 계획 공수의 기존 numeric envelope는 유지하되 통합 consumer는 공통 `effortState`를 함께 사용한다. 모든 개인 투입률이 미설정이면 legacy `plannedMd=0`을 설정된0으로 해석하지 않고 UI에 미산정으로 표시한다. 일부 미설정은 알려진 합계+미설정 수, 배정 없음은 대상 없음, 명시 설정/비근무일의0은 설정0이다. 동일 원시 집합의 기존 공정별 최종 반올림도 재사용하며 새로운 explicit 공정 집합에서는 기존 headline 계산 authority를 사용한다.
 
-등록 공정·WorkArea·설비관리단위·고유 수량·System·Project 참여 구성과 일반 Task0·미연결·개인 미배정·공수 미설정·Owner/PI/주제어 목록은 별도 펼침 진단으로 제공한다. 구성 전체 참고와 현재 선택 KPI는 다른 분모다. 특히 WorkArea 상세 taskIds/assignmentIds는 필터링 전 전체 canonical 일반 Task·개인 Assignment 관계에서 계산한다. 공정·설비·시스템·담당자·역할 KPI 선택을 바꿔도 구역 구성 drill의 원본 ID는 누락되지 않는다(activeOnly의 표시 master 범위는 기존대로 적용). 기존 품질 패널의 미연결 leaf(Task+Milestone)와 추가 일반 Task 미연결 목록도 구별한다. WorkArea 미사용·정상 미연결은 오류 판정을 강제하지 않는다. 등록 인원·참여 인원·배정 인원과 개인 Assignment 수는 동일하지 않다.
+등록 공정·WorkArea·설비관리단위·고유 수량·System·Project 참여 구성과 일반 Task0·미연결·개인 미배정·공수 미설정·Owner/PI 목록은 별도 펼침 진단으로 제공한다. 구성 전체 참고와 현재 선택 KPI는 다른 분모다. 특히 WorkArea 상세 taskIds/assignmentIds는 필터링 전 전체 canonical 일반 Task·개인 Assignment 관계에서 계산한다. 공정·설비·시스템·담당자·역할 KPI 선택을 바꿔도 구역 구성 drill의 원본 ID는 누락되지 않는다(activeOnly의 표시 master 범위는 기존대로 적용). 기존 품질 패널의 미연결 leaf(Task+Milestone)와 추가 일반 Task 미연결 목록도 구별한다. WorkArea 미사용·정상 미연결은 오류 판정을 강제하지 않는다. 등록 인원·참여 인원·배정 인원과 개인 Assignment 수는 동일하지 않다.
 
 각 표/진단의 일정 이동은 정확한 서버 Task ID를 사용하며 구성 ID를 legacy 필터로 재해석하지 않는다. Task/Assignment 원본 편집과 기준정보 진입은 기존 editor/host를 재사용한다. 출발 조건·source·snapshot·탭·펼침과 focus를 유지하고 revision/source가 바뀌면 이전 숫자와 명령을 폐기하여 최신 조회를 요구한다. Milestone 표는 현재 선택과 독립된 전체 membership·선행 Gate를 표시한다. 원본 ID는 #717의 이름 우선·접힌 식별 정보에서 확인한다.
 
@@ -81,11 +87,11 @@ Legacy 문맥·명시 공정 없음의 원본 문맥 진단은 전체 canonical 
 
 ## Issue #724 — 현재 탐색 경로
 
-기존 KPI는 `대시보드 → KPI`, 통합 조회의 세 관점은 `대시보드 → 공정&WorkArea / 설비 / 물류 시스템`, 원본 관리는 `기준정보`의 같은 엔터티 메뉴로 이동한다. 기존 산식·서버 snapshot·정확 Task/Assignment/Target 편집·일정 drill은 그대로 재사용한다. Target 구성/제어·조율 관계는 관련 기준정보의 보조 호환 진입이며 별도 상위/하위 Target 주메뉴를 만들지 않는다. 아래 #624의 이전 `물류 구성 → 통합 조회` 표기는 당시 경로이며 현재 이관표·공개 subview 계약은 [Project UX](PROJECT_UX.md#기존-기능-이관표와-후속-통합-소유권)를 따른다. Target0 공통 Domain은 #728이며 현재 화면/API로의 연결과 동적 계층은 #729~#736 후속이다.
+기존 KPI는 `대시보드 → KPI`, 통합 조회의 세 관점은 `대시보드 → 공정&WorkArea / 설비 / 물류 시스템`, 원본 관리는 `기준정보`의 같은 엔터티 메뉴로 이동한다. 기존 산식·서버 snapshot·정확 Task/Assignment/Target 편집·일정 drill은 그대로 재사용한다. Target 구성은 관련 기준정보의 보조 호환 진입이며 별도 상위/하위 Target 주메뉴를 만들지 않는다. 아래 #624의 이전 `물류 구성 → 통합 조회` 표기는 당시 경로이며 현재 이관표·공개 subview 계약은 [Project UX](PROJECT_UX.md#기존-기능-이관표와-후속-통합-소유권)를 따른다. Target0 공통 Domain은 #728이며 현재 화면/API로의 연결과 동적 계층은 #729~#736 후속이다.
 
 ## Issue #624 — 물류 통합 관점 V1 (기존 Dashboard의 읽기 전용 확장)
 
-물류 구성의 새 **통합 조회** 탭은 기존 KPI 화면과 Task 직접연결·조율 범위 산식을 바꾸지 않는다. #619/#620 Resource Dashboard의 동일 `targetProjection`·`summary`·`stages`를 `projectionOrder`로 재배열하여 공정 종류→site/product 공정→선택 WorkArea→Target, 설비 종류→인스턴스→Target, 시스템 종류→인스턴스→Target, Target→Resource 관점을 제공한다.
+물류 구성의 새 **통합 조회** 탭은 기존 KPI 화면과 Task 연결 산식을 바꾸지 않는다. #619/#620 Resource Dashboard의 동일 `targetProjection`·`summary`·`stages`를 `projectionOrder`로 재배열하여 공정 종류→site/product 공정→선택 WorkArea→Target, 설비 종류→인스턴스→Target, 시스템 종류→인스턴스→Target, Target→Resource 관점을 제공한다.
 
 고유 equipmentId 기반 구성 수량과 현재 T0 작업 대상 coverage를 분리한다. 공유 MCS/AMR fleet의 수량·공수는 중첩 Target 소계로 합산할 수 없고 Assignment union 총계만 공인한다. 기간가중 일반 Task 진척과 Milestone 전체 effective membership/Stage Gate Ready/Blocked를 구분하고 선택 Assignment의 Task 수로 full Gate를 바꾸지 않는다. #621 정확 editor/#528 drill과 query/snapshot/stale/focus 복귀 경로를 재사용한다. [#624 Work Packet](exec-plans/active/ISSUE_624.md) 참조.
 
@@ -109,7 +115,7 @@ Legacy 문맥·명시 공정 없음의 원본 문맥 진단은 전체 canonical 
 
 ## 2. 집계 입력과 grain
 
-입력은 동일한 SQLite read snapshot의 Project, canonical Task, 직접 물류 연결, 공정/제어/조율 관계, Resource 역할, 기존 Task assignment와 calendar다. Project timezone은 현재 계약의 Asia/Seoul을 따른다. 브라우저 timezone이나 UTC의 날짜를 '오늘'로 대체하지 않는다.
+입력은 동일한 SQLite read snapshot의 Project, canonical Task, 직접 물류 연결, 공정과 명시 업무 연결, Resource 역할, 기존 Task assignment와 calendar다. Project timezone은 현재 계약의 Asia/Seoul을 따른다. 브라우저 timezone이나 UTC의 날짜를 '오늘'로 대체하지 않는다.
 
 집계 단위를 명시한다.
 
@@ -148,20 +154,10 @@ Legacy 문맥·명시 공정 없음의 원본 문맥 진단은 전체 canonical 
 
 관리 목록은 active 기본 필터를 사용할 수 있지만 Project KPI는 비활성 마스터에 연결된 미완료 작업도 유지한다. dashboard에서 active-only를 선택할 때만 좁히며 적용 조건과 제외 개수를 표시한다. 비활성 마스터의 기존 role/Task link는 삭제된 데이터가 아니다.
 
-### 3.3 MCS 조율 범위
+### 3.3 시스템의 명시 업무 연결
 
-시스템 기본은 direct다. coordinator에서만 `조율 범위 포함`을 명시적으로 켤 수 있다.
+시스템별 Task/Assignment는 그 시스템의 유효 직접·상속·Target archive 연결로만 결정한다. 다른 시스템/설비를 경유해 Task를 확장하지 않는다. 같은 Task의 공정/설비/리소스 교차 분석은 기존 고유 집합과 정확 상세를 사용한다.
 
-```text
-S = 선택한 coordinator 자신 + coordinates를 따라 도달하는 모든 자손 시스템
-E = S 안의 controller가 primary/supporting으로 제어하는 설비 ID 합집합
-선택 작업 = (유효 시스템 ∩ S가 비지 않은 leaf)
-         ∪ (유효 설비 ∩ E가 비지 않은 leaf)
-```
-
-복수 경로/공유 controller/하나의 설비에 복수 시스템이 있어도 taskId로 한 번만 계산한다. 조회 응답에 시스템/설비/조상 연결의 포함 경로를 표시한다. 이 옵션은 read-time 범위이며 task-system row를 저장하거나 FS link를 생성하지 않는다. 시스템 속성 편집에서 MCS 하위 관계가 바뀌면 이 범위가 변할 수 있음을 안내한다.
-
-조율 포함 상태에서 역할 리소스 필터를 사용할 때도 선택한 coordinator 및 범위 S/E의 명시 역할과 연관된 작업만 포함한다. direct 상태에서는 단순히 상위 MCS의 PI라는 이유로 하위 모든 Task를 선택하지 않는다. 필터 정규화/집합 함수는 Grid와 dashboard에서 공유한다.
 
 ### 3.4 Grid drill-down
 
@@ -220,7 +216,7 @@ NULL 투입률은 100%가 아니라 '공수 미설정'으로 세고 공수 합�
 
 작업 물류 연결 누락률은 선택된 전체 leaf(Task+Milestone) 중 유효 설비와 시스템이 모두 없는 leaf 비율이다. 분모0은 null. 프로젝트 공통 작업이 의도적으로 연결되지 않았을 수 있으므로 누락이 곧 작업 오류라고 단정하지 않는다. 상세 목록에서 사용자가 분류할 수 있게 한다.
 
-설비 수는 '등록 관리 단위 수'와 '입력 수량 합'을 구분한다. fleet 구성원/개별 행 중복 여부를 자동 검증할 원장까지는 없으므로 물리 실재 자산 수 검증 완료라고 표시하지 않는다. primary 제어 누락/공정 범위 불일치도 별도 진단으로 제공한다.
+설비 수는 '등록 관리 단위 수'와 '입력 수량 합'을 구분한다. fleet 구성원/개별 행 중복 여부를 자동 검증할 원장까지는 없으므로 물리 실재 자산 수 검증 완료라고 표시하지 않는다. 공정 범위 불일치는 별도 진단으로 제공한다.
 
 핵심 KPI를 하나의 불투명한 적·황·녹 점수로 합치지 않는다. 지연0/미설정0 같은 관측 사실은 표시할 수 있지만 근거 없는 목표치/우수 등급은 만들지 않는다.
 
@@ -233,7 +229,7 @@ NULL 투입률은 100%가 아니라 '공수 미설정'으로 세고 공수 합�
 ```text
 projectRevision, catalogRevision
 asOfDate, timezone, calculatedAt
-normalizedFilters, systemView, horizonDays
+normalizedFilters, horizonDays
 workloadRange
 includedTaskCount, includedMilestoneCount, excludedCounts
 progressPercent|null, totalDuration
@@ -252,7 +248,7 @@ asOfDate는 현재 날짜를 기본으로 한다. 과거 기준일을 허용해�
 
 실제 고객/설비/담당자 정보가 아닌 테스트용 데이터다. 캘린더는 토/일만 휴무, **국가 공휴일 rule 없음**으로 명시한다. 따라서10월9일도 이 fixture에서는 근무일이다. 운영 한국 달력의 사실을 가정한 예제가 아니다. 기준일2026-10-09, 공수 범위2026-10-05..2026-10-12.
 
-마스터: P1/P2/P3; E1=Stocker unit1(P1), E2=AGV fleet4(P2), E3=AMR fleet3(P3). C1=SCS controls E1, C2=ACS controls E2/E3, C3=MCS coordinates C1/C2. R1을 여러 시스템 PI, R2를 개발자로 배정한다.
+마스터: P1/P2/P3; E1=Stocker unit1(P1), E2=AGV fleet4(P2), E3=AMR fleet3(P3). C1=SCS, C2=ACS, C3=MCS이며 각각 독립 시스템이다. R1을 여러 시스템 PI, R2를 개발자로 배정한다.
 
 | Task | 유형 | 부모 | 시작~종료 | duration | progress | 직접 연결 |
 | --- | --- | --- | --- | ---: | ---: | --- |
@@ -271,7 +267,7 @@ T2는 S1에서 E1을 상속하고 E2에도 직접 연결된다. T1의 E1은 직�
 | 일반 지연 | T1만1개, T2는 완료, T3는 아직 종료 전 |
 | Milestone 지연 | M1만1개 |
 | C3 direct | M1; 일반 Task 분모0 → 진척 null |
-| C3 조율 포함 | T1/T2/T3/M1; 진척50%, 총계 중복 없음 |
+| C3 명시 연결 | C3에 직접 연결된 Milestone만; 다른 시스템/설비의 일반 Task 확장0 |
 | 설비 등록/수량 | 관리 단위3개, 입력 수량8대 |
 | R2 투입 | T1 50%=2MD, T2 100%=2MD, T3 percent=NULL → 총4MD/미설정1 |
 

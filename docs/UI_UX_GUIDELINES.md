@@ -1,3 +1,9 @@
+## Issue #925 — 관계 비노출과 탐색 복귀 (2026-11-28)
+
+관계 전용 계층·제어량·조율 진입점·숨은 dialog·fetch는 제공하지 않는다. 속성 필터는 System Type·공정 scope·PI/Developer만 사용한다. 이름 우선·compact/fine/coarse·Tab/Arrow/Escape·내부 scroll·readonly·같은 Gantt instance/viewport를 유지한다. KO/EN/VI 및390/768/1024/1440/1920px는 기존 Chromium과 UI v2 증거로 검사한다. 자동 무결성은 Owner UAT/실기기/AT 수용과 구분한다.
+
+[설계·AC·실제 검증·원장](exec-plans/active/ISSUE_925.md)을 따른다. 최종 검증·게시 완료의 선기록이 아니다.
+
 ## Issue #923 — Markdown과 설비 선택의 상호작용
 
 Markdown H1~H6와 bullet/number/check marker는 본문 전용 CSS로 편집·읽기에 동일한 scale을 제공한다. native table/code UI·전역 제목은 범위 밖이다. 문법 도움말은 원문 버튼 바로 뒤, 명시적 type=button과 현재 언어/단축키 없음 tooltip을 제공한다. popup은 top layer/viewport 내부와 자체 scroll·닫기/Escape·focus 복원을 사용하며 draft/dirty/source/undo/resize·네트워크 쓰기를 만들지 않는다. 시각적 체크 단축 입력은 빈 문단의 `[ ] `, 원문은 `- [ ]`다. 취소선/표 원문은 Source에서 입력 후 Visual 전환으로 확인한다.
@@ -148,7 +154,7 @@ Resource 단독이 기본이며 기존 browser 하위 축 설정은 존중한다
 
 ## Issue #735 — 시스템 관점의 조회와 속성
 
-DESIGN.md의 기존 Light UI/이름 우선/compact control·상황형 도움말을 적용한다. System은 고정 root이며 단독 및 변경 가능한 하위 preset을 제공한다. 실제 제어/조율 관계와 Task 공통 연관, 구성 System1식/제어 설비량과 작업/개인 계획공수를 시각·문구로 구분한다. 속성 필터는 서버 전체 선택을 바꾸고 이름 찾기는 표시만 바꾼다. 긴 이름·공정·담당자는 줄바꿈하고 코드/ID는 요청 시 표시한다. 설명·역할·진단은 접기 영역에 두며 핵심 mode/상태/새로고침은 즉시 접근 가능해야 한다.
+DESIGN.md의 기존 Light UI/이름 우선/compact control·상황형 도움말을 적용한다. System은 고정 root이며 단독 및 변경 가능한 하위 preset을 제공한다. Task 업무 연관, 등록 System1식/설비 원본 수량과 작업/개인 계획공수를 구분한다. 속성 필터는 서버 전체 선택을 바꾸고 이름 찾기는 표시만 바꾼다. 긴 이름·공정·담당자는 줄바꿈하고 코드/ID는 요청 시 표시한다. 설명·역할·진단은 접기 영역에 두며 핵심 mode/상태/새로고침은 즉시 접근 가능해야 한다.
 
 기존 공통 계층 표의 열 예산·내부 가로 scroll을 재사용하고 새 요약/필터는 가용 폭에 wrap한다. 390/768/1024/1440/1920px에서 문서 overflow0, header/body 정렬·긴 이름과 keyboard Tab/Enter/Escape·focus 가시성/원본 복귀를 실제 Chromium으로 검증한다. readonly/dirty/stale/error·snapshot 보존은 기존 renderer/editor 규칙을 적용한다. [설계 Delta B와 실행 경계](exec-plans/active/ISSUE_735.md)를 따른다.
 

@@ -18,7 +18,7 @@ export function normalizeMilestoneDashboardFilters(filter: MilestoneDashboardFil
     horizonDays: filter.horizonDays ?? 14, from: filter.from ?? null, to: filter.to ?? null,
     resourceIds: unique(filter.resourceIds), assignmentRoles: unique(filter.assignmentRoles), developerGrades: unique(filter.developerGrades),
     processIds: unique(filter.processIds), equipmentIds: unique(filter.equipmentIds), systemIds: unique(filter.systemIds), roleResourceIds: unique(filter.roleResourceIds),
-    systemView: filter.systemView ?? "direct", activeOnly: filter.activeOnly ?? false, includeDescendantProcesses: filter.includeDescendantProcesses ?? true,
+    activeOnly: filter.activeOnly ?? false, includeDescendantProcesses: filter.includeDescendantProcesses ?? true,
     mdPerMm: filter.mdPerMm ?? null,
     mdPerMmProvided: filter.mdPerMm !== undefined,
   };
@@ -45,11 +45,11 @@ export interface MilestoneDashboardCalculationInput extends Omit<CalculateDashbo
 
 export function calculateMilestoneDashboard(input: MilestoneDashboardCalculationInput): MilestoneDashboardDto {
   const filter = normalizeMilestoneDashboardFilters(input.filter);
-  // Existing logistics selection is the authority for direct/subtree/coordination filters.
+  // Existing logistics selection is the authority for explicit/subtree association filters.
   const logistics = calculateLogisticsDashboardPure({ ...input, stageSnapshot: undefined, filter: {
     asOfDate: input.filter.asOfDate, horizonDays: filter.horizonDays, processIds: filter.processIds,
     equipmentIds: filter.equipmentIds, systemIds: filter.systemIds, roleResourceIds: filter.roleResourceIds,
-    systemView: filter.systemView, activeOnly: filter.activeOnly, includeDescendantProcesses: filter.includeDescendantProcesses,
+    activeOnly: filter.activeOnly, includeDescendantProcesses: filter.includeDescendantProcesses,
     mdPerMm: input.filter.mdPerMm,
   } });
   const projection = milestoneDashboardStages(input.tasks, input.stageSnapshot, logistics.asOfDate, filter.horizonDays);

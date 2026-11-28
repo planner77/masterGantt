@@ -495,7 +495,6 @@ export class ProjectCopyService {
             code: ss.code,
             name: ss.name,
             systemType: ss.systemType,
-            layer: ss.layer,
             scope: ss.scope,
             vendor: ss.vendor,
             description: ss.description,
@@ -530,22 +529,7 @@ export class ProjectCopyService {
           }
         }
 
-        // 4. 시스템 간 조율 링크(System Links) 복사 (모든 시스템 생성 후)
-        for (const ss of sourceSystems) {
-          if (ss.layer === "coordinator") {
-            const sourceLinks = this.logistics.listSystemLinks(source.id);
-            const childSystemIds: number[] = sourceLinks
-              .filter((l) => l.sourceSystemId === ss.id)
-              .map((l) => newBySourceSystemId.get(l.targetSystemId)?.id)
-              .filter((id): id is number => id !== undefined);
-            if (childSystemIds.length > 0) {
-              const newCoordinator = newBySourceSystemId.get(ss.id)!;
-              this.logistics.setCoordinatedSystems(project.id, newCoordinator.id, childSystemIds, nowText);
-            }
-          }
-        }
-
-        // 5. 설비(Equipment) 복사 및 제어 시스템 매핑, 리소스 역할 복사
+        // 설비와 리소스 역할은 같은 원본 ID map을 사용한다.
         const sourceEquipment = this.logistics.listEquipment(source.id);
         const newBySourceEquipmentId = new Map<number, EquipmentRecord>();
 
@@ -572,19 +556,6 @@ export class ProjectCopyService {
           });
           writeDisplayNameTranslations(this.database, "project_equipment", newEquipment.id, readDisplayNameTranslations(this.database, "project_equipment", se.id));
             newBySourceEquipmentId.set(se.id, newEquipment);
-
-          // 설비-시스템 매핑 복사
-          const sourceEqSystems = this.logistics.listEquipmentSystems(source.id, se.id);
-          const newEqSystems: Array<{ systemId: number; controlRole: typeof sourceEqSystems[number]["controlRole"] }> = [];
-          for (const es of sourceEqSystems) {
-            const targetSys = newBySourceSystemId.get(es.systemId);
-            if (targetSys) {
-              newEqSystems.push({ systemId: targetSys.id, controlRole: es.controlRole });
-            }
-          }
-          if (newEqSystems.length > 0) {
-            this.logistics.setEquipmentSystems(project.id, newEquipment.id, newEqSystems, nowText);
-          }
 
           // 설비 리소스 역할 복사 (글로벌 리소스 ID 보존)
           const sourceRoles = this.logistics.listEquipmentResourceRoles(source.id, se.id);

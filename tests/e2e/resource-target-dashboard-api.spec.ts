@@ -24,8 +24,8 @@ test("#620 실제 HTTP Target 교집합·공동담당 exact drill·readonly·변
       ...(index === 0 ? { workAreaId: f.catalog.data.workAreas[0].id } : {}),
       members: [
         { kind: "equipment", create: { code: `AMR-${code}`, name: `AMR ${code}`, equipmentType: "amr", managementUnit: "fleet", quantity: index === 0 ? 10 : 5 } },
-        { kind: "system", create: { code: `ACS-${code}`, name: `ACS ${code}`, systemType: "acs", layer: "controller", scope: "project" } },
-        shared ? { kind: "system", entityId: shared } : { kind: "system", create: { code: "MCS-SHARED", name: "Shared MCS", systemType: "mcs", layer: "coordinator", scope: "project" } },
+        { kind: "system", create: { code: `ACS-${code}`, name: `ACS ${code}`, systemType: "acs", scope: "project" } },
+        shared ? { kind: "system", entityId: shared } : { kind: "system", create: { code: "MCS-SHARED", name: "Shared MCS", systemType: "mcs", scope: "project" } },
       ],
     });
     return (response as LogisticsTargetMutationResponse).data.target!;
@@ -172,7 +172,7 @@ test("#620 실제 HTTP Target 교집합·공동담당 exact drill·readonly·변
     try {
       const created = await success(await foreign.request.post("/api/projects", { headers: { Origin: origin }, data: { name: "Foreign #620", ownerName: "E2E", description: "", editPassword: "Foreign620!" } }), 201);
       const foreignId = (await created.json()).data.project.publicId;
-      const createdTarget = await seedLegacyLogistics(foreign,origin,foreignId,"/logistics/targets", { code: "FOREIGN", name: "Foreign", scope: "project_common", members: [{ kind: "system", create: { code: "MCS-FOREIGN", systemType: "mcs", layer: "coordinator", scope: "project" } }] });
+      const createdTarget = await seedLegacyLogistics(foreign,origin,foreignId,"/logistics/targets", { code: "FOREIGN", name: "Foreign", scope: "project_common", members: [{ kind: "system", create: { code: "MCS-FOREIGN", systemType: "mcs", scope: "project" } }] });
       const foreignTarget = (createdTarget as LogisticsTargetMutationResponse).data.target!;
       expect((await readonly.request.get(`${f.api}/resource-dashboard?${base}&targetIds=${foreignTarget.id}`)).status()).toBe(400);
       expect((await readonly.request.get(`${f.api}/resource-dashboard?${base}&memberSystemIds=${foreignTarget.members[0].entityId}`)).status()).toBe(400);
@@ -196,7 +196,7 @@ test("#620 실제 HTTP Target 교집합·공동담당 exact drill·readonly·변
     await f.seedLegacy(`/logistics/targets/${a.id}`, { name: "Renamed Target A" }, "patch");
     let current = await assertStale(selected, "Target rename");
     expect((await query(body)).status()).toBe(409);
-    const spare = await f.mutate("/logistics/systems", { code: "MEMBER-ADDED", name: "New member", systemType: "mcs", layer: "coordinator", scope: "project" });
+    const spare = await f.mutate("/logistics/systems", { code: "MEMBER-ADDED", name: "New member", systemType: "mcs", scope: "project" });
     const spareId = (await spare.json()).data.logistics.systems.find((system: { code: string }) => system.code === "MEMBER-ADDED").id as string;
     current = await getReport({ targetIds: a.id });
     const members = [...a.members.map(member => ({ kind: member.kind, entityId: member.entityId })), { kind: "system", entityId: spareId }];

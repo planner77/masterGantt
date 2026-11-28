@@ -1,3 +1,4 @@
+import { insertSystemFixture } from "../../fixtures/legacy-system";
 import { createServer } from "node:http";
 import { handleGetTaskLogisticsLinks } from "../../../src/server/logistics/logistics-handlers-core";
 import { handleRetiredLogisticsRoute } from "../../../src/server/logistics/logistics-retirement-handlers-core";
@@ -30,7 +31,7 @@ function setup(filename=":memory:",migrations=migrationsDirectory) {
   const sessionId=new EditSessionRepository(db).insert({projectId:project.id,tokenHash:token.tokenHash,authVersion:project.authVersion,createdAt:stamp,expiresAt});
   const auth={projectId:project.id,projectPublicId:project.publicId,projectRevision:1,projectAuthVersion:project.authVersion,sessionId,tokenHash:token.tokenHash,expiresAt};
   const logistics=new LogisticsRepository(db), schedule=new ScheduleRepository(db);
-  const systems=["MCS","ACS"].map(code=>logistics.insertSystem({publicId:randomUUID(),projectId:project.id,code,name:code,systemType:"mcs",layer:"coordinator",scope:"project",now:stamp}));
+  const systems=["MCS","ACS"].map(code=>insertSystemFixture(db, {publicId:randomUUID(),projectId:project.id,code,name:code,systemType:"mcs",scope:"project",now:stamp}));
   const task=(name:string,type:"task"|"summary"="task",parentId:number|null=null)=>schedule.insertTask({projectId:project.id,publicId:randomUUID(),externalId:name,name,type,scheduleMode:"auto",requestedStart:null,startDate:type==="summary"?null:"2026-10-14",endDate:type==="summary"?null:"2026-10-14",duration:type==="summary"?null:1,progress:type==="summary"?null:0,parentId,sortOrder:0,createdAt:stamp,updatedAt:stamp});
   const summary=task("Summary","summary"), child=task("Child","task",summary.id), leaf=task("Leaf");
   const targets=new LogisticsTargetService(db,{clock:()=>now}), bindings=new TaskTargetBindingService(db,{clock:()=>now});
@@ -210,7 +211,7 @@ describe("Issue #617 binding persistence and membership guards",()=>{
     for(const name of readdirSync(migrationsDirectory).filter(n=>/^\d{4}_.*\.sql$/.test(n)&&Number(n.slice(0,4))<=26)) copyFileSync(join(migrationsDirectory,name),join(prior,name));
     const f=setup(filename,prior),{equipment,target}=equipmentTarget(f,true),projectId=f.project.id,taskId=f.leaf.publicId,memberId=target.members[0].id,revision=f.revision();f.db.close();
     const upgraded=openDatabase({filename,migrationsDirectory});
-    expect(upgraded.migrations.applied).toEqual(["0027_task_target_bindings.sql","0028_process_context.sql", "0029_project_resource_memberships.sql", "0030_project_work_areas.sql", "0031_project_visibility.sql", "0032_project_issues.sql", "0033_project_issue_credentials_soft_delete.sql", "0034_project_issue_business_status.sql", "0035_country_calendar_catalog.sql", "0036_display_name_translations.sql", "0037_project_workspace_tabs.sql", "0038_description_formats.sql", "0039_optional_equipment_process.sql", "0040_project_issue_equipment.sql", "0041_ui_translation_overrides.sql"]);
+    expect(upgraded.migrations.applied).toEqual(["0027_task_target_bindings.sql","0028_process_context.sql", "0029_project_resource_memberships.sql", "0030_project_work_areas.sql", "0031_project_visibility.sql", "0032_project_issues.sql", "0033_project_issue_credentials_soft_delete.sql", "0034_project_issue_business_status.sql", "0035_country_calendar_catalog.sql", "0036_display_name_translations.sql", "0037_project_workspace_tabs.sql", "0038_description_formats.sql", "0039_optional_equipment_process.sql", "0040_project_issue_equipment.sql", "0041_ui_translation_overrides.sql", "0042_retire_control_coordination.sql"]);
     new TaskTargetBindingService(upgraded.database,{clock:()=>now}).replace(f.auth,revision,taskId,{bindings:[{targetId:target.id,selection:"subset",scope:"self",memberIds:[memberId],coverageByMember:[{memberId,coverage:4}]}]});
     upgraded.database.close();
     const reopened=openDatabase({filename,migrationsDirectory});
@@ -340,7 +341,7 @@ describe("Issue #785 physical links and retired public boundary",()=>{
   });
   it("bounds inherited member expansion before archive resolution without truncating sources",()=>{
     const f=setup();try {
-      const systems=Array.from({length:100},(_,i)=>f.logistics.insertSystem({publicId:randomUUID(),projectId:f.project.id,code:`BOUND-S-${i}`,name:`Bound system ${i}`,systemType:"mcs",layer:"coordinator",scope:"project",now:stamp}));
+      const systems=Array.from({length:100},(_,i)=>f.logistics.insertSystem({publicId:randomUUID(),projectId:f.project.id,code:`BOUND-S-${i}`,name:`Bound system ${i}`,systemType:"mcs",scope:"project",now:stamp}));
       const target=f.targets.create(f.auth,f.revision(),{code:"BOUND",name:"Bound",scope:"project_common",members:systems.map(row=>({kind:"system",entityId:row.publicId}))}).data.target!;
       f.bindings.replace(f.auth,f.revision(),f.summary.publicId,{bindings:[whole(target.id,"subtree")]});
       const insert=f.db.prepare("INSERT INTO tasks(project_id,public_id,external_id,name,type,schedule_mode,requested_start,start_date,end_date,duration,progress,status,parent_id,sort_order,created_at,updated_at) VALUES(?,?,?,?,'task','auto',NULL,'2026-10-14','2026-10-14',1,0,'not_started',?,0,?,?)");

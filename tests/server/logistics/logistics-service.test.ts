@@ -206,114 +206,26 @@ describe("LogisticsService Core", () => {
     }).toThrowError(/Cannot permanently delete process with 1 equipment/);
   });
 
-  it("enforces controller layer for equipment control and at most one primary", () => {
-    const db = createTestDatabase();
-    const { authSession, now } = setupProjectWithSession(db);
-    const service = new LogisticsService(db, { clock: () => now });
+  it("#925 omits retired mapping fields and methods from canonical DTOs", () => {
+  const db=createTestDatabase(), {authSession,now}=setupProjectWithSession(db), service=new LogisticsService(db,{clock:()=>now});
+  service.createEquipment(authSession,1,{code:"E",name:"Equipment",equipmentType:"amr",managementUnit:"unit"});
+  const result=service.createSystem(authSession,2,{code:"S",name:"System",systemType:"mcs",scope:"project"});
+  expect(result.data.logistics).not.toHaveProperty("systemLinks");
+  expect(result.data.logistics.equipment[0]).not.toHaveProperty("controlSystems");
+  expect(result.data.logistics.systems[0]).not.toHaveProperty("layer");
+  expect(result.data.logistics.systems[0]).not.toHaveProperty("coordinatedSystemIds");
+  expect(service).not.toHaveProperty("setEquipmentSystems"); expect(service).not.toHaveProperty("setCoordinatedSystems");
+});
 
-    const pRes = service.createProcess(authSession, 1, { code: "P1", name: "Process 1" });
-    const pId = pRes.data.logistics.processes[0].id;
-
-    const eqRes = service.createEquipment(authSession, 2, {
-      processId: pId,
-      code: "EQ1",
-      name: "Equipment 1",
-      equipmentType: "conveyor",
-      managementUnit: "unit",
-      quantity: 1,
-    });
-    const eqId = eqRes.data.logistics.equipment[0].id;
-
-    const mcsRes = service.createSystem(authSession, 3, {
-      code: "MCS1",
-      name: "MCS Coordinator",
-      systemType: "mcs",
-      layer: "coordinator",
-      scope: "project",
-    });
-    const mcsId = mcsRes.data.logistics.systems[0].id;
-
-    const lcsRes = service.createSystem(authSession, 4, {
-      code: "LCS1",
-      name: "LCS Controller",
-      systemType: "lcs",
-      layer: "controller",
-      scope: "project",
-    });
-    const lcsId = lcsRes.data.logistics.systems.find((s) => s.code === "LCS1")!.id;
-
-    // Coordinator cannot directly control equipment
-    expect(() => {
-      service.setEquipmentSystems(authSession, 5, eqId, {
-        systems: [{ systemId: mcsId, controlRole: "primary" }],
-      });
-    }).toThrowError(/Only controller systems can directly control equipment/);
-
-    // Controller can control equipment
-    const setRes = service.setEquipmentSystems(authSession, 5, eqId, {
-      systems: [{ systemId: lcsId, controlRole: "primary" }],
-    });
-    expect(setRes.data.project.revision).toBe(6);
-    expect(setRes.data.logistics.equipment[0].controlSystems).toEqual([
-      { systemId: lcsId, controlRole: "primary" },
-    ]);
-  });
-
-  it("enforces coordinator DAG rules and prevents cycles", () => {
-    const db = createTestDatabase();
-    const { authSession, now } = setupProjectWithSession(db);
-    const service = new LogisticsService(db, { clock: () => now });
-
-    const processRes = service.createProcess(authSession, 1, {
-      code: "P1",
-      name: "Process 1",
-    });
-    const processId = processRes.data.logistics.processes[0].id;
-
-    const s1Res = service.createSystem(authSession, 2, {
-      code: "MCS_TOP",
-      name: "Top MCS",
-      systemType: "mcs",
-      layer: "coordinator",
-      scope: "project",
-    });
-    const s1Id = s1Res.data.logistics.systems[0].id;
-
-    const s2Res = service.createSystem(authSession, 3, {
-      code: "MCS_SUB",
-      name: "Sub Coordinator",
-      systemType: "mcs",
-      layer: "coordinator",
-      scope: "processes",
-      processIds: [processId],
-    });
-    const s2Id = s2Res.data.logistics.systems.find((s) => s.code === "MCS_SUB")!.id;
-
-    const s3Res = service.createSystem(authSession, 4, {
-      code: "ACS",
-      name: "ACS Controller",
-      systemType: "acs",
-      layer: "controller",
-      scope: "processes",
-      processIds: [processId],
-    });
-    const s3Id = s3Res.data.logistics.systems.find((s) => s.code === "ACS")!.id;
-
-    // S1 coordinates S2
-    service.setCoordinatedSystems(authSession, 5, s1Id, { targetSystemIds: [s2Id] });
-    // S2 coordinates S3
-    service.setCoordinatedSystems(authSession, 6, s2Id, { targetSystemIds: [s3Id] });
-
-    // S2 cannot coordinate S1 (would create cycle S1 -> S2 -> S1)
-    expect(() => {
-      service.setCoordinatedSystems(authSession, 7, s2Id, { targetSystemIds: [s3Id, s1Id] });
-    }).toThrowError(/cycle/);
-
-    // Controller cannot coordinate systems
-    expect(() => {
-      service.setCoordinatedSystems(authSession, 7, s3Id, { targetSystemIds: [s1Id] });
-    }).toThrowError(/Only coordinator layer systems can coordinate other systems/);
-  });
+  it("#925 systems retain scope/processes and can be deleted without retired relationship guards", () => {
+  const db=createTestDatabase(), {authSession,now}=setupProjectWithSession(db), service=new LogisticsService(db,{clock:()=>now});
+  const process=service.createProcess(authSession,1,{code:"P",name:"Process"}).data.logistics.processes[0];
+  const result=service.createSystem(authSession,2,{code:"S",name:"System",systemType:"mcs",scope:"processes",processIds:[process.id]});
+  const system=result.data.logistics.systems[0]; expect(system.processIds).toEqual([process.id]);
+  expect(() => service.deleteSystem(authSession,3,system.id,true)).toThrow(/process mapping/);
+  service.updateSystem(authSession,3,system.id,{scope:"project",processIds:[]});
+  expect(service.deleteSystem(authSession,4,system.id,true).data.logistics.systems).toEqual([]);
+});
 
   it("integrates with TaskFieldProjectService snapshot and mutation enrichment", () => {
     const db = createTestDatabase();
@@ -408,17 +320,16 @@ describe("Issue #917 independent equipment relationships", () => {
       const catalogRevision = new ProcessContextRepository(db).revision();
       const e = service.createEquipment(auth, revision(), { code: "INDEPENDENT", name: "Fleet", equipmentType: "amr", managementUnit: "fleet", quantity: 9, workAreaLinks: links, processCatalogRevision: catalogRevision }).data.logistics.equipment[0];
       expect(e).toMatchObject({ processId: null, workAreaLinks: expect.arrayContaining(links) });
-      const system = repo.insertSystem({ projectId: project.id, publicId: randomUUID(), code: "S", name: "S", systemType: "acs", layer: "controller", scope: "project", now: now.toISOString() });
-      service.setEquipmentSystems(auth, revision(), e.id, { systems: [{ systemId: system.publicId, controlRole: "primary" }] });
+      repo.insertSystem({ projectId: project.id, publicId: randomUUID(), code: "S", name: "S", systemType: "acs", scope: "project", now: now.toISOString() });
       const person = new ResourceCatalogRepository(db).insertResource({ publicId: randomUUID(), name: "Owner", code: "OWNER", description: "", now: now.toISOString() });
       service.setEquipmentResourceRoles(auth, revision(), e.id, { roles: [{ resourceId: person.publicId, role: "owner", isPrimary: true }] });
       const task = new ScheduleRepository(db).insertTask({ projectId: project.id, publicId: randomUUID(), externalId: "TASK", name: "Task", type: "task", parentId: null, scheduleMode: "auto", requestedStart: "2026-09-28", startDate: "2026-09-28", endDate: "2026-09-28", duration: 1, progress: 0, sortOrder: 0, createdAt: now.toISOString(), updatedAt: now.toISOString() });
       service.replaceTaskLogisticsLinks(auth, revision(), task.publicId, { equipmentLinks: [{ equipmentId: e.id, scope: "self" }], systemLinks: [] });
-      const relationships = () => ["equipment_project_work_areas", "project_equipment_systems", "project_equipment_resource_roles", "task_equipment_links"].map(table => db.prepare(`SELECT * FROM ${table} ORDER BY rowid`).all());
+      const relationships = () => ["equipment_project_work_areas", "project_equipment_resource_roles", "task_equipment_links"].map(table => db.prepare(`SELECT * FROM ${table} ORDER BY rowid`).all());
       const before = relationships();
       for (const processId of [b, null, a, null]) service.updateEquipment(auth, revision(), e.id, { processId });
       expect(relationships()).toEqual(before);
-      expect(service.getLogisticsDto(project.id).equipment[0]).toMatchObject({ processId: null, quantity: 9, controlSystems: [{ systemId: system.publicId, controlRole: "primary" }], resourceRoles: [expect.objectContaining({ resourceId: person.publicId })] });
+      expect(service.getLogisticsDto(project.id).equipment[0]).toMatchObject({ processId: null, quantity: 9, resourceRoles: [expect.objectContaining({ resourceId: person.publicId })] });
       const rev = revision();
       expect(() => service.updateEquipment(auth, rev, e.id, { name: "ROLLBACK", workAreaLinks: [{ processId: b, workAreaId: links[0].workAreaId }], processCatalogRevision: catalogRevision })).toThrow();
       expect(revision()).toBe(rev); expect(relationships()).toEqual(before);

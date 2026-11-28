@@ -245,8 +245,8 @@ describe("atomic multi-root Copy", () => {
     const first = f.add("First"), second = f.add("Second"), target = f.add("Target", undefined, "summary");
     const stamp = clock().toISOString();
     const task = f.db.prepare("SELECT id,project_id FROM tasks WHERE public_id=?").get(first.taskId) as { id: number; project_id: number };
-    const system = f.db.prepare(`INSERT INTO project_logistics_systems(public_id,project_id,code,name,system_type,layer,scope,created_at,updated_at)
-      VALUES(?,?,?,'Controller','scs','controller','project',?,?)`).run(randomUUID(), task.project_id, "CTRL", stamp, stamp).lastInsertRowid;
+    const system = f.db.prepare(`INSERT INTO project_logistics_systems(public_id,project_id,code,name,system_type,scope,created_at,updated_at)
+      VALUES(?,?,?,'Controller','scs','project',?,?)`).run(randomUUID(), task.project_id, "CTRL", stamp, stamp).lastInsertRowid;
     f.db.prepare("INSERT INTO task_system_links(project_id,task_id,system_id,scope,created_at,updated_at) VALUES(?,?,?,'self',?,?)").run(task.project_id, task.id, system, stamp, stamp);
     const before = f.db.prepare("SELECT * FROM task_system_links").all();
     const result = f.copy([first.taskId, second.taskId], target);

@@ -6,7 +6,7 @@ import type { StatefulProjectFixture } from "./stateful-project";
 /** Synthetic canonical snapshot uses the same domain projection as the API. */
 export function exchangeSnapshot(fixture: StatefulProjectFixture) {
   const projection=projectStageGates(stageSnapshotFromProject(fixture.tasks,fixture.links));
-  return {data:{project:{...fixture.project},tasks:fixture.tasks.map(task=>({...task,membership:projection.membership.get(task.taskId)!,...(task.type==="milestone"?{stageGate:projection.gates.get(task.taskId)!}:{})})),links:fixture.links.map(link=>({...link})),permission:"readonly" as const,logistics:{processes:[],equipment:[],systems:[],systemLinks:[]}}};
+  return {data:{project:{...fixture.project},tasks:fixture.tasks.map(task=>({...task,membership:projection.membership.get(task.taskId)!,...(task.type==="milestone"?{stageGate:projection.gates.get(task.taskId)!}:{})})),links:fixture.links.map(link=>({...link})),permission:"readonly" as const,logistics:{processes:[],equipment:[],systems:[],}}};
 }
 export function withExternalMembership(fixture: StatefulProjectFixture) {
   const summary=fixture.tasks[0], milestone=fixture.tasks[3];

@@ -234,7 +234,7 @@ describe("Process catalog native SQLite HTTP security and atomicity", () => {
     expect(f.projectRevision()).toBe(revision);
     const saved=f.database.prepare("SELECT content_json FROM project_templates").get() as {content_json:string};
     expect(JSON.parse(saved.content_json).logistics).toMatchObject({
-      schemaVersion: 2, processMappings: [expect.objectContaining({occurrenceId: occurrence.id})],
+      schemaVersion: 8, processMappings: [expect.objectContaining({occurrenceId: occurrence.id})],
     });
     expect(f.database.prepare("SELECT count(*) AS n FROM project_templates").get()).toEqual({ n: 1 });
   });

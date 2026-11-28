@@ -1,3 +1,9 @@
+## Issue #925 — 폐기 요청과 현행 계약 (2026-11-28)
+
+설비 systems 및 시스템 children route/handler/service/repository를 제거했으며 요청은404/지원 method 없음으로 거부한다. Logistics create/update의 layer/controlSystems/coordinatedSystemIds/coordinatedSystemCodes 입력은400 INVALID_REQUEST로 명시 거부한다. WBS spec·물류 KPI·Milestone 조회에서 systemView는 허용하지 않는다. 구 저장값 변환은 UI 경계만 수행한다. ProjectLogisticsDto의 관계 systemLinks는 제거했지만 Task mutation의 systemLinks 및 taskSystemLinks/directSystemLinks/inheritedSystemLinks는 유지한다. Origin/session/If-Match·foreign/stale/atomicity는 그대로다.
+
+[설계·AC·실제 검증·원장](exec-plans/active/ISSUE_925.md)을 따른다. 최종 검증·게시 완료의 선기록이 아니다.
+
 ## Issue #885 — Description 형식 선택형 API (2026-11-07)
 
 Project Issue POST/PATCH 및 Task 생성/수정 명령은 선택형 `descriptionFormat: "plain" | "markdown"`을 추가한다. 응답 DTO는 해당 형식과 원문 `description`을 함께 제공하며, 기존 형식 미포함 생성은 `plain`, 변경 없는 구 Issue PATCH는 기존 저장 형식을 보존한다. 서버에서 Markdown GFM AST HTML/이미지/MDX·비 HTTP(S) 링크를 거부하며 Issue 4,000, Task 10,000 Unicode 문자 제한을 적용한다. 기존 Origin/strong If-Match/credential·session·revision CAS·project binding과 결과 shape는 불변. JSON v1.1/Excel 내보내기에서 Markdown 형식이 존재하면 `EXPORT_UNSUPPORTED`를 반환하여 무손실을 지킨다. 새 포맷 추가는 후속 설계.
@@ -141,7 +147,7 @@ Task의 기존 processLinks/workAreaLinks body와 설비의 workAreaLinks를 dir
 
 유형 조건은 기존 공통 원장의 equipmentType selector를 사용하여 Task·Assignment 원시 합집합과 구성 참고·등록-only root를 같은 조건으로 제한한다. Legacy Target-only 경로 필터로 직접 연결을 지우지 않는다. 상세/범위는 같은 조건·경로·snapshot을 재검증하고 제외된 경로는 `INVALID_SELECTION`, 원본/조건 fingerprint가 달라진 이전 snapshot은409 `REPORT_STALE`이다. 배열 OR에서 여러 유형에 같은 Task/Assignment가 있어도 고유 공수·진척을 다시 계산하며 하위 소계를 더하지 않는다.
 
-`projection=report`의 `configurationCatalog.equipment`는 같은 SQLite read transaction의 전체 등록 설비 표시 metadata다. 유형 후보·전체 원본 정보는 현재 필터의 root/KPI 범위와 구별한다. 각 항목은 `id`, `name`, `equipmentType`, `equipmentTypeName`, `managementUnit`(unit/fleet), `quantity`, `active`, `primaryProcessId`, `workAreaLinks[{processId,occurrenceId,workAreaId}]`, `resourceRoles[{resourceId,resourceName,role,isPrimary,active}]`, `controlSystems[{systemId,controlRole,systemName}]`를 제공한다. WorkArea0..N 전체를 유지하고 명시 controls에 같은 Task 연관 시스템을 추가하지 않는다. 기존 `configurationCatalog.processes/workAreas/instances/milestones`와 참조하며 이름을 원본 ID 대신 저장키로 쓰지 않는다.
+`projection=report`의 `configurationCatalog.equipment`는 같은 SQLite read transaction의 전체 등록 설비 표시 metadata다. 유형 후보·전체 원본 정보는 현재 필터의 root/KPI 범위와 구별한다. 각 항목은 `id`, `name`, `equipmentType`, `equipmentTypeName`, `managementUnit`(unit/fleet), `quantity`, `active`, `primaryProcessId`, `workAreaLinks[{processId,occurrenceId,workAreaId}]`, `resourceRoles[{resourceId,resourceName,role,isPrimary,active}]`를 제공한다. WorkArea0..N 전체를 유지하며 같은 Task의 System 업무 연관은 별도 조회 축이다. 기존 `configurationCatalog.processes/workAreas/instances/milestones`와 참조하며 이름을 원본 ID 대신 저장키로 쓰지 않는다.
 
 참조된 유형 이름도 snapshot fingerprint에 포함한다. Project revision이 같아도 유형/이름·구성 관계가 바뀌면 예전 상세/원본 명령을 최신으로 재사용하지 않는다. 기존 mutation endpoint·인증/session/If-Match·저장 revision·DB schema와 Excel 미지원 경계는 불변이다. [수치 정의](LOGISTICS_DASHBOARD.md#issue-734--설비-최상위-관점), [실행·AC](exec-plans/active/ISSUE_734.md)를 따른다.
 
@@ -158,11 +164,12 @@ Task의 기존 processLinks/workAreaLinks body와 설비의 workAreaLinks를 dir
 
 WBS source는 새 전체 범위를 얻기 위한 client 승인 토큰이 아니다. 다른 Project·잘못된 spec/path/scope·위조/낡은 context는 기존 fail-closed 검증으로 거부한다. Resource 외 root는 `WBS_VIEW_EXPORT_UNSUPPORTED`를 유지하며 새 spec을 구 `projectionOrder`로 변환하여 필터를 조용히 버리지 않는다. 지원 여부는 report의 `metadata.excel`로 안내한다. Excel의 동적 근거행은 중첩 비가산이며 Project 합계로 재합산하지 않는다. [Excel 세부사항](EXCEL_EXPORT.md#issue-736--리소스-동적-조회와-excel), [AC/실제 증거](exec-plans/active/ISSUE_736.md).
 
-## Issue #735 — 시스템 root의 직접·조율 선택
+<a id="issue-735--시스템-root의-직접조율-선택"></a>
 
-기존 `POST /api/projects/{publicId}/resource-dashboard/views`의 `spec.root=system`에서만 additive `systemView?: "direct"|"coordination"`, `systemIds?: string[]`를 허용한다. 생략은 기존 요청 의미를 보존한다. 시스템 ID 생략은 전체, 명시 `[]`는 빈 선택이며 필터 결과0개를 전체로 바꾸지 않는다. 중복 ID는 정규화하고 같은 Project의 등록 시스템·canonical UUID·최대1000개 한도를 서버에서 검증한다. 다른 root의 해당 필드·잘못된 모드/ID·foreign 참조는 거부한다.
+## Issue #735 / #925 — 시스템 root의 명시 선택
 
-`direct`는 기존 유효 System Task 연관, `coordination`은 기존 Domain의 coordinates 도달 System 및 실제 controller controls 설비 Task를 포함한다. report와 정확 details/scope는 같은 mode/시스템 선택/Task·Assignment 교집합을 사용한다. spec이 snapshotId/sourceContext에 포함되어 모드·선택 변경 시 이전 snapshot의 상세를 재사용할 수 없다. Task 공정은 명시0..N 기준이며 System 담당 공정으로 유도하지 않는다. 명시 opt-in 응답의 `metadata.systemSelection={systemView,systemIds}`는 실제 선택을 기록한다. 기존 spec에서 두 필드를 모두 생략하면 미연결 Task를 포함한 종전 조회이며, 명시 opt-in은 선택 시스템의 Task 합집합이다. 신규 opt-in의 반복 selector/configuration 읽기는 cache와 누적 원시행 작업량50000 한도를 적용하고 초과 시422 `REPORT_LIMIT_EXCEEDED`로 전체 실패한다. 구성 참고와 작업 범위·full Gate는 별도이고 기존 bounded/no-store/Origin/read-only·Excel 미지원 계약을 유지한다. [실행 가능한 원장](WBS_TASK_LEDGER.md), [AC 검증](exec-plans/active/ISSUE_735.md)을 따른다.
+WBS views의 spec.root=system에서 systemIds만 제공한다. 생략은 전체 기존 모집단과 미연결 branch, 명시 []는 빈 선택이다. 중복 ID 정규화·Project/canonical UUID/최대1000개 검증·foreign 거부를 유지한다. systemView는 폐기 입력으로400 INVALID_REQUEST이며 metadata.systemSelection에는 systemIds만 있다. details/scope는 같은 spec/snapshot/정확 Task·Assignment 교집합을 사용한다. Task 공정은 System 담당 공정으로 유도하지 않는다.
+
 
 ## Issue #733 — 공정 consumer용 동일 snapshot 구성 목록·하위 구성 보존
 
@@ -178,7 +185,7 @@ WBS source는 새 전체 범위를 얻기 위한 client 승인 토큰이 아니�
 
 `GET /api/projects/{publicId}/logistics/kpi?source=integrated`는 기존 KPI 화면 전용 public-read다. 기존 `/logistics/dashboard`의 default 및 Resource/Target API는 유지한다. 같은 SQLite read transaction에서 #728 공통 resolver·#729 snapshot과 기존 Logistics KPI 산식을 재사용한다. 기존 `{data:LogisticsDashboardDto}`의 카드/표/품질/full Gate를 보존하고 additive `integrated` metadata·진단을 제공한다. Project session/쿠키 발급·mutation은 없으며 UUID Project404, `Cache-Control: private, no-store`·`X-Content-Type-Options: nosniff`를 사용한다.
 
-필수 `source=integrated` 외 지원 조건은 기존 `asOfDate`(날짜), `horizonDays`(1..90 정수), `systemView=direct|coordination`, `activeOnly=true|false`, `includeDescendantProcesses=true|false`, `mdPerMm`(양수 또는 `null`), `processIds`, `equipmentIds`, `systemIds`, `taskAssigneeResourceIds`, `roleResourceIds` 및 optional `snapshotId`다. ID 목록은 같은 Project 참조만 수락한다. 알 수 없는 key/source·중복 단일 조건·잘못된 filter·foreign 참조는400 `INVALID_REQUEST` 또는 `INVALID_SELECTION`이며 전체로 fallback하지 않는다. 새 공정은 Task의 명시 공정0..N 및 includeDescendantProcesses이며 기존 설비/System 구성 유도와 다르다.
+필수 `source=integrated` 외 지원 조건은 기존 `asOfDate`(날짜), `horizonDays`(1..90 정수), `activeOnly=true|false`, `includeDescendantProcesses=true|false`, `mdPerMm`(양수 또는 `null`), `processIds`, `equipmentIds`, `systemIds`, `taskAssigneeResourceIds`, `roleResourceIds` 및 optional `snapshotId`다. ID 목록은 같은 Project 참조만 수락한다. 알 수 없는 key/source·중복 단일 조건·잘못된 filter·foreign 참조는400 `INVALID_REQUEST` 또는 `INVALID_SELECTION`이며 전체로 fallback하지 않는다. 새 공정은 Task의 명시 공정0..N 및 includeDescendantProcesses이며 기존 설비/System 구성 유도와 다르다.
 
 `integrated`는 아래 범위를 결속한다.
 
@@ -646,7 +653,7 @@ Readonly schedule snapshot을 반환한다. Project가 없거나 `publicId`가 c
 - `editPassword`: 새 Project 전용 비밀번호. 원본 password hash/salt/KDF record를 복사하지 않는다.
 - `resetProgress`: 선택값이며 기본 `false`. `true`이면 leaf task/milestone progress를 0으로 만들고 summary progress를 계층 규칙으로 재집계한다.
 
-Password hashing은 write transaction 밖에서 수행한다. 이후 `IMMEDIATE` transaction 안에서 원본 session의 Project binding, authVersion, expiry/revocation과 원본 revision을 다시 검사하고 Project/Owner/Task/Link/Holiday/새 edit session 및 공정·설비·시스템·조율관계·역할·태스크연결·리소스배정을 한 번에 원자적으로 복제한다. 중간 실패 시 전체 rollback한다. 새 Project/Task/Link 및 물류 마스터의 내부·공개 ID는 새로 발급하며 Task `externalId`, 계층/sibling order, Link 관계, 날짜/기간, Project 휴일, 공정 트리 계층, 설비 수량, 시스템 연계를 보존한다. 글로벌 리소스(담당자) ID는 동일 참조를 유지한다. 원본 Project의 revision과 일정은 변경하지 않는다.
+Password hashing은 write transaction 밖에서 수행한다. 이후 `IMMEDIATE` transaction 안에서 원본 session의 Project binding, authVersion, expiry/revocation과 원본 revision을 다시 검사하고 Project/Owner/Task/Link/Holiday/새 edit session 및 공정·설비·시스템·역할·태스크연결·리소스배정을 한 번에 원자적으로 복제한다. 중간 실패 시 전체 rollback한다. 새 Project/Task/Link 및 물류 마스터의 내부·공개 ID는 새로 발급하며 Task `externalId`, 계층/sibling order, Link 관계, 날짜/기간, Project 휴일, 공정 트리 계층, 설비 수량, 시스템 연계를 보존한다. 글로벌 리소스(담당자) ID는 동일 참조를 유지한다. 원본 Project의 revision과 일정은 변경하지 않는다.
 
 성공은 `201 Created`, `Location: /projects/{newPublicId}`, `ETag: "1"`, `Cache-Control: private, no-store`와 새 Project에 binding된 edit-session `Set-Cookie`를 반환한다. 현재 root cookie 정책상 성공 후 브라우저의 편집 session 대상은 새 Project로 전환된다.
 
@@ -1080,7 +1087,7 @@ Readonly에서 exact Origin/strong If-Match와8 KiB 이하 strict `{ "scope": "p
 
 Readonly Project 데이터로 `.xlsx`를 생성한다. exact same-origin `Origin`, strong `If-Match`와 bounded JSON export 옵션을 검사하지만 edit session은 요구하지 않는다. 동일 revision의 canonical snapshot으로 workbook을 만들고 상태 코드는 `Project` sheet 마지막 metadata 행에 한국어 표시명으로 기록한다. 기존 metadata/휴일 행 번호는 유지한다.
 - 요청 옵션: `includeDependencies: boolean`, `includeLogistics?: boolean` (선택, 기본 false), `scope: "project"`, `scale: "day"`, `hierarchyDisplay: "expanded"`, `layout`.
-- `includeLogistics: true`이고 대상 프로젝트에 물류 데이터가 존재하는 경우, 공정·설비·시스템·제어/조율 관계·담당 역할·태스크-물류 연결 정보를 포함하는 `"Logistics"` 보고용 시트가 추가된다.
+- `includeLogistics: true`이고 대상 프로젝트에 물류 데이터가 존재하는 경우, 공정·설비·시스템·담당 역할·태스크-물류 연결 정보를 포함하는 `"Logistics"` 보고용 시트가 추가된다.
 현재 workbook 구조와 보안·한도는 [EXCEL_EXPORT.md](EXCEL_EXPORT.md)가 Source of Truth다. 성공 header 예시는 다음과 같다.
 
 ```text
@@ -1234,20 +1241,18 @@ Project usage가 하나라도 있으면 `409 RESOURCE_IN_USE`로 거부한다. �
 ### 3. 설비 (Equipment)
 - `POST /api/projects/{publicId}/logistics/equipment`: 설비 생성 (`processId`, `code`, `name`, `equipmentType`, `managementUnit`, `quantity`, `manufacturer?`, `model?`, `description?`, `active?`)
 - `PATCH /api/projects/{publicId}/logistics/equipment/{equipmentId}`: 설비 수정
-- `DELETE /api/projects/{publicId}/logistics/equipment/{equipmentId}`: 설비 영구 삭제 (제어 시스템 매핑 등이 존재할 경우 `409 EQUIPMENT_IN_USE` 거부)
-- `PUT /api/projects/{publicId}/logistics/equipment/{equipmentId}/systems`: 설비-시스템 매핑 교체 (`systems: [{ systemId, controlRole: 'primary' | 'supporting' }]`, primary는 최대 1개)
+- `DELETE /api/projects/{publicId}/logistics/equipment/{equipmentId}`: 설비 영구 삭제 (Task/Issue/Target archive 또는 담당 역할에서 사용 중일 경우 `409 EQUIPMENT_IN_USE` 거부)
 - `PUT /api/projects/{publicId}/logistics/equipment/{equipmentId}/resource-roles`: 설비 담당자 배정 교체 (`roles: [{ resourceId: string, role: 'owner' | 'contributor', isPrimary?: boolean }]`, `owner`만 `isPrimary` 가능, `isPrimary` 최대 1개, 비활성 리소스 신규 배정 시 `409 RESOURCE_INACTIVE` 거부, 기존 배정 유지 허용)
 
-### 4. 제어 및 조율 시스템 (Logistics Systems)
-- `POST /api/projects/{publicId}/logistics/systems`: 시스템 생성 (`code`, `name`, `systemType`, `layer`, `scope`, `vendor?`, `description?`, `active?`)
+### 4. 물류 시스템 (Logistics Systems)
+- `POST /api/projects/{publicId}/logistics/systems`: 시스템 생성 (`code`, `name`, `systemType`, `scope`, `vendor?`, `description?`, `active?`)
 - `PATCH /api/projects/{publicId}/logistics/systems/{systemId}`: 시스템 수정
-- `DELETE /api/projects/{publicId}/logistics/systems/{systemId}`: 시스템 영구 삭제 (설비 연결, 연계 링크, 공정 매핑 존재 시 `409 SYSTEM_IN_USE` 거부)
+- `DELETE /api/projects/{publicId}/logistics/systems/{systemId}`: 시스템 영구 삭제 (Task/Target archive·공정 매핑·담당 역할 존재 시 `409 SYSTEM_IN_USE` 거부)
 - `PUT /api/projects/{publicId}/logistics/systems/{systemId}/processes`: 프로세스 스코프 시스템의 담당 공정 매핑 교체 (`processIds: string[]`)
-- `PUT /api/projects/{publicId}/logistics/systems/{systemId}/children`: 상위 조율 시스템의 하위 시스템 연계 교체 (`childSystemIds: string[]`, DAG 순환 방지 검증)
 - `PUT /api/projects/{publicId}/logistics/systems/{systemId}/resource-roles`: 시스템 PI/개발자 배정 교체 (`roles: [{ resourceId: string, role: 'pi' | 'developer', isPrimary?: boolean }]`, `pi`만 `isPrimary` 가능, `isPrimary` 최대 1개, 비활성 리소스 신규 배정 시 `409 RESOURCE_INACTIVE` 거부, 기존 배정 유지 허용)
 
 ### 5. 프로젝트 복사·삭제·내보내기 연계 (Issue #189 LG-06)
-- `POST /api/projects/{publicId}/copy`: Issue #184의 임시 복사 가드(`409 LOGISTICS_COPY_NOT_SUPPORTED_YET`)를 해제하고, 동일 transaction 안에서 공정 트리, 설비, 시스템, 제어·조율 관계, 리소스 역할, 태스크 물류 연결 및 리소스 배정을 원자적으로 복제한다.
+- `POST /api/projects/{publicId}/copy`: Issue #184의 임시 복사 가드(`409 LOGISTICS_COPY_NOT_SUPPORTED_YET`)를 해제하고, 동일 transaction 안에서 공정 트리, 설비, 시스템, 리소스 역할, 태스크 물류 연결 및 리소스 배정을 원자적으로 복제한다.
   - 새 프로젝트 및 복사 대상 로컬 엔티티에 새로운 UUID v4 public ID 발급, 부모-자식 계층 관계 보존, 글로벌 리소스 ID 동일 참조 유지.
   - 비활성 마스터/리소스 복사 시 `warnings` 반환, resetProgress 진척률 0% 초기화 및 WBS Summary 엔진 재계산 지원.
 - `DELETE /api/projects/{publicId}`: SQLite 외래 키 cascade를 통해 프로젝트 삭제 시 소속 공정·설비·시스템·역할·태스크 연결이 원자적으로 정리되며, 타 프로젝트 및 글로벌 리소스는 보존된다.
@@ -1314,9 +1319,6 @@ Summary 작업은 `scope: 'subtree'`를 통해 하위 자손 작업들에 설비
 - **쿼리 파라미터**:
   - `asOfDate` (string, `YYYY-MM-DD`): 기준일 (기본값: 오늘 일자).
   - `horizonDays` (number, `1`~`90`): Milestone 임박 판정 기간 일수 (기본값: `14`).
-  - `systemView` (`"direct"` | `"coordination"`): 시스템 집계 모드 (기본값: `"direct"`).
-    - `direct`: 태스크에 직접 연결된 시스템 기준.
-    - `coordination`: Coordinator DAG를 순회하여 하위 Controller 및 해당 Controller가 제어하는 설비까지 roll-up(중복 태스크는 정확히 1번만 집계).
   - `activeOnly` (boolean): `true`일 경우 활성(`active = true`) 마스터 항목만 집계에 포함 (기본값: `false`).
   - `includeDescendantProcesses` (boolean): 공정 필터 시 하위 공정 포함 여부 (기본값: `true`).
   - `mdPerMm` (number 또는 문자열 `null`): 유한 양수인 명시 환산 기준. 생략하면 유효한 `RESOURCE_MD_PER_MM`, 미설정/잘못된 ENV이면 `null`이다. `mdPerMm=null`은 ENV와 무관하게 환산하지 않는다. 빈 값/잘못된 값/반복 scalar는 `400 INVALID_REQUEST`다. #463부터 숨은 20일 기본값을 제거했다.
@@ -1336,7 +1338,6 @@ Summary 작업은 `scope: 'subtree'`를 통해 하위 자손 작업들에 설비
       "timezone": "Asia/Seoul",
       "calculatedAt": "2026-10-06T01:00:00.000Z",
       "horizonDays": 14,
-      "systemView": "direct",
       "activeOnly": false,
       "kpi": {
         "progressPercent": null,
@@ -1719,7 +1720,6 @@ Public-read, Node runtime, `Cache-Control: private, no-store`. 인증/Origin/If-
 | from / to | YYYY-MM-DD, F 기간만 제한. 생략 시 일반 Task 일정 min/max; 빈 Project는 기준일 조회 범위. resolved from>to이면400 |
 | resourceIds / assignmentRoles / developerGrades | 동일 개인 assignment에 AND 적용. 수행 역할 PI/DEVELOPER/EQUIPMENT_OWNER/UNSPECIFIED, 등급 BEGINNER/INTERMEDIATE/ADVANCED/EXPERT/UNSPECIFIED |
 | processIds / equipmentIds / systemIds / roleResourceIds | 기존 물류 direct/subtree/coordination matcher 재사용 |
-| systemView | direct(기본)/coordination |
 | activeOnly / includeDescendantProcesses | true/false만, 기본false/true |
 | mdPerMm | 유한 양수 또는 null 문자열, 생략 ENV 정책 |
 
@@ -2014,7 +2014,7 @@ UI locale은 endpoint·route·ID/code·enum·revision/If-Match·날짜·숫자 J
 | 유효한 같은 Project 공정 ID | 지정 | 지정/변경 |
 | 빈 문자열·잘못된 타입/ID·타 Project ID | 명시 오류 | 명시 오류·부분 저장0 |
 
-신규 비활성 공정 참조는 거부하며 기존 비활성 참조의 무관한 편집은 보존한다. Origin/edit session/strong If-Match/revision·single transaction·code 중복·unit/fleet/역할/제어 System 검증은 유지한다. 주 관리 공정은 WorkArea 검증 입력이 아니며 typed 실제 소유 공정/구역을 독립 검증한다. legacy process-scoped Target membership 등 강한 참조가 남은 변경·해제는409로 거부하고 revision/관계 전체를 rollback한다. Copy/Template7은 null을 보존하며 일정 JSON/일반 Excel 미지원은 [교환 계약](IMPORT_EXPORT.md)을 따른다.
+신규 비활성 공정 참조는 거부하며 기존 비활성 참조의 무관한 편집은 보존한다. Origin/edit session/strong If-Match/revision·single transaction·code 중복·unit/fleet/역할 검증은 유지한다. 주 관리 공정은 WorkArea 검증 입력이 아니며 typed 실제 소유 공정/구역을 독립 검증한다. legacy process-scoped Target membership 등 강한 참조가 남은 변경·해제는409로 거부하고 revision/관계 전체를 rollback한다. Copy/Template7/8은 null을 보존하며 일정 JSON/일반 Excel 미지원은 [교환 계약](IMPORT_EXPORT.md)을 따른다.
 
 ## Issue #921 — Issue equipment selection
 

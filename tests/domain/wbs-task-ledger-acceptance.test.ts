@@ -198,8 +198,8 @@ describe("#728 independent acceptance oracles (Agent pre-testing, not final QA)"
       { kind: "equipment", entityId: "IDLE-E", typeCode: "amr", quantity: 7, projectProcessId: "PA" },
       { kind: "system", entityId: "IDLE-S", typeCode: "acs", quantity: 1 },
     ] };
-    input.equipment = [...input.equipment, { id: "IDLE-E", controlSystems: [], resourceRoles: [] }];
-    input.systems = [...input.systems, { id: "IDLE-S", layer: "controller", scope: "project", processIds: [], coordinatedSystemIds: [], resourceRoles: [] }];
+    input.equipment = [...input.equipment, { id: "IDLE-E", resourceRoles: [] }];
+    input.systems = [...input.systems, { id: "IDLE-S", scope: "project", processIds: [], resourceRoles: [] }];
     const full = report(input);
     expect(full.configurationReference).toMatchObject({ equipmentQuantity: 22, systemCount: 4 });
     expect(full.relatedMembers).toMatchObject({ equipmentQuantity: 15, systemCount: 3 });

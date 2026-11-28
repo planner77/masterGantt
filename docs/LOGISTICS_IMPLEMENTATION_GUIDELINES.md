@@ -1,3 +1,9 @@
+## Issue #925 — 관계 폐기 구현 기준 (2026-11-28)
+
+관계 전용 CRUD/DTO/validator/UI/집계 및 신규 Copy·Template·Excel 필드를 제거한다. 기존 Task 관계·Target archive·번역/역할/ID mapping·transaction을 재사용한다. 0042는 부모 재구축/FK toggle을 새로 요구하지 않으며 0041→0042에서 FK ON을 유지한다. 과거 pending rebuild를 포함한 fresh/구버전 upgrade는 기존 runner의 일시 FK OFF와 commit 전 전체 FK 검사·원상복귀를 그대로 따른다. 과거 PR/원격 CI 절차는 현행 ISSUE_LIFECYCLE로 대체한다.
+
+[설계·AC·실제 검증·원장](exec-plans/active/ISSUE_925.md)을 따른다. 최종 검증·게시 완료의 선기록이 아니다.
+
 # 물류 기능 구현 지침
 
 ## Issue #615 — F1 기반 모델

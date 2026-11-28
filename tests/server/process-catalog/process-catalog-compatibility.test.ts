@@ -159,7 +159,7 @@ describe("Issue #615 compatibility of explicit process mappings", () => {
     const template = templates.createTemplateFromProject(f.authorization, 1, { name: "F2 공정 보존" });
     const row = f.database.prepare("SELECT content_json FROM project_templates WHERE public_id=?").get(template.id) as {content_json:string};
     const saved = JSON.parse(row.content_json);
-    expect(saved.logistics.schemaVersion).toBe(2);
+    expect(saved.logistics.schemaVersion).toBe(8);
     expect(saved.logistics.processMappings).toHaveLength(1);
     const created = await templates.instantiateProject(template.id, {
       name: "F2 신규 Project", ownerName: "QA", editPassword: "pw", projectStartDate: "2026-10-12",

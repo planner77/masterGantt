@@ -71,7 +71,7 @@ export function WbsViewDetails({ data, node, locked, onStale, onClose, onIntent,
       <details><summary>{t("원본 경로·출처")}</summary><p>{row.wbsPath.map(part => part.name).join(" → ")}</p>
         <IdentifierDetails label={t("작업·배정 원본 식별 정보")} identifiers={[{label:"작업 ID",value:row.taskId},...(row.assignment ? [{label:"Assignment ID",value:row.assignment.assignmentId}] : [])]} />
         <ul>{row.selectedSources.filter(source => source.dimension !== "target").map((source,index) => <li key={`${source.sourceTaskId ?? row.taskId}:${source.entityId}:${index}`}>
-          {source.relationKind === "assignment" ? t("개인 배정") : source.relationKind === "controls" ? t("제어 관계") : source.relationKind === "coordinates" ? t("조율 관계") : source.relationKind === "membership" ? t("기준정보 소속") : t("작업 연결")} · {source.inherited ? t("상속") : t("직접")}
+          {source.relationKind === "assignment" ? t("개인 배정") : source.relationKind === "membership" ? t("기준정보 소속") : t("작업 연결")} · {source.inherited ? t("상속") : t("직접")}
           <IdentifierDetails label={t("연결 출처 식별 정보")} identifiers={[{label:"원본 ID",value:source.entityId},...(source.sourceTaskId ? [{label:"원본 작업 ID",value:source.sourceTaskId}] : []),...(source.relatedEntityId ? [{label:"연결 원본 ID",value:source.relatedEntityId}] : [])]} />
         </li>)}</ul>
         <PhysicalConnectionSources sources={row.taskSources.targetSources} />

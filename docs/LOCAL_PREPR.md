@@ -1,3 +1,9 @@
+## Issue #925 — 영향 매핑 보완 (2026-11-28)
+
+기존 selectImpact에 DTO·Workspace 정규화·WBS snapshot/projection·legacy fixture·i18n 소비자를 추가했다. facade와 bulk context/projection은 직접 import/동작 검사로 연결한다. UNKNOWN/missing 면제 없이 모든 모드의 exact source/base/fixture/환경·admission 규칙을 유지한다.
+
+[설계·AC·실제 검증·원장](exec-plans/active/ISSUE_925.md)을 따른다. 최종 검증·게시 완료의 선기록이 아니다.
+
 ## Issue #891 — 공통 Markdown/Issue 영향 소비자
 
 기존 영향 매핑에 공통 Markdown editor/translation/CSS와 Issue host의 직접·인접 소비자를 추가한다. 기존 Issue/Task/폼 밀도/i18n Chromium과 서버 Markdown AST·형식 projection을 함께 선정한다. 이는 실행 PASS가 아니며 UNKNOWN/missing·source/fixture/환경·필수검사·admission 차단 기준을 유지한다. [실제 같은 source 검증](exec-plans/active/ISSUE_891.md).

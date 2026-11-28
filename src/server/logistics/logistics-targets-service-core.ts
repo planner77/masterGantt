@@ -64,8 +64,7 @@ const member = (x: unknown, inline: boolean): LogisticsTargetCreateMember => {
       confirmDuplicateLabel: d.confirmDuplicateLabel === undefined ? false : bool(d.confirmDuplicateLabel),
     } };
   }
-  const d = object(row.create, ["code","name","systemType","layer","scope","processIds","vendor","description","confirmDuplicateLabel"]);
-  if (d.layer !== "controller" && d.layer !== "coordinator") return invalid();
+  const d = object(row.create, ["code","name","systemType","scope","processIds","vendor","description","confirmDuplicateLabel"]);
   if (d.scope !== "project" && d.scope !== "processes") return invalid();
   const ids = d.processIds === undefined ? [] : d.processIds;
   if (!Array.isArray(ids) || ids.length > 100 || new Set(ids).size !== ids.length) return invalid();
@@ -73,7 +72,7 @@ const member = (x: unknown, inline: boolean): LogisticsTargetCreateMember => {
   if ((d.scope === "project" && processes.length > 0) || (d.scope === "processes" && !processes.length)) return invalid();
   return { kind: "system", create: {
     code: code(d.code), name: d.name === undefined ? undefined : plain(d.name,200),
-    systemType: code(d.systemType), layer: d.layer, scope: d.scope, processIds: processes,
+    systemType: code(d.systemType), scope: d.scope, processIds: processes,
     vendor: d.vendor === undefined ? "" : plain(d.vendor,200,true),
     description: d.description === undefined ? "" : plain(d.description,4000,true),
     confirmDuplicateLabel: d.confirmDuplicateLabel === undefined ? false : bool(d.confirmDuplicateLabel),
@@ -351,7 +350,7 @@ export class LogisticsTargetService {
       return p.id;
     });
     const s=this.logistics.insertSystem({publicId:this.id(),projectId,code:d.code,
-      name:label,systemType:d.systemType,layer:d.layer,scope:d.scope,
+      name:label,systemType:d.systemType,scope:d.scope,
       vendor:d.vendor,description:d.description,active:1,now});
     if (ids.length) this.logistics.setSystemProcesses(projectId,s.id,ids,now);
     return {kind:"system",entityId:s.publicId};

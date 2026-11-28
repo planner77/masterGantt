@@ -1,3 +1,9 @@
+## Issue #925 — 현행 물류 모델 (2026-11-28)
+
+System Type·project/processes scope·공정 매핑·PI/Developer 및 설비의 선택 주 관리 공정·WorkArea·Owner/Contributor는 유지한다. 제어 매핑·조율 DAG와 검증용 layer는 현행 모델에서 제거했다. 아래 최초 설계/과거 Issue 설명 중 폐기 관계 계약은 이 결정으로 대체한다. Task 업무 연관과 Target archive는 평탄화·삭제하지 않는다.
+
+[설계·AC·실제 검증·원장](exec-plans/active/ISSUE_925.md)을 따른다. 최종 검증·게시 완료의 선기록이 아니다.
+
 ## Issue #866 Phase B — 소유자 분리된 물류 기준정보 번역 (2026-11-05)
 
 - 물류 Equipment Type/System Type의 owner는 글로벌 code, Project Process/Equipment/System/WorkArea owner는 프로젝트별 행 ID. Process Type/Standard/Site Occurrence/공유 WorkArea 및 Resource Group 역시 각각 독립 owner를 갖는 translation table을 사용한다.
@@ -24,11 +30,11 @@ Logistics Target의 사용자 엔터티/보조 편집 UI 정책은 폐기한다.
 
 ## Issue #735 — 시스템 원본을 중심으로 한 조회
 
-시스템 관점의 관리 대상은 유형이 아닌 System 인스턴스다. 공유 MCS는 프로젝트 공통 또는 복수 공정 속성을 가진 단일 원본이며 조회 경로별 복제·숨은 Target·공수 배분 입력을 요구하지 않는다. 실제 coordinates/controls와 같은 Task의 공정/설비/리소스 연관을 구별한다. 직접/조율 모드는 기존 공통 원장을 선택할 뿐 구성·WBS·Task 명시 공정0..N을 변경하지 않는다. 책임 역할 PI/개발자는 개인 투입·개발 실적·가동률의 증거가 아니다. [시스템 관점](LOGISTICS_DASHBOARD.md#issue-735--물류-시스템-전용-관점), [구현/검증 경계](exec-plans/active/ISSUE_735.md)를 따른다.
+시스템 관점의 관리 대상은 유형이 아닌 System 인스턴스다. 공유 MCS는 프로젝트 공통 또는 복수 공정 속성을 가진 단일 원본이며 조회 경로별 복제·숨은 Target·공수 배분 입력을 요구하지 않는다. 실제 coordinates/controls와 같은 Task의 공정/설비/리소스 연관을 구별한다. 시스템 선택은 명시 Task 연관의 공통 원장 교집합을 사용하며 WBS·Task 공정을 변경하지 않는다. 책임 역할 PI/개발자는 개인 투입·개발 실적·가동률의 증거가 아니다. [시스템 관점](LOGISTICS_DASHBOARD.md#issue-735--물류-시스템-전용-관점), [구현/검증 경계](exec-plans/active/ISSUE_735.md)를 따른다.
 
 ## Issue #726 — 기존 관리 원본과 직접 Task 편집
 
-기준정보 설비/물류 시스템은 기존 단일 CRUD·공유 인스턴스 editor를 재사용한다. 같은 설비/MCS를 공정·Target·표시 경로별로 복제하지 않으며 공유 원본 수정, Target 구성원 해제, 실물 삭제를 구별한다. 수량·역할·controls/coordinates 변경은 기존 공유 사용처 확인과 서버 방어를 통한다.
+기준정보 설비/물류 시스템은 기존 단일 CRUD·공유 인스턴스 editor를 재사용한다. 같은 설비/MCS를 공정·Target·표시 경로별로 복제하지 않으며 공유 원본 수정, Target 구성원 해제, 실물 삭제를 구별한다. 수량·역할 변경은 기존 공유 사용처 확인과 서버 방어를 통한다.
 
 Task 물류 연결은 직접 Equipment/System 및 #725의 명시 공정/WorkArea 편집이 기본이며 기존 whole/subset/coverage는 내부 호환 원본으로 보존하며 공개 보조 편집은 폐기한다. 각 경로는 독립 저장이고 UI 재배치로 관계를 자동 복사·변환하지 않는다. 명시 공정0..N·legacy null·self/subtree와 직접/조상 출처를 보존한다. Task에 함께 연결된 설비와 MCS는 작업 연관이며 자동 제어관계·공수 배분·Task 복제의 근거가 아니다. 기준정보 다중 WorkArea는 주 관리 공정과 별도다.
 
@@ -68,7 +74,7 @@ Task/Summary 직접 공정은 사용자가0..N개 선택한다. Equipment/System
 - 이번 범위: 도메인·화면·집계 설계와 지침 기록, 구현 Issue 분해. runtime/의존성/application version 변경 없음.
 - 연결 문서: [대시보드 계산](LOGISTICS_DASHBOARD.md), [구현 지침](LOGISTICS_IMPLEMENTATION_GUIDELINES.md), [실행 계획](exec-plans/active/LOGISTICS_ROLLOUT.md).
 
-사용자 확정 요구는 공정별 Stocker/AGV/AMR 등의 설비, 직접 제어 물류시스템과 이를 조율하는 MCS, 설비 담당자·시스템 PI·개발자를 관리하고 Summary/Task/Milestone에 설비·시스템을 연결하는 것이다. 사람은 기존 Resource를 사용한다. 아래 cardinality, 대표 담당 정책, 집계 공식은 이 요구를 구현하기 위한 **설계 기본안**이며 사용자에게 이미 확정받은 업무 규칙으로 표현하지 않는다. PI의 조직별 정식 명칭을 추측해 확장하지 않고 역할명 `PI`를 유지한다.
+사용자 확정 요구는 공정별 Stocker/AGV/AMR 등의 설비, 물류 시스템(ACS/MCS 등), 설비 담당자·시스템 PI·개발자를 관리하고 Summary/Task/Milestone에 설비·시스템을 연결하는 것이다. 사람은 기존 Resource를 사용한다. 아래 cardinality, 대표 담당 정책, 집계 공식은 이 요구를 구현하기 위한 **설계 기본안**이며 사용자에게 이미 확정받은 업무 규칙으로 표현하지 않는다. PI의 조직별 정식 명칭을 추측해 확장하지 않고 역할명 `PI`를 유지한다.
 
 실제 확인한 기존 계약: [AGENTS](../AGENTS.md), [DB_SCHEMA](DB_SCHEMA.md), [프로젝트 DTO](../src/contracts/projects.ts), [리소스 DTO](../src/contracts/resources.ts), [계획 공수](ISSUE_56_RESOURCE_WORKLOAD.md), [Lifecycle](ISSUE_LIFECYCLE.md). 기존 글로벌 Resource/Group, task_assignments, Project revision, inclusive date, 별도 일정 엔진을 확장한다. 이 설계가 기존 보안·일정·권한 계약을 변경하지 않는다. 구현 PR에서 변경된 부분만 기존 API/DB/요구/테스트 문서에 동기화한다.
 
@@ -94,8 +100,6 @@ Project
   │    └─ Equipment                  (선택 주 관리 공정 0..1)
   ├─ Logistics System
   │    ├─ process scope              (프로젝트 공통 또는 복수 공정)
-  │    ├─ controls ↔ Equipment       (controller만, M:N)
-  │    └─ coordinates → System       (coordinator만, DAG)
   └─ Task tree                       (기존 Summary / Task / Milestone)
        ├─ task_equipment_links → Equipment
        ├─ task_system_links → System
@@ -105,7 +109,7 @@ Equipment → equipment_resource_roles → 기존 global Resource
 System    → system_resource_roles    → 기존 global Resource
 ```
 
-MCS를 Project와 동일시하지 않는다. 프로젝트에 MCS가 여러 개이거나 계층형 coordinator가 있어도 표현할 수 있다. ACS/SCS/OCS/LCS/MCS는 시스템 유형 예시이며 제품명만으로 역할을 추정하지 않는다. `layer`가 관계 검증의 기준이다. `coordinates`는 관리상 조율 계층이지 실제 통신 패킷의 방향/전체 인터페이스 그래프가 아니다.
+MCS를 Project와 동일시하지 않는다. 각 System은 독립 원본이며 유형 이름으로 다른 시스템이나 설비의 Task를 추론하지 않는다.
 
 ## 4. 마스터와 관계의 논리 스키마
 
@@ -117,10 +121,8 @@ MCS를 Project와 동일시하지 않는다. 프로젝트에 MCS가 여러 개�
 | --- | --- | --- |
 | project_processes | public_id, project_id, code, name, parent_id, sort_order, active | 자기참조/순환 금지, 프로젝트 내부 트리 |
 | project_equipment | public_id, project_id, process_id, code, name, equipment_type, management_unit, quantity, manufacturer, model, description, active | 주 관리 공정 0..1; unit이면 quantity=1, fleet이면 양의 정수 |
-| project_logistics_systems | public_id, project_id, code, name, system_type, layer, scope, vendor, description, active | layer=controller/coordinator; scope=project/processes |
+| project_logistics_systems | public_id, project_id, code, name, system_type, scope, vendor, description, active | scope=project/processes |
 | project_system_processes | project_id, system_id, process_id | systems와 processes M:N, 동일 쌍 UNIQUE |
-| project_equipment_systems | project_id, equipment_id, system_id, control_role | controller만; primary/supporting, 동일 쌍 UNIQUE; 설비별 primary 최대1 |
-| project_system_links | project_id, source_system_id, target_system_id, relation_type | relation_type=coordinates; source는 coordinator; 동일 쌍 UNIQUE; self/cycle 금지 |
 
 기본 설비 유형: stocker/agv/amr/oht/conveyor/other. 기본 시스템 유형: scs/acs/ocs/lcs/mcs/other. 다른 현장 명칭은 name과 other로 수용하고 유형 추가는 allowlist·문서·테스트를 같이 변경한다. type으로 특정 vendor 구현을 강제하지 않는다.
 
@@ -128,9 +130,8 @@ Persistence의 code는 trim 후 빈 값 불가, 프로젝트·entity 종류별 U
 
 `fleet`는 예를 들어 '포장공정 AMR 3대'를 하나의 관리 대상으로 표현한다. 개별 장비 식별이 필요하면 unit 행으로 관리한다. fleet와 구성 개별 장비를 동시에 등록해 수량을 두 번 세지 않도록 입력 안내를 둔다. fleet 구성원 계보·실시간 차량 식별/위치 추적은 초기 범위 밖이며 자동 분해하지 않는다. AGV/AMR의 process_id는 **주 관리 공정**이지 가능한 모든 주행 공정이나 경로가 아니다.
 
-시스템 `scope=project`는 명시적인 프로젝트 공통이며 process 연결 0개다. `scope=processes`는 transaction 완료 시 process 연결 1개 이상을 요구한다. 제어 설비의 공정과 선언 범위가 다르면 범위 불일치 경고로 노출하되 공정 범위를 자동 변경하지 않는다. 원격 조회로 보이는 모든 시스템을 각 공정에 복제하지 않는다.
+시스템 `scope=project`는 명시적인 프로젝트 공통이며 process 연결 0개다. `scope=processes`는 transaction 완료 시 process 연결 1개 이상을 요구한다. Task의 공정과 System 선언 범위는 독립 검증하며 공정 범위를 자동 변경하지 않는다. 원격 조회로 보이는 모든 시스템을 각 공정에 복제하지 않는다.
 
-primary 제어시스템 미지정은 초기 계획 등록을 막지 않는 품질 경고다. 한 설비의 여러 공동 제어 주체는 supporting으로 표현할 수 있다. coordinator의 직접 설비 제어 연결은 이 모델에서 거부한다. 실제 한 제품이 두 역할을 수행하면 역할별 논리 시스템으로 나누고 관계를 명시하거나 구현 전에 모델 변경 결정을 남긴다.
 
 ### 4.2 Resource 기반 역할
 
@@ -192,7 +193,7 @@ CREATE UNIQUE INDEX equipment_one_primary_owner
 -- role CHECK와 is_primary => role='owner' CHECK가 함께 필요하다.
 ```
 
-시스템 PI와 설비 primary control에도 같은 방식의 인덱스를 적용한다. 부분 index의 WHERE에서 다른 테이블 상태(active 등)를 참조하지 않는다. 리소스 활성 상태, 타입·layer, 사이클, Summary-only scope는 Service에서 검증한다. primary 교체는 row 업데이트 순서에 따라 충돌하지 않도록 대상 collection을 한 transaction에서 검증·교체한다.
+시스템 primary PI에도 같은 방식의 인덱스를 적용한다. 부분 index의 WHERE에서 다른 테이블 상태(active 등)를 참조하지 않는다. 리소스 활성 상태, 타입·공정 계층 사이클, Summary-only scope는 Service에서 검증한다. primary 교체는 row 업데이트 순서에 따라 충돌하지 않도록 대상 collection을 한 transaction에서 검증·교체한다.
 
 보호 mutation은 기존 edit session/Origin/strong If-Match와 `BEGIN IMMEDIATE`를 사용한다. 프로젝트 변경은 실제 변경 시 revision을 정확히 1회 증가시킨다. Resource를 새로 선택·교체하는 요청은 catalogRevision도 요구하고 같은 transaction에서 검사한다. 권한/참조/계산/SQL 어느 단계든 실패하면 전체 rollback. 동기 transaction 안에서 await/파일/네트워크 I/O를 수행하지 않는다.
 
@@ -206,9 +207,7 @@ CREATE UNIQUE INDEX equipment_one_primary_owner
 | --- | --- |
 | /api/projects/{publicId}/logistics | Project 물류 snapshot 조회 |
 | .../logistics/processes, equipment, systems | collection GET/POST, 개별 PATCH/DELETE |
-| .../logistics/equipment/{equipmentId}/systems | 제어 collection GET/PUT |
 | .../logistics/systems/{systemId}/processes | 공정 범위 collection GET/PUT |
-| .../logistics/systems/{systemId}/children | 조율 관계 collection GET/PUT |
 | .../logistics/equipment/{equipmentId}/roles | Resource 역할 GET/PUT |
 | .../logistics/systems/{systemId}/roles | PI/개발자 GET/PUT |
 | /api/projects/{publicId}/tasks/{taskId}/logistics-links | Task 설비·시스템 collection GET/PUT |
@@ -297,7 +296,7 @@ F3는 Target/member를 Task/Summary에 whole/subset 및 self/subtree로 연결�
 
 ## Issue #917 — 주 관리 공정 선택 관계
 
-Equipment는 Project 소유의 독립 원본이고 `processId: string|null`은 선택 주 관리 공정0..1이다. 공정0에서도 unit/fleet를 등록하며 공정이 있어도 신규 기본은 미지정이다. WorkArea0..N의 실제 소유 공정, 직접 Task, 제어 System, Owner/Contributor는 별도 관계다. 공정 지정·변경·해제로 해당 관계/수량/ID를 자동 수정하지 않는다. 임시 공정·Target·WBS Task는 만들지 않는다.
+Equipment는 Project 소유의 독립 원본이고 `processId: string|null`은 선택 주 관리 공정0..1이다. 공정0에서도 unit/fleet를 등록하며 공정이 있어도 신규 기본은 미지정이다. WorkArea0..N의 실제 소유 공정, 직접 Task, Owner/Contributor는 별도 관계다. 공정 지정·변경·해제로 해당 관계/수량/ID를 자동 수정하지 않는다. 임시 공정·Target·WBS Task는 만들지 않는다.
 
 POST 생략/null은 미지정, PATCH 생략은 보존/null은 해제이며 빈 문자열/잘못된 참조는 명시 오류다. legacy process-scoped Target member 등 강한 참조가 남으면 변경·해제를409로 원자 거부한다. 전체 설비/유형/모델/root·원본 수량은 미지정도 포함하고 공정별 집계에는 가짜 소속을 만들지 않는다. Template7/Copy는 null을 보존하고 미지원 일정 교환은 silent skip 대신 명시 거부한다. 실제 검증과 운영 미배포는 [Work Packet](exec-plans/active/ISSUE_917.md)을 따른다.
 

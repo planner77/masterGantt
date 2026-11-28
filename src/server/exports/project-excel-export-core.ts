@@ -602,8 +602,8 @@ function logisticsSheet(snapshot: ProjectSnapshotResponse, tasks: readonly Order
   }
   currentRow += 1;
 
-  // 3. 설비 마스터 및 제어/역할 (Equipment)
-  addSectionHeader("3. 설비 마스터 및 제어/역할 (Equipment)");
+  // 3. 설비 마스터 및 역할 (Equipment)
+  addSectionHeader("3. 설비 마스터 및 역할 (Equipment)");
   addTableHeaders([
     "설비 코드",
     "설비명",
@@ -611,7 +611,6 @@ function logisticsSheet(snapshot: ProjectSnapshotResponse, tasks: readonly Order
     "관리 단위",
     "수량",
     "소속 공정 코드",
-    "제어 시스템(역할)",
     "담당 리소스(역할/주담당)",
     "제조사",
     "모델",
@@ -622,13 +621,6 @@ function logisticsSheet(snapshot: ProjectSnapshotResponse, tasks: readonly Order
   for (const eq of logistics.equipment) {
     const proc = eq.processId === null ? undefined : processById.get(eq.processId);
     if (eq.processId !== null && !proc) throw new ProjectExcelExportError("EXPORT_UNSUPPORTED", "Equipment primary process is missing from the snapshot.");
-    const controlDesc = eq.controlSystems
-      .map((cs) => {
-        const sys = systemById.get(cs.systemId);
-        const roleLabel = cs.controlRole === "primary" ? "주" : "보조";
-        return `${sys?.code ?? cs.systemId}(${roleLabel})`;
-      })
-      .join(", ");
     const roleDesc = eq.resourceRoles
       .map((rr) => {
         const primaryTag = rr.isPrimary ? "(주)" : "";
@@ -643,27 +635,24 @@ function logisticsSheet(snapshot: ProjectSnapshotResponse, tasks: readonly Order
       { column: 4, style: STYLE.text, value: safeText(eq.managementUnit) },
       { column: 5, style: STYLE.integer, type: "number", value: eq.quantity },
       { column: 6, style: STYLE.text, value: safeText(proc?.code ?? "공정 미지정") },
-      { column: 7, style: STYLE.text, value: safeText(controlDesc || "-") },
-      { column: 8, style: STYLE.text, value: safeText(roleDesc || "-") },
-      { column: 9, style: STYLE.text, value: safeText(eq.manufacturer ?? "") },
-      { column: 10, style: STYLE.text, value: safeText(eq.model ?? "") },
-      { column: 11, style: STYLE.text, value: safeText(eq.description ?? "") },
-      { column: 12, style: STYLE.text, value: eq.active ? "활성" : "비활성" },
-      { column: 13, style: STYLE.text, value: safeText(eq.id) },
+      { column: 7, style: STYLE.text, value: safeText(roleDesc || "-") },
+      { column: 8, style: STYLE.text, value: safeText(eq.manufacturer ?? "") },
+      { column: 9, style: STYLE.text, value: safeText(eq.model ?? "") },
+      { column: 10, style: STYLE.text, value: safeText(eq.description ?? "") },
+      { column: 11, style: STYLE.text, value: eq.active ? "활성" : "비활성" },
+      { column: 12, style: STYLE.text, value: safeText(eq.id) },
     ]);
   }
   currentRow += 1;
 
   // 4. 물류 시스템 마스터 (Systems)
-  addSectionHeader("4. 물류 시스템 마스터 및 조율/역할 (Systems)");
+  addSectionHeader("4. 물류 시스템 마스터 및 역할 (Systems)");
   addTableHeaders([
     "시스템 코드",
     "시스템명",
     "시스템 유형",
-    "계층(Layer)",
     "범위(Scope)",
     "담당 공정",
-    "조율 대상 시스템",
     "담당 리소스(역할/주담당)",
     "공급사(Vendor)",
     "설명",
@@ -673,9 +662,6 @@ function logisticsSheet(snapshot: ProjectSnapshotResponse, tasks: readonly Order
   for (const sys of logistics.systems) {
     const procCodes = (sys.processIds ?? [])
       .map((pid) => processById.get(pid)?.code ?? pid)
-      .join(", ");
-    const coordCodes = (sys.coordinatedSystemIds ?? [])
-      .map((cid) => systemById.get(cid)?.code ?? cid)
       .join(", ");
     const sysRoleDesc = sys.resourceRoles
       .map((rr) => {
@@ -688,15 +674,13 @@ function logisticsSheet(snapshot: ProjectSnapshotResponse, tasks: readonly Order
       { column: 1, style: STYLE.text, value: safeText(sys.code) },
       { column: 2, style: STYLE.text, value: safeText(sys.name) },
       { column: 3, style: STYLE.text, value: safeText(sys.systemType) },
-      { column: 4, style: STYLE.text, value: safeText(sys.layer) },
-      { column: 5, style: STYLE.text, value: safeText(sys.scope) },
-      { column: 6, style: STYLE.text, value: safeText(procCodes || "-") },
-      { column: 7, style: STYLE.text, value: safeText(coordCodes || "-") },
-      { column: 8, style: STYLE.text, value: safeText(sysRoleDesc || "-") },
-      { column: 9, style: STYLE.text, value: safeText(sys.vendor ?? "") },
-      { column: 10, style: STYLE.text, value: safeText(sys.description ?? "") },
-      { column: 11, style: STYLE.text, value: sys.active ? "활성" : "비활성" },
-      { column: 12, style: STYLE.text, value: safeText(sys.id) },
+      { column: 4, style: STYLE.text, value: safeText(sys.scope) },
+      { column: 5, style: STYLE.text, value: safeText(procCodes || "-") },
+      { column: 6, style: STYLE.text, value: safeText(sysRoleDesc || "-") },
+      { column: 7, style: STYLE.text, value: safeText(sys.vendor ?? "") },
+      { column: 8, style: STYLE.text, value: safeText(sys.description ?? "") },
+      { column: 9, style: STYLE.text, value: sys.active ? "활성" : "비활성" },
+      { column: 10, style: STYLE.text, value: safeText(sys.id) },
     ]);
   }
   currentRow += 1;
@@ -1003,7 +987,7 @@ function validateStageDashboard(snapshot: ProjectSnapshotResponse, stage: Milest
     || (workload && (stage.catalogRevision !== workload.data.catalogRevision || stage.projectRevision !== workload.data.projectRevision))
     || !sameIds(milestoneIds, stage.rows.map((row) => row.milestoneTaskId)) || !sameIds(milestoneIds, stage.catalog.milestones.map((row) => row.id))
     || !sameIds(taskIds, stage.scope.taskIds) || filter.search !== "" || filter.from !== null || filter.to !== null
-    || filter.asOfDate !== null || filter.horizonDays !== 14 || filter.mdPerMmProvided || filter.activeOnly || filter.systemView !== "direct" || !filter.includeDescendantProcesses
+    || filter.asOfDate !== null || filter.horizonDays !== 14 || filter.mdPerMmProvided || filter.activeOnly || !filter.includeDescendantProcesses
     || filter.milestoneIds.length || filter.resourceIds.length || filter.assignmentRoles.length || filter.developerGrades.length
     || filter.processIds.length || filter.equipmentIds.length || filter.systemIds.length || filter.roleResourceIds.length) {
     throw new ProjectExcelExportError("EXPORT_UNSUPPORTED", "Milestone stage report must match the full exported Project snapshot and catalog revision.");

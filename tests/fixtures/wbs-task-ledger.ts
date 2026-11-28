@@ -13,8 +13,8 @@ export function ledgerMembership(id: string, registered = true): ProjectResource
 export function ledgerFromKpi(kpi: ResourceKpiInput & { logistics: NonNullable<ResourceKpiInput["logistics"]> }): WbsTaskLedgerInput {
   return { version: "wbs-task-ledger:v1", contextSourceVersion: "explicit-task-context:v1", snapshotProjectPublicId: kpi.projectPublicId, kpi,
     taskContexts: kpi.tasks.map(task => ({ taskId: task.taskId, processLinks: [], workAreaLinks: [] })),
-    equipmentWorkAreas: [], equipment: kpi.logistics.instances.filter(row => row.kind === "equipment").map(row => ({ id: row.entityId, controlSystems: [], resourceRoles: [] })),
-    systems: kpi.logistics.instances.filter(row => row.kind === "system").map(row => ({ id: row.entityId, layer: "controller", scope: "project", processIds: [], coordinatedSystemIds: [], resourceRoles: [] })),
+    equipmentWorkAreas: [], equipment: kpi.logistics.instances.filter(row => row.kind === "equipment").map(row => ({ id: row.entityId, resourceRoles: [] })),
+    systems: kpi.logistics.instances.filter(row => row.kind === "system").map(row => ({ id: row.entityId, scope: "project", processIds: [], resourceRoles: [] })),
     resourceMemberships: kpi.resources.map(row => ledgerMembership(row.resourceId)) };
 }
 /** W1/W2 decision oracle: four raw personal Assignments, never allocated by process. */
@@ -45,7 +45,7 @@ export function wbsTaskLedgerFixture(): WbsTaskLedgerInput {
     processLinks: row.taskId === "S" ? [{ processId: "PB", scope: "subtree" }] : row.taskId === "T1" ? [{ processId: "PA", scope: "self" }] : row.taskId === "T2" ? [{ processId: "PB", scope: "self" }] : row.taskId === "T3" ? [{ processId: "PA", scope: "self" }, { processId: "PB", scope: "self" }] : [],
     workAreaLinks: row.taskId === "T3" ? [{ processId: "PA", workAreaId: "WA", scope: "self" }, { processId: "PB", workAreaId: "WB", scope: "self" }] : [] }));
   input.equipmentWorkAreas = [{ equipmentId: "E10", processId: "PA", occurrenceId: "OA", workAreaId: "WA" }, { equipmentId: "E10", processId: "PB", occurrenceId: "OB", workAreaId: "WB" }];
-  input.equipment = input.equipment.map(row => ({ ...row, controlSystems: row.id === "E10" ? [{ systemId: "ACS-A", controlRole: "primary" }] : [] }));
-  input.systems = input.systems.map(row => row.id === "MCS" ? { ...row, layer: "coordinator", scope: "processes", processIds: ["PA", "PB"], coordinatedSystemIds: ["ACS-A", "ACS-B"] } : row);
+  input.equipment = input.equipment.map(row => ({ ...row, }));
+  input.systems = input.systems.map(row => row.id === "MCS" ? { ...row, scope: "processes", processIds: ["PA", "PB"], } : row);
   return input;
 }

@@ -14,7 +14,7 @@ async function openTask(page: Page, name = "Stable leaf") {
   return dialog;
 }
 function logistics() {
-  return { processes: [], equipment: [{ id: "eq-1", processId: "proc-1", code: "EQ-01", name: "기존 연결 설비", equipmentType: "stocker", managementUnit: "unit", quantity: 1, manufacturer: "", model: "", description: "", active: true, controlSystems: [], resourceRoles: [{ resourceId: "res-1", resourceCode: "ENG-01", resourceName: "기존 담당자", role: "owner", isPrimary: true, active: true }], createdAt: "", updatedAt: "" }], systems: [], systemLinks: [] } as const;
+  return { processes: [], equipment: [{ id: "eq-1", processId: "proc-1", code: "EQ-01", name: "기존 연결 설비", equipmentType: "stocker", managementUnit: "unit", quantity: 1, manufacturer: "", model: "", description: "", active: true, resourceRoles: [{ resourceId: "res-1", resourceCode: "ENG-01", resourceName: "기존 담당자", role: "owner", isPrimary: true, active: true }], createdAt: "", updatedAt: "" }], systems: [], } as const;
 }
 function links(taskId: string, projectRevision: number): TaskLogisticsLinksResponse {
   return { data: { taskId, permission: "edit", links: { taskId, projectRevision, compatibilityLinks: [], directEquipmentLinks: [{ equipmentId: "eq-1", scope: "self" }], inheritedEquipmentLinks: [], effectiveEquipmentIds: ["eq-1"], directSystemLinks: [], inheritedSystemLinks: [], effectiveSystemIds: [] } satisfies TaskLogisticsLinksDto & Required<Pick<TaskLogisticsLinksDto, "projectRevision" | "compatibilityLinks">> } };
@@ -251,7 +251,7 @@ test("재조회 실패 시 이전 catalog cache보다 canonical 담당자 이름
 
 test("시스템 PI의 malformed 후보에서도 canonical 이름과 저장 차단을 유지한다", async ({ page }) => {
   const fixture = await installStatefulProjectFixture(page);
-  fixture.logistics = { processes: [], equipment: [], systemLinks: [], systems: [{ id: "sys-1", code: "MCS", name: "조율 시스템", systemType: "mcs", layer: "coordinator", scope: "project", processIds: [], coordinatedSystemIds: [], vendor: "", description: "", active: true, createdAt: "", updatedAt: "", resourceRoles: [{ resourceId: "res-1", resourceCode: "PI-01", resourceName: "기존 PI", role: "pi", isPrimary: true, active: true }] }] };
+  fixture.logistics = { processes: [], equipment: [], systems: [{ id: "sys-1", code: "MCS", name: "조율 시스템", systemType: "mcs", scope: "project", processIds: [], vendor: "", description: "", active: true, createdAt: "", updatedAt: "", resourceRoles: [{ resourceId: "res-1", resourceCode: "PI-01", resourceName: "기존 PI", role: "pi", isPrimary: true, active: true }] }] };
   let fail = true;
   await page.route("**/api/resources", (route) => route.fulfill({ json: { data: { resources: fail ? [null] : [] } } }));
   await page.goto(`/projects/${publicId}`);
@@ -275,8 +275,8 @@ for (const kind of ["equipment", "system"] as const) {
     const role = kind === "equipment" ? "owner" as const : "pi" as const;
     const resourceRoles = [1, 2].map(n => ({ resourceId: `res-${n}`, resourceName: "동명 담당자", resourceCode: `CAN-${n}`, role, isPrimary: n === 1, active: true }));
     fixture.logistics = kind === "equipment"
-      ? { processes: [], equipment: [{ ...JSON.parse(JSON.stringify(logistics())).equipment[0], resourceRoles: resourceRoles.map(item => ({ ...item, role: "owner" as const })) }], systems: [], systemLinks: [] }
-      : { processes: [], equipment: [], systems: [{ id: "sys-1", code: "MCS", name: "조율 시스템", systemType: "mcs", layer: "coordinator", scope: "project", processIds: [], coordinatedSystemIds: [], vendor: "", description: "", active: true, createdAt: "", updatedAt: "", resourceRoles: resourceRoles.map(item => ({ ...item, role: "pi" as const })) }], systemLinks: [] };
+      ? { processes: [], equipment: [{ ...JSON.parse(JSON.stringify(logistics())).equipment[0], resourceRoles: resourceRoles.map(item => ({ ...item, role: "owner" as const })) }], systems: [], }
+      : { processes: [], equipment: [], systems: [{ id: "sys-1", code: "MCS", name: "조율 시스템", systemType: "mcs", scope: "project", processIds: [], vendor: "", description: "", active: true, createdAt: "", updatedAt: "", resourceRoles: resourceRoles.map(item => ({ ...item, role: "pi" as const })) }], };
     let failCatalog = false;
     const payloads: unknown[] = [];
     const matches: (string | undefined)[] = [];

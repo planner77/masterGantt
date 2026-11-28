@@ -8,7 +8,6 @@ import { ContextHelp } from "@/components/ui/context-help";
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import type {
-  ControlRole,
   CreateEquipmentRequest,
   CreateLogisticsSystemRequest,
   CreateProcessRequest,
@@ -22,7 +21,6 @@ import type {
   ManagementUnit,
   ProcessDto,
   ProjectLogisticsDto,
-  SystemLayer,
   SystemRole,
   SystemScope,
   UpdateEquipmentRequest,
@@ -109,7 +107,7 @@ export interface ProjectLogisticsManagementProps {
   onUnauthorized: () => void;
 }
 
-export type SubTab = "dashboard" | "unified" | "processes" | "equipment" | "systems" | "relations";
+export type SubTab = "dashboard" | "unified" | "processes" | "equipment" | "systems";
 type FocusableMasterKind = "process" | "equipment" | "system";
 
 export function ProjectLogisticsManagement({
@@ -119,7 +117,7 @@ export function ProjectLogisticsManagement({
   publicId,
   revision,
   editable,
-  logistics = { processes: [], equipment: [], systems: [], systemLinks: [] },
+  logistics = { processes: [], equipment: [], systems: [] },
   onLogisticsMutated,
   onRequireRefresh,
   onNavigateToSchedule,
@@ -236,11 +234,6 @@ export function ProjectLogisticsManagement({
     target?: EquipmentDto;
   }>({ open: false, mode: "create" });
 
-  const [equipmentSystemsModal, setEquipmentSystemsModal] = useState<{
-    open: boolean;
-    equipment?: EquipmentDto;
-  }>({ open: false });
-
   const [equipmentRolesModal, setEquipmentRolesModal] = useState<{
     open: boolean;
     equipment?: EquipmentDto;
@@ -254,11 +247,6 @@ export function ProjectLogisticsManagement({
   }>({ open: false, mode: "create" });
 
   const [systemProcessesModal, setSystemProcessesModal] = useState<{
-    open: boolean;
-    system?: LogisticsSystemDto;
-  }>({ open: false });
-
-  const [systemChildrenModal, setSystemChildrenModal] = useState<{
     open: boolean;
     system?: LogisticsSystemDto;
   }>({ open: false });
@@ -314,14 +302,6 @@ export function ProjectLogisticsManagement({
     }
     return map;
   }, [logistics.processes]);
-
-  const systemById = useMemo(() => {
-    const map = new Map<string, LogisticsSystemDto>();
-    for (const s of logistics.systems) {
-      map.set(s.id, s);
-    }
-    return map;
-  }, [logistics.systems]);
 
   // Filtered collections
   const filteredProcesses = useMemo(() => {
@@ -465,17 +445,16 @@ export function ProjectLogisticsManagement({
         } else if (code === "EQUIPMENT_WORK_AREA_IN_USE") {
           setErrorMessage("작업 또는 기존 연결에서 참조 중인 설비의 WorkArea 연결은 변경할 수 없습니다. 기존 연결과 입력한 초안은 유지됩니다.");
         } else if (code === "EQUIPMENT_IN_USE") {
-          setErrorMessage("제어 시스템에 연결된 설비이므로 삭제할 수 없습니다. 시스템 연결을 먼저 해제하거나 비활성화해 주세요.");
+          setErrorMessage("작업, Issue, 기존 연결 또는 담당 역할에서 사용 중인 설비는 영구 삭제할 수 없습니다.");
         } else if (code === "SYSTEM_CODE_ALREADY_EXISTS") {
           setErrorMessage("이미 동일한 시스템 코드가 존재합니다. 다른 코드를 사용해 주세요.");
         } else if (code === "SYSTEM_IN_USE") {
-          setErrorMessage("설비가 연결되어 있거나 하위 시스템으로 조율 중인 시스템은 삭제할 수 없습니다. 연결을 먼저 해제해 주세요.");
+          setErrorMessage("작업, 기존 연결 또는 담당 역할에서 사용 중인 시스템은 영구 삭제할 수 없습니다.");
         } else if (code === "RESOURCE_INACTIVE") {
           setErrorMessage("비활성화된 리소스는 새로 배정할 수 없습니다.");
         } else if (code === "DEVELOPER_GRADE_REQUIRED") {
           setErrorMessage("개발자 역할을 배정하려면 리소스 관리에서 개발자 등급을 먼저 지정해야 합니다.");
-        } else if (code === "CYCLE_DETECTED") {
-          setErrorMessage("시스템 조율 관계에서 순환(사이클)이 감지되었습니다. 방향성 연계(DAG) 규칙을 확인해 주세요.");
+
         } else {
           setErrorState({ message: err?.error?.message ?? "요청을 처리할 수 없습니다 (충돌 발생).", owned: !err?.error?.message });
         }
@@ -513,7 +492,7 @@ export function ProjectLogisticsManagement({
   }
 
   const handleTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, tab: SubTab) => {
-    const tabs: SubTab[] = ["dashboard", "unified", "processes", "equipment", "systems", "relations"];
+    const tabs: SubTab[] = ["dashboard", "unified", "processes", "equipment", "systems"];
     const idx = tabs.indexOf(tab);
     let nextTab: SubTab | null = null;
     if (e.key === "ArrowRight") {
@@ -566,7 +545,7 @@ export function ProjectLogisticsManagement({
           <div className={styles.headingRow}>
             <h2 className={styles.headerTitle}>{t("물류 구성")}</h2><span className={styles.wbsNotice}>{t("Gantt WBS와 독립")}</span>
             <ContextHelp label={t("물류 구성 도움말")}>
-              <p>{t("프로젝트 내 공정, 설비, 제어 및 조율 시스템과 담당자 배정 관계를 관리합니다.")}</p>
+              <p>{t("프로젝트 내 공정, 설비, 물류 시스템과 담당자를 관리합니다.")}</p>
               <p>{t("물류 공정은 물리적/운영 단위의 물류 흐름이며 Gantt WBS와 독립적으로 관리됩니다.")}</p>
             </ContextHelp>
           </div>
@@ -634,18 +613,7 @@ export function ProjectLogisticsManagement({
         >
           {t("물류 시스템")}<span className={styles.countBadge}>{formatNumber(logistics.systems.length)}</span>
         </button>
-        <button
-          id="subtab-relations"
-          className={styles.subTabButton}
-          role="tab"
-          type="button"
-          aria-selected={activeSubTab === "relations"}
-          aria-controls="panel-relations"
-          tabIndex={activeSubTab === "relations" ? 0 : -1}
-          onClick={() => setActiveSubTab("relations")}
-          onKeyDown={(e) => handleTabKeyDown(e, "relations")}
-        >
-          {t("제어·조율 관계")}</button>
+
       </div>
 
       {activeSubTab === "processes" ? <h2>{t("공정 & 작업 구역 관리")}</h2> : null}
@@ -688,7 +656,7 @@ export function ProjectLogisticsManagement({
           </div>
 
           <div className={styles.actionsGroup}>
-            {embeddedMaster ? <ContextHelp label={t("물류 구성 도움말")}><p>{t("프로젝트 내 공정, 설비, 제어 및 조율 시스템과 담당자 배정 관계를 관리합니다.")}</p><p>{t("물류 공정은 물리적/운영 단위의 물류 흐름이며 Gantt WBS와 독립적으로 관리됩니다.")}</p></ContextHelp> : null}
+            {embeddedMaster ? <ContextHelp label={t("물류 구성 도움말")}><p>{t("프로젝트 내 공정, 설비, 물류 시스템과 담당자를 관리합니다.")}</p><p>{t("물류 공정은 물리적/운영 단위의 물류 흐름이며 Gantt WBS와 독립적으로 관리됩니다.")}</p></ContextHelp> : null}
             {activeSubTab === "processes" ? <button type="button" className="secondary-button" disabled={busy || isSubmitting || workareaLocked} onClick={onRequireRefresh}>{t("공정 새로고침")}</button> : null}
             {editable && activeSubTab === "processes" ? (
               <button
@@ -878,7 +846,7 @@ export function ProjectLogisticsManagement({
                 <th>{t("유형")}</th>
                 <th>{t("단위/수량")}</th>
                 <th>{t("주 담당자 / 공동 담당자")}</th>
-                <th>{t("제어 시스템")}</th>
+
                 <th>{t("상태")}</th>
                 {editable ? <th>{t("관리")}</th> : null}
               </tr>
@@ -886,8 +854,8 @@ export function ProjectLogisticsManagement({
             <tbody>
               {filteredEquipment.length === 0 ? (
                 <tr>
-                  <td colSpan={editable ? 9 : 8} className={styles.emptyState}>
-                    <div className={styles.emptyStateTitle}>{t("등록된 설비가 없습니다.")}<ContextHelp label={t("설비 등록 도움말")}>{t("물류 설비(Stocker, AGV, AMR 등)를 등록하고 필요에 따라 공정과 제어 시스템을 연결하세요.")}</ContextHelp></div>
+                  <td colSpan={editable ? 8 : 7} className={styles.emptyState}>
+                    <div className={styles.emptyStateTitle}>{t("등록된 설비가 없습니다.")}<ContextHelp label={t("설비 등록 도움말")}>{t("물류 설비를 등록하고 필요에 따라 공정과 담당자를 연결하세요.")}</ContextHelp></div>
                   </td>
                 </tr>
               ) : (
@@ -895,9 +863,6 @@ export function ProjectLogisticsManagement({
                   const proc = eq.processId === null ? undefined : processById.get(eq.processId);
                   const primaryRole = eq.resourceRoles.find((r) => r.isPrimary);
                   const otherRoles = eq.resourceRoles.filter((r) => !r.isPrimary);
-                  const primarySystemLink = eq.controlSystems.find((s) => s.controlRole === "primary");
-                  const primarySys = primarySystemLink ? systemById.get(primarySystemLink.systemId) : undefined;
-                  const supportingSysCount = eq.controlSystems.filter((s) => s.controlRole === "supporting").length;
 
                   return (
                     <tr key={eq.id} id={`logistics-master-equipment-${eq.id}`} tabIndex={-1} className={!eq.active ? styles.inactiveRow : undefined}>
@@ -928,21 +893,7 @@ export function ProjectLogisticsManagement({
                           <span style={{ color: "var(--text-muted)" }}>{t("미지정")}</span>
                         ) : null}
                       </td>
-                      <td>
-                        {primarySys ? (
-                          <span className={`${styles.badge} ${styles.badgePrimary}`}>
-                            ★ {displayName(primarySys, locale)}
-                          </span>
-                        ) : null}
-                        {supportingSysCount > 0 ? (
-                          <span className={`${styles.badge} ${styles.badgeNeutral}`} style={{ marginLeft: "0.25rem" }}>
-                            +{formatNumber(supportingSysCount)}
-                          </span>
-                        ) : null}
-                        {!primarySys && supportingSysCount === 0 ? (
-                          <span style={{ color: "var(--text-muted)" }}>{t("미연결")}</span>
-                        ) : null}
-                      </td>
+
                       <td>
                         <span
                           className={`${styles.badge} ${
@@ -964,15 +915,7 @@ export function ProjectLogisticsManagement({
                               }}
                             >
                               {t("수정")}</button>
-                            <button
-                              className="secondary-button"
-                              type="button"
-                              onClick={() => {
-                                setErrorMessage(null);
-                                setEquipmentSystemsModal({ open: true, equipment: eq });
-                              }}
-                            >
-                              {t("제어시스템")}</button>
+
                             <button
                               className="secondary-button"
                               type="button"
@@ -1022,10 +965,10 @@ export function ProjectLogisticsManagement({
               <tr>
                 <th>{t("시스템명")}</th>
                 <th>{t("유형")}</th>
-                <th>{t("계층")}</th>
+
                 <th>{t("적용 범위")}</th>
                 <th>{t("주 책임자(PI) / 개발자")}</th>
-                <th>{t("연계 현황")}</th>
+
                 <th>{t("상태")}</th>
                 {editable ? <th>{t("관리")}</th> : null}
               </tr>
@@ -1033,17 +976,14 @@ export function ProjectLogisticsManagement({
             <tbody>
               {filteredSystems.length === 0 ? (
                 <tr>
-                  <td colSpan={editable ? 8 : 7} className={styles.emptyState}>
-                    <div className={styles.emptyStateTitle}>{t("등록된 물류 시스템이 없습니다.")}<ContextHelp label={t("시스템 등록 도움말")}>{t("제어 시스템(SCS, ACS 등) 및 상위 조율 시스템(MCS)을 등록하세요.")}</ContextHelp></div>
+                  <td colSpan={editable ? 6 : 5} className={styles.emptyState}>
+                    <div className={styles.emptyStateTitle}>{t("등록된 물류 시스템이 없습니다.")}<ContextHelp label={t("시스템 등록 도움말")}>{t("물류 시스템을 등록하고 공정 범위와 담당자를 관리하세요.")}</ContextHelp></div>
                   </td>
                 </tr>
               ) : (
                 filteredSystems.map((sys) => {
                   const primaryRole = sys.resourceRoles.find((r) => r.isPrimary);
                   const otherRoles = sys.resourceRoles.filter((r) => !r.isPrimary);
-                  const controlledEqCount = logistics.equipment.filter((e) =>
-                    e.controlSystems.some((cs) => cs.systemId === sys.id),
-                  ).length;
 
                   return (
                     <tr key={sys.id} id={`logistics-master-system-${sys.id}`} tabIndex={-1} className={!sys.active ? styles.inactiveRow : undefined}>
@@ -1053,15 +993,7 @@ export function ProjectLogisticsManagement({
                           {systemTypeLabels.get(sys.systemType) ?? sys.systemType}
                         </span>
                       </td>
-                      <td>
-                        <span
-                          className={`${styles.badge} ${
-                            sys.layer === "coordinator" ? styles.badgePrimary : styles.badgeNeutral
-                          }`}
-                        >
-                          {sys.layer === "coordinator" ? t("조율 (Coordinator)") : t("제어 (Controller)")}
-                        </span>
-                      </td>
+
                       <td>
                         {sys.scope === "project" ? (
                           <span className={`${styles.badge} ${styles.badgeSuccess}`}>{t("프로젝트 공통")}</span>
@@ -1098,13 +1030,7 @@ export function ProjectLogisticsManagement({
                           <span style={{ color: "var(--text-muted)" }}>{t("미지정")}</span>
                         ) : null}
                       </td>
-                      <td>
-                        {sys.layer === "coordinator" ? (
-                          <span>{t("하위 조율:")}{" "}{formatNumber(sys.coordinatedSystemIds.length)}{t("개 시스템")}</span>
-                        ) : (
-                          <span>{t("제어 설비:")}{" "}{formatNumber(controlledEqCount)}{t("대")}</span>
-                        )}
-                      </td>
+
                       <td>
                         <span
                           className={`${styles.badge} ${
@@ -1137,17 +1063,7 @@ export function ProjectLogisticsManagement({
                               >
                                 {t("공정매핑")}</button>
                             ) : null}
-                            {sys.layer === "coordinator" ? (
-                              <button
-                                className="secondary-button"
-                                type="button"
-                                onClick={() => {
-                                  setErrorMessage(null);
-                                  setSystemChildrenModal({ open: true, system: sys });
-                                }}
-                              >
-                                {t("하위연계")}</button>
-                            ) : null}
+
                             <button
                               className="secondary-button"
                               type="button"
@@ -1184,116 +1100,7 @@ export function ProjectLogisticsManagement({
         </div>
       </div>
 
-      {/* Sub-panel 4: Relations */}
-      <div
-        id="panel-relations"
-        role="tabpanel"
-        aria-labelledby={hideSubviewNavigation ? undefined : "subtab-relations"}
-        hidden={activeSubTab !== "relations"}
-      >
-        <div className={styles.tableContainer}>
-          <table className={styles.dataTable}>
-            <thead>
-              <tr>
-                <th>{t("상위 조율 시스템 (Coordinator)")}</th>
-                <th>{t("하위 제어 시스템 (Controller)")}</th>
-                <th>{t("제어 대상 설비 (Equipment)")}</th>
-                <th>{t("주 담당자 (PI / Owner)")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {logistics.systems.filter((s) => s.layer === "coordinator").length === 0 &&
-              logistics.systems.filter((s) => s.layer === "controller").length === 0 ? (
-                <tr>
-                  <td colSpan={4} className={styles.emptyState}>
-                    <div className={styles.emptyStateTitle}>{t("연계된 제어·조율 관계가 없습니다.")}<ContextHelp label={t("제어·조율 관계 도움말")}>{t("조율 시스템(MCS)과 제어 시스템(ACS, SCS 등), 그리고 제어 설비를 연결하세요.")}</ContextHelp></div>
-                  </td>
-                </tr>
-              ) : (
-                logistics.systems
-                  .filter((s) => s.layer === "coordinator")
-                  .map((coordSys) => {
-                    const childSys = coordSys.coordinatedSystemIds
-                      .map((cid) => systemById.get(cid))
-                      .filter((s): s is LogisticsSystemDto => !!s);
-                    const pi = coordSys.resourceRoles.find((r) => r.isPrimary);
 
-                    if (childSys.length === 0) {
-                      return (
-                        <tr key={coordSys.id}>
-                          <td>
-                            <strong>{logisticsName(coordSys, logistics.systems, locale)}</strong>
-                          </td>
-                          <td style={{ color: "var(--text-muted)" }}>{t("연계된 하위 시스템 없음")}</td>
-                          <td>-</td>
-                          <td>{pi ? `★ ${pi.resourceName} (PI)` : "-"}</td>
-                        </tr>
-                      );
-                    }
-
-                    return childSys.map((ctrlSys, idx) => {
-                      const controlledEq = logistics.equipment.filter((e) =>
-                        e.controlSystems.some((cs) => cs.systemId === ctrlSys.id),
-                      );
-                      const ctrlPi = ctrlSys.resourceRoles.find((r) => r.isPrimary);
-
-                      return (
-                        <tr key={`${coordSys.id}-${ctrlSys.id}`}>
-                          {idx === 0 ? (
-                            <td rowSpan={childSys.length}>
-                              <strong>{logisticsName(coordSys, logistics.systems, locale)}</strong>
-                              <br />
-                              <span style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>
-                                {pi ? `★ PI: ${pi.resourceName}` : t("PI 미지정")}
-                              </span>
-                            </td>
-                          ) : null}
-                          <td>
-                            <strong>{logisticsName(ctrlSys, logistics.systems, locale)}</strong>
-                            {ctrlPi ? ` [PI: ${ctrlPi.resourceName}]` : ""}
-                          </td>
-                          <td>
-                            {controlledEq.length > 0 ? (
-                              <div>
-                                {controlledEq.map((e) => {
-                                  const cs = e.controlSystems.find((item) => item.systemId === ctrlSys.id);
-                                  const isPrimaryCtrl = cs?.controlRole === "primary";
-                                  return (
-                                    <span
-                                      key={e.id}
-                                      className={`${styles.badge} ${
-                                        isPrimaryCtrl ? styles.badgePrimary : styles.badgeNeutral
-                                      }`}
-                                      style={{ marginRight: "0.25rem", marginBottom: "0.2rem" }}
-                                    >
-                                      {isPrimaryCtrl ? "★ " : ""}
-                                      {logisticsName(e, logistics.equipment, locale)}
-                                    </span>
-                                  );
-                                })}
-                              </div>
-                            ) : (
-                              <span style={{ color: "var(--text-muted)" }}>{t("제어 설비 없음")}</span>
-                            )}
-                          </td>
-                          <td>
-                            {controlledEq
-                              .map((e) => {
-                                const owner = e.resourceRoles.find((r) => r.isPrimary);
-                                return owner ? `${displayName(e, locale)}: ${owner.resourceName}` : null;
-                              })
-                              .filter(Boolean)
-                              .join(", ") || "-"}
-                          </td>
-                        </tr>
-                      );
-                    });
-                  })
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
 
       {/* --- DIALOGS --- */}
 
@@ -1350,24 +1157,7 @@ export function ProjectLogisticsManagement({
       ) : null}
 
       {/* 3. Equipment Systems Dialog */}
-      {equipmentSystemsModal.open && equipmentSystemsModal.equipment ? (
-        <EquipmentSystemsDialog
-          equipment={equipmentSystemsModal.equipment}
-          allSystems={logistics.systems.filter((s) => s.layer === "controller")}
-          busy={isSubmitting}
-          onClose={() => setEquipmentSystemsModal({ open: false })}
-          onSubmit={async (systems) => {
-            const ok = await executeMutation(
-              `/api/projects/${encodeURIComponent(publicId)}/logistics/equipment/${encodeURIComponent(
-                equipmentSystemsModal.equipment!.id,
-              )}/systems`,
-              "PUT",
-              { systems },
-            );
-            if (ok) setEquipmentSystemsModal({ open: false });
-          }}
-        />
-      ) : null}
+
 
       {/* 4. Equipment Roles Dialog */}
       {equipmentRolesModal.open && equipmentRolesModal.equipment ? (
@@ -1439,24 +1229,7 @@ export function ProjectLogisticsManagement({
       ) : null}
 
       {/* 7. System Children Coordinated Dialog */}
-      {systemChildrenModal.open && systemChildrenModal.system ? (
-        <SystemChildrenDialog
-          system={systemChildrenModal.system}
-          allSystems={logistics.systems.filter((s) => s.id !== systemChildrenModal.system!.id)}
-          busy={isSubmitting}
-          onClose={() => setSystemChildrenModal({ open: false })}
-          onSubmit={async (childSystemIds) => {
-            const ok = await executeMutation(
-              `/api/projects/${encodeURIComponent(publicId)}/logistics/systems/${encodeURIComponent(
-                systemChildrenModal.system!.id,
-              )}/children`,
-              "PUT",
-              { childSystemIds },
-            );
-            if (ok) setSystemChildrenModal({ open: false });
-          }}
-        />
-      ) : null}
+
 
       {/* 8. System Roles Dialog */}
       {systemRolesModal.open && systemRolesModal.system ? (
@@ -1934,140 +1707,6 @@ function EquipmentDialog({
   );
 }
 
-function EquipmentSystemsDialog({
-  equipment,
-  allSystems,
-  busy,
-  onClose,
-  onSubmit,
-}: {
-  equipment: EquipmentDto;
-  allSystems: LogisticsSystemDto[];
-  busy: boolean;
-  onClose: () => void;
-  onSubmit: (systems: { systemId: string; controlRole: ControlRole }[]) => Promise<void>;
-}) {
-  const { t, locale } = useI18n();
-  const [mappings, setMappings] = useState<Map<string, ControlRole>>(() => {
-    const map = new Map<string, ControlRole>();
-    for (const item of equipment.controlSystems) {
-      map.set(item.systemId, item.controlRole);
-    }
-    return map;
-  });
-
-  const toggleSystem = (sysId: string, checked: boolean) => {
-    const next = new Map(mappings);
-    if (checked) {
-      // default role is supporting if already has primary, else primary
-      const hasPrimary = Array.from(next.values()).includes("primary");
-      next.set(sysId, hasPrimary ? "supporting" : "primary");
-    } else {
-      next.delete(sysId);
-    }
-    setMappings(next);
-  };
-
-  const setRole = (sysId: string, role: ControlRole) => {
-    const next = new Map(mappings);
-    if (role === "primary") {
-      // only 1 primary allowed
-      for (const [k, v] of next.entries()) {
-        if (v === "primary") next.set(k, "supporting");
-      }
-    }
-    next.set(sysId, role);
-    setMappings(next);
-  };
-
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    const result: { systemId: string; controlRole: ControlRole }[] = [];
-    for (const [systemId, controlRole] of mappings.entries()) {
-      result.push({ systemId, controlRole });
-    }
-    void onSubmit(result);
-  };
-
-  return (
-    <WorkspaceDialog
-      title={t("제어 시스템 설정 - {value0}", {value0: displayName(equipment, locale)})}
-      busy={busy}
-      onClose={onClose}
-    >
-      <form className={styles.dialogForm} onSubmit={handleSubmit}>
-        <p style={{ margin: 0, fontSize: "0.875rem", color: "var(--text-muted)" }}>
-          {t("설비를 제어하는 제어 시스템(Controller)을 선택하고 주 제어 시스템(Primary, 최대 1개)을 지정합니다.")}</p>
-        <div style={{ display: "grid", gap: "0.5rem", maxHeight: "320px", overflowY: "auto" }}>
-          {allSystems.length === 0 ? (
-            <p style={{ color: "var(--text-muted)" }}>{t("등록된 제어 시스템이 없습니다.")}</p>
-          ) : (
-            allSystems.map((s) => {
-              const isSelected = mappings.has(s.id);
-              const currentRole = mappings.get(s.id);
-              return (
-                <div
-                  key={s.id}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    padding: "0.5rem",
-                    border: "1px solid var(--border-default)",
-                    borderRadius: "var(--radius)",
-                    background: isSelected ? "var(--surface-subtle)" : "transparent",
-                  }}
-                >
-                  <label style={{ display: "flex", alignItems: "center", gap: "0.5rem", cursor: "pointer" }}>
-                    <input
-                      type="checkbox"
-                      disabled={busy}
-                      checked={isSelected}
-                      onChange={(e) => toggleSystem(s.id, e.target.checked)}
-                    />
-                    <span>
-                      <strong>{logisticsName(s, allSystems, locale)}</strong> - {s.systemType.toUpperCase()}
-                    </span>
-                  </label>
-                  {isSelected ? (
-                    <div style={{ display: "flex", gap: "0.5rem" }}>
-                      <label style={{ fontSize: "0.8rem", display: "flex", alignItems: "center", gap: "0.25rem" }}>
-                        <input
-                          type="radio"
-                          name={`role-${s.id}`}
-                          disabled={busy}
-                          checked={currentRole === "primary"}
-                          onChange={() => setRole(s.id, "primary")}
-                        />
-                        {t("주 제어 (Primary)")}</label>
-                      <label style={{ fontSize: "0.8rem", display: "flex", alignItems: "center", gap: "0.25rem" }}>
-                        <input
-                          type="radio"
-                          name={`role-${s.id}`}
-                          disabled={busy}
-                          checked={currentRole === "supporting"}
-                          onChange={() => setRole(s.id, "supporting")}
-                        />
-                        {t("보조 (Supporting)")}</label>
-                    </div>
-                  ) : null}
-                </div>
-              );
-            })
-          )}
-        </div>
-        <div className={styles.dialogActions}>
-          <button className="secondary-button" type="button" disabled={busy} onClick={onClose}>
-            {t("취소")}</button>
-          <button className="primary-button" type="submit" disabled={busy}>
-            {busy ? t("저장 중…") : t("저장")}
-          </button>
-        </div>
-      </form>
-    </WorkspaceDialog>
-  );
-}
-
 function EquipmentRolesDialog({
   equipment,
   catalogResources,
@@ -2365,7 +2004,6 @@ function SystemDialog({
   const [name, setName] = useState(system?.name ?? "");
   const [translations, setTranslations] = useState<DisplayNameTranslations>({...system?.translations});
   const [systemType, setSystemType] = useState<LogisticsSystemType>(system?.systemType ?? typeOptions[0]?.code ?? "");
-  const [layer, setLayer] = useState<SystemLayer>(system?.layer ?? "coordinator");
   const [scope, setScope] = useState<SystemScope>(system?.scope ?? "project");
   const [processIds, setProcessIds] = useState<string[]>(system?.processIds ?? []);
   const [vendor, setVendor] = useState(system?.vendor ?? "");
@@ -2381,8 +2019,8 @@ function SystemDialog({
       if (isVisibleFocusTarget(discardTrigger.current)) discardTrigger.current.focus({ preventScroll: true });
     });
   }
-  const [initialDraft] = useState(() => JSON.stringify({ code, name, translations, systemType, layer, scope, processIds: [...processIds].sort(), vendor, description, active }));
-  const dirty = initialDraft !== JSON.stringify({ code, name, translations, systemType, layer, scope, processIds: [...processIds].sort(), vendor, description, active });
+  const [initialDraft] = useState(() => JSON.stringify({ code, name, translations, systemType, scope, processIds: [...processIds].sort(), vendor, description, active }));
+  const dirty = initialDraft !== JSON.stringify({ code, name, translations, systemType, scope, processIds: [...processIds].sort(), vendor, description, active });
   const stale = draftRevision !== revision;
   const busy = pending || !editable || stale;
   const needsProcesses = scope === "processes" && processIds.length === 0;
@@ -2403,7 +2041,6 @@ function SystemDialog({
       name: name.trim(),
       ...displayNameTranslationWriteField(system?.translations, translations),
       systemType,
-      layer,
       scope,
       processIds: scope === "processes" ? processIds : [],
       vendor: vendor.trim(),
@@ -2442,24 +2079,13 @@ function SystemDialog({
               className={styles.fieldInput}
               required
               disabled={busy}
-              placeholder={t("예: 통합 반송 조율 시스템")}
+              placeholder={t("예: 통합 반송 시스템")}
               value={name}
               onChange={(e) => setName(e.target.value)}
             />
           </label>
           <LogisticsTypeField kind="시스템" value={systemType} existingValue={system?.systemType} options={typeOptions} state={catalogState} busy={busy} onChange={setSystemType} onRetry={onRetryTypes} />
-          <label className={styles.fieldLabel}>
-            {t("계층 (Layer) *")}<select
-              className={styles.fieldSelect}
-              required
-              disabled={busy}
-              value={layer}
-              onChange={(e) => setLayer(e.target.value as SystemLayer)}
-            >
-              <option value="coordinator">{t("조율 계층 (Coordinator - e.g. MCS)")}</option>
-              <option value="controller">{t("제어 계층 (Controller - e.g. ACS, SCS)")}</option>
-            </select>
-          </label>
+
           <label className={styles.fieldLabel}>
             {t("적용 범위 (Scope) *")}<select
               className={styles.fieldSelect}
@@ -2587,86 +2213,6 @@ function SystemProcessesDialog({
                 />
                 <span>
                   <strong>{logisticsName(p, allProcesses, locale)}</strong>
-                </span>
-              </label>
-            ))
-          )}
-        </div>
-        <div className={styles.dialogActions}>
-          <button className="secondary-button" type="button" disabled={busy} onClick={onClose}>
-            {t("취소")}</button>
-          <button className="primary-button" type="submit" disabled={busy}>
-            {busy ? t("저장 중…") : t("저장")}
-          </button>
-        </div>
-      </form>
-    </WorkspaceDialog>
-  );
-}
-
-function SystemChildrenDialog({
-  system,
-  allSystems,
-  busy,
-  onClose,
-  onSubmit,
-}: {
-  system: LogisticsSystemDto;
-  allSystems: LogisticsSystemDto[];
-  busy: boolean;
-  onClose: () => void;
-  onSubmit: (childSystemIds: string[]) => Promise<void>;
-}) {
-  const { t, locale } = useI18n();
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set(system.coordinatedSystemIds));
-
-  const toggle = (id: string, checked: boolean) => {
-    const next = new Set(selectedIds);
-    if (checked) next.add(id);
-    else next.delete(id);
-    setSelectedIds(next);
-  };
-
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    void onSubmit(Array.from(selectedIds));
-  };
-
-  return (
-    <WorkspaceDialog
-      title={t("하위 조율 시스템 연계 - {value0}", {value0: displayName(system, locale)})}
-      busy={busy}
-      onClose={onClose}
-    >
-      <form className={styles.dialogForm} onSubmit={handleSubmit}>
-        <p style={{ margin: 0, fontSize: "0.875rem", color: "var(--text-muted)" }}>
-          {t("상위 조율 시스템(")}{displayName(system, locale)}{t(")이 명령/작업을 조율할 하위 제어/조율 시스템을 선택합니다.")}<br />
-          {t("순환 연계(DAG cycle)는 서버에서 자동으로 검증 및 방지됩니다.")}</p>
-        <div style={{ display: "grid", gap: "0.5rem", maxHeight: "280px", overflowY: "auto" }}>
-          {allSystems.length === 0 ? (
-            <p style={{ color: "var(--text-muted)" }}>{t("연계 가능한 다른 시스템이 없습니다.")}</p>
-          ) : (
-            allSystems.map((s) => (
-              <label
-                key={s.id}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "0.5rem",
-                  padding: "0.5rem",
-                  border: "1px solid var(--border-default)",
-                  borderRadius: "var(--radius)",
-                  cursor: "pointer",
-                }}
-              >
-                <input
-                  type="checkbox"
-                  disabled={busy}
-                  checked={selectedIds.has(s.id)}
-                  onChange={(e) => toggle(s.id, e.target.checked)}
-                />
-                <span>
-                  <strong>{logisticsName(s, allSystems, locale)}</strong> ({s.layer === "coordinator" ? t("조율") : t("제어")})
                 </span>
               </label>
             ))

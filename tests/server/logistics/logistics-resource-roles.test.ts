@@ -145,7 +145,6 @@ describe("Logistics Resource Roles (LG-02)", () => {
       code: "SCS_01",
       name: "Stocker Control System",
       systemType: "scs",
-      layer: "controller",
       scope: "project",
     });
     const sysId = sysRes.data.logistics.systems[0].id;
@@ -242,7 +241,6 @@ describe("Logistics Resource Roles (LG-02)", () => {
       code: "SYS1",
       name: "System 1",
       systemType: "lcs",
-      layer: "controller",
       scope: "project",
     }).data.logistics.systems[0];
 
@@ -250,7 +248,6 @@ describe("Logistics Resource Roles (LG-02)", () => {
       code: "SYS2",
       name: "System 2",
       systemType: "mcs",
-      layer: "coordinator",
       scope: "project",
     }).data.logistics.systems.find((s) => s.code === "SYS2")!;
 
@@ -409,7 +406,6 @@ describe("Logistics Resource Roles (LG-02)", () => {
       code: "SYS",
       name: "System",
       systemType: "mcs",
-      layer: "controller",
       scope: "project",
     }).data.logistics.systems[0];
 
@@ -453,7 +449,6 @@ describe("Logistics Resource Roles (LG-02)", () => {
       code: "SYS_GRADE",
       name: "Grade System",
       systemType: "mcs",
-      layer: "controller",
       scope: "project",
     }).data.logistics.systems[0];
 

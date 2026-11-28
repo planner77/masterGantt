@@ -164,7 +164,7 @@ describe('Issue #725 typed process/WorkArea SQLite and HTTP',()=>{
  });
  it('keeps common Task explicit zero when multi-process System membership changes',()=>{
   const f=setup(),task=f.task();
-  const system=f.logistics.createSystem(f.auth,f.revision(),{code:'S',name:'Shared',systemType:'mcs',layer:'coordinator',scope:'processes',processIds:f.processes.map(p=>p.id)}).data.logistics.systems[0];
+  const system=f.logistics.createSystem(f.auth,f.revision(),{code:'S',name:'Shared',systemType:'mcs',scope:'processes',processIds:f.processes.map(p=>p.id)}).data.logistics.systems[0];
   f.logistics.replaceTaskLogisticsLinks(f.auth,f.revision(),task.publicId,{equipmentLinks:[],systemLinks:[{systemId:system.id,scope:'self'}]});
   f.catalog.replaceTaskContext(f.auth,f.revision(),task.publicId,{processCatalogRevision:f.contexts.revision(),processLinks:[],workAreaLinks:[]});
   f.logistics.setSystemProcesses(f.auth,f.revision(),system.id,{processIds:[f.processes[1].id]});
@@ -218,7 +218,7 @@ describe('Issue #725 typed process/WorkArea SQLite and HTTP',()=>{
   const legacyTaskId=randomUUID();prior.prepare("INSERT INTO tasks(project_id,external_id,public_id,name,type,schedule_mode,requested_start,start_date,end_date,duration,progress,status,sort_order,created_at,updated_at) VALUES(?,?,?,'legacy','task','auto','2026-10-19','2026-10-19','2026-10-19',1,0,'not_started',0,?,?)").run(legacyProject.id,legacyTaskId,legacyTaskId,now.toISOString(),now.toISOString());
   const legacyRows=prior.prepare('SELECT * FROM tasks').all();
   runMigrations(prior,join(process.cwd(),'db/migrations'));
-   expect(prior.prepare('SELECT version,name FROM schema_migrations ORDER BY version DESC LIMIT 1').get()).toEqual({version:41,name:'0041_ui_translation_overrides.sql'});
+   expect(prior.prepare('SELECT version,name FROM schema_migrations ORDER BY version DESC LIMIT 1').get()).toEqual({version:42,name:'0042_retire_control_coordination.sql'});
    expect(prior.prepare('SELECT name FROM schema_migrations WHERE version=28').pluck().get()).toBe('0028_process_context.sql');
   const upgradedTasks = prior.prepare('SELECT * FROM tasks').all() as Array<Record<string, unknown>>;
   expect(upgradedTasks.map(({ description_format, ...original }) => original)).toEqual(legacyRows);

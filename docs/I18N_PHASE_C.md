@@ -1,3 +1,9 @@
+## Issue #925 — 고정 관계 문구 폐기 (2026-11-28)
+
+관계 전용 키/도움말/오류를 KO/EN/VI UI에서 제거하고 명시 업무 연결 안내로 바꾼다. 전역 번역 관리의 obsolete/history/runtime 검증을 재사용하며 다른 override·자유 입력을 보존한다.
+
+[설계·AC·실제 검증·원장](exec-plans/active/ISSUE_925.md)을 따른다. 최종 검증·게시 완료의 선기록이 아니다.
+
 ## Issue #890 / #889 — native Grid label 원본 보존
 
 현재 active sort는 열의 sort 설정과 별도 상태다. locale snapshot은 active descriptor와 동률 정렬 우선순위를 보존하고 동일 API/projection/사용자 입력 lease에서 공개 sort-tasks로 복원한다. 빠른 언어 전환의 임시 native init 상태가 원래 의도를 덮지 않으며 최신 사용자 정렬은 오래된 복원보다 우선한다. 정렬된 표시 순서와 canonical 원본 계층은 독립 검증하고 새 receipt가 실제로 정착했는지 확인한다.

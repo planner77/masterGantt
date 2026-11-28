@@ -10,6 +10,8 @@ import {
   handleCreateProcess,
   handleCreateEquipment,
   handleUpdateEquipment,
+  handleCreateSystem,
+  handleUpdateSystem,
   handleGetProjectLogistics,
 } from "../../../src/server/logistics/logistics-handlers-core";
 import { TaskFieldProjectService } from "../../../src/server/projects/task-field-project-service";
@@ -238,6 +240,27 @@ describe("Issue #917 nullable equipment HTTP boundary", () => {
     return { ...f, db, logisticsService, projectService, revision, request, deps };
   }
   const base = { code: "E", name: "Equipment", equipmentType: "amr", managementUnit: "unit" };
+  it.each(["layer","controlSystems","coordinatedSystemIds","coordinatedSystemCodes"])("#925 rejects retired %s at create/update boundaries without changing data or revision",async field=>{
+    const f=fixture();
+    try {
+      const equipmentResponse=await handleCreateEquipment(f.request(base),f.project.publicId,f.deps);
+      const equipment=(await equipmentResponse.json()).data.logistics.equipment[0];
+      const systemResponse=await handleCreateSystem(f.request({code:"S",name:"System",systemType:"mcs",scope:"project"}),f.project.publicId,f.deps);
+      const system=(await systemResponse.json()).data.logistics.systems[0];
+      const before=f.logisticsService.getLogisticsDto(f.project.id),revision=f.revision();
+      for(const value of [null,"controller",[]]){
+        const deprecated={ [field]:value };
+        const results=[
+          await handleCreateEquipment(f.request({...base,code:"NEW",...deprecated}),f.project.publicId,f.deps),
+          await handleUpdateEquipment(f.request({name:"Must not change",...deprecated},{},"PATCH"),f.project.publicId,equipment.id,f.deps),
+          await handleCreateSystem(f.request({code:"NEW",name:"Must not create",systemType:"mcs",scope:"project",...deprecated}),f.project.publicId,f.deps),
+          await handleUpdateSystem(f.request({name:"Must not change",...deprecated},{},"PATCH"),f.project.publicId,system.id,f.deps),
+        ];
+        for(const response of results){expect(response.status).toBe(400);expect((await response.json()).error.code).toBe("INVALID_REQUEST");}
+        expect(f.revision()).toBe(revision);expect(f.logisticsService.getLogisticsDto(f.project.id)).toEqual(before);
+      }
+    } finally {f.db.close();}
+  });
   it("POST omitted/null survives canonical GET and SQLite reopen without generating processes or tasks", async () => {
     const f = fixture();
     try {

@@ -1,3 +1,10 @@
+## [1.0.0] — Issue #925 (2026-11-28)
+
+- 설비 제어 매핑·시스템 조율 DAG·관계 전용 layer와 UI/API/roll-up을 폐기한다. 유형·scope·역할·Task/Summary 직접/상속·Target archive·일정/공수는 유지한다.
+- forward0042는 두 관계 테이블과 layer만 제거하며 기존 Migration/checksum·보존 ID/UUID/참조를 유지한다. 운영 적용 전 호환 이전 DB snapshot+exact digest 복원이 필요하다.
+- Copy/Template8·Excel 관계 필드를 제거하고 구 v2~7은 폐기 필드만 명시 제거한다. KO/EN/VI 관계 키는 obsolete 처리하며 다른 번역·자유 입력·게시 이력은 보존한다.
+- [Work Packet](docs/exec-plans/active/ISSUE_925.md)·[실패 원장](docs/ISSUE_925_FAILURE_ANALYSIS.md)·Issue FINAL을 따른다. 운영 배포·운영 DB migration·rolling 변경은 범위 밖이며 게시 완료 선기록이 아니다.
+
 ## [0.150.0] — Issue #923 (2026-11-28)
 
 - Issue/Task 공통 Markdown 제목 1~6과 bullet/number/check 표시를 보완하고 원문 모드 오른쪽에 ko/en/vi 로컬 문법 도움말을 제공한다. 초안·원문·undo·안전 AST/저장 계약은 유지한다.

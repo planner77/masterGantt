@@ -1,3 +1,9 @@
+## Issue #925 — 폐기 계약의 소비자 검증 (2026-11-28)
+
+#917 native migration fixture·#623 pre-schema/restore, WBS·시스템/설비/KPI/Resource/Milestone·Copy/Template v2~8·Excel/현행 JSON, API 폐기 음성·#726/#921/#923/#892·Gantt/언어/5폭 Chromium을 EXTEND/KEEP_UNIQUE한다. 관계 positive는 absence/거부/데이터 보존으로 전환하고 무관한 assertion·timeout/retry/skip·source guard를 유지한다. 실제 직접 server import와 인접 소비자를 선정하며 최종 source의 fast/targeted/docker/admit·호환 snapshot+digest 복원을 요구한다.
+
+[설계·AC·실제 검증·원장](exec-plans/active/ISSUE_925.md)을 따른다. 최종 검증·게시 완료의 선기록이 아니다.
+
 ## Issue #923 — 실제 Markdown/계층 설비 회귀
 
 기존 project-task-editor-persistence의 실제 HTTP/SQLite fixture와 MDXEditor를 확장해 H1~H6 computed scale/marker, toolbar·빈 문단 단축 입력·check/uncheck/해제, 원문 저장/재열기/readonly·disabled checkbox를 검사한다. 문법 도움말은 두 host/모드·ko/en/vi×5폭·Escape/외부닫기/focus/scroll·같은 DOM/draft/쓰기0 및 v2 PNG/geometry를 검증한다. description-translations의 예제를 실제 서버 AST 정책으로 검사하며 미지원 문법을 안내하지 않는다.

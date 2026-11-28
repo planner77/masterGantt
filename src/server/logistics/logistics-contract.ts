@@ -1,7 +1,6 @@
 import { parseDisplayNameTranslations } from "../repositories/display-name-translations-repository-core";
 import type { DisplayNameTranslations } from "../../contracts/display-name-translations";
 import type {
-  ControlRole,
   CreateEquipmentRequest,
   CreateLogisticsSystemRequest,
   CreateProcessRequest,
@@ -9,11 +8,8 @@ import type {
   ManagementUnit,
   ReplaceTaskLogisticsLinksRequest,
   SetEquipmentResourceRolesRequest,
-  SetEquipmentSystemsRequest,
-  SetSystemChildrenRequest,
   SetSystemProcessesRequest,
   SetSystemResourceRolesRequest,
-  SystemLayer,
   SystemRole,
   SystemScope,
   TaskLogisticsLinkScope,
@@ -47,11 +43,9 @@ function translationFields(body: Record<string, unknown>, details: string[]): { 
 
 const VALID_MANAGEMENT_UNITS: Set<ManagementUnit> = new Set(["unit", "fleet"]);
 
-const VALID_SYSTEM_LAYERS: Set<SystemLayer> = new Set(["controller", "coordinator"]);
 
 const VALID_SYSTEM_SCOPES: Set<SystemScope> = new Set(["project", "processes"]);
 
-const VALID_CONTROL_ROLES: Set<ControlRole> = new Set(["primary", "supporting"]);
 
 const VALID_EQUIPMENT_ROLES: Set<EquipmentRole> = new Set(["owner", "contributor"]);
 
@@ -201,6 +195,7 @@ export function parseCreateEquipmentInput(
     return { success: false, details: ["Request body must be a JSON object."] };
   }
   const body = raw as Record<string, unknown>;
+  if (["layer", "controlSystems", "coordinatedSystemIds", "coordinatedSystemCodes"].some(key => Object.hasOwn(body, key))) return { success: false, details: ["Retired logistics relationship fields are not supported."] };
   const details: string[] = [];
   const localized = translationFields(body, details);
 
@@ -289,6 +284,7 @@ export function parseUpdateEquipmentRequest(
     return { success: false, details: ["Request body must be a JSON object."] };
   }
   const body = raw as Record<string, unknown>;
+  if (["layer", "controlSystems", "coordinatedSystemIds", "coordinatedSystemCodes"].some(key => Object.hasOwn(body, key))) return { success: false, details: ["Retired logistics relationship fields are not supported."] };
   const details: string[] = [];
   const localized = translationFields(body, details);
   const result: UpdateEquipmentRequest = { ...localized, ...equipmentContextFields(body, details) };
@@ -377,60 +373,6 @@ export function parseUpdateEquipmentRequest(
   return { success: true, data: result };
 }
 
-export function parseSetEquipmentSystemsInput(
-  raw: unknown,
-): ValidationResult<SetEquipmentSystemsRequest> {
-  if (typeof raw !== "object" || raw === null) {
-    return { success: false, details: ["Request body must be a JSON object."] };
-  }
-  const body = raw as Record<string, unknown>;
-  if (!Array.isArray(body.systems)) {
-    return { success: false, details: ["systems must be an array."] };
-  }
-
-  const details: string[] = [];
-  const systems: { systemId: string; controlRole: ControlRole }[] = [];
-  let primaryCount = 0;
-  const seenSystemIds = new Set<string>();
-
-  for (let i = 0; i < body.systems.length; i += 1) {
-    const item = body.systems[i];
-    if (typeof item !== "object" || item === null) {
-      details.push(`systems[${i}] must be an object.`);
-      continue;
-    }
-    const sys = item as Record<string, unknown>;
-    const systemId = typeof sys.systemId === "string" ? sys.systemId.trim() : "";
-    if (!systemId) {
-      details.push(`systems[${i}].systemId must be a non-empty string.`);
-      continue;
-    }
-    if (seenSystemIds.has(systemId)) {
-      details.push(`Duplicate systemId '${systemId}' in systems list.`);
-    }
-    seenSystemIds.add(systemId);
-
-    const controlRole = sys.controlRole as ControlRole;
-    if (!VALID_CONTROL_ROLES.has(controlRole)) {
-      details.push(`systems[${i}].controlRole must be 'primary' or 'supporting'.`);
-    } else if (controlRole === "primary") {
-      primaryCount += 1;
-    }
-
-    systems.push({ systemId, controlRole });
-  }
-
-  if (primaryCount > 1) {
-    details.push("At most one primary control system is allowed per equipment.");
-  }
-
-  if (details.length > 0) {
-    return { success: false, details };
-  }
-
-  return { success: true, data: { systems } };
-}
-
 export function parseCreateLogisticsSystemInput(
   raw: unknown,
 ): ValidationResult<CreateLogisticsSystemRequest> {
@@ -438,6 +380,7 @@ export function parseCreateLogisticsSystemInput(
     return { success: false, details: ["Request body must be a JSON object."] };
   }
   const body = raw as Record<string, unknown>;
+  if (["layer", "controlSystems", "coordinatedSystemIds", "coordinatedSystemCodes"].some(key => Object.hasOwn(body, key))) return { success: false, details: ["Retired logistics relationship fields are not supported."] };
   const details: string[] = [];
   const localized = translationFields(body, details);
 
@@ -456,10 +399,6 @@ export function parseCreateLogisticsSystemInput(
     details.push("systemType must be a valid logistics catalog code.");
   }
 
-  const layer = body.layer as SystemLayer;
-  if (!VALID_SYSTEM_LAYERS.has(layer)) {
-    details.push(`layer must be one of: ${[...VALID_SYSTEM_LAYERS].join(", ")}`);
-  }
 
   const scope = body.scope as SystemScope;
   if (!VALID_SYSTEM_SCOPES.has(scope)) {
@@ -503,7 +442,6 @@ export function parseCreateLogisticsSystemInput(
       code,
       name,
       systemType,
-      layer,
       scope,
       processIds,
       vendor,
@@ -520,6 +458,7 @@ export function parseUpdateLogisticsSystemInput(
     return { success: false, details: ["Request body must be a JSON object."] };
   }
   const body = raw as Record<string, unknown>;
+  if (["layer", "controlSystems", "coordinatedSystemIds", "coordinatedSystemCodes"].some(key => Object.hasOwn(body, key))) return { success: false, details: ["Retired logistics relationship fields are not supported."] };
   const details: string[] = [];
   const localized = translationFields(body, details);
   const result: UpdateLogisticsSystemRequest = { ...localized };
@@ -549,14 +488,6 @@ export function parseUpdateLogisticsSystemInput(
     }
   }
 
-  if (body.layer !== undefined) {
-    const sLayer = body.layer as SystemLayer;
-    if (VALID_SYSTEM_LAYERS.has(sLayer)) {
-      result.layer = sLayer;
-    } else {
-      details.push(`layer must be one of: ${[...VALID_SYSTEM_LAYERS].join(", ")}`);
-    }
-  }
 
   if (body.scope !== undefined) {
     const sScope = body.scope as SystemScope;
@@ -618,24 +549,6 @@ export function parseSetSystemProcessesInput(
     .filter((p) => p.length > 0);
 
   return { success: true, data: { processIds } };
-}
-
-export function parseSetSystemChildrenInput(
-  raw: unknown,
-): ValidationResult<SetSystemChildrenRequest> {
-  if (typeof raw !== "object" || raw === null) {
-    return { success: false, details: ["Request body must be a JSON object."] };
-  }
-  const body = raw as Record<string, unknown>;
-  const rawIds = body.childSystemIds !== undefined ? body.childSystemIds : body.targetSystemIds;
-  if (!Array.isArray(rawIds)) {
-    return { success: false, details: ["childSystemIds must be an array of strings."] };
-  }
-  const childSystemIds = rawIds
-    .map((p) => (typeof p === "string" ? p.trim() : ""))
-    .filter((p) => p.length > 0);
-
-  return { success: true, data: { childSystemIds } };
 }
 
 export function parseSetEquipmentResourceRolesInput(

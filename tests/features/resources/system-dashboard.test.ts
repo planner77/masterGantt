@@ -37,8 +37,8 @@ describe("#735 system consumer", () => {
     try {
       const logistics = new LogisticsService(f.database).getLogisticsDto(f.project.id);
       expect(selectSystemIds(logistics, {})).toEqual(logistics.systems.map(row => row.id).sort());
-      expect(selectSystemIds(logistics, { layer: "controller" })).toEqual(f.systems.slice(0, 2).map(row => row.publicId).sort());
-      expect(selectSystemIds(logistics, { layer: "controller", type: "mcs" })).toEqual([]);
+      expect(selectSystemIds(logistics, { type:"acs" })).toEqual(f.systems.slice(0, 2).map(row => row.publicId).sort());
+      expect(selectSystemIds(logistics, { type: "mcs", scope:"processes" })).toEqual([f.systems[2].publicId]);
       expect(selectSystemIds(logistics, { scope: "project", process: f.processA.publicId })).toEqual([]);
       expect(selectSystemIds(logistics, { pi: "missing", developer: "missing" })).toHaveLength(logistics.systems.length);
     } finally { f.database.close(); }
@@ -55,23 +55,25 @@ describe("#735 system consumer", () => {
     let saved = "";
     const storage = { getItem: () => saved || null, setItem: (_key: string, value: string) => { saved = value; } };
     for (const ids of [[], [id]]) {
-      const spec: WbsViewSpec = { ...SYSTEM_DEFAULT_SPEC, levels: SYSTEM_PRESETS[1].levels, systemView: "coordination", systemIds: ids };
+      const spec: WbsViewSpec = { ...SYSTEM_DEFAULT_SPEC, levels: SYSTEM_PRESETS[1].levels, systemIds: ids };
       const checked = validateWbsViewSpec({ ...spec, levels: SYSTEM_PRESETS[2].levels });
       expect(checked.ok && checked.spec.systemIds).toEqual(ids);
-      expect(checked.ok && checked.spec.systemView).toBe("coordination");
+      expect(checked.ok && Object.hasOwn(checked.spec,"systemView")).toBe(false);
       const state: WbsViewStoredState = { spec, filters: {}, expanded: [], selected: null, scroll: { top: 17, left: 22 }, focus: null };
       expect(saveWbsViewState(storage, "project", "system", state).warning).toBeNull();
       expect(loadWbsViewState(storage, "project", "system").state).toEqual(state);
+      const legacy=JSON.parse(saved); legacy.state.spec.systemView="coordination"; saved=JSON.stringify(legacy);
+      expect(loadWbsViewState(storage,"project","system").state).toEqual(state);
     }
   });
   it("rejects a report echoed with another system mode or explicit-empty selection", () => {
     const f = wbsDashboardViewsFixture("direct");
     try {
-      const input = { spec: { ...SYSTEM_DEFAULT_SPEC, systemView: "direct" as const }, filters };
+      const input = { spec: { ...SYSTEM_DEFAULT_SPEC }, filters };
       const data = f.service.queryWbsView(f.project.publicId, input) as WbsViewReportDto;
       const options = { projectPublicId: f.project.publicId, projectRevision: data.projectRevision, input };
       expect(readWbsViewResponse({ data }, options)).toBe(data);
-      expect(() => readWbsViewResponse({ data }, { ...options, input: { ...input, spec: { ...input.spec, systemView: "coordination" } } })).toThrow();
+      expect(() => readWbsViewResponse({ data: {...data,spec:{...data.spec,systemView:"coordination"}} }, options)).toThrow();
       expect(() => readWbsViewResponse({ data }, { ...options, input: { ...input, spec: { ...input.spec, systemIds: [] } } })).toThrow();
     } finally { f.database.close(); }
   });

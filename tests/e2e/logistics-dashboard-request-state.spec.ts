@@ -450,7 +450,7 @@ test("#731 등록 리소스 원본은 정확한 이름·ID를 유지하고 KPI �
 
 test("#731 공정·WorkArea 원본 이동은 정확한 공정 행과 KPI 출발 초점을 복원한다", async ({ page }) => {
   const state = await installStatefulProjectFixture(page);
-  state.logistics = { processes: [{ id: "proc-1", code: "PROC-01", name: "입고 공정", parentProcessId: null, sortOrder: 0, active: true, createdAt: "2026-09-29T00:00:00Z", updatedAt: "2026-09-29T00:00:00Z" }], equipment: [], systems: [], systemLinks: [] };
+  state.logistics = { processes: [{ id: "proc-1", code: "PROC-01", name: "입고 공정", parentProcessId: null, sortOrder: 0, active: true, createdAt: "2026-09-29T00:00:00Z", updatedAt: "2026-09-29T00:00:00Z" }], equipment: [], systems: [], };
   await page.route(dashboardPath, route => route.fulfill({ json: toResourcePublicV2({ data: diagnosticDashboard(route) }) }));
   const view = await openDashboard(page);
   await expect(view.getByRole("button", { name: "일정에서 전체 작업 보기" })).toBeVisible();
@@ -484,7 +484,7 @@ test("#731 공정·WorkArea 원본 이동은 정확한 공정 행과 KPI 출발 
 for (const destination of ["KPI로 돌아가기", "물류 항목 검색"] as const) {
   test(`#731 패널 외부에 새 초점이 생기면 원본 포커스 재시도를 취소한다 — ${destination}`, async ({ page }) => {
     const state = await installStatefulProjectFixture(page);
-    state.logistics = { processes: [{ id: "proc-1", code: "PROC-01", name: "입고 공정", parentProcessId: null, sortOrder: 0, active: true, createdAt: "2026-09-29T00:00:00Z", updatedAt: "2026-09-29T00:00:00Z" }], equipment: [], systems: [], systemLinks: [] };
+    state.logistics = { processes: [{ id: "proc-1", code: "PROC-01", name: "입고 공정", parentProcessId: null, sortOrder: 0, active: true, createdAt: "2026-09-29T00:00:00Z", updatedAt: "2026-09-29T00:00:00Z" }], equipment: [], systems: [], };
     await page.route(dashboardPath, route => route.fulfill({ json: toResourcePublicV2({ data: diagnosticDashboard(route) }) }));
     const view = await openDashboard(page);
     await expect(view.getByRole("button", { name: "일정에서 전체 작업 보기" })).toBeVisible();

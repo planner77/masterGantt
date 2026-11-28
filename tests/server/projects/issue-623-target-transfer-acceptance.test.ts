@@ -42,7 +42,7 @@ describe("#623 Target Copy/Template/site/coverage and safe-format integration ac
     const sourceIds = new Map(localTables.map(table => [table, new Set(db.prepare(`SELECT public_id FROM ${table} WHERE project_id=?`).pluck().all(f.project.id))]));
     const templates = new ProjectTemplateService(db, { clock: () => now, hashPassword: password }), template = templates.createTemplateFromProject(f.auth, revision(f), { name: "Q1 complete graph" });
     const saved = JSON.parse(db.prepare("SELECT content_json FROM project_templates WHERE public_id=?").pluck().get(template.id) as string);
-    expect(saved.logistics.schemaVersion).toBe(3); expect(saved.logistics.taskTargetBindings).toHaveLength(10);
+    expect(saved.logistics.schemaVersion).toBe(8); expect(saved.logistics.taskTargetBindings).toHaveLength(10);
     const copy = await new ProjectCopyService(db, { clock: () => now, hashPassword: password }).copy(f.auth, revision(f), { name: "Copied Q1", description: "", ownerName: "Owner", editPassword: "password123" });
     const instantiated = await templates.instantiateProject(template.id, { name: "Template Q1", ownerName: "Owner", editPassword: "password123", projectStartDate: "2026-10-05" });
     for (const data of [copy.response.data, instantiated.response.data]) {

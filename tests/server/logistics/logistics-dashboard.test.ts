@@ -125,7 +125,6 @@ describe("Logistics Dashboard Engine (Deterministic Synthetic Fixture & Edge Cas
           description: "",
           processId: "p1",
           active: true,
-          controlSystems: [{ systemId: "c1", controlRole: "primary" }],
           resourceRoles: [{ resourceId: "r1", resourceCode: "R1", resourceName: "홍길동", role: "owner", isPrimary: true, active: true }],
           createdAt: "2026-09-01T00:00:00.000Z",
           updatedAt: "2026-09-01T00:00:00.000Z",
@@ -142,7 +141,6 @@ describe("Logistics Dashboard Engine (Deterministic Synthetic Fixture & Edge Cas
           description: "",
           processId: "p2",
           active: true,
-          controlSystems: [{ systemId: "c2", controlRole: "primary" }],
           resourceRoles: [{ resourceId: "r1", resourceCode: "R1", resourceName: "홍길동", role: "owner", isPrimary: true, active: true }],
           createdAt: "2026-09-01T00:00:00.000Z",
           updatedAt: "2026-09-01T00:00:00.000Z",
@@ -159,7 +157,6 @@ describe("Logistics Dashboard Engine (Deterministic Synthetic Fixture & Edge Cas
           description: "",
           processId: "p3",
           active: true,
-          controlSystems: [{ systemId: "c2", controlRole: "primary" }],
           resourceRoles: [{ resourceId: "r1", resourceCode: "R1", resourceName: "홍길동", role: "owner", isPrimary: true, active: true }],
           createdAt: "2026-09-01T00:00:00.000Z",
           updatedAt: "2026-09-01T00:00:00.000Z",
@@ -171,13 +168,11 @@ describe("Logistics Dashboard Engine (Deterministic Synthetic Fixture & Edge Cas
           code: "C1",
           name: "SCS",
           systemType: "scs",
-          layer: "controller",
           scope: "processes",
           vendor: "",
           description: "",
           active: true,
           processIds: ["p1"],
-          coordinatedSystemIds: [],
           resourceRoles: [
             { resourceId: "r1", resourceCode: "R1", resourceName: "홍길동", role: "pi", isPrimary: true, active: true },
             { resourceId: "r2", resourceCode: "R2", resourceName: "김철수", role: "developer", isPrimary: false, active: true },
@@ -190,13 +185,11 @@ describe("Logistics Dashboard Engine (Deterministic Synthetic Fixture & Edge Cas
           code: "C2",
           name: "ACS",
           systemType: "acs",
-          layer: "controller",
           scope: "processes",
           vendor: "",
           description: "",
           active: true,
           processIds: ["p2", "p3"],
-          coordinatedSystemIds: [],
           resourceRoles: [
             { resourceId: "r1", resourceCode: "R1", resourceName: "홍길동", role: "pi", isPrimary: true, active: true },
             { resourceId: "r2", resourceCode: "R2", resourceName: "김철수", role: "developer", isPrimary: false, active: true },
@@ -209,21 +202,15 @@ describe("Logistics Dashboard Engine (Deterministic Synthetic Fixture & Edge Cas
           code: "C3",
           name: "MCS",
           systemType: "mcs",
-          layer: "coordinator",
           scope: "project",
           vendor: "",
           description: "",
           active: true,
           processIds: [],
-          coordinatedSystemIds: ["c1", "c2"],
           resourceRoles: [{ resourceId: "r1", resourceCode: "R1", resourceName: "홍길동", role: "pi", isPrimary: true, active: true }],
           createdAt: "2026-09-01T00:00:00.000Z",
           updatedAt: "2026-09-01T00:00:00.000Z",
         },
-      ],
-      systemLinks: [
-        { sourceSystemId: "c3", targetSystemId: "c1", relationType: "coordinates" },
-        { sourceSystemId: "c3", targetSystemId: "c2", relationType: "coordinates" },
       ],
       taskEquipmentLinks: [
         { taskId: "s1", equipmentId: "e1", scope: "subtree" },
@@ -336,7 +323,7 @@ describe("Logistics Dashboard Engine (Deterministic Synthetic Fixture & Edge Cas
     expect(filtered.breakdowns.equipment.find(row => row.id === "e1")?.taskCount).toBe(0);
   });
 
-  it("handles C3 coordinator direct view vs coordination view correctly without double counting", () => {
+  it("keeps C3 task-free when only other systems or equipment have Task links", () => {
     const fixture = createDeterministicFixture();
 
     // Direct view: C3만 필터링
@@ -345,7 +332,6 @@ describe("Logistics Dashboard Engine (Deterministic Synthetic Fixture & Edge Cas
       filter: {
         asOfDate: "2026-10-09",
         systemIds: ["c3"],
-        systemView: "direct",
       },
     });
 
@@ -364,15 +350,14 @@ describe("Logistics Dashboard Engine (Deterministic Synthetic Fixture & Edge Cas
       filter: {
         asOfDate: "2026-10-09",
         systemIds: ["c3"],
-        systemView: "coordination",
       },
     });
 
-    expect(coordResult.kpi.taskCount).toBe(3);
-    expect(coordResult.kpi.progressPercent).toBe(50);
-    expect(coordResult.kpi.overdueTaskCount).toBe(1);
+    expect(coordResult.kpi.taskCount).toBe(0);
+    expect(coordResult.kpi.progressPercent).toBeNull();
+    expect(coordResult.kpi.overdueTaskCount).toBe(0);
     expect(coordResult.kpi.milestoneTotalCount).toBe(1);
-    expect(coordResult.effort.plannedMd).toBe(4);
+    expect(coordResult.effort.plannedMd).toBe(0);
   });
 
   it("uses the project timezone and preserves M/D without an implicit M/M conversion", () => {

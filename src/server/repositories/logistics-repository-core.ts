@@ -1,11 +1,9 @@
 import type Database from "better-sqlite3";
 import type {
-  ControlRole,
   EquipmentRole,
   EquipmentType,
   LogisticsSystemType,
   ManagementUnit,
-  SystemLayer,
   SystemRole,
   SystemScope,
   TaskLogisticsLinkScope,
@@ -49,19 +47,12 @@ export interface LogisticsSystemRecord {
   code: string;
   name: string;
   systemType: LogisticsSystemType;
-  layer: SystemLayer;
   scope: SystemScope;
   vendor: string;
   description: string;
   active: number;
   createdAt: string;
   updatedAt: string;
-}
-
-export interface EquipmentSystemRecord {
-  equipmentId: number;
-  systemId: number;
-  controlRole: ControlRole;
 }
 
 export interface EquipmentResourceRoleRecord {
@@ -92,12 +83,6 @@ export interface SystemResourceRoleRecord {
   resourceCode: string;
   resourceName: string;
   resourceActive: number;
-}
-
-export interface SystemLinkRecord {
-  sourceSystemId: number;
-  targetSystemId: number;
-  relationType: "coordinates";
 }
 
 export interface TaskEquipmentLinkRecord {
@@ -192,7 +177,6 @@ export interface InsertSystemRecord {
   code: string;
   name: string;
   systemType: LogisticsSystemType;
-  layer: SystemLayer;
   scope: SystemScope;
   vendor?: string;
   description?: string;
@@ -204,7 +188,6 @@ export interface UpdateSystemRecord {
   code?: string;
   name?: string;
   systemType?: LogisticsSystemType;
-  layer?: SystemLayer;
   scope?: SystemScope;
   vendor?: string;
   description?: string;
@@ -595,62 +578,6 @@ export class LogisticsRepository {
     return result.changes > 0;
   }
 
-  listEquipmentSystems(
-    projectId: number,
-    equipmentId: number,
-  ): EquipmentSystemRecord[] {
-    return this.database
-      .prepare(
-        `
-          SELECT
-            equipment_id AS equipmentId, system_id AS systemId,
-            control_role AS controlRole
-          FROM project_equipment_systems
-          WHERE project_id = ? AND equipment_id = ?
-          ORDER BY id ASC
-        `,
-      )
-      .all(projectId, equipmentId) as EquipmentSystemRecord[];
-  }
-
-  listAllEquipmentSystems(projectId: number): EquipmentSystemRecord[] {
-    return this.database
-      .prepare(
-        `
-          SELECT
-            equipment_id AS equipmentId, system_id AS systemId,
-            control_role AS controlRole
-          FROM project_equipment_systems
-          WHERE project_id = ?
-          ORDER BY id ASC
-        `,
-      )
-      .all(projectId) as EquipmentSystemRecord[];
-  }
-
-  setEquipmentSystems(
-    projectId: number,
-    equipmentId: number,
-    systems: { systemId: number; controlRole: ControlRole }[],
-    now: string,
-  ): void {
-    const deleteStmt = this.database.prepare(
-      `DELETE FROM project_equipment_systems WHERE project_id = ? AND equipment_id = ?`,
-    );
-    const insertStmt = this.database.prepare(
-      `
-        INSERT INTO project_equipment_systems (
-          project_id, equipment_id, system_id, control_role, created_at
-        ) VALUES (?, ?, ?, ?, ?)
-      `,
-    );
-
-    deleteStmt.run(projectId, equipmentId);
-    for (const sys of systems) {
-      insertStmt.run(projectId, equipmentId, sys.systemId, sys.controlRole, now);
-    }
-  }
-
   // --- Logistics Systems ---
 
   listSystems(projectId: number): LogisticsSystemRecord[] {
@@ -659,7 +586,7 @@ export class LogisticsRepository {
         `
           SELECT
             id, public_id AS publicId, project_id AS projectId,
-            code, name, system_type AS systemType, layer, scope,
+            code, name, system_type AS systemType, scope,
             vendor, description, active, created_at AS createdAt, updated_at AS updatedAt
           FROM project_logistics_systems
           WHERE project_id = ?
@@ -679,7 +606,7 @@ export class LogisticsRepository {
           `
             SELECT
               id, public_id AS publicId, project_id AS projectId,
-              code, name, system_type AS systemType, layer, scope,
+              code, name, system_type AS systemType, scope,
               vendor, description, active, created_at AS createdAt, updated_at AS updatedAt
             FROM project_logistics_systems
             WHERE project_id = ? AND id = ?
@@ -699,7 +626,7 @@ export class LogisticsRepository {
           `
             SELECT
               id, public_id AS publicId, project_id AS projectId,
-              code, name, system_type AS systemType, layer, scope,
+              code, name, system_type AS systemType, scope,
               vendor, description, active, created_at AS createdAt, updated_at AS updatedAt
             FROM project_logistics_systems
             WHERE project_id = ? AND public_id = ?
@@ -719,7 +646,7 @@ export class LogisticsRepository {
           `
             SELECT
               id, public_id AS publicId, project_id AS projectId,
-              code, name, system_type AS systemType, layer, scope,
+              code, name, system_type AS systemType, scope,
               vendor, description, active, created_at AS createdAt, updated_at AS updatedAt
             FROM project_logistics_systems
             WHERE project_id = ? AND code = ?
@@ -734,9 +661,9 @@ export class LogisticsRepository {
       .prepare(
         `
           INSERT INTO project_logistics_systems (
-            public_id, project_id, code, name, system_type, layer,
+            public_id, project_id, code, name, system_type,
             scope, vendor, description, active, created_at, updated_at
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `,
       )
       .run(
@@ -745,7 +672,6 @@ export class LogisticsRepository {
         record.code,
         record.name,
         record.systemType,
-        record.layer,
         record.scope,
         record.vendor ?? "",
         record.description ?? "",
@@ -768,7 +694,6 @@ export class LogisticsRepository {
     const code = updates.code ?? current.code;
     const name = updates.name ?? current.name;
     const systemType = updates.systemType ?? current.systemType;
-    const layer = updates.layer ?? current.layer;
     const scope = updates.scope ?? current.scope;
     const vendor = updates.vendor !== undefined ? updates.vendor : current.vendor;
     const description =
@@ -780,7 +705,7 @@ export class LogisticsRepository {
       .prepare(
         `
           UPDATE project_logistics_systems
-          SET code = ?, name = ?, system_type = ?, layer = ?, scope = ?,
+          SET code = ?, name = ?, system_type = ?, scope = ?,
               vendor = ?, description = ?, active = ?, updated_at = ?
           WHERE project_id = ? AND id = ?
         `,
@@ -789,7 +714,6 @@ export class LogisticsRepository {
         code,
         name,
         systemType,
-        layer,
         scope,
         vendor,
         description,
@@ -864,101 +788,6 @@ export class LogisticsRepository {
     for (const pid of processIds) {
       insertStmt.run(projectId, systemId, pid, now);
     }
-  }
-
-  listSystemLinks(projectId: number): SystemLinkRecord[] {
-    return this.database
-      .prepare(
-        `
-          SELECT
-            source_system_id AS sourceSystemId,
-            target_system_id AS targetSystemId,
-            relation_type AS relationType
-          FROM project_system_links
-          WHERE project_id = ?
-          ORDER BY id ASC
-        `,
-      )
-      .all(projectId) as SystemLinkRecord[];
-  }
-
-  listCoordinatedSystems(
-    projectId: number,
-    coordinatorSystemId: number,
-  ): number[] {
-    return this.database
-      .prepare(
-        `
-          SELECT target_system_id
-          FROM project_system_links
-          WHERE project_id = ? AND source_system_id = ?
-          ORDER BY id ASC
-        `,
-      )
-      .pluck()
-      .all(projectId, coordinatorSystemId) as number[];
-  }
-
-  setCoordinatedSystems(
-    projectId: number,
-    coordinatorSystemId: number,
-    targetSystemIds: number[],
-    now: string,
-  ): void {
-    const deleteStmt = this.database.prepare(
-      `DELETE FROM project_system_links WHERE project_id = ? AND source_system_id = ?`,
-    );
-    const insertStmt = this.database.prepare(
-      `
-        INSERT INTO project_system_links (
-          project_id, source_system_id, target_system_id, relation_type, created_at
-        ) VALUES (?, ?, ?, 'coordinates', ?)
-      `,
-    );
-
-    deleteStmt.run(projectId, coordinatorSystemId);
-    for (const targetId of targetSystemIds) {
-      insertStmt.run(projectId, coordinatorSystemId, targetId, now);
-    }
-  }
-
-  countControllingEquipment(projectId: number, systemId: number): number {
-    const row = this.database
-      .prepare(
-        `
-          SELECT count(*) AS count
-          FROM project_equipment_systems
-          WHERE project_id = ? AND system_id = ?
-        `,
-      )
-      .get(projectId, systemId) as { count: number };
-    return row.count;
-  }
-
-  countCoordinatingSources(projectId: number, systemId: number): number {
-    const row = this.database
-      .prepare(
-        `
-          SELECT count(*) AS count
-          FROM project_system_links
-          WHERE project_id = ? AND target_system_id = ?
-        `,
-      )
-      .get(projectId, systemId) as { count: number };
-    return row.count;
-  }
-
-  countCoordinatedTargets(projectId: number, systemId: number): number {
-    const row = this.database
-      .prepare(
-        `
-          SELECT count(*) AS count
-          FROM project_system_links
-          WHERE project_id = ? AND source_system_id = ?
-        `,
-      )
-      .get(projectId, systemId) as { count: number };
-    return row.count;
   }
 
   listEquipmentResourceRoles(

@@ -18,7 +18,7 @@ async function fixture(page: Page) {
     authGate: null as ReturnType<typeof deferred> | null,
     getStarted: deferred(), getCompleted: deferred(), authStarted: deferred(), gets: 0, posts: 0, authPosts: 0, matches: [] as string[],
   };
-  const snapshot = () => ({ data: { project: source.project, tasks: source.tasks, links: source.links, permission: "readonly", logistics: { processes: [], equipment: [], systems: [], systemLinks: [] } } });
+  const snapshot = () => ({ data: { project: source.project, tasks: source.tasks, links: source.links, permission: "readonly", logistics: { processes: [], equipment: [], systems: [], } } });
   await page.route(`**/api/projects/${publicId}`, async (route) => {
     const completed = state.getCompleted;
     try {

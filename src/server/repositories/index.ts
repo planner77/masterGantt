@@ -23,7 +23,5 @@ export {
   type ProcessRecord,
   type EquipmentRecord,
   type LogisticsSystemRecord,
-  type EquipmentSystemRecord,
-  type SystemLinkRecord,
 } from "./logistics-repository";
 

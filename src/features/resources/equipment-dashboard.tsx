@@ -35,7 +35,7 @@ function EquipmentSummary({data}:{data:WbsViewReportDto}) {
   const view = equipmentPresentation(data,locale);
 
   return <section className={equipmentStyles.summary} data-testid="equipment-summary" aria-label={t("설비 현황")}>
-    <div className={styles.controls}><h4>{t("구성 참고")}</h4><ContextHelp label={t("설비 구성과 작업 범위 도움말")}><p>{t("unit은 개별 관리, fleet은 묶음 관리입니다. 등록 관리단위 수와 고유 원본 수량은 다릅니다. 여러 WorkArea에 연결된 fleet 수량을 구역마다 합산하지 않습니다. 수량과 Coverage는 설치완료 대수나 진척 배율이 아닙니다.")}</p><p>{t("제어 시스템은 원본 controls 관계입니다. 하위 시스템 조회는 같은 Task 업무 연관이며 실제 제어 관계를 생성하거나 추론하지 않습니다. Owner와 개인 Task Assignment도 별개입니다.")}</p></ContextHelp></div>
+    <div className={styles.controls}><h4>{t("구성 참고")}</h4><ContextHelp label={t("설비 구성과 작업 범위 도움말")}><p>{t("unit은 개별 관리, fleet은 묶음 관리입니다. 등록 관리단위 수와 고유 원본 수량은 다릅니다. 여러 WorkArea에 연결된 fleet 수량을 구역마다 합산하지 않습니다. 수량과 Coverage는 설치완료 대수나 진척 배율이 아닙니다.")}</p><p>{t("하위 시스템 조회는 같은 Task의 업무 연관입니다. Owner와 개인 Task Assignment는 별개입니다.")}</p></ContextHelp></div>
     <dl className={styles.summary} aria-label={t("등록 구성 참고")}>
       <div><dt>{t("설비 관리단위")}</dt><dd>{formatNumber(view.configuration.equipmentIds.length)}{t("개")}</dd></div>
       <div><dt>{t("설비 원본 수량")}</dt><dd>{view.configuration.equipmentQuantity}{t("대")}</dd></div>
@@ -70,13 +70,12 @@ function EquipmentSupplement({data}:{data:WbsViewReportDto}) {
         <div><dt>{t("주관리 공정")}</dt><dd>{equipment.primaryProcessId === null ? t("공정 미지정") : nameOf("process",equipment.primaryProcessId)}</dd></div>
         <div><dt>{t("WorkArea (전체 소속)")}</dt><dd>{equipment.workAreaLinks.length?equipment.workAreaLinks.map(area=><p key={`${area.processId}:${area.workAreaId}`}>{nameOf("process",area.processId)} → {nameOf("workArea",area.workAreaId)}</p>):t("구역 미사용 (정상 상태)")}</dd></div>
         <div><dt>Owner</dt><dd>{equipment.resourceRoles.filter(role=>role.role==="owner").map(role=><p key={role.resourceId}>{role.resourceName}{role.isPrimary?t(" · 주담당"):""}{!role.active?t(" · 비활성"):""}</p>)}{!equipment.resourceRoles.some(role=>role.role==="owner")?t("Owner 미설정"):null}</dd></div>
-        <div><dt>{t("실제 제어 시스템")}</dt><dd>{equipment.controlSystems.length?equipment.controlSystems.map(control=><p key={control.systemId}>{displayName({name:control.systemName,translations:control.systemTranslations},locale)} · {control.controlRole==="primary"?t("주제어"):t("보조제어")}</p>):t("제어 연결 없음")}</dd></div>
       </dl><IdentifierDetails identifiers={[{label:"설비 ID",value:equipment.id},{label:"설비 유형 코드",value:equipment.equipmentType}]}/>
     </details>)}</details>
     <details><summary>{t("연결·설정 진단")}</summary>
-      <p>{t("전체 등록 기준 · 구역 미사용")}{" "}{formatNumber(view.withoutWorkArea.length)}{t("개 · Owner 미설정")}{" "}{formatNumber(view.withoutOwner.length)}{t("개 · 주제어 미연결")}{" "}{formatNumber(view.withoutPrimaryControl.length)}{t("개")}</p>
-      <p>{t("구역 미사용은 오류가 아닙니다. 비활성 설비와 작업0 설비도 등록 정보로 남습니다. Owner·제어 누락이 Task Assignment나 실제 설치 상태를 뜻하지 않습니다.")}</p>
-      {view.equipment.filter(row=>!row.active||!row.workAreaLinks.length||!row.resourceRoles.some(role=>role.role==="owner")||!row.controlSystems.some(control=>control.controlRole==="primary")).map(row=><p key={row.id}>{displayName(row,locale)} · {[!row.active?t("비활성"):null,!row.workAreaLinks.length?t("구역 미사용"):null,!row.resourceRoles.some(role=>role.role==="owner")?t("Owner 미설정"):null,!row.controlSystems.some(control=>control.controlRole==="primary")?t("주제어 미연결"):null].filter(Boolean).join(" · ")}</p>)}
+      <p>{t("전체 등록 기준 · 구역 미사용")}{" "}{formatNumber(view.withoutWorkArea.length)}{t("개 · Owner 미설정")}{" "}{formatNumber(view.withoutOwner.length)}{t("개")}</p>
+      <p>{t("구역 미사용은 오류가 아닙니다. 비활성 설비와 작업0 설비도 등록 정보로 남습니다. Owner 미설정이 Task Assignment나 실제 설치 상태를 뜻하지 않습니다.")}</p>
+      {view.equipment.filter(row=>!row.active||!row.workAreaLinks.length||!row.resourceRoles.some(role=>role.role==="owner")).map(row=><p key={row.id}>{displayName(row,locale)} · {[!row.active?t("비활성"):null,!row.workAreaLinks.length?t("구역 미사용"):null,!row.resourceRoles.some(role=>role.role==="owner")?t("Owner 미설정"):null].filter(Boolean).join(" · ")}</p>)}
       {view.zeroTaskRows.map(row=><p key={row.viewRowKey}>{wbsViewNodeLabel(row,locale)} {t("· 현재 필터 Task 0")}</p>)}
     </details>
     <details><summary>{t("연관 Milestone 전체 Gate (")}{formatNumber(view.fullMilestones.length)})</summary><p className={styles.subtle}>{t("현재 작업과 연관된 Milestone의 전체 멤버·선행 조건입니다. 설비로 좁힌 작업 진척과 별개이며 Gate를 다시 계산하지 않습니다.")}</p>{view.fullMilestones.map(({milestoneTaskId,stageGate})=><div key={milestoneTaskId}><p>{data.configurationCatalog.milestones.find(row=>row.id===milestoneTaskId)?.name??t("연관 Milestone")} · {stageGate.blocked?"Blocked":stageGate.ready===true?"Ready":stageGate.ready===false?"Not Ready":t("미판정")} {t("· 완료")}{" "}{formatNumber(stageGate.completedMemberCount)}/{formatNumber(stageGate.memberCount)} {t("Task · 미완료 선행")}{" "}{formatNumber(stageGate.incompletePredecessorMilestoneTaskIds.length)}{t("개")}</p><IdentifierDetails identifiers={[{label:"Milestone ID",value:milestoneTaskId}]}/></div>)}</details>

@@ -37,10 +37,8 @@ function setup(filename = ":memory:") {
   const authorization = projectService.authorize(project.publicId, token.rawToken);
   if (authorization.kind !== "authorized") throw new Error("Missing fixture authorization");
   const logistics = new LogisticsRepository(db);
-  const system = logistics.insertSystem({ publicId: randomUUID(), projectId: project.id, code: "MCS", name: "MCS", systemType: "mcs",
-    layer: "coordinator", scope: "project", now: stamp });
-  const secondSystem = logistics.insertSystem({ publicId: randomUUID(), projectId: project.id, code: "MCS2", name: "MCS2", systemType: "mcs",
-    layer: "coordinator", scope: "project", now: stamp });
+  const system = logistics.insertSystem({ publicId: randomUUID(), projectId: project.id, code: "MCS", name: "MCS", systemType: "mcs", scope: "project", now: stamp });
+  const secondSystem = logistics.insertSystem({ publicId: randomUUID(), projectId: project.id, code: "MCS2", name: "MCS2", systemType: "mcs", scope: "project", now: stamp });
   const targets = new LogisticsTargetService(db, { clock: () => now });
   const target = targets.create(authorization.authorization, 1, { code: "A", name: "A", scope: "project_common",
     members: [{ kind: "system", entityId: system.publicId }] }).data.target!;

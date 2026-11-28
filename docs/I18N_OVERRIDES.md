@@ -1,3 +1,9 @@
+## Issue #925 — 폐기 키와 게시 이력 (2026-11-28)
+
+KO/EN/VI 관계 전용 UI 키를 정적 사전/manifest에서 제거했다. 기존 published/draft override·audit/history는 삭제하지 않는다. 기존 obsolete 처리와 runtime entry/signature 검증으로 폐기 키 게시값을 적용하지 않으며 관리 이력은 보존한다. 다른 override·자유 입력·도메인 번역은 유지한다.
+
+[설계·AC·실제 검증·원장](exec-plans/active/ISSUE_925.md)을 따른다. 최종 검증·게시 완료의 선기록이 아니다.
+
 # 고정 UI 번역 관리
 
 [Issue #892](https://github.com/planner77/masterGantt/issues/892) · [검증 계획](exec-plans/active/ISSUE_892.md) · [실패 원장](ISSUE_892_FAILURE_ANALYSIS.md)

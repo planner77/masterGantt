@@ -20,7 +20,7 @@ export function resourceDashboardTargetsFixture(filename = ":memory:") {
   const process = logistics.insertProcess({ publicId: randomUUID(), projectId: f.project.id, code: "P", name: "Process", parentId: null, active: 1, now });
   new ProcessCatalogRepository(db).setMapping(f.project.id, process.id, new ProcessCatalogRepository(db).find("occurrences", occurrenceId)!, null, now);
   const equipment = [10, 5].map((quantity, index) => logistics.insertEquipment({ publicId: randomUUID(), projectId: f.project.id, processId: process.id, code: `AMR${index}`, name: `AMR${index}`, equipmentType: "amr", managementUnit: "fleet", quantity, now }));
-  const systems = ["ACS-A", "ACS-B", "MCS"].map(code => logistics.insertSystem({ publicId: randomUUID(), projectId: f.project.id, code, name: code, systemType: code === "MCS" ? "mcs" : "acs", layer: code === "MCS" ? "coordinator" : "controller", scope: "project", now }));
+  const systems = ["ACS-A", "ACS-B", "MCS"].map(code => logistics.insertSystem({ publicId: randomUUID(), projectId: f.project.id, code, name: code, systemType: code === "MCS" ? "mcs" : "acs", scope: "project", now }));
   const targets = db.transaction(() => ["A", "B"].map((code, index) => {
     const id = randomUUID();
     const target = Number(db.prepare("INSERT INTO logistics_targets(public_id,project_id,code,name,scope,project_process_id,occurrence_id,work_area_id,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)").run(id, f.project.id, code, code, "process", process.id, occurrence, index === 0 ? (db.prepare("SELECT id FROM work_areas WHERE public_id=?").get(areaId) as { id: number }).id : null, now, now).lastInsertRowid);

@@ -34,9 +34,9 @@ async function seedOriginals(f: Awaited<ReturnType<typeof createTargetProject>>)
     });
   }
   for (const [index, code] of [[0, "ACS-A"], [1, "ACS-B"]] as const) {
-    await f.mutate("/logistics/systems", { code, name: `ACS ${code}`, systemType: "acs", layer: "controller", scope: "processes", processIds: [f.processIds[index]] });
+    await f.mutate("/logistics/systems", { code, name: `ACS ${code}`, systemType: "acs", scope: "processes", processIds: [f.processIds[index]] });
   }
-  await f.mutate("/logistics/systems", { code: "MCS", name: "공유 MCS 원본", systemType: "mcs", layer: "coordinator", scope: "project" });
+  await f.mutate("/logistics/systems", { code: "MCS", name: "공유 MCS 원본", systemType: "mcs", scope: "project" });
   return (await f.snapshot()).data.logistics!;
 }
 

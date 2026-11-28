@@ -150,7 +150,6 @@ describe("Task Logistics Links Service & Database Integrity", () => {
       code: "SYS-01",
       name: "입고 제어기 1호",
       systemType: "scs",
-      layer: "controller",
       scope: "project",
       now: now.toISOString(),
     });
@@ -160,7 +159,6 @@ describe("Task Logistics Links Service & Database Integrity", () => {
       code: "SYS-02",
       name: "물류 조율기",
       systemType: "mcs",
-      layer: "coordinator",
       scope: "project",
       now: now.toISOString(),
     });
@@ -727,11 +725,9 @@ describe("Logistics Scope Filtering (buildTaskEffectiveLogisticsMap & filterTask
       equipment: [{
         id: "eq-hidden", processId: "proc-hidden", code: "EQ-H", name: "상위 설비",
         equipmentType: "stocker", managementUnit: "unit", quantity: 1,
-        manufacturer: "", model: "", description: "", active: true,
-        controlSystems: [], resourceRoles: [], createdAt: "", updatedAt: "",
+        manufacturer: "", model: "", description: "", active: true, resourceRoles: [], createdAt: "", updatedAt: "",
       }],
       systems: [],
-      systemLinks: [],
       taskEquipmentLinks: [{ taskId: "ancestor", equipmentId: "eq-hidden", scope: "subtree" }],
       taskSystemLinks: [],
     };
@@ -835,7 +831,6 @@ describe("Logistics Scope Filtering (buildTaskEffectiveLogisticsMap & filterTask
           model: "",
           description: "",
           active: true,
-          controlSystems: [],
           resourceRoles: [],
           createdAt: "",
           updatedAt: "",
@@ -852,14 +847,12 @@ describe("Logistics Scope Filtering (buildTaskEffectiveLogisticsMap & filterTask
           model: "",
           description: "",
           active: true,
-          controlSystems: [],
           resourceRoles: [],
           createdAt: "",
           updatedAt: "",
         },
       ],
       systems: [],
-      systemLinks: [],
       taskEquipmentLinks: [
         // SUM-1 has eq-1 with subtree scope!
         { taskId: "t-sum-sub", equipmentId: "eq-1", scope: "subtree" },

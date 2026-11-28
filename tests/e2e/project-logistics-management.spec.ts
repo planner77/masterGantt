@@ -1,3 +1,4 @@
+import { captureSyntheticUiEvidence } from "./helpers/ui-evidence";
 import { openWorkspaceView } from "./helpers/workspace-navigation";
 import { expect, test, type Locator } from "@playwright/test";
 import type { ProjectLogisticsDto } from "../../src/contracts/logistics";
@@ -7,6 +8,51 @@ import {
   publicId,
   rememberGanttRoot,
 } from "../fixtures/stateful-project";
+
+for (const editable of [false,true]) for (const locale of ["ko","en","vi"] as const) {
+  test("#925 "+(editable?"edit":"readonly")+" "+locale+": 5폭 legacy 입력·history·keyboard·관계 DOM/fetch0",async({page},info)=>{
+    test.setTimeout(180_000);
+    const fixture=await installStatefulProjectFixture(page);fixture.sessionEditable=editable;fixture.logistics=sampleLogisticsData();
+    await page.addInitScript(({locale,id})=>{
+      localStorage.setItem("mastergantt.ui.locale",locale);
+      localStorage.setItem("mastergantt:project:"+id+":workspace",JSON.stringify({version:1,activeScreen:"master.relations",master:"master.relations",dashboard:"dashboard.system"}));
+    },{locale,id:publicId});
+    const requests:string[]=[];
+    page.on("request",r=>{if(/\/logistics\/(?:systems\/[^/]+\/children|equipment\/[^/]+\/systems)(?:\?|$)/.test(r.url()))requests.push(r.url());});
+    await page.goto("/projects/"+publicId+"?screen=master.relations");
+    await expect(page.locator("#panel-systems")).toBeVisible();
+    const identity=await rememberGanttRoot(page);
+    for(const width of [390,768,1024,1440,1920]){
+      await page.setViewportSize({width,height:1000});
+      const master=page.locator('.project-secondary-tabs[role="tablist"]');
+      await expect(master.getByRole("tab")).toHaveCount(4);
+      const systems=page.locator('[id="project-tab-master.systems"]');
+      await expect(systems).toHaveAttribute("aria-selected","true");
+      await expect(page.locator("#panel-relations,#subtab-relations")).toHaveCount(0);
+      await expect(page.getByRole("button",{name:/^(제어·조율 관계|하위연계|제어 시스템 연결|Control.*relations|Coordination.*relations)$/})).toHaveCount(0);
+      await expect(page.locator("#panel-equipment,#panel-systems").getByRole("columnheader",{name:/^(제어 시스템|계층|연계 현황|Layer|Control systems|Coordination)$/})).toHaveCount(0);
+      await expect(page.getByRole("dialog",{name:/^(하위 조율|제어 시스템 연결)/})).toHaveCount(0);
+      await systems.focus();await page.keyboard.press("ArrowLeft");
+      await expect(page.locator("#panel-equipment")).toBeVisible();
+      await page.keyboard.press("ArrowRight");await expect(page.locator("#panel-systems")).toBeVisible();
+      await expectSameGanttRoot(page,identity);
+      const geometry=await page.evaluate(()=>({document:document.documentElement.scrollWidth,width:innerWidth}));
+      expect(geometry.document).toBeLessThanOrEqual(width+1);
+      await captureSyntheticUiEvidence(page,info,{
+        issue:925,acceptanceCriteria:["AC1","AC5","AC7"],state:(editable?"edit":"readonly")+"-"+locale+"-"+width,
+        fixture:"existing-logistics-synthetic",fixtureData:{permission:editable?"edit":"readonly",systemCount:fixture.logistics!.systems.length,equipmentCount:fixture.logistics!.equipment.length},locale,
+        flow:{id:"retired-relations",steps:["legacy URL and saved screen normalized","four master tabs","no relationship DOM/fetch","keyboard equipment/systems","same Gantt identity"],outcome:"PASS"},
+        checks:[{ac:"AC1",designRef:"DESIGN.md",measurement:"document width",expected:width,actual:geometry.document,tolerance:1,outcome:"PASS"}],
+        elements:[{name:"systems",locator:page.locator("#panel-systems")}],
+        exclusions:[{scope:"Owner UAT/AT/real device",reason:"automated synthetic Chromium evidence only"}],
+      });
+    }
+    await page.evaluate(()=>{history.pushState({},"","?screen=schedule");dispatchEvent(new PopStateEvent("popstate"));});
+    await expect(page.locator("#project-panel-schedule")).toBeVisible();
+    await page.goBack();await expect(page.locator("#panel-systems")).toBeVisible();
+    await expectSameGanttRoot(page,identity);expect(requests).toEqual([]);
+  });
+}
 
 async function expectIdentifier(panel: Locator, name: string, label: string, value: string) {
   const row = panel.getByRole("row").filter({ has: panel.page().locator("strong").filter({ hasText: name }) }).first();
@@ -69,7 +115,6 @@ function sampleLogisticsData(): ProjectLogisticsDto {
         model: "STK-5000",
         description: "고단 랙 자동 보관 설비",
         active: true,
-        controlSystems: [{ systemId: "sys-2", controlRole: "primary" }],
         resourceRoles: [
           {
             resourceId: "res-1",
@@ -103,7 +148,6 @@ function sampleLogisticsData(): ProjectLogisticsDto {
         model: "AGV-200",
         description: "원자재 입고 및 이송",
         active: true,
-        controlSystems: [{ systemId: "sys-1", controlRole: "primary" }],
         resourceRoles: [
           {
             resourceId: "res-1",
@@ -129,7 +173,6 @@ function sampleLogisticsData(): ProjectLogisticsDto {
         model: "AMR-100",
         description: "출고 소팅 및 피킹 이송",
         active: true,
-        controlSystems: [],
         resourceRoles: [],
         createdAt: "2026-09-27T00:00:00.000Z",
         updatedAt: "2026-09-27T00:00:00.000Z",
@@ -141,10 +184,8 @@ function sampleLogisticsData(): ProjectLogisticsDto {
         code: "MCS-01",
         name: "통합 반송 조율 시스템",
         systemType: "mcs",
-        layer: "coordinator",
         scope: "project",
         processIds: [],
-        coordinatedSystemIds: ["sys-1", "sys-2"],
         resourceRoles: [
           {
             resourceId: "res-3",
@@ -174,10 +215,8 @@ function sampleLogisticsData(): ProjectLogisticsDto {
         code: "ACS-01",
         name: "AGV 관제 제어 시스템",
         systemType: "acs",
-        layer: "controller",
         scope: "processes",
         processIds: ["proc-1", "proc-3"],
-        coordinatedSystemIds: [],
         resourceRoles: [
           {
             resourceId: "res-2",
@@ -199,10 +238,8 @@ function sampleLogisticsData(): ProjectLogisticsDto {
         code: "SCS-01",
         name: "스토커 제어 시스템",
         systemType: "scs",
-        layer: "controller",
         scope: "processes",
         processIds: ["proc-2"],
-        coordinatedSystemIds: [],
         resourceRoles: [],
         vendor: "Hankook Logistics",
         description: "자동창고 스토커 크레인 제어",
@@ -210,10 +247,6 @@ function sampleLogisticsData(): ProjectLogisticsDto {
         createdAt: "2026-09-27T00:00:00.000Z",
         updatedAt: "2026-09-27T00:00:00.000Z",
       },
-    ],
-    systemLinks: [
-      { sourceSystemId: "sys-0", targetSystemId: "sys-1", relationType: "coordinates" },
-      { sourceSystemId: "sys-0", targetSystemId: "sys-2", relationType: "coordinates" },
     ],
   };
 }
@@ -387,7 +420,7 @@ test.describe("Issue #186 물류 구성 탭 및 관리 화면 (LG-03)", () => {
     expect(fixture.logistics.equipment[0].processId).toBe("proc-2");
   });
 
-  test("물류 구성 탭 전환 시 Gantt 인스턴스가 유지되고 공정/설비/시스템/연계 화면이 표시된다", async ({
+  test("물류 구성 탭 전환 시 Gantt 인스턴스가 유지되고 공정/설비/시스템과 폐기 관계 부재를 확인한다", async ({
     page,
   }) => {
     const fixture = await installStatefulProjectFixture(page);
@@ -458,12 +491,8 @@ test.describe("Issue #186 물류 구성 탭 및 관리 화면 (LG-03)", () => {
     await expect(systemsPanel.getByText("★ 이영희 (pi)", { exact: true })).toBeVisible();
 
     // Switch to Sub-tab 4: Relations
-    await openWorkspaceView(page, "relations");
-    const relationsPanel = page.locator("#panel-relations");
-    const relationRows = relationsPanel.getByRole("row");
-    await expect(relationRows.filter({ hasText: "통합 반송 조율 시스템" }).first()).toBeVisible();
-    await expect(relationRows.filter({ hasText: "AGV 관제 제어 시스템" }).first()).toBeVisible();
-    await expect(relationRows.filter({ hasText: "스토커 제어 시스템" }).first()).toBeVisible();
+    await expect(page.locator("#panel-relations, #subtab-relations")).toHaveCount(0);
+    await expect(page.getByRole("button", {name:"제어·조율 관계",exact:true})).toHaveCount(0);
 
     // Switch back to schedule tab and verify Gantt intact
     await scheduleTab.click();
@@ -829,33 +858,15 @@ test.describe("Issue #186 물류 구성 탭 및 관리 화면 (LG-03)", () => {
     await expect(add).toHaveCount(0);
   });
 
-  test("하위 조율 저장은 childSystemIds 계약을 사용하고 401이면 즉시 읽기 전용으로 전환한다", async ({ page }) => {
-    const fixture = await installStatefulProjectFixture(page);
-    fixture.sessionEditable = true;
-    fixture.logistics = sampleLogisticsData();
-
-    let requestBody: unknown = null;
-    await page.route(`**/api/projects/${publicId}/logistics/systems/sys-0/children`, async (route) => {
-      requestBody = route.request().postDataJSON();
-      await route.fulfill({
-        status: 401,
-        json: { error: { code: "UNAUTHORIZED", message: "expired", details: [], requestId: "lg-03-review" } },
-      });
-    });
-
-    await page.goto(`/projects/${publicId}`);
-    await openWorkspaceView(page, "logistics");
-    await openWorkspaceView(page, "systems");
-
-    const mcsRow = page.locator("#panel-systems").getByRole("row").filter({ has: page.getByText("통합 반송 조율 시스템", { exact: true }) });
-    await mcsRow.getByRole("button", { name: "하위연계" }).click();
-    const dialog = page.getByRole("dialog", { name: /하위 조율 시스템 연계/ });
-    await dialog.getByRole("button", { name: "저장" }).click();
-
-    await expect.poll(() => requestBody).not.toBeNull();
-    expect(requestBody).toEqual({ childSystemIds: ["sys-1", "sys-2"] });
-    await expect(page.getByText("읽기 전용", { exact: true })).toBeVisible();
-    await expect(mcsRow.getByRole("button", { name: "하위연계" })).toHaveCount(0);
+  test("#925 폐기 관계 도구와 dialog는 편집 모드에서도 mount/fetch하지 않는다", async ({page}) => {
+    const fixture=await installStatefulProjectFixture(page); fixture.sessionEditable=true;fixture.logistics=sampleLogisticsData();const retired:string[]=[];
+    page.on("request",request=>{if(new RegExp("/logistics/(?:systems/[^/]+/children|equipment/[^/]+/systems)(?:[?]|$)").test(request.url()))retired.push(request.url());});
+    await page.goto("/projects/"+publicId+"?screen=master.relations");
+    await expect(page.locator("#panel-systems")).toBeVisible();
+    await expect(page.locator("#panel-relations, #subtab-relations")).toHaveCount(0);
+    await expect(page.getByRole("button",{name:"하위연계"})).toHaveCount(0);
+    await expect(page.getByRole("dialog",{name:/하위 조율/})).toHaveCount(0);
+    expect(retired).toEqual([]);
   });
 
   test("삭제 확인은 최신 main의 영구 삭제 DELETE 계약으로 호출한다", async ({ page }) => {

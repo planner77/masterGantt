@@ -357,7 +357,7 @@ export function TaskLogisticsLinkEditor({
       {!editable ? <p className={styles.note}>{t("읽기 전용입니다.")}</p> : disabled ? <p className={styles.note}>{t("다른 영역의 변경을 저장하거나 폐기한 뒤 직접 설비·시스템을 편집해 주세요.")}</p> : !serverEditable ? <p className={styles.note}>{t("서버의 편집 권한을 확인할 수 없습니다. 최신 정보를 다시 불러와 주세요.")}</p> : null}
       {/* 안내 문구 */}
       <div style={{ fontSize: "0.85rem", color: "var(--text-muted)" }}>
-        {t("설비 및 제어시스템 연결은 WBS 일정과 독립된 물류 메타데이터입니다.")}{isSummary
+        {t("설비 및 물류 시스템 연결은 WBS 일정과 독립된 업무 정보입니다.")}{isSummary
           ? t(" 요약 작업(Summary)은 '하위 작업 포함(subtree)'을 선택해 하위 작업에 일괄 파생할 수 있습니다.")
           : ""}
       </div>

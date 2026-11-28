@@ -1,3 +1,9 @@
+## Issue #925 — 기준정보와 시스템 조회 (2026-11-28)
+
+네 기준정보 하위 메뉴·여섯 대시보드 관점을 유지한다. master.relations는 활성 screen/subview가 아니며 URL/저장값/뒤로가기 입력에서 master.systems로 정규화한다. master 비표시는 schedule로 복귀한다. 구 WBS 저장 spec의 systemView만 제거하고 유효 systemIds/필터·선택·펼침을 보존한다. live API의 폐기 mode는 정상 조회로 확대하지 않고 오류로 거부한다.
+
+[설계·AC·실제 검증·원장](exec-plans/active/ISSUE_925.md)을 따른다. 최종 검증·게시 완료의 선기록이 아니다.
+
 ## Issue #920 — 터치 지원 PC의 실제 입력별 행 밀도
 
 터치 지원 여부만으로 마우스 Ctrl+휠을 잠그지 않는다. 초기 touch-capable 환경과 실제 본문 터치 조작은44px를 사용한다. 실제 Ctrl+휠 아래는44→34→32→30→28px로 전환하며, 초기44px에서 휠 위는44px를 유지한다. fine 프로파일 확대 상한은34px다. 세 View의 행 안 제어는 실제 프로파일을 따라 이웃 행을 침범하지 않는다. 기존 단일 Coordinator·body hit-test·브라우저 확대 제외 영역·잠금과 canonical 쓰기0를 유지한다. [실행·검증](exec-plans/active/ISSUE_920.md).
@@ -90,7 +96,7 @@ Grid/Chart는 하나의 ProjectGantt-local 밀도 상태를 공유한다. Day/We
 
 Milestone 계층 조회와 전체 Gate·관리 구획은 각각 이름과 범위를 유지한다. 작은 제목·hairline 경계·간격으로 title→toolbar→body를 구분하며 선택 Task/Assignment·계획공수와 전체 Milestone Ready/Blocked/Completed·기준일·명시 완료를 합치지 않는다. 기존 원본 편집·일정/조회 왕복의 경로·필터·focus와 단일 Gantt instance는 유지한다.
 
-프로젝트 기준정보4관점은 상위 workspace의 폭·gutter를 재사용하고 원본 관리에 필요한 제목/도움말·권한 상태를 제공한다. 공정/WorkArea 동시 비교, 설비의 원본 수량·여러 구역, 시스템 직접/조율, 프로젝트 참여등록과 개인 Task배정을 서로 구분한다. 전역 Global Resource는 별도의 개인/그룹·구성원 원본 관리 화면이다.
+프로젝트 기준정보4관점은 상위 workspace의 폭·gutter를 재사용하고 원본 관리에 필요한 제목/도움말·권한 상태를 제공한다. 공정/WorkArea 동시 비교, 설비의 원본 수량·여러 구역, 시스템 업무 연관, 프로젝트 참여등록과 개인 Task배정을 서로 구분한다. 전역 Global Resource는 별도의 개인/그룹·구성원 원본 관리 화면이다.
 
 전역 Resource·물류 유형·프로젝트 마스터 목록은 본문14px 전후·보조12–13px·section16px·관리40px/coarse44px를 비교 기준으로 사용한다. 관리 workspace100rem·gutter24/16px와 인증 폼32.5rem/40px 제한은 보존한다. dialog·native choice·편집 폼의 별도44px 계약을 전역 축소하지 않는다. 이름/코드·역할·비활성·삭제 불가 이유·관계와 명시적인 표 column budget을 유지하며 좁은 화면의 가로 scroll은 표가 소유한다.
 
@@ -100,7 +106,7 @@ Milestone 계층 조회와 전체 Gate·관리 구획은 각각 이름과 범위
 
 KPI·공정&WorkArea·설비·물류 시스템의 embedded 물류 shell은 상위 project workspace가 제공하는 가용 폭 전체를 사용하고 inline gutter를 다시 더하지 않는다. 상위 peer 탭 바로 아래에 해당 조회 도구와 데이터가 이어지며, `물류 구성 / Gantt WBS와 독립` 제목을 중복 적층하지 않는다. 기준정보 소비자의 기존 제목·ContextHelp·조회 전용 안내는 유지한다. 대시보드의 현재 편집 권한은 상위 프로젝트 context로 계속 식별한다. Milestone의 기존 full-width host는 바꾸지 않는다.
 
-KPI 조건은 기준일/자동 기준일, 임박 일수, 시스템 집계 범위, 활성 조건, 새로고침을 의미별 compact 그룹으로 자연 wrap한다. mobile에서 모든 제어를 전폭 세로로 강제하지 않으며 bar 높이는 실제 내용과 padding으로 결정한다. 긴 option·연결된 기간 오류·집계 모집단/평가일·단위·미산정/부분값 경고와 keyboard focus를 clip하지 않는다. KPI 카드의 adaptive 배치·숫자 강조와 정확 원본/drill·복귀·조회 상태/응답 역전 계약은 유지한다. 기준정보 표의 숨은 접근성 설명은 table scroll owner 안에 위치시켜 문서 전체를 밀지 않으며 표의 내부 가로 scroll과 원래 accessible name을 유지한다. 동적 WBS 조회의 검색/typography/control 밀도는 후속 #826 범위다. [계획·검증 경계](exec-plans/active/ISSUE_825.md).
+KPI 조건은 기준일/자동 기준일, 임박 일수, 시스템 선택, 활성 조건, 새로고침을 의미별 compact 그룹으로 자연 wrap한다. mobile에서 모든 제어를 전폭 세로로 강제하지 않으며 bar 높이는 실제 내용과 padding으로 결정한다. 긴 option·연결된 기간 오류·집계 모집단/평가일·단위·미산정/부분값 경고와 keyboard focus를 clip하지 않는다. KPI 카드의 adaptive 배치·숫자 강조와 정확 원본/drill·복귀·조회 상태/응답 역전 계약은 유지한다. 기준정보 표의 숨은 접근성 설명은 table scroll owner 안에 위치시켜 문서 전체를 밀지 않으며 표의 내부 가로 scroll과 원래 accessible name을 유지한다. 동적 WBS 조회의 검색/typography/control 밀도는 후속 #826 범위다. [계획·검증 경계](exec-plans/active/ISSUE_825.md).
 
 ## Issue #819 — 리소스 6개 분석 화면의 밀도·이름 우선 회귀 교정
 
@@ -171,7 +177,7 @@ Grid/Chart의 우클릭 `Add > Task above/Task below`는 기존 `task-commands`�
 
 Milestone·공정&WorkArea·설비·물류 시스템·리소스는 관점명·현재 적용 경로·도움말을 한 header에 두고, 작업 검색·상태·기간·새로고침을 빠른 제어로 제공한다. 표의 이름 찾기·이름 정렬·관점별 조건과 기존 조회 구성은 `필터·조회 구성`에서 연다. KPI 화면과 구성 참고/필터된 작업/전체 Gate·개인 Plan/Excel 요약은 기존 계약을 유지한다.
 
-작업 검색은 서버 조회 모집단을 바꾸고, 표의 이름 찾기는 행 표시만 제한한다. 고급 영역이 접혀도 적용 조건 수·값과 이름 찾기의 서버 고유 총계 유지, 적용 정렬·System 직접/조율/호환 및 전체/선택 범위를 확인할 수 있어야 한다. 고급 조건 초기화는 작업 검색·상태·기간과 하위 축·접힘·scroll을 유지하며 고급 필터·표 이름 찾기·역순 정렬·선택 시스템/조율 범위를 해제한다. 상세 선택은 해제하고 System 선택/조율을 해제할 때는 관점 기본 direct를 명시한다. `systemIds`만 있는 저장 설정과 빈 선택도 direct이며, `systemView`·`systemIds` 모두 없는 진짜 legacy는 검색/정렬 초기화만으로 direct로 변환하지 않는다. 기존 System 전용 초기화의 동작은 유지한다. 조회 초기화는 현재 조건뿐 아니라 기존 개인 조회 설정·선택·접힘·scroll의 초기화를 포함한다. 고급 영역을 열거나 닫는 행위는 초안·적용 조건·snapshot·결과·원본 데이터를 바꾸지 않는다. 마지막 고급 조건을 해제해 초기화 버튼이 사라지면 지속 표시되는 필터·조회 구성 trigger로 focus를 복원한다.
+작업 검색은 서버 조회 모집단을 바꾸고, 표의 이름 찾기는 행 표시만 제한한다. 고급 영역이 접혀도 적용 조건 수·값과 이름 찾기의 서버 고유 총계 유지, 적용 정렬·System 전체/선택 범위를 확인할 수 있어야 한다. 고급 조건 초기화는 작업 검색·상태·기간과 하위 축·접힘·scroll을 유지하며 고급 필터·표 이름 찾기·역순 정렬·선택 시스템를 해제한다. 상세·System 선택은 해제하며 폐기 mode를 생성하지 않는다. 조회 초기화는 현재 조건뿐 아니라 기존 개인 조회 설정·선택·접힘·scroll의 초기화를 포함한다. 고급 영역을 열거나 닫는 행위는 초안·적용 조건·snapshot·결과·원본 데이터를 바꾸지 않는다. 마지막 고급 조건을 해제해 초기화 버튼이 사라지면 지속 표시되는 필터·조회 구성 trigger로 focus를 복원한다.
 
 제어를 접어도 composer와 System 속성 초안은 mount 상태를 유지한다. Escape는 열린 최내측 disclosure부터 닫고 그 summary로, 고급 영역을 닫을 때는 가시 trigger로 focus를 복원한다. 탭·일정 복귀의 관점별 상태, 이전 응답 무효화·stale/pending/readonly·dirty 및 401/412의 기존 host/editor 잠금은 유지한다. 구현·5폭 실측·선택 회귀 및 원격 미검증은 [Work Packet](exec-plans/active/ISSUE_798.md)을 따른다.
 
@@ -193,7 +199,7 @@ Creation and Template instantiation expose public/private radio choice (default 
 
 ## Issue #785 — 실물 관점과 폐기 화면 복원
 
-상위 `일정 / 대시보드 / 기준정보`, 대시보드 `KPI / Milestone / 공정&WorkArea / 설비 / 물류 시스템 / 리소스`, 기준정보 `공정&WorkArea / 설비 / 물류 시스템 / 리소스`를 유지한다. 별도 Target 보기·관리·연결·카탈로그·진단·숨은 패널은 제공하지 않는다. 구형 `dashboard.target`은 `dashboard.process`, `master.targets`는 `master.processes`로 입구에서 정규화한다. 복원된 URL/저장 설정으로 폐기 UI를 다시 mount/fetch하지 않는다. 제어/조율 관계 기능은 유지한다.
+상위 `일정 / 대시보드 / 기준정보`, 대시보드 `KPI / Milestone / 공정&WorkArea / 설비 / 물류 시스템 / 리소스`, 기준정보 `공정&WorkArea / 설비 / 물류 시스템 / 리소스`를 유지한다. 별도 Target 보기·관리·연결·카탈로그·진단·숨은 패널은 제공하지 않는다. 구형 `dashboard.target`은 `dashboard.process`, `master.targets`는 `master.processes`로 입구에서 정규화한다. 복원된 URL/저장 설정으로 폐기 UI를 다시 mount/fetch하지 않는다. 제어/조율 관계 기능은 폐기한다.
 
 Task Editor는 직접 공정/구역·설비/System 선택과 기존 연결 출처를 구분한다. 기존 자료는 실물 이름·정확 source Task·범위/구성 선택·coverage로 읽고 직접 체크박스로 자동 변환하지 않는다. 안전한 source 자체 편집이 없는 부분은 읽기 전용으로 안내한다. 기준정보 변경 영향은 실물→Task 경로로 확인한다. 조회·탭 왕복의 canonical write0·같은 Task/Assignment·Gantt instance/선택/scroll/열폭·dirty/stale·focus 복귀를 유지한다.
 
@@ -239,9 +245,9 @@ Task/Assignment/설비 원본은 기존 editor로 연다. 편집 취소/dirty �
 
 Embedded 물류 통합 조회의 원본 열기는 제공된 canonical 부모 handler를 우선 사용한다. 독립 사용에서는 기존 지원 설비/시스템/공정 editor fallback만 유지한다. 공유 System 저장 후의 focus는 새 report 영수증을 기다리는 기존 gateway가 소유하며, 대기 중 새 사용자 focus에 양보한다. 별도 focus/viewport 복원기를 추가하지 않는다.
 
-새 조회는 직접 모드로 시작한다. 이전 저장 조회에 시스템 모드/선택 필드가 없으면 **기존 전체 작업 (호환)**으로 명시 유지하며 미연결 작업을 포함한 종전 Project 총계·원본 구성 참고와 접힘/선택/focus를 보존한다. 직접/조율 전환은 사용자 명령이며 새 모드의 Task 모집단 차이를 같은 수치라고 주장하지 않는다.
+시스템 선택을 생략한 기존 저장 조회는 미연결 작업을 포함한 Project 총계를 유지한다. 명시 빈 선택은 빈 결과다. 폐기 systemView만 입력 경계에서 제거하고 다른 필터·펼침·선택·focus를 보존한다.
 
-`dashboard.system`은 시스템 전용 consumer를 사용한다. 기본 단독 요약에서 조회 구성을 열어 시스템→공정→WorkArea→설비→리소스 또는 시스템→Milestone→공정 예시를 적용하고 하위 축을 변경한다. 직접 연결만/조율 범위 포함과 시스템 속성 선택은 서버 조회 범위를 변경하며 개인 Project/root 설정으로 보존한다. 기존 이름 찾기는 표시 행만 제한하므로 구별한다. 유형·계층·공정 범위·PI/개발자·실제 관계/진단은 접기 영역에서 확인한다.
+`dashboard.system`은 시스템 전용 consumer를 사용한다. 기본 단독 요약에서 조회 구성을 열어 시스템→공정→WorkArea→설비→리소스 또는 시스템→Milestone→공정 예시를 적용하고 하위 축을 변경한다. 시스템 속성 선택은 서버 조회 범위를 변경하며 개인 Project/root 설정으로 보존한다. 기존 이름 찾기는 표시 행만 제한하므로 구별한다. 유형·공정 범위·PI/개발자·진단은 접기 영역에서 확인한다.
 
 동일 원본 System·Task·Assignment와 정확 일정은 기존 gateway를 이용한다. dirty 취소/저장·readonly·오류/stale 잠금, 새 snapshot 이후 같은 경로/필터/선택/focus 복귀를 유지하며 조회에 따른 mutation/Gantt remount를 만들지 않는다. Milestone는 현재 작업의 진척과 전체 Gate를 구별한다. #720 매뉴얼의 `dashboard.system`은 [물류 시스템 현황](TARGET_RESOURCE_USER_GUIDE.md#물류-시스템-현황)에 인계하고 앱 내 매뉴얼 route/버튼은 별도 후속이다. [실제 검증 및 미검증](exec-plans/active/ISSUE_735.md)을 따른다.
 
@@ -283,7 +289,7 @@ Project+관점의 개인 browser 설정은 업무 revision과 분리한다. 다�
 
 ## Issue #726 — 기준정보 관리와 Target 없는 Task 물류 연결
 
-기준정보의 `master.equipment` / `master.systems`는 기존 한 LogisticsManagement host의 목록·검색·활성 필터·추가/수정/삭제·담당 역할·제어/조율 dialog를 공유한다. Target 구성에서 원본 편집을 열 때도 동일 인스턴스 ID와 editor를 사용한다. 설비의 주 관리 공정·단품/Fleet·수량·Owner·업체/모델·다중 WorkArea, System의 유형·controller/coordinator·공통/복수 공정·PI/개발자·공급사·controls/coordinates를 보존한다.
+기준정보의 `master.equipment` / `master.systems`는 기존 LogisticsManagement host의 목록·검색·활성 필터·추가/수정/삭제·담당 역할을 공유한다. Target 구성의 원본 편집도 동일 editor를 사용한다. 설비의 선택 주 관리 공정·단품/Fleet·수량·Owner·업체/모델·다중 WorkArea, System의 유형·공통/복수 공정·PI/개발자·공급사를 보존한다. 제어/조율 dialog와 관계 열은 제공하지 않는다.
 
 유형 입력은 두 editor가 같은 field를 사용한다. loading/error/활성 유형0개/미선택과 기존 비활성 유형 유지가 구분되며 입력 옆에 이유·재시도 경로를 표시한다. 유형 사용과 인스턴스 생성은 Project 편집권으로 가능하고 유형 master 등록/활성 변경만 별도 관리자 권한이다. System 공정 한정은 같은 창의 담당 공정1..N 선택을 기존 processIds API로 저장하며 공통은 명시 빈 목록을 저장한다. System도 Equipment처럼 dirty 닫기/Escape 폐기 확인과 revision·권한 변경 시 초안 보존/저장 차단을 제공한다. 원본 삭제 안내는 Target 구성원 해제와 다른 작업임을 명시한다.
 
@@ -488,11 +494,11 @@ Task/Assignment/Relation/Copy Dialog와 Milestone 추가는 비활성 일정 pan
 | 상위 리소스 | 대시보드 → 리소스 | 기존 ProjectResourceWorkload의 KPI/Plan/Target·교차표/Excel·정확 편집 |
 | 물류 구성 → 공정 / 설비 / 시스템 | 기준정보 → 공정&WorkArea / 설비 / 물류 시스템 | 동일 원본을 사용하는 #725 공정/설비 구역 관리; 공통 편집 추출·Task UI는 #726 소유 |
 | 프로젝트 리소스 등록 / 전역 원본 관리 | 기준정보 → 리소스 / 기존 /resources | #727 ProjectResourceMemberships·Project 편집 권한; 전역 원본은 기존 ResourceCatalogAdmin·독립 관리자 인증 |
-| 물류 대상(Target) / 제어 관계 | 관련 기준정보의 보조 호환 진입 | 기존 composer/member/whole/subset/usage 유지; 주/하위 주메뉴 Target 금지 |
+| 물류 대상(Target) | 관련 기준정보의 보조 호환 진입 | 기존 composer/member/whole/subset/usage 유지; 주/하위 주메뉴 Target 금지 |
 
 N1이 shared host·routing을 소유한다. 후속 #725/M1, #726/M2, #727/M3, #730/U1 및 #731~#736은 공개 subview/관점 계약을 사용하고 같은 host를 각자 재작성하지 않는다. 물류 공통 CRUD 추출은 #726 소유이며 N1은 최소 adapter만 제공한다. 새 집계/Target0 완결·동적 계층 구현은 이 탭 재배치의 완료 조건이 아니다.
 
-공개 adapter는 `ProjectLogisticsManagementProps.subview/onSubviewChange/onSubviewFocusUnavailable/hideSubviewNavigation/perspective/onPerspectiveChange`와 `ProjectLogisticsUnified`의 `perspective/onPerspectiveChange`다. `SubTab` 값은 기존 `dashboard/unified/targets/processes/equipment/systems/relations`를 유지한다. Host는 subview와 관점만 제어하며 실제 CRUD·revision·사용처 확인·오류/초안 상태는 기존 관리 컴포넌트가 소유한다. 관점별 검색/기간·상세·접힘·단위는 mounted Unified의 view별 상태로 유지한다. 새로운 전역 state store나 별도 Gantt를 만들지 않는다. 원래 trigger가 canonical 재조회로 교체되거나 사라지면 정확 screenKey의 보이는 탭·제목으로 focus를 복원한다. controlled subview에서는 숨은 내부 탭에 focus하지 않고 `onSubviewFocusUnavailable`로 host의 같은 화면 fallback을 사용한다.
+공개 adapter는 `ProjectLogisticsManagementProps.subview/onSubviewChange/onSubviewFocusUnavailable/hideSubviewNavigation/perspective/onPerspectiveChange`와 `ProjectLogisticsUnified`의 `perspective/onPerspectiveChange`다. `SubTab` 값은 기존 `dashboard/unified/targets/processes/equipment/systems`를 유지한다. Host는 subview와 관점만 제어하며 실제 CRUD·revision·사용처 확인·오류/초안 상태는 기존 관리 컴포넌트가 소유한다. 관점별 검색/기간·상세·접힘·단위는 mounted Unified의 view별 상태로 유지한다. 새로운 전역 state store나 별도 Gantt를 만들지 않는다. 원래 trigger가 canonical 재조회로 교체되거나 사라지면 정확 screenKey의 보이는 탭·제목으로 focus를 복원한다. controlled subview에서는 숨은 내부 탭에 focus하지 않고 `onSubviewFocusUnavailable`로 host의 같은 화면 fallback을 사용한다.
 
 ### screenKey와 #720 매뉴얼 영향
 
@@ -505,7 +511,7 @@ N1이 shared host·routing을 소유한다. 후속 #725/M1, #726/M2, #727/M3, #7
 | 일정/전체·Summary 범위 | schedule | 이 문서의 Summary 범위 절, 사용자 가이드 시작 절 | Workspace scope/deep-link E2E |
 | KPI·Milestone·세 물류 관점·리소스 | dashboard.kpi / dashboard.milestones / dashboard.process / dashboard.equipment / dashboard.system / dashboard.resources | 사용자 가이드 시작/분석/편집 절 | Workspace tabs·Resource/Logistics/Milestone E2E |
 | 공정·설비·시스템·리소스 관리 | master.processes / master.equipment / master.systems / master.resources | 사용자 가이드 시작/원본 등록 절 | 메뉴/권한·관리 화면 회귀 |
-| Target·Resource 보조 분석 및 Target 편집/제어 관계 | dashboard.target / master.targets / master.relations (주메뉴 아님) | 사용자 가이드 Target 구성 절 | 기존 Target 원본/정확 편집 E2E |
+| Target·Resource 보조 분석 및 Target 편집 | dashboard.target / master.targets (주메뉴 아님) | 사용자 가이드 Target 구성 절 | 기존 Target 원본/정확 편집 E2E |
 
 이전 경로명은 아래 과거 검증 이력에 남을 수 있으며 위 이관표가 현재 사용자 탐색의 권위다. #717 이름 우선·#719 상황형 설명과 충돌하는 ID 주메뉴나 상시 설명 패널을 추가하지 않는다. 화면 매뉴얼 제품 구현/최종 Owner 수용은 별도이며 [Work Packet](exec-plans/active/ISSUE_724.md)에 실제 실행 상태를 기록한다.
 
@@ -613,7 +619,7 @@ Core 표현과 Renderer 좌표의 분리, 시험 결과는 [PRO_FEATURE_MATRIX.m
 
 ## Issue #279 물류 구성 서브탭 overflow 계약
 
-Project Workspace의 물류 구성 하위 탐색은 `KPI 대시보드 / 공정 관리 / 설비 관리 / 물류 시스템 / 제어·조율 관계` 5개 탭을 한 행으로 유지한다. 좁은 viewport에서 폭이 부족하면 tablist 내부의 수평 스크롤을 허용하지만 세로 방향은 scroll container가 되지 않는다. 수평 overflow와 교차축 overflow를 명시적으로 분리하고, active indicator와 focus-visible이 잘리지 않도록 탭 높이를 음수 margin에 의존하지 않는다.
+Project Workspace는 기준정보4개와 대시보드6개 하위 메뉴를 제공한다. 좁은 viewport에서는 tablist 내부 수평 스크롤을 허용하고 focus-visible/active indicator가 잘리지 않도록 한다. 제어·조율 관계 탭은 제거했다.
 
 기존 `tablist/tab/tabpanel`, `aria-selected`, `aria-controls`, roving `tabIndex`와 ArrowLeft/ArrowRight/Home/End 키보드 계약을 유지한다. 키보드로 이동한 탭이 수평 viewport 밖에 있으면 해당 탭만 `inline: nearest` 기준으로 보이게 하며, 이 탐색은 API mutation, Project revision 변경 또는 Gantt 재마운트를 만들지 않는다.
 
@@ -985,9 +991,9 @@ Project Workspace의 일정(Schedule) 도구줄에 `[ 전체 | Task | Milestone 
 
 Project Workspace의 탭 목록을 `일정 (schedule)`, `리소스 (resources)`, `물류 구성 (logistics)` 3개 탭으로 확장한다. ArrowLeft/ArrowRight/Home/End 키보드 탐색과 ARIA tab 연결을 제공하고, 탭 전환 시 기존 Gantt 인스턴스와 scroll/scale/tree/column/selection 상태를 유지한다.
 
-물류 구성 탭은 공정 관리, 설비 관리, 물류 시스템, 제어·조율 관계의 4개 서브 탭을 제공한다. 공정 WBS와 Gantt WBS를 구분하고, 설비의 제어 시스템 및 Owner/Contributor, 시스템의 process scope/조율 관계 및 PI/Developer를 기존 Project-local 물류 API와 global Resource 카탈로그에 연결한다.
+물류 구성 탭은 공정&WorkArea, 설비, 물류 시스템, 리소스의 네 하위 메뉴을 제공한다. 공정 WBS와 Gantt WBS를 구분하고, 설비의 Owner/Contributor, 시스템의 process scope 및 PI/Developer를 기존 Project-local 물류 API와 global Resource 카탈로그에 연결한다.
 
-Readonly에서는 조회만 허용하고 edit session이 유효할 때만 mutation action을 표시한다. 최신 main API 계약에 따라 조율 관계 교체는 `childSystemIds`를 사용하고 DELETE는 영구 삭제 semantics를 따른다. 401/403은 workspace를 readonly로 강등하며, canonical metadata/task/link mutation 응답의 logistics aggregate를 보존한다. 390/768/1024/1440px, Escape 취소, document overflow 및 Gantt mount 보존을 Chromium E2E로 검증한다.
+Readonly에서는 조회만 허용하고 edit session이 유효할 때만 mutation action을 표시한다. DELETE는 영구 삭제 semantics를 따른다. 폐기 관계 API는 지원하지 않는다. 401/403은 workspace를 readonly로 강등하며, canonical metadata/task/link mutation 응답의 logistics aggregate를 보존한다. 390/768/1024/1440px, Escape 취소, document overflow 및 Gantt mount 보존을 Chromium E2E로 검증한다.
 
 ## Issue #187 일정 화면 공정·설비·시스템 범위 필터 (물류 LG-04)
 
@@ -996,7 +1002,7 @@ Readonly에서는 조회만 허용하고 edit session이 유효할 때만 mutati
 - **필터 차원**:
   - `공정 필터 (processIds)`: 프로젝트에 정의된 공정 목록 다중 선택
   - `설비 필터 (equipmentIds)`: 프로젝트에 등록된 설비 목록 다중 선택
-  - `시스템 필터 (systemIds)`: 프로젝트에 등록된 물류 제어/조율 시스템 목록 다중 선택
+  - `시스템 필터 (systemIds)`: 프로젝트에 등록된 물류 시스템 목록 다중 선택
 - **상속을 고려한 Effective 매칭**:
   - 작업의 직접 연결뿐 아니라 상위 Summary의 `subtree` 상속 연결을 종합한 effective 설비/시스템 집합(`buildTaskEffectiveLogisticsMap`)을 계산하여 필터 조건과 대조한다.
   - 공정 필터의 경우, 작업에 effective 연결된 설비의 소속 공정(`equipment.processId`) 및 연결된 시스템의 담당 공정(`system.processIds`)과의 교집합을 판별하여 일치 여부를 결정한다.
@@ -1009,12 +1015,11 @@ Readonly에서는 조회만 허용하고 edit session이 유효할 때만 mutati
 
 ## Issue #188 공정·설비·시스템·담당자 대시보드 및 일정 연동 (물류 LG-05)
 
-물류 구성(`logistics`) 탭의 첫 번째 기본 서브탭으로 **물류 대시보드(`dashboard`)**가 추가되었다. (서브탭 목록: `대시보드 (dashboard)`, `공정 관리 (processes)`, `설비 관리 (equipment)`, `물류 시스템 (systems)`, `제어·조율 관계 (relations)` 5종)
+기존 logistics 진입은 현재 Workspace 기준정보·대시보드로 정규화한다. 활성 하위 메뉴는 기준정보4개·대시보드6개이며 relations는 시스템 기준정보로 정규화한다.
 
 - **필터 및 옵션 바**:
   - 기준일(`asOfDate`): `YYYY-MM-DD` native date input (기본값 오늘).
   - 임박 기준(`horizonDays`): 1~90일 범위의 숫자 입력 (기본값 14일).
-  - 시스템 집계 범위(`systemView`): `직접 연결만 (direct)` vs `조율 범위 포함 (coordination)`.
   - 활성 마스터만 보기(`activeOnly`): 체크박스 토글.
   - 새로고침 버튼: 최신 서버 스냅샷 기반 대시보드 데이터 수동 재조회.
 - **4대 핵심 KPI 카드 그리드**:
@@ -1024,13 +1029,13 @@ Readonly에서는 조회만 허용하고 edit session이 유효할 때만 mutati
   - **투입 계획 공수**: 대상 작업들에 배정된 리소스 계획 공수의 총 M/D 및 M/M 환산치, 공수 미배정 일반 작업 건수 표시.
 - **데이터 품질 및 구성 진단 패널**:
   - 물류 미연결 일반 작업 수 및 전체 대비 백분율.
-  - 주 제어기(Primary Controller) 미매핑 설비 건수.
+
   - 주 담당자(Primary Owner) 미지정 설비 건수.
   - 주 책임자(Primary PI) 미지정 물류 시스템 건수.
   - 프로젝트 전체 설비 수량(`quantity`) 합계.
 - **공정·설비·시스템별 세부 현황 표 및 일정 Drill-down 연동**:
   - 3개 탭(공정별 / 설비별 / 시스템별)으로 세부 breakdown 테이블 전환.
-  - 각 행마다 코드, 명칭, 유형, 주 제어기/책임자, 매핑 작업 수, 기간 가중 진척률, 지연 작업 수, 계획 공수(M/D)를 표시.
+  - 각 행마다 코드, 명칭, 유형, 책임자, 연결 작업 수, 기간 가중 진척률, 지연 작업 수, 계획 공수(M/D)를 표시.
   - 각 행의 **'일정 필터'** 버튼 클릭 시, Workspace가 `일정 (schedule)` 탭으로 즉시 전환되며 해당 대상의 ID 또는 연계 작업 ID 목록(`taskIds`, `processIds`, `equipmentIds`, `systemIds`)이 일정 화면의 검색/필터 패널에 자동으로 반영되어 관련 작업들만 즉시 필터링 표시된다.
   - 탭 전환 및 drill-down 과정에서도 기존 Gantt 인스턴스 DOM 및 편집/선택 상태가 보존된다.
 - **접근성 및 반응형**:
@@ -1039,13 +1044,13 @@ Readonly에서는 조회만 허용하고 edit session이 유효할 때만 mutati
 ## Issue #189: 프로젝트 복사·삭제·내보내기 연계 및 물류 기능 통합 검증 (물류 LG-06)
 
 - **프로젝트 복사 모달 (`ProjectCopyButton`)**:
-  - 원본 프로젝트의 일정·휴일뿐 아니라 물류 구성(공정 계층, 설비, 시스템, 제어·조율 관계, 리소스 역할, 태스크 물류 연결)과 리소스 배정이 동일 트랜잭션에서 함께 복사된다.
+  - 원본 프로젝트의 일정·휴일뿐 아니라 물류 구성(공정 계층, 설비, 시스템, 리소스 역할, 태스크 물류 연결)과 리소스 배정이 동일 트랜잭션에서 함께 복사된다.
   - 다이얼로그 본문에 작업·연결·휴일 수 외에 `공정 N · 설비 N · 시스템 N` 카운트를 함께 표시하고, "서버에 저장된 최신 일정·물류 구조를 독립 복사하며, 글로벌 리소스 참조는 그대로 유지됩니다." 안내 문구를 제공한다.
   - 비활성 마스터나 비활성 리소스가 포함된 프로젝트 복사 완료 시, 반환된 `warnings` 목록을 하단 토스트 알림(`notify("info", warning)`)으로 사용자에게 안내한다.
   - `진척률 0%로 초기화` 옵션 선택 시 Leaf 작업 및 Milestone 진척은 0으로 초기화되고 Summary 작업은 계층 규칙에 따라 자동으로 재계산된다.
 - **Excel 내보내기 모달 (`ProjectExcelExportButton`)**:
   - 기존 작업 관계 포함/제외 선택에 더하여, "물류 구성 보고서 포함 (공정·설비·시스템·연결 시트)" 체크박스 옵션을 제공한다 (기본 체크).
-  - 체크 시 프로젝트에 등록된 물류 데이터가 있을 경우 독립된 `"Logistics"` 시트가 추가되어 공정/설비/시스템/제어·조율/역할/태스크-물류 연결 정보를 포함한다.
+  - 체크 시 프로젝트에 등록된 물류 데이터가 있을 경우 독립된 `"Logistics"` 시트가 추가되어 공정/설비/시스템/역할/태스크-물류 연결 정보를 포함한다.
   - 보고서에는 "본 시트는 물류 구성 보고용 출력물이며, 전체 프로젝트 무손실 재가져오기(Import) 백업 파일이 아닙니다." 안내를 명시한다.
 
 ## Issue #264 새 프로젝트 생성 초안 보존

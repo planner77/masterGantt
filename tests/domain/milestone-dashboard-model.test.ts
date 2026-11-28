@@ -15,7 +15,7 @@ function responseFixture(): MilestoneDashboardDto {
     filters: {
       search: "", milestoneIds: [], asOfDate: null, horizonDays: 14, from: null, to: null,
       resourceIds: [], assignmentRoles: [], developerGrades: [], processIds: [], equipmentIds: [],
-      systemIds: [], roleResourceIds: [], systemView: "direct", activeOnly: false,
+      systemIds: [], roleResourceIds: [], activeOnly: false,
       includeDescendantProcesses: true, mdPerMm: null, mdPerMmProvided: false,
     },
     workloadRange: { from: "2026-10-01", to: "2026-10-31" }, mdPerMm: 21, mdPerMmSource: "environment",
@@ -47,7 +47,7 @@ describe("milestone dashboard request normalization", () => {
   it("uses bounded defaults while retaining omitted dates and conversion", () => {
     expect(normalizeDashboardFilters({})).toEqual(responseFixture().filters);
     const query = new URLSearchParams(dashboardQuery({}));
-    expect(Object.fromEntries(query)).toEqual({ horizonDays: "14", systemView: "direct", activeOnly: "false", includeDescendantProcesses: "true" });
+    expect(Object.fromEntries(query)).toEqual({ horizonDays: "14", activeOnly: "false", includeDescendantProcesses: "true" });
     for (const key of ["asOfDate", "from", "to", "mdPerMm"]) expect(query.has(key)).toBe(false);
   });
 
@@ -78,9 +78,9 @@ describe("milestone dashboard request normalization", () => {
   it("preserves explicit false options and manual dates", () => {
     const query = new URLSearchParams(dashboardQuery({
       asOfDate: "2026-10-06", from: "2026-10-01", to: "2026-10-31", horizonDays: 90,
-      systemView: "coordination", activeOnly: true, includeDescendantProcesses: false,
+      activeOnly: true, includeDescendantProcesses: false,
     }));
-    expect(Object.fromEntries(query)).toEqual({ asOfDate: "2026-10-06", from: "2026-10-01", to: "2026-10-31", horizonDays: "90", systemView: "coordination", activeOnly: "true", includeDescendantProcesses: "false" });
+    expect(Object.fromEntries(query)).toEqual({ asOfDate: "2026-10-06", from: "2026-10-01", to: "2026-10-31", horizonDays: "90", activeOnly: "true", includeDescendantProcesses: "false" });
   });
 });
 
@@ -129,7 +129,7 @@ describe("milestone dashboard response identity and filter echoes", () => {
   it.each([
     ["resourceIds", ["resource-a"]], ["assignmentRoles", ["PI"]], ["developerGrades", ["EXPERT"]],
     ["processIds", ["process-a"]], ["equipmentIds", ["equipment-a"]], ["systemIds", ["system-a"]],
-    ["roleResourceIds", ["role-a"]], ["systemView", "coordination"], ["activeOnly", true],
+    ["roleResourceIds", ["role-a"]], ["activeOnly", true],
     ["includeDescendantProcesses", false], ["from", "2026-10-01"], ["to", "2026-10-31"],
     ["horizonDays", 15],
   ])("rejects stale %s echo", (key, value) => {

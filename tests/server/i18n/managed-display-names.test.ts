@@ -96,7 +96,7 @@ describe("#866 manual managed display names", () => {
     expect(area).toMatchObject({ name: "구역 원문", translations });
     expect(areaResponse.data.operation.targetPublicId).toBe(area.id);
     const equipment = f.logistics.createEquipment(owner.auth, owner.revision(), { processId: process.id, code: "EQ", name: "설비 원문", equipmentType: "amr", managementUnit: "unit", quantity: 1, translations }).data.logistics.equipment[0];
-    const system = f.logistics.createSystem(owner.auth, owner.revision(), { code: "SYS", name: "시스템 원문", systemType: "mcs", layer: "controller", scope: "project", translations }).data.logistics.systems[0];
+    const system = f.logistics.createSystem(owner.auth, owner.revision(), { code: "SYS", name: "시스템 원문", systemType: "mcs", scope: "project", translations }).data.logistics.systems[0];
     expect(equipment).toMatchObject({ name: "설비 원문", translations }); expect(system).toMatchObject({ name: "시스템 원문", translations });
     const revision = owner.revision();
     expect(() => f.logistics.updateProcess(owner.auth, revision - 1, process.id, { translations: {} })).toThrow();
@@ -190,7 +190,7 @@ describe("#866 manual managed display names", () => {
     const publicId = randomUUID(), stamp = now.toISOString();
     const inserted = old.prepare("INSERT INTO project_master_items(public_id,category,code,name,active,sort_order,created_at,updated_at) VALUES(?,'PRODUCT','EXISTING','원문',1,0,?,?)").run(publicId, stamp, stamp);
     const before = old.prepare("SELECT * FROM project_master_items").all();
-    expect(runMigrations(old, migrationsDirectory).applied).toEqual(["0036_display_name_translations.sql", "0037_project_workspace_tabs.sql", "0038_description_formats.sql", "0039_optional_equipment_process.sql", "0040_project_issue_equipment.sql", "0041_ui_translation_overrides.sql"]);
+    expect(runMigrations(old, migrationsDirectory).applied).toEqual(["0036_display_name_translations.sql", "0037_project_workspace_tabs.sql", "0038_description_formats.sql", "0039_optional_equipment_process.sql", "0040_project_issue_equipment.sql", "0041_ui_translation_overrides.sql", "0042_retire_control_coordination.sql"]);
     expect(old.prepare("SELECT * FROM project_master_items").all()).toEqual(before);
     expect(readDisplayNameTranslations(old, "project_master_items", Number(inserted.lastInsertRowid))).toEqual({});
     old.transaction(() => writeDisplayNameTranslations(old, "project_master_items", Number(inserted.lastInsertRowid), translations)).immediate(); old.close();

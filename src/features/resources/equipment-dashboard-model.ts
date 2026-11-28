@@ -30,7 +30,6 @@ export function equipmentPresentation(data: WbsViewReportDto, locale:AppLocale="
     diagnostics: data.totals.diagnostics,
     inactive: equipment.filter(row => !row.active),
     withoutOwner: equipment.filter(row => !row.resourceRoles.some(role => role.role === "owner")),
-    withoutPrimaryControl: equipment.filter(row => !row.controlSystems.some(control => control.controlRole === "primary")),
     withoutWorkArea: equipment.filter(row => !row.workAreaLinks.length),
     zeroTaskRows: equipmentRows.filter(row => !row.taskIds.length),
     fullMilestones: data.fullMilestones.filter(row => milestoneIds.has(row.milestoneTaskId)),

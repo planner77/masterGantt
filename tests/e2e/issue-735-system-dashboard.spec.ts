@@ -13,7 +13,7 @@ import { isWbsViewReadQuery } from "./helpers/read-only-requests";
 
 test.use({ ...isolatedApplicationOptions, isolatedProjectMasterAdminPassword: targetMasterPassword, isolatedResourceAdminPassword: viewResourcePassword, viewport: { width: 1440, height: 1000 } });
 const root = (page: Page) => page.getByTestId("wbs-view-dashboard").filter({ visible: true });
-const defaultSpec: WbsViewSpec = { version: "wbs-view:v1", contextSourceVersion: "explicit-task-context:v1", root: "system", levels: [], systemView: "direct", };
+const defaultSpec: WbsViewSpec = { version: "wbs-view:v1", contextSourceVersion: "explicit-task-context:v1", root: "system", levels: [], };
 const reportResponse = (page: Page, condition: Partial<WbsReportCondition> = {}) => waitForWbsReport(page, { spec: defaultSpec, filters: {}, ...condition });
 async function openSystem(page: Page) {
   await page.getByRole("tablist", { name: "프로젝트 작업공간", exact: true }).getByRole("tab", { name: "대시보드", exact: true }).click();
@@ -40,18 +40,18 @@ async function expand(row: Locator) {
 async function seedSystem(page: Page, origin: string, observeApi: Parameters<typeof seedWbsViewComposer>[2]) {
   const f = await seedWbsViewComposer(page, origin, observeApi);
   await f.mutate(`/logistics/systems/${f.system.id}`, { code: "ACS-A", name: "A 제어 시스템 " + "LongSystemNameWithoutWhitespace".repeat(4), processIds: [f.processIds[0]] }, "patch");
-  await f.mutate("/logistics/systems", { code: "ACS-B", name: "B 제어 시스템", systemType: "acs", layer: "controller", scope: "processes", processIds: [f.processIds[1]] });
-  await f.mutate("/logistics/systems", { code: "MCS", name: "프로젝트 공통 MCS", systemType: "mcs", layer: "coordinator", scope: "project" });
+  await f.mutate("/logistics/systems", { code: "ACS-B", name: "B 제어 시스템", systemType: "acs", scope: "processes", processIds: [f.processIds[1]] });
+  await f.mutate("/logistics/systems", { code: "MCS", name: "프로젝트 공통 MCS", systemType: "mcs", scope: "project" });
   const systems = (await f.snapshot()).data.logistics!.systems;
   const acsA = systems.find(row => row.code === "ACS-A")!, acsB = systems.find(row => row.code === "ACS-B")!, mcs = systems.find(row => row.code === "MCS")!;
   await f.mutate(`/logistics/systems/${acsA.id}/resource-roles`, { roles: [{ resourceId: f.resource.id, role: "pi", isPrimary: true }, { resourceId: f.resource.id, role: "developer" }] }, "put");
-  await f.mutate(`/logistics/systems/${mcs.id}/children`, { childSystemIds: [acsA.id, acsB.id] }, "put");
+  const retired=await page.request.put(`${f.api}/logistics/systems/${mcs.id}/children`,{headers:{Origin:origin},data:{childSystemIds:[acsA.id,acsB.id]}}); expect(retired.status()).toBe(404);
   const targets = await page.request.get(`${f.api}/logistics/targets`);
   expect(targets.status()).toBe(410); expect((await targets.json()).error.code).toBe("LOGISTICS_API_RETIRED");
   expect(readLegacyFixtureCounts(origin,f.publicId)).toEqual({targets:0,members:0,bindings:0,selectedMembers:0});
   await page.reload();
   const query = async (extra: Partial<WbsViewSpec> = {}, filters: ResourceDashboardFilterInput = {}) => {
-    const response = await page.request.post(`${f.api}/resource-dashboard/views`, { headers: { Origin: origin }, data: { spec: { version: "wbs-view:v1", contextSourceVersion: "explicit-task-context:v1", root: "system", levels: [], systemView: "direct", ...extra }, filters, projection: { kind: "report" } } });
+    const response = await page.request.post(`${f.api}/resource-dashboard/views`, { headers: { Origin: origin }, data: { spec: { version: "wbs-view:v1", contextSourceVersion: "explicit-task-context:v1", root: "system", levels: [], ...extra }, filters, projection: { kind: "report" } } });
     expect(response.status(), await response.text()).toBe(200);
     return (await response.json()).data as WbsViewReportDto;
   };
@@ -63,11 +63,12 @@ test("#735 실제 System 직접·조정 Task 집합과 고유 Assignment·선택
   test.setTimeout(180_000);
   const f = await seedSystem(page, origin, observeIsolatedApi);
   const before = await f.snapshot();
+  for(const path of ["/logistics/equipment/"+f.equipment.id+"/systems","/logistics/systems/"+f.mcs.id+"/children"]){expect((await page.request.get(f.api+path)).status()).toBe(404);}
   const direct = await f.query();
   expect(direct.children.filter(row => row.selector.id).map(row => row.selector.id).sort()).toEqual([f.acsA.id, f.acsB.id, f.mcs.id].sort());
   expect(direct.children.find(row => row.selector.id === f.acsA.id)!.taskIds).toEqual([f.task.taskId]);
   for (const id of [f.acsB.id, f.mcs.id]) expect(direct.children.find(row => row.selector.id === id)!.taskIds).toEqual([]);
-  const coordination = await f.query({ systemView: "coordination", levels: ["process", "workArea", "equipment", "resource"] });
+  const coordination = await f.query({ levels: ["process", "workArea", "equipment", "resource"] });
   for (const report of [direct, coordination]) {
     expect(new Set(report.taskIds).size).toBe(report.taskIds.length);
     expect(new Set(report.assignmentIds).size).toBe(report.assignmentIds.length);
@@ -75,7 +76,7 @@ test("#735 실제 System 직접·조정 Task 집합과 고유 Assignment·선택
     expect(report.totals.assignments.assignmentCount).toBe(1);
   }
   expect(coordination.children.find(row => row.selector.id === f.acsB.id)!.taskIds).toEqual([]);
-  expect(coordination.children.find(row => row.selector.id === f.mcs.id)!.taskIds).toEqual([f.task.taskId]);
+  expect(coordination.children.find(row => row.selector.id === f.mcs.id)!.taskIds).toEqual([]);
   const milestone = await f.query({ levels: ["milestone", "process"] });
   expect(milestone.children.find(row => row.selector.id === f.acsA.id)!.children.find(row => row.selector.id === f.milestone.taskId)!.taskIds).toEqual([f.task.taskId]);
   const none = await f.query({ systemIds: [] }); expect(none.children).toEqual([]); expect(none.taskIds).toEqual([]);
@@ -89,8 +90,9 @@ test("#735 실제 System 직접·조정 Task 집합과 고유 Assignment·선택
     return (await response.json()).data as WbsViewReportDto;
   };
   await openWbsViewControls(root(page));
-  const coordinatedUi = await filteredReport({ ...defaultSpec, systemView: "coordination" }, () => root(page).getByRole("combobox", { name: "시스템 연결 범위", exact: true }).selectOption("coordination"));
-  expect(coordinatedUi.children.find(row => row.selector.id === f.mcs.id)!.taskIds).toEqual([f.task.taskId]);
+  await expect(root(page).getByRole("combobox", { name: "시스템 연결 범위", exact: true })).toHaveCount(0);
+  const coordinatedUi = direct;
+  expect(coordinatedUi.children.find(row => row.selector.id === f.mcs.id)!.taskIds).toEqual([]);
   await root(page).getByText("시스템 속성 필터", { exact: true }).click();
   await root(page).getByRole("combobox", { name: "시스템 공정 범위", exact: true }).selectOption("project");
   const draftConfirmation = await root(page).getAttribute("data-report-confirmation-id");
@@ -104,7 +106,7 @@ test("#735 실제 System 직접·조정 Task 집합과 고유 Assignment·선택
   expect(common.children.map(row => row.selector.id)).toEqual([f.mcs.id]);
   await controlsTrigger.click();
   await expect(root(page).locator('[aria-label="적용된 고급 조건"]')).toContainText(f.mcs.name);
-  await expect(root(page)).toContainText("시스템 연결 범위: 조율 범위 포함");
+  await expect(root(page)).toContainText("시스템 선택: 1식");
   await openWbsViewControls(root(page));
   await root(page).getByRole("combobox", { name: "시스템 공정 범위", exact: true }).selectOption("");
   await root(page).getByRole("combobox", { name: "시스템 PI", exact: true }).selectOption(f.resource.id);
@@ -249,43 +251,43 @@ test("#735 readonly System 조회는 원본 편집·mutation을 제공하지 않
 test("#735 구버전 System 저장 spec·펼침·상세 선택은 직접 범위로 변환하지 않는다", async ({ page, isolatedApplication: origin, observeIsolatedApi }) => {
   test.setTimeout(180_000);
   const f = await seedSystem(page, origin, observeIsolatedApi), before = await f.snapshot();
-  const legacy = await f.query({ systemView: undefined, levels: ["process"] });
-  expect(legacy.spec.systemView).toBeUndefined();
+  const legacy = await f.query({ levels: ["process"] });
+  expect(legacy.spec).not.toHaveProperty("systemView");
   expect(legacy.taskIds.sort()).toEqual(before.data.tasks.filter(task => task.type === "task").map(task => task.taskId).sort());
   const row = legacy.children.find(node => node.selector.id === f.acsA.id)!;
-  const state = { spec: legacy.spec, filters: {}, expanded: [row.viewRowKey], selected: { viewRowKey: row.viewRowKey, path: row.path }, scroll: { top: 0, left: 0 }, focus: row.viewRowKey, sort: "name-asc" };
+  const state = { spec: { ...legacy.spec, systemView: "coordination" }, filters: {}, expanded: [row.viewRowKey], selected: { viewRowKey: row.viewRowKey, path: row.path }, scroll: { top: 0, left: 0 }, focus: row.viewRowKey, sort: "name-asc" };
   await page.evaluate(({ publicId, state }) => localStorage.setItem(`mastergantt:wbs-view:1:${publicId}:system`, JSON.stringify({ schema: "wbs-view-state/1", projectPublicId: publicId, state })), { publicId: f.publicId, state });
   const received = reportResponse(page, { spec: legacy.spec, filters: {} }); await page.reload(); await openSystem(page);
   const restored = (await (await received).json()).data as WbsViewReportDto;
   expect(restored.spec).toEqual(legacy.spec); expect(restored.taskIds.sort()).toEqual(legacy.taskIds.sort());
   await openWbsViewControls(root(page));
-  await expect(root(page).getByRole("combobox", { name: "시스템 연결 범위", exact: true })).toHaveValue("legacy");
+  await expect(root(page).getByRole("combobox", { name: "시스템 연결 범위", exact: true })).toHaveCount(0);
   await expect(systemRow(page, f.acsA.id).getByRole("button", { name: /하위 접기$/ })).toBeVisible();
   const detail = root(page).getByRole("region", { name: "계층 원본 상세", exact: true }); await expect(detail).toHaveAttribute("data-detail-state", "ready");
   await expect(detail.getByRole("heading", { name: f.acsA.name, exact: true })).toBeVisible();
   const stored = await page.evaluate(publicId => JSON.parse(localStorage.getItem(`mastergantt:wbs-view:1:${publicId}:system`)!).state, f.publicId);
   expect(stored.spec).toEqual(legacy.spec); expect(stored.selected).toEqual(state.selected); expect(stored.expanded).toEqual(state.expanded); expect(stored.focus).toBe(state.focus);
-  await expect(root(page)).toContainText("시스템 연결 범위: 기존 전체 작업 (호환)");
-  const direct = await f.query({ systemView: "direct", levels: ["process"] });
+  await expect(root(page)).toContainText("시스템 선택: 전체");
+  const direct = await f.query({ levels: ["process"] });
   for (const systemIds of [[f.acsA.id], []]) {
     // An IDs-only saved spec is direct selection, including an explicit empty selection.
-    const idsOnly = await f.query({ systemView: undefined, systemIds, levels: ["process"] });
-    expect(idsOnly.spec.systemView).toBeUndefined(); expect(idsOnly.spec.systemIds).toEqual(systemIds);
+    const idsOnly = await f.query({ systemIds, levels: ["process"] });
+    expect(idsOnly.spec).not.toHaveProperty("systemView"); expect(idsOnly.spec.systemIds).toEqual(systemIds);
     if (!systemIds.length) expect(idsOnly.taskIds).toEqual([]);
     const idsState = { ...state, spec: idsOnly.spec, expanded: [], selected: null, focus: null };
     await page.evaluate(({ publicId, state }) => localStorage.setItem(`mastergantt:wbs-view:1:${publicId}:system`, JSON.stringify({ schema: "wbs-view-state/1", projectPublicId: publicId, state })), { publicId: f.publicId, state: idsState });
     const idsReceived = reportResponse(page, { spec: idsOnly.spec, filters: {} }); await page.reload(); await openSystem(page);
     const restoredIds = (await (await idsReceived).json()).data as WbsViewReportDto;
     expect(restoredIds.snapshotId).toBe(idsOnly.snapshotId); expect(restoredIds.taskIds).toEqual(idsOnly.taskIds);
-    await expect(root(page)).toContainText("시스템 연결 범위: 직접 연결만");
+    await expect(root(page).getByRole("combobox",{name:"시스템 연결 범위",exact:true})).toHaveCount(0);
     await expect(root(page)).toContainText(`시스템 선택: ${systemIds.length}식`);
-    const resetSpec = { ...idsOnly.spec, systemView: "direct" as const }; delete resetSpec.systemIds;
+    const resetSpec = { ...idsOnly.spec }; delete resetSpec.systemIds;
     const resetReceived = reportResponse(page, { spec: resetSpec, filters: {} });
     await root(page).getByRole("button", { name: "고급 조건 초기화", exact: true }).click();
     const resetReport = (await (await resetReceived).json()).data as WbsViewReportDto;
     await expect(root(page)).toHaveAttribute("data-ready", "true");
     expect(resetReport.spec).toEqual(resetSpec); expect(resetReport.taskIds).toEqual(direct.taskIds);
-    await expect(root(page)).toContainText("시스템 연결 범위: 직접 연결만");
+    await expect(root(page).getByRole("combobox",{name:"시스템 연결 범위",exact:true})).toHaveCount(0);
     await expect(root(page)).toContainText("시스템 선택: 전체");
   }
   expect((await f.snapshot()).data).toEqual(before.data);

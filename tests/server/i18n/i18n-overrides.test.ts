@@ -43,6 +43,17 @@ function allData(database: Database.Database) {
 function temporary() { const directory = mkdtempSync(join(tmpdir(), "mastergantt-i18n-")); directories.push(directory); return directory; }
 
 describe("Issue #892 authenticated translation transactions", () => {
+  it("#925 retains obsolete published relationship overrides as history while excluding them from runtime",()=>{
+    const f=fixture();f.save();f.publish();
+    const retiredId="app:제어·조율 관계";
+    f.database.prepare("INSERT INTO i18n_overrides(namespace,key,locale,source_signature,published_value,published_signature,updated_at,updated_by,revision) VALUES(?,?,?,?,?,?,?,?,?)")
+      .run("app.domains",retiredId,"vi","legacy-relationship-signature",JSON.stringify("Synthetic retired translation"),"legacy-relationship-signature","2026-11-28T00:00:00.000Z","synthetic",2);
+    const before=allData(f.database);
+    expect(f.service.runtime().entries).not.toHaveProperty(retiredId);
+    expect(f.service.runtime().entries[entry.id].values.en).toBe("Save changes");
+    expect(f.service.admin(f.session.rawToken).records.some(row=>row.id===retiredId)).toBe(true);
+    expect(allData(f.database)).toEqual(before);
+  });
   it("isolates draft from public runtime and preserves other catalog revisions through publish, partial removal, withdrawal and restore", () => {
     const f = fixture();
     const unrelated = () => ["project_master_catalog_state", "country_calendar_catalog_state", "resource_catalog_state", "logistics_type_catalog_state"].map((table) => f.database.prepare(`SELECT * FROM ${table}`).all());
@@ -229,14 +240,14 @@ describe("Issue #892 additive migration and SQLite persistence", () => {
   it("upgrades a v40 database without touching original checksums and preserves published state through backup, restore and restart", async () => {
     const directory = temporary();
     const previous = join(directory, "migrations");
-    cpSync(migrations, previous, { recursive: true, filter: (source) => !source.endsWith("0041_ui_translation_overrides.sql") });
+    cpSync(migrations, previous, { recursive: true, filter: (source) => !/00(?:41|42)_/.test(source) });
     const filename = join(directory, "catalog.sqlite");
     const database = openDatabase({ filename, migrationsDirectory: previous }).database;
     databases.push(database);
     const ledger = database.prepare("SELECT version,name,checksum FROM schema_migrations ORDER BY version").all();
     runMigrations(database, migrations);
     expect(database.prepare("SELECT version,name,checksum FROM schema_migrations WHERE version<=40 ORDER BY version").all()).toEqual(ledger);
-    expect(database.prepare("SELECT max(version) FROM schema_migrations").pluck().get()).toBe(41);
+    expect(database.prepare("SELECT max(version) FROM schema_migrations").pluck().get()).toBe(42);
     const service = new I18nService(database, { authorizeAdmin: () => ({ id: 1, expiresAt: "2099-01-01T00:00:00.000Z" }) });
     const values = { en: "Save changes" };
     service.command("synthetic", 1, { action: "save", id: entry.id, signature: entry.signature, values });
@@ -259,7 +270,7 @@ describe("Issue #892 additive migration and SQLite persistence", () => {
   it("rolls back all v41 DDL and ledger updates when the migration fails", () => {
     const directory = temporary();
     const previous = join(directory, "previous");
-    cpSync(migrations, previous, { recursive: true, filter: (source) => !source.endsWith("0041_ui_translation_overrides.sql") });
+    cpSync(migrations, previous, { recursive: true, filter: (source) => !/00(?:41|42)_/.test(source) });
     const database = openDatabase({ filename: ":memory:", migrationsDirectory: previous }).database;
     databases.push(database);
     const broken = join(directory, "broken");

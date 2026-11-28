@@ -7,7 +7,7 @@ import type { MilestoneDashboardService } from "./milestone-dashboard-service-co
 import { isCanonicalUuidV4 } from "./project-contract";
 
 const ARRAY_KEYS = ["milestoneIds", "resourceIds", "processIds", "equipmentIds", "systemIds", "roleResourceIds", "assignmentRoles", "developerGrades"] as const;
-const SCALAR_KEYS = ["search", "asOfDate", "horizonDays", "from", "to", "systemView", "activeOnly", "includeDescendantProcesses", "mdPerMm"] as const;
+const SCALAR_KEYS = ["search", "asOfDate", "horizonDays", "from", "to", "activeOnly", "includeDescendantProcesses", "mdPerMm"] as const;
 const fail = () => { throw new PublicApiError(400, "INVALID_REQUEST", "Invalid milestone dashboard query."); };
 
 export function parseMilestoneDashboardQuery(params: URLSearchParams): MilestoneDashboardFilterInput {
@@ -33,7 +33,6 @@ export function parseMilestoneDashboardQuery(params: URLSearchParams): Milestone
   }
   if (result.from && result.to && result.from > result.to) fail();
   if (params.has("horizonDays")) { const value = Number(params.get("horizonDays")); if (!Number.isInteger(value) || value < 1 || value > 90) fail(); result.horizonDays = value; }
-  if (params.has("systemView")) { const value = params.get("systemView"); if (value !== "direct" && value !== "coordination") fail(); result.systemView = value as "direct" | "coordination"; }
   for (const key of ["activeOnly", "includeDescendantProcesses"] as const) { if (params.has(key)) { const value = params.get(key); if (value !== "true" && value !== "false") fail(); result[key] = value === "true"; } }
   if (params.has("mdPerMm")) {
     const value = params.get("mdPerMm")!;

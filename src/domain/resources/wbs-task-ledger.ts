@@ -18,21 +18,21 @@ export interface WbsTaskLedgerInput {
   kpi: ResourceKpiInput & { logistics: NonNullable<ResourceKpiInput["logistics"]> };
   taskContexts: readonly TaskProcessContextDto[];
   equipmentWorkAreas: readonly EquipmentWorkAreaDto[];
-  equipment: readonly Pick<EquipmentDto, "id" | "controlSystems" | "resourceRoles">[];
-  systems: readonly Pick<LogisticsSystemDto, "id" | "layer" | "scope" | "processIds" | "coordinatedSystemIds" | "resourceRoles">[];
+  equipment: readonly Pick<EquipmentDto, "id" | "resourceRoles">[];
+  systems: readonly Pick<LogisticsSystemDto, "id" | "scope" | "processIds" | "resourceRoles">[];
   resourceMemberships: readonly ProjectResourceMembershipDto[];
   /** Optional activity metadata from the #725 catalogs; absent means unknown, not active. */
   processActivity?: readonly { id: string; active: boolean }[];
   workAreaActivity?: readonly { id: string; active: boolean }[];
   maxProjectionCells?: number;
 }
-export type WbsTaskLedgerDimension = "process" | "processOccurrence" | "workArea" | "equipment" | "equipmentType" | "system" | "systemType" | "systemCoordination" | "target" | "resource" | "group" | "role" | "milestone" | "wbs";
+export type WbsTaskLedgerDimension = "process" | "processOccurrence" | "workArea" | "equipment" | "equipmentType" | "system" | "systemType" | "target" | "resource" | "group" | "role" | "milestone" | "wbs";
 /** process=Project-local process ID; processOccurrence=catalog occurrence ID.
  * null selects a valid unlinked branch, never an unknown/missing reference. */
 export interface WbsTaskLedgerSelector { dimension: WbsTaskLedgerDimension; id: string | null }
 export interface WbsTaskLedgerSource extends Partial<TaskTargetBindingProvenance> {
-  relationKind: "task-association" | "membership" | "controls" | "coordinates" | "assignment";
-  sourceKind: "explicit-task-context" | "ancestor-task-context" | "legacy-target-context" | "target-binding" | "legacy-direct" | "equipment-work-area" | "equipment-process" | "system-process" | "system-controls" | "system-coordinates" | "project-registration" | "responsibility" | "personal-assignment" | "group-assignment";
+  relationKind: "task-association" | "membership" | "assignment";
+  sourceKind: "explicit-task-context" | "ancestor-task-context" | "legacy-target-context" | "target-binding" | "legacy-direct" | "equipment-work-area" | "equipment-process" | "system-process" | "project-registration" | "responsibility" | "personal-assignment" | "group-assignment";
   sourceTaskId?: string;
   assignmentId?: string;
   entityKind?: "equipment" | "system" | "resource" | "group" | "process" | "workArea" | "project";
@@ -52,7 +52,7 @@ export class WbsTaskLedgerInputError extends Error {
 const fail = (code: string): never => { throw new WbsTaskLedgerInputError(code); };
 const ids = (values: readonly string[]) => [...new Set(values)].sort();
 const key = (kind: string, id: string) => JSON.stringify([kind, id]);
-const dimensions: WbsTaskLedgerDimension[] = ["process", "processOccurrence", "workArea", "equipment", "equipmentType", "system", "systemType", "systemCoordination", "target", "resource", "group", "role", "milestone", "wbs"];
+const dimensions: WbsTaskLedgerDimension[] = ["process", "processOccurrence", "workArea", "equipment", "equipmentType", "system", "systemType", "target", "resource", "group", "role", "milestone", "wbs"];
 const personal = (dimension: WbsTaskLedgerDimension) => ["resource", "group", "role"].includes(dimension);
 function canonical(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(canonical).join(",")}]`;
@@ -98,8 +98,8 @@ export function resolveWbsTaskLedger(source: WbsTaskLedgerInput) {
     source.kpi.logistics.targets, source.kpi.logistics.instances, source.kpi.logistics.processes, source.kpi.logistics.workAreas, source.kpi.logistics.bindings, source.kpi.logistics.legacy,
     source.processActivity, source.workAreaActivity, source.kpi.calendarExceptions, source.kpi.projectCalendar.exceptions]) count(collection);
   for (const row of source.taskContexts) { count(row.processLinks); count(row.workAreaLinks); }
-  for (const row of source.equipment) { if (!Array.isArray(row.controlSystems) || !Array.isArray(row.resourceRoles)) fail("SNAPSHOT_COLLECTION_MISSING"); count(row.controlSystems); count(row.resourceRoles); }
-  for (const row of source.systems) { if (!Array.isArray(row.processIds) || !Array.isArray(row.coordinatedSystemIds) || !Array.isArray(row.resourceRoles)) fail("SNAPSHOT_COLLECTION_MISSING"); count(row.processIds); count(row.coordinatedSystemIds); count(row.resourceRoles); }
+  for (const row of source.equipment) { if (!Array.isArray(row.resourceRoles)) fail("SNAPSHOT_COLLECTION_MISSING"); count(row.resourceRoles); }
+  for (const row of source.systems) { if (!Array.isArray(row.processIds) || !Array.isArray(row.resourceRoles)) fail("SNAPSHOT_COLLECTION_MISSING"); count(row.processIds); count(row.resourceRoles); }
   for (const row of source.resourceMemberships) { count(row.roles); count(row.groups); }
   for (const row of source.kpi.resources) { count(row.groupIds); count(row.roles); }
   for (const row of source.kpi.logistics.targets) count(row.members);
@@ -138,48 +138,18 @@ export function resolveWbsTaskLedger(source: WbsTaskLedgerInput) {
     addConfigSource({ relationKind: "membership", sourceKind: "equipment-work-area", entityKind: "equipment", entityId: row.equipmentId, relatedEntityKind: "workArea", relatedEntityId: row.workAreaId, dimension: "workArea" });
   }
   for (const row of equipment) {
-    for (const control of row.controlSystems) {
-      assertInstance("system", control.systemId);
-      if (bySystem.get(control.systemId)?.layer !== "controller" || !["primary", "supporting"].includes(control.controlRole)) fail("INVALID_CONTROL_RELATION");
-      addConfigSource({ relationKind: "controls", sourceKind: "system-controls", entityKind: "equipment", entityId: row.id, relatedEntityKind: "system", relatedEntityId: control.systemId, role: control.controlRole, dimension: "system" });
-    }
     const processId = logistics.byInstance.get(key("equipment", row.id))!.projectProcessId;
     if (processId != null) {
       assertProcess(processId);
       addConfigSource({ relationKind: "membership", sourceKind: "equipment-process", entityKind: "equipment", entityId: row.id, relatedEntityKind: "process", relatedEntityId: processId, dimension: "process" });
     }
   }
-  // Bottom-up DAG traversal is iterative: long valid graphs cannot overflow the JS stack.
-  const descendants = new Map<string, string[]>(), parents = new Map<string, string[]>();
-  const pending = new Map<string, number>();
   for (const system of systems) {
-    if (!["controller", "coordinator"].includes(system.layer) || !["project", "processes"].includes(system.scope)) fail("INVALID_SYSTEM_METADATA");
+    if (!["project", "processes"].includes(system.scope)) fail("INVALID_SYSTEM_METADATA");
     for (const processId of system.processIds) assertProcess(processId);
     if (system.scope === "project" && system.processIds.length || system.scope === "processes" && !system.processIds.length) fail("INVALID_SYSTEM_SCOPE");
-    const children = ids(system.coordinatedSystemIds);
-    if (children.length && system.layer !== "coordinator") fail("INVALID_COORDINATION_RELATION");
-    pending.set(system.id, children.length);
-    for (const childId of children) {
-      if (!bySystem.has(childId)) fail("SYSTEM_REFERENCE_UNAVAILABLE");
-      const list = parents.get(childId) ?? []; list.push(system.id); parents.set(childId, list);
-      addConfigSource({ relationKind: "coordinates", sourceKind: "system-coordinates", entityKind: "system", entityId: system.id, relatedEntityKind: "system", relatedEntityId: childId, dimension: "system" });
-    }
     for (const processId of ids(system.processIds)) addConfigSource({ relationKind: "membership", sourceKind: "system-process", entityKind: "system", entityId: system.id, relatedEntityKind: "process", relatedEntityId: processId, dimension: "process" });
   }
-  const queue = systems.filter(row => !pending.get(row.id)).map(row => row.id);
-  let lineageEdges = 0;
-  for (let cursor = 0; cursor < queue.length; cursor += 1) {
-    const id = queue[cursor], related = new Set([id]);
-    for (const childId of ids(bySystem.get(id)!.coordinatedSystemIds)) for (const descendantId of descendants.get(childId)!) {
-      if (!related.has(descendantId)) { related.add(descendantId); logistics.assertBudget("lineageEdges", lineageEdges + related.size); }
-    }
-    lineageEdges += related.size; logistics.assertBudget("lineageEdges", lineageEdges);
-    descendants.set(id, ids([...related]));
-    for (const parentId of parents.get(id) ?? []) {
-      const remaining = pending.get(parentId)! - 1; pending.set(parentId, remaining); if (!remaining) queue.push(parentId);
-    }
-  }
-  if (descendants.size !== systems.length) fail("CIRCULAR_COORDINATION");
   const memberships = distinct(input.resourceMemberships, row => row.id);
   for (const row of memberships) {
     if (!prepared.byResource.has(row.id)) fail("RESOURCE_REFERENCE_UNAVAILABLE");
@@ -231,7 +201,7 @@ export function resolveWbsTaskLedger(source: WbsTaskLedgerInput) {
     }
     let ancestor: typeof task | undefined = task;
     while (ancestor) {
-      taskLineageEdges += 1; logistics.assertBudget("lineageEdges", lineageEdges + taskLineageEdges);
+      taskLineageEdges += 1; logistics.assertBudget("lineageEdges", taskLineageEdges);
       const inherited = ancestor.taskId !== task.taskId;
       const ancestorContext = byContext.get(ancestor.taskId)!;
       for (const link of ancestorContext.processLinks ?? []) if (!inherited || link.scope === "subtree") addTaskSource({ relationKind: "task-association", sourceKind: inherited ? "ancestor-task-context" : "explicit-task-context", entityKind: "process", entityId: link.processId, scope: link.scope, dimension: "process", sourceTaskId: ancestor.taskId, taskId: task.taskId, inherited, effective: !inherited && input.contextSourceVersion === "explicit-task-context:v1" });
@@ -248,7 +218,7 @@ export function resolveWbsTaskLedger(source: WbsTaskLedgerInput) {
       sources: distinct(sources, canonical), targetSources: resolved };
   });
   return { input, prepared, rows: frozenCopy(rows), configuration: { equipmentWorkAreas, equipment, systems, resourceMemberships: memberships, sources: distinct(configSources, canonical) },
-    descendants, groupIds, maxProjectionCells: Math.min(maxProjectionCells, source.kpi.logistics.limits?.projectionCells ?? 50_000),
+    groupIds, maxProjectionCells: Math.min(maxProjectionCells, source.kpi.logistics.limits?.projectionCells ?? 50_000),
     diagnostics: { legacyContextTaskIds: rows.filter(row => row.contextState === "legacy-null").map(row => row.taskId), explicitEmptyProcessTaskIds: rows.filter(row => row.contextState === "explicit-empty").map(row => row.taskId),
       inactiveProcessIds: (input.processActivity ?? []).filter(row => !row.active).map(row => row.id),
       inactiveWorkAreaIds: (input.workAreaActivity ?? []).filter(row => !row.active).map(row => row.id),
@@ -258,7 +228,7 @@ export function resolveWbsTaskLedger(source: WbsTaskLedgerInput) {
       unassignedWorkAreaEquipmentIds: equipment.filter(row => !equipmentWorkAreas.some(link => link.equipmentId === row.id)).map(row => row.id),
       unmappedProcessIds: logistics.processes.filter(row => row.occurrenceId === null).map(row => row.id),
       projectCommonSystemIds: systems.filter(row => row.scope === "project").map(row => row.id) },
-    metadata: { activitySource: { process: input.processActivity === undefined ? "not-supplied" : "supplied", workArea: input.workAreaActivity === undefined ? "not-supplied" : "supplied" }, version: input.version, contextSourceVersion: input.contextSourceVersion, taskGrain: "projectPublicId,taskId", assignmentGrain: "projectPublicId,assignmentId", quantityGrain: "projectPublicId,kind,instanceId", subtotalsAdditive: false, processIdentity: "Project-local process ID; catalog occurrence separate", coordination: "opt-in configuration view; never changes Task process selection", personalNullBranch: "raw no-personal-assignment Tasks plus selected unclassified personal Assignments; T0 diagnostics remain separate" } as const };
+    metadata: { activitySource: { process: input.processActivity === undefined ? "not-supplied" : "supplied", workArea: input.workAreaActivity === undefined ? "not-supplied" : "supplied" }, version: input.version, contextSourceVersion: input.contextSourceVersion, taskGrain: "projectPublicId,taskId", assignmentGrain: "projectPublicId,assignmentId", quantityGrain: "projectPublicId,kind,instanceId", subtotalsAdditive: false, processIdentity: "Project-local process ID; catalog occurrence separate", personalNullBranch: "raw no-personal-assignment Tasks plus selected unclassified personal Assignments; T0 diagnostics remain separate" } as const };
 }
 export type WbsTaskLedgerSnapshot = ReturnType<typeof resolveWbsTaskLedger>;
 export type WbsTaskLedgerRow = WbsTaskLedgerSnapshot["rows"][number];
@@ -276,7 +246,6 @@ function taskValues(snapshot: WbsTaskLedgerSnapshot, row: WbsTaskLedgerRow, dime
     const kind = dimension === "equipmentType" ? "equipment" : "system";
     return ids((kind === "equipment" ? row.equipmentIds : row.systemIds).map(id => prepared.logistics!.byInstance.get(key(kind, id))!.typeCode));
   }
-  if (dimension === "systemCoordination") return [...snapshot.descendants].filter(([, descendants]) => row.systemIds.some(id => descendants.includes(id)) || snapshot.configuration.equipment.some(equipment => row.equipmentIds.includes(equipment.id) && equipment.controlSystems.some(control => descendants.includes(control.systemId)))).map(([id]) => id).sort();
   if (dimension === "wbs") {
     const result: string[] = []; let task = prepared.byTask.get(row.taskId);
     while (task) { result.push(task.taskId); task = task.parentTaskId === null ? undefined : prepared.byTask.get(task.parentTaskId); }
@@ -324,7 +293,7 @@ function validateSelector(snapshot: WbsTaskLedgerSnapshot, selector: WbsTaskLedg
     : selector.dimension === "workArea" ? logistics!.byWorkArea.has(selector.id)
     : selector.dimension === "target" ? logistics!.byTarget.has(selector.id)
     : selector.dimension === "equipment" ? logistics!.byInstance.has(key("equipment", selector.id))
-    : selector.dimension === "system" || selector.dimension === "systemCoordination" ? logistics!.byInstance.has(key("system", selector.id))
+    : selector.dimension === "system" ? logistics!.byInstance.has(key("system", selector.id))
     : selector.dimension === "equipmentType" || selector.dimension === "systemType" ? logistics!.instances.some(row => row.kind === (selector.dimension === "equipmentType" ? "equipment" : "system") && row.typeCode === selector.id)
     : selector.dimension === "resource" ? byResource.has(selector.id)
     : selector.dimension === "group" ? snapshot.groupIds.includes(selector.id)
@@ -384,9 +353,8 @@ export function summarizeWbsTaskLedgerConfiguration(snapshot: WbsTaskLedgerSnaps
   const matches = (values: readonly string[], id: string | null) => id === null ? !values.length : values.includes(id);
   const members = logistics!.instances.filter(instance => used.every(selector => {
     const kind = instance.kind, id = instance.entityId;
-    const equipment = kind === "equipment" ? snapshot.configuration.equipment.filter(row => row.id === id) : snapshot.configuration.equipment.filter(row => row.controlSystems.some(control => control.systemId === id));
-    const equipmentIds = equipment.map(row => row.id);
-    const systemIds = kind === "system" ? [id] : equipment.flatMap(row => row.controlSystems.map(control => control.systemId));
+    const equipmentIds = kind === "equipment" ? [id] : [];
+    const systemIds = kind === "system" ? [id] : [];
     const sameInstance = (kind: "equipment" | "system", values: readonly string[]) => {
       const conditions = used.filter(row => row.dimension === kind || row.dimension === `${kind}Type`);
       if (conditions.some(row => row.id === null)) return !values.length && conditions.every(row => row.id === null);
@@ -394,7 +362,6 @@ export function summarizeWbsTaskLedgerConfiguration(snapshot: WbsTaskLedgerSnaps
     };
     if (selector.dimension === "equipment" || selector.dimension === "equipmentType") return sameInstance("equipment", equipmentIds);
     if (selector.dimension === "system" || selector.dimension === "systemType") return sameInstance("system", systemIds);
-    if (selector.dimension === "systemCoordination") return matches([...snapshot.descendants].filter(([, descendants]) => systemIds.some(systemId => descendants.includes(systemId))).map(([systemId]) => systemId), selector.id);
     if (selector.dimension === "target") return matches(logistics!.targets.filter(target => target.members.some(member => member.kind === kind && member.entityId === id)).map(target => target.id), selector.id);
     // Process-related configuration is the union of its management process and
     // explicit W1 WorkArea memberships. Exact WorkArea selection intersects it.
@@ -475,7 +442,7 @@ export function projectWbsTaskLedger(snapshot: WbsTaskLedgerSnapshot, order: rea
       if (dimension === "process") candidates.push(...logistics.processes.map(row => row.id));
       if (dimension === "processOccurrence") candidates.push(...logistics.processes.flatMap(row => row.occurrenceId ?? []));
       if (dimension === "workArea") candidates.push(...logistics.workAreas.map(row => row.id));
-      if (dimension === "equipment" || dimension === "system" || dimension === "systemCoordination") candidates.push(...logistics.instances.filter(row => row.kind === (dimension === "equipment" ? "equipment" : "system")).map(row => row.entityId));
+      if (dimension === "equipment" || dimension === "system") candidates.push(...logistics.instances.filter(row => row.kind === (dimension === "equipment" ? "equipment" : "system")).map(row => row.entityId));
       if (dimension === "target") candidates.push(...logistics.targets.map(row => row.id));
       if (dimension === "resource") candidates.push(...snapshot.configuration.resourceMemberships.map(row => row.id));
       if (dimension === "group") candidates.push(...snapshot.groupIds);

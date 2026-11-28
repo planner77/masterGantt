@@ -18,7 +18,7 @@ describe("#733 registered process/WorkArea configuration through the shared #729
       const areaId = randomUUID();
       const internalArea = Number(f.database.prepare("INSERT INTO work_areas(public_id,occurrence_id,code,name,created_at,updated_at) VALUES(?,?,?,?,?,?)").run(areaId, f.areaA.occurrenceId, "IDLE-WA", "작업 없는 구역", now, now).lastInsertRowid);
       f.contexts.replaceEquipment(f.project.id, f.idleEquipment.id, [{ ...f.areaA, workAreaId: internalArea }]);
-      const idleSystem = f.logistics.insertSystem({ publicId: randomUUID(), projectId: f.project.id, code: "PROCESS-IDLE", name: "공정 등록만 시스템", systemType: "mcs", layer: "coordinator", scope: "processes", now });
+      const idleSystem = f.logistics.insertSystem({ publicId: randomUUID(), projectId: f.project.id, code: "PROCESS-IDLE", name: "공정 등록만 시스템", systemType: "mcs", scope: "processes", now });
       f.database.prepare("INSERT INTO project_system_processes(project_id,system_id,process_id,created_at) VALUES(?,?,?,?)").run(f.project.id, idleSystem.id, f.processA.id, now);
       const data = f.service.queryWbsView(f.project.publicId, { spec, filters }) as WbsViewReportDto;
       const process = child(data, "process", f.processA.publicId);
@@ -59,9 +59,8 @@ describe("#733 registered process/WorkArea configuration through the shared #729
       // Bind its scope to both project processes, while the equipment's W1 area stays C-only.
       const controller = f.logistics.insertSystem({
         publicId: randomUUID(), projectId: f.project.id, code: "SHARED-ACS", name: "공유 발생 제어 시스템",
-        systemType: "acs", layer: "controller", scope: "processes", now
+        systemType: "acs", scope: "processes", now
       });
-      f.logistics.setEquipmentSystems(f.project.id, f.equipment[0].id, [{ systemId: controller.id, controlRole: "primary" }], now);
       for (const process of [f.processA, processC]) {
         f.database.prepare("INSERT INTO project_system_processes(project_id,system_id,process_id,created_at) VALUES(?,?,?,?)")
           .run(f.project.id, controller.id, process.id, now);
@@ -72,10 +71,10 @@ describe("#733 registered process/WorkArea configuration through the shared #729
       for (const [dimension, instanceId] of [["equipment", f.equipment[0].publicId], ["system", controller.publicId]] as const) {
         const aInstance = child(a, dimension, instanceId), cInstance = child(c, dimension, instanceId);
         expect(aInstance.children.some(row => row.selector.dimension === "workArea" && row.selector.id === foreignAreaId)).toBe(false);
-        const actual = child(cInstance, "workArea", foreignAreaId);
-        expect(actual.totals.configurationReference.equipmentIds).toContain(f.equipment[0].publicId);
-        expect(actual.taskIds).toEqual([]);
-        expect(actual.assignmentIds).toEqual([]);
+        if (dimension === "equipment") {
+          const actual = child(cInstance, "workArea", foreignAreaId);
+          expect(actual.totals.configurationReference.equipmentIds).toContain(f.equipment[0].publicId); expect(actual.taskIds).toEqual([]); expect(actual.assignmentIds).toEqual([]);
+        } else expect(cInstance.children.some(row=>row.selector.id===foreignAreaId)).toBe(false);
       }
     } finally { f.database.close(); }
   });
@@ -85,7 +84,7 @@ describe("#733 registered process/WorkArea configuration through the shared #729
     try {
       f.database.prepare("DELETE FROM tasks WHERE project_id=?").run(f.project.id);
       for (const equipment of [...f.equipment, f.idleEquipment]) f.contexts.replaceEquipment(f.project.id, equipment.id, [f.areaA]);
-      const system = f.logistics.insertSystem({ publicId: randomUUID(), projectId: f.project.id, code: "NO-WA", name: "구역 관계 없는 시스템", systemType: "mcs", layer: "coordinator", scope: "processes", now });
+      const system = f.logistics.insertSystem({ publicId: randomUUID(), projectId: f.project.id, code: "NO-WA", name: "구역 관계 없는 시스템", systemType: "mcs", scope: "processes", now });
       f.database.prepare("INSERT INTO project_system_processes(project_id,system_id,process_id,created_at) VALUES(?,?,?,?)").run(f.project.id, system.id, f.processA.id, now);
       const data = f.service.queryWbsView(f.project.publicId, { spec, filters }) as WbsViewReportDto;
       const process = child(data, "process", f.processA.publicId);

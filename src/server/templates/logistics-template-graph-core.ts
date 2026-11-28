@@ -11,6 +11,7 @@ import { ProjectWorkAreaRepository } from "../repositories/project-work-area-rep
 import { ProcessCatalogRepository } from "../repositories/process-catalog-repository-core";
 
 export class LogisticsTemplateGraphError extends Error {
+  readonly status = 409;
   constructor(public readonly code: string, message: string) {
     super(message);
     this.name = "LogisticsTemplateGraphError";
@@ -18,6 +19,32 @@ export class LogisticsTemplateGraphError extends Error {
 }
 function reject(code: string, message: string): never {
   throw new LogisticsTemplateGraphError(code, message);
+}
+
+/** Only the retired fields of legacy snapshots are discarded. Business data and
+ * the original graph version remain available to the existing restore validators. */
+export function normalizeRetiredTemplateRelationships(snapshot: ProjectTemplateSnapshot): ProjectTemplateSnapshot {
+  const graph = snapshot.logistics;
+  if (!graph) return snapshot;
+  if (graph.schemaVersion !== undefined && ![2, 3, 4, 5, 6, 7, 8].includes(graph.schemaVersion))
+    reject("TEMPLATE_LOGISTICS_VERSION_UNSUPPORTED", "Unsupported Template logistics version.");
+  const strip = <T extends object>(row: T, fields: readonly string[]): T => {
+    if (!row || typeof row !== "object" || Array.isArray(row))
+      reject("TEMPLATE_LOGISTICS_REFERENCE_INVALID", "Invalid Template logistics row.");
+    const result = { ...row } as Record<string, unknown>;
+    for (const field of fields) {
+      if (graph.schemaVersion === 8 && Object.hasOwn(result, field))
+        reject("TEMPLATE_LOGISTICS_REFERENCE_INVALID", "Retired fields are not supported by Template version 8.");
+      delete result[field];
+    }
+    return result as T;
+  };
+  if (!Array.isArray(graph.equipment) || !Array.isArray(graph.systems))
+    reject("TEMPLATE_LOGISTICS_REFERENCE_INVALID", "Template logistics collections are missing.");
+  return { ...snapshot, logistics: { ...graph,
+    equipment: graph.equipment.map(row => strip(row, ["controlSystems"])),
+    systems: graph.systems.map(row => strip(row, ["layer", "coordinatedSystemCodes", "coordinatedSystemIds"])),
+  } };
 }
 type RawMapping = {
   process_code: string; occurrence_public_id: string; area_public_id: string | null;
@@ -37,7 +64,7 @@ type RawMember = {
  * use typed, project-unique instance codes as snapshot-local keys. */
 export function snapshotLogisticsTemplateGraph(
   db: Database.Database, sourceProjectId: number,
-): { schemaVersion: 2 | 3 | 4 | 5 | 6 | 7; projectWorkAreas?: NonNullable<ProjectTemplateSnapshot["logistics"]>["projectWorkAreas"]; equipmentWorkAreas?: NonNullable<ProjectTemplateSnapshot["logistics"]>["equipmentWorkAreas"]; taskContexts?: NonNullable<ProjectTemplateSnapshot["logistics"]>["taskContexts"]; taskTargetBindings?: NonNullable<NonNullable<ProjectTemplateSnapshot["logistics"]>["taskTargetBindings"]>; processMappings: TemplateProcessMappingSnapshotItem[];
+): { schemaVersion: 2 | 3 | 4 | 5 | 6 | 7 | 8; projectWorkAreas?: NonNullable<ProjectTemplateSnapshot["logistics"]>["projectWorkAreas"]; equipmentWorkAreas?: NonNullable<ProjectTemplateSnapshot["logistics"]>["equipmentWorkAreas"]; taskContexts?: NonNullable<ProjectTemplateSnapshot["logistics"]>["taskContexts"]; taskTargetBindings?: NonNullable<NonNullable<ProjectTemplateSnapshot["logistics"]>["taskTargetBindings"]>; processMappings: TemplateProcessMappingSnapshotItem[];
      targets: TemplateTargetSnapshotItem[] } {
   assertLegacyTransferIntegrity(db, sourceProjectId);
   const mappings = db.prepare(
@@ -91,16 +118,11 @@ export function snapshotLogisticsTemplateGraph(
   const bindings = snapshotTaskTargetBindings(db, sourceProjectId);
   const contexts = snapshotProjectContexts(db, sourceProjectId);
   const projectWorkAreas = snapshotProjectWorkAreas(db, sourceProjectId);
-  const hasContexts = contexts.equipmentWorkAreas.length > 0 || contexts.taskContexts.length > 0;
-  const hasTranslations = projectWorkAreas.some(row => row.translations && Object.keys(row.translations).length) ||
-    ["project_processes","project_equipment","project_logistics_systems"].some(owner =>
-      Boolean(db.prepare(`SELECT 1 FROM ${owner}_translations tr JOIN ${owner} o ON o.id=tr.owner_id WHERE o.project_id=? LIMIT 1`).get(sourceProjectId)));
-  const hasUnassignedEquipment = Boolean(db.prepare("SELECT 1 FROM project_equipment WHERE project_id=? AND process_id IS NULL LIMIT 1").get(sourceProjectId));
   return {
-    schemaVersion: hasUnassignedEquipment ? 7 : hasTranslations ? 6 : projectWorkAreas.length ? 5 : hasContexts ? 4 : bindings.length ? 3 : 2,
-    ...(hasUnassignedEquipment || hasTranslations || projectWorkAreas.length ? {projectWorkAreas} : {}),
-    ...(hasUnassignedEquipment || hasTranslations || hasContexts || projectWorkAreas.length ? contexts : {}),
-    ...(hasUnassignedEquipment || hasTranslations || bindings.length || hasContexts || projectWorkAreas.length ? {taskTargetBindings: bindings} : {}),
+    schemaVersion: 8,
+    projectWorkAreas,
+    ...contexts,
+    taskTargetBindings: bindings,
     processMappings: mappings.map((m) => ({
       processCode: m.process_code,
       occurrenceId: m.occurrence_public_id,
@@ -149,7 +171,7 @@ export function restoreLogisticsTemplateGraph(
       reject("TEMPLATE_LOGISTICS_VERSION_UNSUPPORTED", "Unversioned template graph must not contain archived logistics relation references.");
     return { processMappings: 0, targets: 0, warnings: [] };
   }
-  if ((graph.schemaVersion !== 2 && graph.schemaVersion !== 3 && graph.schemaVersion !== 4 && graph.schemaVersion !== 5 && graph.schemaVersion !== 6 && graph.schemaVersion !== 7) || !Array.isArray(graph.processMappings) || !Array.isArray(graph.targets) ||
+  if ((graph.schemaVersion !== 2 && graph.schemaVersion !== 3 && graph.schemaVersion !== 4 && graph.schemaVersion !== 5 && graph.schemaVersion !== 6 && graph.schemaVersion !== 7 && graph.schemaVersion !== 8) || !Array.isArray(graph.processMappings) || !Array.isArray(graph.targets) ||
       (graph.schemaVersion >= 3 ? !Array.isArray(graph.taskTargetBindings) : graph.taskTargetBindings !== undefined) ||
       (graph.schemaVersion >= 4 && (!Array.isArray(graph.equipmentWorkAreas) || !Array.isArray(graph.taskContexts))) ||
       (graph.schemaVersion >= 5 && !Array.isArray(graph.projectWorkAreas)))

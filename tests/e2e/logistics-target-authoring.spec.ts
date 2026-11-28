@@ -19,7 +19,7 @@ async function openEditor(page:Page,name:string) {
 async function seedArchive(f:Awaited<ReturnType<typeof createTargetProject>>, inherited=false) {
   const response=await f.seedLegacy("/logistics/targets",{code:"ARCHIVE",name:"비공개 원본 관계",scope:"process",projectProcessId:f.processIds[0],workAreaId:f.catalog.data.workAreas[0].id,members:[
     {kind:"equipment",create:{code:"AMR",name:"공유 반송 설비",equipmentType:"amr",managementUnit:"fleet",quantity:150}},
-    {kind:"system",create:{code:"MCS",name:"공유 조율 시스템",systemType:"mcs",layer:"coordinator",scope:"project"}},
+    {kind:"system",create:{code:"MCS",name:"공유 조율 시스템",systemType:"mcs",scope:"project"}},
   ]}) as LogisticsTargetMutationResponse;
   const original=response.data.target!;
   await f.seedLegacy(`/tasks/${inherited?f.parentTask.taskId:f.task.taskId}/target-bindings`,{bindings:[{targetId:original.id,scope:inherited?"subtree":"self",selection:"subset",memberIds:[original.members[0].id],coverageByMember:[{memberId:original.members[0].id,coverage:125}]}]},"put");

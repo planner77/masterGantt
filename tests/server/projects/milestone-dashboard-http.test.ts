@@ -92,7 +92,7 @@ describe("milestone dashboard SQLite readonly HTTP contract", () => {
     const data = f.service.getDashboard(f.project.publicId)!;
     expect(data.projectRevision).toBe(2); expect(data.catalogRevision).toBe(f.catalog.getRevision()); expect(data.asOfDate).toBe("2026-10-08");
   });
-  it.each(["unknown=true", "horizonDays=0", "horizonDays=91", "horizonDays=1.5", "horizonDays=2&horizonDays=3", "asOfDate=2026-02-30", "from=2026-10-10&to=2026-10-01", "systemView=bad", "activeOnly=1", "resourceIds=not-a-uuid", "resourceIds=", "assignmentRoles=owner", "developerGrades=senior", "mdPerMm=", "mdPerMm=0", "mdPerMm=NaN", "mdPerMm=Infinity", "mdPerMm=20&mdPerMm=null", "search=x&search=y", "from=2026-11-01", "to=2026-09-01"])("rejects invalid %s with 400, no writes", async (query) => {
+  it.each(["unknown=true", "horizonDays=0", "horizonDays=91", "horizonDays=1.5", "horizonDays=2&horizonDays=3", "asOfDate=2026-02-30", "from=2026-10-10&to=2026-10-01", "systemView=bad", "systemView=direct", "systemView=coordination", "activeOnly=1", "resourceIds=not-a-uuid", "resourceIds=", "assignmentRoles=owner", "developerGrades=senior", "mdPerMm=", "mdPerMm=0", "mdPerMm=NaN", "mdPerMm=Infinity", "mdPerMm=20&mdPerMm=null", "search=x&search=y", "from=2026-11-01", "to=2026-09-01"])("rejects invalid %s with 400, no writes", async (query) => {
     const f = fixture(), before = f.state(); const response = await handleGetMilestoneDashboard(f.request(query), f.project.publicId, { service: f.service });
     expect(response.status).toBe(400); expect((await response.json()).error.code).toBe("INVALID_REQUEST"); expect(f.state()).toEqual(before);
   });

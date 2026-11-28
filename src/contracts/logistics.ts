@@ -49,11 +49,7 @@ export interface UpdateLogisticsTypeRequest {
   sortOrder?: number;
 }
 
-export type SystemLayer = "controller" | "coordinator";
-
 export type SystemScope = "project" | "processes";
-
-export type ControlRole = "primary" | "supporting";
 
 export type EquipmentRole = "owner" | "contributor";
 export type SystemRole = "pi" | "developer";
@@ -89,11 +85,6 @@ export interface ProcessDto {
   updatedAt: string;
 }
 
-export interface EquipmentControlSystemDto {
-  systemId: string;
-  controlRole: ControlRole;
-}
-
 export interface EquipmentDto {
   translations?: DisplayNameTranslations;
   id: string; // public_id
@@ -109,7 +100,6 @@ export interface EquipmentDto {
   active: boolean;
   workAreaIds?: string[];
   workAreaLinks?: EquipmentWorkAreaInput[];
-  controlSystems: EquipmentControlSystemDto[];
   resourceRoles: EquipmentResourceRoleDto[];
   createdAt: string;
   updatedAt: string;
@@ -121,22 +111,14 @@ export interface LogisticsSystemDto {
   code: string;
   name: string;
   systemType: LogisticsSystemType;
-  layer: SystemLayer;
   scope: SystemScope;
   processIds: string[];
-  coordinatedSystemIds: string[];
   resourceRoles: SystemResourceRoleDto[];
   vendor: string;
   description: string;
   active: boolean;
   createdAt: string;
   updatedAt: string;
-}
-
-export interface SystemLinkDto {
-  sourceSystemId: string;
-  targetSystemId: string;
-  relationType: "coordinates";
 }
 
 export type TaskLogisticsLinkScope = "self" | "subtree";
@@ -224,7 +206,6 @@ export interface ProjectLogisticsDto {
   processes: ProcessDto[];
   equipment: EquipmentDto[];
   systems: LogisticsSystemDto[];
-  systemLinks: SystemLinkDto[];
   taskEquipmentLinks?: TaskEquipmentLinkSummaryDto[];
   taskSystemLinks?: TaskSystemLinkSummaryDto[];
 }
@@ -302,19 +283,11 @@ export interface UpdateEquipmentRequest {
   active?: boolean;
 }
 
-export interface SetEquipmentSystemsRequest {
-  systems: {
-    systemId: string;
-    controlRole: ControlRole;
-  }[];
-}
-
 export interface CreateLogisticsSystemRequest {
   translations?: DisplayNameTranslations;
   code: string;
   name: string;
   systemType: LogisticsSystemType;
-  layer: SystemLayer;
   scope: SystemScope;
   processIds?: string[];
   vendor?: string;
@@ -327,7 +300,6 @@ export interface UpdateLogisticsSystemRequest {
   code?: string;
   name?: string;
   systemType?: LogisticsSystemType;
-  layer?: SystemLayer;
   scope?: SystemScope;
   processIds?: string[];
   vendor?: string;
@@ -337,12 +309,6 @@ export interface UpdateLogisticsSystemRequest {
 
 export interface SetSystemProcessesRequest {
   processIds: string[];
-}
-
-export interface SetSystemChildrenRequest {
-  childSystemIds?: string[];
-  /** @deprecated Compatibility alias; prefer childSystemIds. */
-  targetSystemIds?: string[];
 }
 
 export interface SetEquipmentResourceRolesRequest {
@@ -392,9 +358,7 @@ export interface LogisticsMutationResponse {
         | "workArea"
         | "equipment"
         | "system"
-        | "equipmentSystems"
         | "systemProcesses"
-        | "systemChildren"
         | "equipmentResourceRoles"
         | "systemResourceRoles"
         | "taskLogisticsLinks";

@@ -12,7 +12,6 @@ export interface WbsViewSpec {
   contextSourceVersion: "explicit-task-context:v1";
   root: WbsViewDimension;
   levels?: WbsViewLevel[];
-  systemView?: "direct" | "coordination";
   /** System-root selection. Omitted means all; an explicit empty list selects none. */
   systemIds?: string[];
 }
@@ -60,7 +59,7 @@ export interface WbsViewResponseContext {
   schema: "wbs-view-report/1" | "wbs-view-report/2"; snapshotId: string; projectPublicId: string; projectRevision: number;
   sourceContext: WbsViewSourceContext; spec: WbsViewSpec; filters: ResourceDashboardFilterInput;
   range: { from: string; to: string }; asOfDate: string; mdPerMm: number | null;
-  metadata: WbsTaskLedgerSnapshot["metadata"] & { systemSelection?: { systemView: "direct" | "coordination"; systemIds: string[] }; limits: typeof WBS_VIEW_LIMITS; excel: { supported: boolean; code?: "WBS_VIEW_EXPORT_UNSUPPORTED"; reason: string } };
+  metadata: WbsTaskLedgerSnapshot["metadata"] & { systemSelection?: { systemIds: string[] }; limits: typeof WBS_VIEW_LIMITS; excel: { supported: boolean; code?: "WBS_VIEW_EXPORT_UNSUPPORTED"; reason: string } };
 }
 /** Display metadata from the report's own read snapshot, never a separate UI prop. */
 export interface WbsViewEquipmentCatalogItem extends Pick<EquipmentDto, "id" | "name" | "equipmentType" | "managementUnit" | "quantity" | "active"> {
@@ -70,7 +69,6 @@ export interface WbsViewEquipmentCatalogItem extends Pick<EquipmentDto, "id" | "
   primaryProcessId: string | null;
   workAreaLinks: Array<{ processId: string; occurrenceId: string | null; workAreaId: string }>;
   resourceRoles: Array<Pick<EquipmentDto["resourceRoles"][number], "resourceId" | "resourceName" | "role" | "isPrimary" | "active">>;
-  controlSystems: Array<EquipmentDto["controlSystems"][number] & { systemName: string; systemTranslations?: DisplayNameTranslations }>;
 }
 export interface WbsViewConfigurationCatalog {
   processes: Array<{ id: string; name: string; occurrenceId: string | null; translations?: DisplayNameTranslations }>;

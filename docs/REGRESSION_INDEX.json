@@ -95,6 +95,11 @@
       "issue": 923,
       "primaryIssue": 923,
       "ledger": "docs/ISSUE_923_FAILURE_ANALYSIS.md"
+    },
+    {
+      "issue": 925,
+      "primaryIssue": 925,
+      "ledger": "docs/ISSUE_925_FAILURE_ANALYSIS.md"
     }
   ],
   "failures": [
@@ -22062,6 +22067,680 @@
             "environment": "ba3650dc6448e4d17b2d0102edd2aed7d9c33efc3bb8483ef45861f70e92ed64",
             "imageDigest": null,
             "backupId": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "F925-001",
+      "issue": 925,
+      "ledger": "docs/ISSUE_925_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        912,
+        917,
+        923,
+        924
+      ],
+      "domain": "logistics-retirement",
+      "layer": "migration-shared-contract",
+      "keywords": [
+        "migration",
+        "SQLite",
+        "control",
+        "coordination",
+        "template",
+        "WBS"
+      ],
+      "cause": "인수 환경에서 DNS 실패 및 Docker/gh 부재",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/server/db/optional-equipment-process-migration.test.ts",
+          "case": "Issue #925 migration 0042",
+          "historical": false
+        }
+      ],
+      "residualRisk": "환경이 다른 SCOPED 인수, 로컬 재검증 필요",
+      "events": [
+        {
+          "id": "F925-001-initial",
+          "at": null,
+          "timeNote": "선행 전달 또는 WIP 관측;정확 완료시각 미수집",
+          "stage": "LOCAL_PREP",
+          "status": "BLOCKED",
+          "sourceSha": "3fc0918e85a4adf2034251043101e35c5828c05b",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "baseline 위 로컬 변경 또는 전달 분석;exact 검증 아님",
+          "environment": "ChatGPT handoff",
+          "environmentVersion": "Node22.14.0/npm11.10.0/native better-sqlite3 13.0.3(로컬);선행 도구 미설치",
+          "command": [
+            "git",
+            "clone"
+          ],
+          "exit": null,
+          "exitNote": "선행 git clone exit128;제품 명령 미실행",
+          "expected": "same-source 제품 검사 및 기존 업무 자료 보존",
+          "actual": "선행 ChatGPT 환경;제품검증 미실행",
+          "input": "합성 fixture;운영 원본 쓰기0",
+          "classification": "ENVIRONMENT",
+          "recovery": "기존 실행기·native fixture를 확장하고 최종 source에서 전체 gate 실행",
+          "residualRisk": "환경이 다른 SCOPED 인수, 로컬 재검증 필요",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:925-wip-preserved"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_925_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F925-002",
+      "issue": 925,
+      "ledger": "docs/ISSUE_925_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        912,
+        917,
+        923,
+        924
+      ],
+      "domain": "logistics-retirement",
+      "layer": "migration-shared-contract",
+      "keywords": [
+        "migration",
+        "SQLite",
+        "control",
+        "coordination",
+        "template",
+        "WBS"
+      ],
+      "cause": "선행 SQLite3.46.1 합성 실험은 제품 migration admission이 아님",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/server/db/optional-equipment-process-migration.test.ts",
+          "case": "Issue #925 migration 0042",
+          "historical": false
+        }
+      ],
+      "residualRisk": "제품 better-sqlite3/full schema fresh/upgrade/rollback 필요",
+      "events": [
+        {
+          "id": "F925-002-initial",
+          "at": null,
+          "timeNote": "선행 전달 또는 WIP 관측;정확 완료시각 미수집",
+          "stage": "SQLITE",
+          "status": "NOT TESTED",
+          "sourceSha": "3fc0918e85a4adf2034251043101e35c5828c05b",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "baseline 위 로컬 변경 또는 전달 분석;exact 검증 아님",
+          "environment": "ChatGPT handoff",
+          "environmentVersion": "SQLite3.46.1(선행 합성)",
+          "command": [
+            "UNKNOWN"
+          ],
+          "exit": null,
+          "exitNote": "선행 실험 명령/exit bytes 미수신; UNKNOWN은 실행 명령이 아님",
+          "expected": "same-source 제품 검사 및 기존 업무 자료 보존",
+          "actual": "Owner 전달 합성6PASS;명령/원본 bytes 미수신",
+          "input": "합성 fixture;운영 원본 쓰기0",
+          "classification": "TOOLING",
+          "recovery": "기존 실행기·native fixture를 확장하고 최종 source에서 전체 gate 실행",
+          "residualRisk": "제품 better-sqlite3/full schema fresh/upgrade/rollback 필요",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:925-wip-preserved"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_925_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F925-003",
+      "issue": 925,
+      "ledger": "docs/ISSUE_925_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        912,
+        917,
+        923,
+        924
+      ],
+      "domain": "logistics-retirement",
+      "layer": "migration-shared-contract",
+      "keywords": [
+        "migration",
+        "SQLite",
+        "control",
+        "coordination",
+        "template",
+        "WBS"
+      ],
+      "cause": "관계 계약 폐기 후 기존 타입·positive fixture와 schema 기대 목록의 전환 불일치",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/server/db/optional-equipment-process-migration.test.ts",
+          "case": "Issue #925 migration 0042",
+          "historical": false
+        }
+      ],
+      "residualRisk": "WIP source;최종 정확 source 전체 검증 필요",
+      "events": [
+        {
+          "id": "F925-003-initial",
+          "at": null,
+          "timeNote": "선행 전달 또는 WIP 관측;정확 완료시각 미수집",
+          "stage": "UNIT",
+          "status": "FAIL",
+          "sourceSha": "3fc0918e85a4adf2034251043101e35c5828c05b",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "baseline 위 로컬 변경 또는 전달 분석;exact 검증 아님",
+          "environment": "local-WIP",
+          "environmentVersion": "Node22.14.0/npm11.10.0/native better-sqlite3 13.0.3(로컬);선행 도구 미설치",
+          "command": [
+            "npx",
+            "--no-install",
+            "vitest",
+            "run",
+            "--config",
+            "tests/config/vitest.config.ts",
+            "tests/server/db/database.test.ts",
+            "tests/server/db/optional-equipment-process-migration.test.ts"
+          ],
+          "exit": 1,
+          "exitNote": "WIP 실제 실패;tsc01~05의 단계별 소비자/fixture 타입 오류도 원본 보존",
+          "expected": "same-source 제품 검사 및 기존 업무 자료 보존",
+          "actual": "WIP db01=23PASS/2FAIL;db02=26PASS/10FAIL;db03=29PASS/7FAIL. 명시 columns·PI primary 조건 및 제거 schema/index 기대 목록 교정 중",
+          "input": "합성 fixture;운영 원본 쓰기0",
+          "classification": "TOOLING",
+          "recovery": "기존 실행기·native fixture를 확장하고 최종 source에서 전체 gate 실행",
+          "residualRisk": "WIP source;최종 정확 source 전체 검증 필요",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:925-wip-preserved"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_925_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "F925-003-full-unit-red",
+          "at": null,
+          "timeNote": "로컬 WIP/독립 검토의 원본 보존;완료 시각은 private 보고서 원본",
+          "stage": "UNIT",
+          "status": "FAIL",
+          "sourceSha": "3fc0918e85a4adf2034251043101e35c5828c05b",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "baseline 위 dirty WIP 또는 unchanged recovery CLI;final exact admission 아님",
+          "environment": "local-WIP",
+          "environmentVersion": "Node22.14.0/npm11.10.0/better-sqlite3 13.0.3/SQLite3.53.4;runtime image 별도 결속",
+          "command": [
+            "npx",
+            "--no-install",
+            "vitest",
+            "run",
+            "--config",
+            "tests/config/vitest.config.ts",
+            "--reporter=json",
+            "--outputFile=/tmp/mg925-unit01.json"
+          ],
+          "exit": 1,
+          "exitNote": "실제 SCOPED 실행;final gate/게시/운영 미실행과 구분",
+          "expected": "같은 원본 ID/업무 자료 보존 및 필수 검사",
+          "actual": "전체 WIP 4040PASS/49FAIL/기존opt-in3SKIP;폐기 positive·schema/version 기대/legacy seed·번역 누락·소비자 불일치",
+          "input": "합성 fixture 또는 승인된 readonly 운영 snapshot;공개 원본 자료 없음",
+          "classification": "TOOLING",
+          "recovery": "원본 assertion/skip/timeout/retry/guard를 유지하며 계약 폐기 부분만 absence/거부/보존으로 전환",
+          "residualRisk": "final clean source 전체 검증/게시 gate 별도;운영 배포·파괴적 운영 migration 제외",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:925-private-evidence"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_925_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "F925-003-full-unit-scoped-recovery",
+          "at": null,
+          "timeNote": "로컬 WIP/독립 검토의 원본 보존;완료 시각은 private 보고서 원본",
+          "stage": "UNIT",
+          "status": "PASS",
+          "sourceSha": "3fc0918e85a4adf2034251043101e35c5828c05b",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "baseline 위 dirty WIP 또는 unchanged recovery CLI;final exact admission 아님",
+          "environment": "local-WIP",
+          "environmentVersion": "Node22.14.0/npm11.10.0/better-sqlite3 13.0.3/SQLite3.53.4;runtime image 별도 결속",
+          "command": [
+            "npx",
+            "--no-install",
+            "vitest",
+            "run",
+            "--config",
+            "tests/config/vitest.config.ts",
+            "--reporter=json",
+            "--outputFile=/tmp/mg925-unit07.json"
+          ],
+          "exit": 0,
+          "exitNote": "실제 SCOPED 실행;final gate/게시/운영 미실행과 구분",
+          "expected": "같은 원본 ID/업무 자료 보존 및 필수 검사",
+          "actual": "전체 WIP 4101PASS/0FAIL/기존opt-in3SKIP;후속 신규 음성/직접 import 검사는 별도 source에서 검증",
+          "input": "합성 fixture 또는 승인된 readonly 운영 snapshot;공개 원본 자료 없음",
+          "classification": "TOOLING",
+          "recovery": "WIP 성공은 final admission으로 승계하지 않고 최종 source 재실행",
+          "residualRisk": "final clean source 전체 검증/게시 gate 별도;운영 배포·파괴적 운영 migration 제외",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:925-private-evidence"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_925_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "verification": {
+            "sourceSha": "3fc0918e85a4adf2034251043101e35c5828c05b",
+            "environment": "local-WIP",
+            "imageDigest": null,
+            "backupId": null
+          }
+        },
+        {
+          "id": "F925-003-preparation-corrections",
+          "at": null,
+          "timeNote": "로컬 WIP/독립 검토의 원본 보존;완료 시각은 private 보고서 원본",
+          "stage": "LOCAL_PREP",
+          "status": "FAIL",
+          "sourceSha": "3fc0918e85a4adf2034251043101e35c5828c05b",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "baseline 위 dirty WIP 또는 unchanged recovery CLI;final exact admission 아님",
+          "environment": "local-WIP",
+          "environmentVersion": "Node22.14.0/npm11.10.0/better-sqlite3 13.0.3/SQLite3.53.4;runtime image 별도 결속",
+          "command": [
+            "node",
+            "--experimental-strip-types",
+            "scripts/i18n-consumer-inventory.ts",
+            "--write"
+          ],
+          "exit": 1,
+          "exitNote": "실제 SCOPED 실행;final gate/게시/운영 미실행과 구분",
+          "expected": "같은 원본 ID/업무 자료 보존 및 필수 검사",
+          "actual": "extensionless TS import/interop 준비 오류;AST 편집 보조의 undefined argument와 regex escaping·격리 test scope 오류·검토 단계의 UNKNOWN23/미존재 spec3도 보존",
+          "input": "합성 fixture 또는 승인된 readonly 운영 snapshot;공개 원본 자료 없음",
+          "classification": "TOOLING",
+          "recovery": "기존 inventory를 설치 TS CommonJS/interop 경계로 실행하고 실존 spec·실제 직접 server import를 연결;UNKNOWN0 확인",
+          "residualRisk": "final clean source 전체 검증/게시 gate 별도;운영 배포·파괴적 운영 migration 제외",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:925-private-evidence"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_925_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "F925-003-retired-patch-boundary",
+          "at": null,
+          "timeNote": "로컬 WIP/독립 검토의 원본 보존;완료 시각은 private 보고서 원본",
+          "stage": "UNIT",
+          "status": "FAIL",
+          "sourceSha": "3fc0918e85a4adf2034251043101e35c5828c05b",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "baseline 위 dirty WIP 또는 unchanged recovery CLI;final exact admission 아님",
+          "environment": "local-WIP",
+          "environmentVersion": "Node22.14.0/npm11.10.0/better-sqlite3 13.0.3/SQLite3.53.4;runtime image 별도 결속",
+          "command": [
+            "npm",
+            "run",
+            "test",
+            "--",
+            "tests/server/logistics/logistics-handlers.test.ts",
+            "tests/server/resources/issue-735-system-dashboard.test.ts",
+            "tests/server/templates/logistics-template-graph.test.ts",
+            "--reporter=json",
+            "--outputFile=/tmp/mg925-unit08.json"
+          ],
+          "exit": 1,
+          "exitNote": "실제 SCOPED 실행;final gate/게시/운영 미실행과 구분",
+          "expected": "같은 원본 ID/업무 자료 보존 및 필수 검사",
+          "actual": "46PASS/4FAIL; 설비 PATCH의 폐기 field가 무시됨",
+          "input": "합성 fixture 또는 승인된 readonly 운영 snapshot;공개 원본 자료 없음",
+          "classification": "TOOLING",
+          "recovery": "거부 위치를 무관한 Process create에서 Equipment update parser로 이동. 4경계/null/string/array/원본·revision 무변경 재검증",
+          "residualRisk": "final clean source 전체 검증/게시 gate 별도;운영 배포·파괴적 운영 migration 제외",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:925-private-evidence"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_925_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F925-004",
+      "issue": 925,
+      "ledger": "docs/ISSUE_925_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        912,
+        917,
+        923,
+        924
+      ],
+      "domain": "logistics-retirement",
+      "layer": "independent-qa",
+      "keywords": [
+        "migration",
+        "SQLite",
+        "restore",
+        "WBS",
+        "template",
+        "independent-QA"
+      ],
+      "cause": "독립 DB QA: legacy seed/복원 전체 비교 누락 및 fresh FK 상태 설명 보완",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/server/db/optional-equipment-process-migration.test.ts",
+          "case": "#925 관계 폐기 및 보존 경계",
+          "historical": false
+        },
+        {
+          "path": "tests/server/db/issue-623-target-migration.test.ts",
+          "case": "#925 관계 폐기 및 보존 경계",
+          "historical": false
+        }
+      ],
+      "residualRisk": "최종 source 제품/게시 검증과 운영 범위 구분",
+      "events": [
+        {
+          "id": "F925-004-independent-review",
+          "at": null,
+          "timeNote": "로컬 WIP/독립 검토의 원본 보존;완료 시각은 private 보고서 원본",
+          "stage": "SQLITE",
+          "status": "FAIL",
+          "sourceSha": "3fc0918e85a4adf2034251043101e35c5828c05b",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "baseline 위 dirty WIP 또는 unchanged recovery CLI;final exact admission 아님",
+          "environment": "local-WIP",
+          "environmentVersion": "Node22.14.0/npm11.10.0/better-sqlite3 13.0.3/SQLite3.53.4;runtime image 별도 결속",
+          "command": [
+            "python3",
+            "scripts/codex-readonly-role.py",
+            "qa_docs",
+            "--effort",
+            "high"
+          ],
+          "exit": 0,
+          "exitNote": "실제 SCOPED 실행;final gate/게시/운영 미실행과 구분",
+          "expected": "같은 원본 ID/업무 자료 보존 및 필수 검사",
+          "actual": "독립 read-only 검토 FAIL/BLOCKED. 원래41개 Migration hash동일·native6실험PASS. #623 old-schema seed, 복원본 전체 비교, inherited0039 FK OFF 관측을 지적;실제 모델/effort 미제공",
+          "input": "합성 fixture 또는 승인된 readonly 운영 snapshot;공개 원본 자료 없음",
+          "classification": "TOOLING",
+          "recovery": "historical SQL fixture 분리·전0041 schema/ledger/관계행/layer 완전 비교·ledger INSERT 실패 rollback 보강. 0042 단독 FK ON과 과거 rebuild runner의 일시 FK OFF를 문서/주석에서 구분",
+          "residualRisk": "final clean source 전체 검증/게시 gate 별도;운영 배포·파괴적 운영 migration 제외",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:925-private-evidence"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_925_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "F925-004-strengthened-native-recovery",
+          "at": null,
+          "timeNote": "로컬 WIP/독립 검토의 원본 보존;완료 시각은 private 보고서 원본",
+          "stage": "INTEGRATION",
+          "status": "PASS",
+          "sourceSha": "3fc0918e85a4adf2034251043101e35c5828c05b",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "baseline 위 dirty WIP 또는 unchanged recovery CLI;final exact admission 아님",
+          "environment": "local-WIP",
+          "environmentVersion": "Node22.14.0/npm11.10.0/better-sqlite3 13.0.3/SQLite3.53.4;runtime image 별도 결속",
+          "command": [
+            "npx",
+            "--no-install",
+            "vitest",
+            "run",
+            "--config",
+            "tests/config/vitest.config.ts",
+            "tests/server/db/optional-equipment-process-migration.test.ts",
+            "tests/server/db/issue-623-target-migration.test.ts",
+            "tests/server/resources/issue-733-process-configuration.test.ts",
+            "tests/server/projects/project-excel-logistics.test.ts",
+            "tests/server/templates/logistics-template-graph.test.ts",
+            "--reporter=json",
+            "--outputFile=/tmp/mg925-unit04.json"
+          ],
+          "exit": 0,
+          "exitNote": "실제 SCOPED 실행;final gate/게시/운영 미실행과 구분",
+          "expected": "같은 원본 ID/업무 자료 보존 및 필수 검사",
+          "actual": "강화 WIP 49PASS/0FAIL;기존원본/회귀/새DDL·ledger 실패/전체이전DB복원 비교",
+          "input": "합성 fixture 또는 승인된 readonly 운영 snapshot;공개 원본 자료 없음",
+          "classification": "TOOLING",
+          "recovery": "최종 fixed source 독립 재검토 및 workflow는 별도",
+          "residualRisk": "final clean source 전체 검증/게시 gate 별도;운영 배포·파괴적 운영 migration 제외",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:925-private-evidence"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_925_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "verification": {
+            "sourceSha": "3fc0918e85a4adf2034251043101e35c5828c05b",
+            "environment": "local-WIP",
+            "imageDigest": null,
+            "backupId": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "F925-005",
+      "issue": 925,
+      "ledger": "docs/ISSUE_925_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        912,
+        917,
+        923,
+        924
+      ],
+      "domain": "logistics-retirement",
+      "layer": "backup-restore",
+      "keywords": [
+        "migration",
+        "SQLite",
+        "restore",
+        "WBS",
+        "template",
+        "independent-QA"
+      ],
+      "cause": "실제 readonly snapshot recovery의 새 key root 부모 경로 미존재",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/scripts/sqlite-backup.test.ts",
+          "case": "#925 관계 폐기 및 보존 경계",
+          "historical": false
+        },
+        {
+          "path": "tests/server/db/optional-equipment-process-migration.test.ts",
+          "case": "#925 관계 폐기 및 보존 경계",
+          "historical": false
+        }
+      ],
+      "residualRisk": "최종 source 제품/게시 검증과 운영 범위 구분",
+      "events": [
+        {
+          "id": "F925-005-key-root-blocked",
+          "at": null,
+          "timeNote": "로컬 WIP/독립 검토의 원본 보존;완료 시각은 private 보고서 원본",
+          "stage": "BACKUP",
+          "status": "BLOCKED",
+          "sourceSha": "3fc0918e85a4adf2034251043101e35c5828c05b",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "baseline 위 dirty WIP 또는 unchanged recovery CLI;final exact admission 아님",
+          "environment": "local-WIP",
+          "environmentVersion": "Node22.14.0/npm11.10.0/better-sqlite3 13.0.3/SQLite3.53.4;runtime image 별도 결속",
+          "command": [
+            "python3",
+            "LOCAL:925-recovery-orchestration"
+          ],
+          "exit": 1,
+          "exitNote": "실제 SCOPED 실행;final gate/게시/운영 미실행과 구분",
+          "expected": "같은 원본 ID/업무 자료 보존 및 필수 검사",
+          "actual": "기존 #912 CLI keygen이 PATH_MISSING으로 차단. 운영 DB 변경/배포 없음",
+          "input": "합성 fixture 또는 승인된 readonly 운영 snapshot;공개 원본 자료 없음",
+          "classification": "TOOLING",
+          "recovery": "기존 private parent 아래 새 key root로 재실행;최초 시도 로그/일관 snapshot은 private 보존",
+          "residualRisk": "final clean source 전체 검증/게시 gate 별도;운영 배포·파괴적 운영 migration 제외",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:925-private-evidence"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_925_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "F925-005-backup-restore-and-runtime",
+          "at": null,
+          "timeNote": "로컬 WIP/독립 검토의 원본 보존;완료 시각은 private 보고서 원본",
+          "stage": "RESTORE",
+          "status": "PASS",
+          "sourceSha": "3fc0918e85a4adf2034251043101e35c5828c05b",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "baseline 위 dirty WIP 또는 unchanged recovery CLI;final exact admission 아님",
+          "environment": "local-recovery-exact-image",
+          "environmentVersion": "Node22.14.0/npm11.10.0/better-sqlite3 13.0.3/SQLite3.53.4;runtime image 별도 결속",
+          "command": [
+            "python3",
+            "LOCAL:925-recovery-orchestration",
+            "LOCAL:925-isolated-runtime"
+          ],
+          "exit": 0,
+          "exitNote": "실제 SCOPED 실행;final gate/게시/운영 미실행과 구분",
+          "expected": "같은 원본 ID/업무 자료 보존 및 필수 검사",
+          "actual": "Online Backup API readonly→AES-GCM backup/verify/격리 restore→대응 exact digest pull/API/auth/Task create/readonly/restart/SQLite integrity=ok/FK0/schema40 실제PASS. runtime source111a897b0dd6e463d1d5e3ad1269351685938c68;own container/volume 정리·운영 쓰기0",
+          "input": "합성 fixture 또는 승인된 readonly 운영 snapshot;공개 원본 자료 없음",
+          "classification": "TOOLING",
+          "recovery": "복원 copy에서만 smoke했으며 암호문/key/기존 digest를 보존. 새 image의 격리 upgrade/정식게시·운영적용은 별도",
+          "residualRisk": "final clean source 전체 검증/게시 gate 별도;운영 배포·파괴적 운영 migration 제외",
+          "evidenceScope": "SCOPED",
+          "synthetic": false,
+          "imageDigest": "sha256:8d8cff425bebc22f825714a51b57a5bbe00ee38b4abf5819e43f0ff9d96a1c81",
+          "backupId": "mg925-20261128T125052Z",
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:925-private-evidence"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_925_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "verification": {
+            "sourceSha": "3fc0918e85a4adf2034251043101e35c5828c05b",
+            "environment": "local-recovery-exact-image",
+            "imageDigest": "sha256:8d8cff425bebc22f825714a51b57a5bbe00ee38b4abf5819e43f0ff9d96a1c81",
+            "backupId": "mg925-20261128T125052Z"
           }
         }
       ]

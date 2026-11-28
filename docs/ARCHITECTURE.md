@@ -1,3 +1,9 @@
+## Issue #925 — 단일 원장과 폐기 경계 (2026-11-28)
+
+기존 Logistics CRUD→Repository→SQLite, WBS ledger→query/snapshot→transport→공통 renderer 경계를 확장한다. 제어·조율 생산/소비 경로를 제거하며 별도 계산기나 추론 그룹을 만들지 않는다. 호환 처리는 구 Workspace/저장 spec 입구와 Template 구버전 입력 변환에만 한정한다. Task의 systemLinks/directSystemLinks/inheritedSystemLinks는 유지한다.
+
+[설계·AC·실제 검증·원장](exec-plans/active/ISSUE_925.md)을 따른다. 최종 검증·게시 완료의 선기록이 아니다.
+
 ## Issue #889 / #890 — 표시 상태와 label identity 분리
 
 일정 frame이 공통 toolbar/status 슬롯과 density wheel 입력을 소유한다. 조회 panel은 native axis/column layout을 읽고 자체 read-only 행을 투영하며 synthetic ID를 Core에 주입하지 않는다. 열 label은 canonical column ID의 고정 source key에서 현재 locale로 생성하고, native header 객체와 layout snapshot의 참조를 공유하지 않는다. locale/fullscreen/scale 복원은 기존 public API와 현재 projection/gesture lease를 따른다. 서버 API·DB·일정 엔진·canonical writer ownership은 불변이다. [통합 설계](exec-plans/active/ISSUE_889.md).
@@ -72,7 +78,7 @@ Resource Excel은 새 WBS source context를 opt-in으로 인수하고 동일 rea
 
 Embedded 물류 통합 조회의 원본 열기는 제공된 canonical 부모 handler를 우선 사용한다. 독립 사용에서는 기존 지원 설비/시스템/공정 editor fallback만 유지한다. 공유 System 저장 후의 focus는 새 report 영수증을 기다리는 기존 gateway가 소유하며, 대기 중 새 사용자 focus에 양보한다. 별도 focus/viewport 복원기를 추가하지 않는다.
 
-시스템 dashboard descriptor/consumer는 기존 WBS view renderer/composer·정확 source gateway를 재사용한다. 시스템 root의 선택적 mode/IDs만 공통 spec에 확장하고 서버는 기존 `selectWbsTaskLedger`의 system/systemCoordination selector와 원시 합집합을 사용한다. 표·요약에서 Task/공수를 재계산하거나 새 DB·writer·제어 엔진·Gantt를 만들지 않는다. 속성 표시는 canonical logistics와 같은 Project revision을 사용하고 실제 report/detail/scope는 서버 snapshot이 authority다. [API](API.md#issue-735--시스템-root의-직접조율-선택), [작업 범위](exec-plans/active/ISSUE_735.md)를 따른다.
+시스템 dashboard descriptor/consumer는 기존 WBS view renderer/composer·정확 source gateway를 재사용한다. 시스템 root의 IDs는 공통 spec에 결속하며 서버는 기존 system selector와 원시 합집합을 사용한다. 표·요약에서 Task/공수를 재계산하거나 새 DB·writer·제어 엔진·Gantt를 만들지 않는다. 속성 표시는 canonical logistics와 같은 Project revision을 사용하고 실제 report/detail/scope는 서버 snapshot이 authority다. [API](API.md#issue-735--시스템-root의-직접조율-선택), [작업 범위](exec-plans/active/ISSUE_735.md)를 따른다.
 
 ## Issue #733 — 공정 관점 consumer와 공통 조회 보완
 

@@ -4,7 +4,6 @@ import type { MdPerMmSource, MilestoneDashboardStageDto } from "./milestone-dash
 export interface LogisticsDashboardFilterInput {
   asOfDate?: string;
   horizonDays?: number;
-  systemView?: "direct" | "coordination";
   activeOnly?: boolean;
   processIds?: string[];
   equipmentIds?: string[];
@@ -44,7 +43,6 @@ export interface LogisticsDashboardQualityDiagnosticsDto {
   unlinkedLeafTaskCount: number;
   totalLeafTaskCount: number;
   unlinkedLeafTaskPercent: number | null;
-  equipmentWithoutPrimaryControllerCount: number;
   equipmentWithoutOwnerCount: number;
   systemsWithoutPrimaryPICount: number;
   totalEquipmentMasterCount: number;
@@ -74,8 +72,6 @@ export interface LogisticsDashboardEquipmentRowDto {
   processId: string | null;
   processName: string | null;
   processTranslations?: DisplayNameTranslations;
-  primaryControllerName: string | null;
-  primaryControllerTranslations?: DisplayNameTranslations;
   ownerName: string | null;
   active: boolean;
   taskCount: number;
@@ -91,7 +87,6 @@ export interface LogisticsDashboardSystemRowDto {
   code: string;
   name: string;
   systemType: string;
-  layer: string;
   primaryPIName: string | null;
   active: boolean;
   taskCount: number;
@@ -111,7 +106,6 @@ export interface LogisticsDashboardDto {
   timezone: string;
   calculatedAt: string;
   horizonDays: number;
-  systemView: "direct" | "coordination";
   activeOnly: boolean;
   kpi: LogisticsDashboardKpiDto;
   effort: LogisticsDashboardEffortDto;
@@ -171,7 +165,6 @@ export interface LogisticsIntegratedKpiDto {
     groupOnlyTaskIds: string[];
     unsetAllocationTaskIds: string[];
     unsetAllocationAssignmentIds: string[];
-    equipmentWithoutPrimaryControllerIds: string[];
     equipmentWithoutOwnerIds: string[];
     systemsWithoutPrimaryPIIds: string[];
     equipmentWithoutTaskIds: string[];

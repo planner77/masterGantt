@@ -1,3 +1,9 @@
+## Issue #925 — 기존 일정 JSON 경계 (2026-11-28)
+
+현행 일정 JSON 버전/의존관계/Task·Assignment 형식은 유지한다. 폐기 관계를 향후 full-reference JSON/VBA2.0에 재도입하지 않는다. Template8은 일정 JSON 버전과 별개다.
+
+[설계·AC·실제 검증·원장](exec-plans/active/ISSUE_925.md)을 따른다. 최종 검증·게시 완료의 선기록이 아니다.
+
 ## Issue #866 Phase B — 다국어 표시명 및 일정 Import 1.0/1.1 계약 (2026-11-05)
 
 - 기존 일정 JSON 1.0/1.1과 각 machine schema는 **변경하지 않는다**. 해당 일정 교환 포맷에는 기준정보 원본의 `translations`(ko/en/vi), owner ID 매핑, 관련 공정/WorkArea 메타데이터를 표현할 필드가 없다. 기존 strict schema의 미정의 필드 거부 정책을 유지하며, 지원하지 않는 번역 key를 무시·백필·원본 `name`에 덮어쓰지 않는다.

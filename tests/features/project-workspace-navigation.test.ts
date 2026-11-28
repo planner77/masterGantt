@@ -19,14 +19,13 @@ describe("Issue #724 workspace destinations", () => {
   it.each([
     ["dashboard.kpi", "dashboard"], ["dashboard.process", "unified"], ["dashboard.equipment", "unified"], ["dashboard.system", "unified"],
     ["master.processes", "processes"], ["master.equipment", "equipment"], ["master.systems", "systems"],
-    ["master.relations", "relations"],
   ] as const)("keeps %s on its public existing logistics subview", (screen, subview) => {
     expect(logisticsSubview(screen)).toBe(subview);
   });
   it.each(["schedule", "issue", "milestones", "resources", "resource-master", "logistics"] as const)("retains legacy drill host %s", view => {
     expect(workspaceView(legacyWorkspaceScreen(view))).toBe(view);
   });
-  it.each([["issue", "issue"], ["dashboard", "dashboard.kpi"], ["master", "master.processes"], ["logistics", "dashboard.kpi"], ["milestones", "dashboard.milestones"], ["resources", "dashboard.resources"], ["master.equipment", "master.equipment"], ["dashboard.target", "dashboard.process"], ["master.targets", "master.processes"]])("normalizes compatible %s", (input, expected) => {
+  it.each([["master.relations", "master.systems"], ["issue", "issue"], ["dashboard", "dashboard.kpi"], ["master", "master.processes"], ["logistics", "dashboard.kpi"], ["milestones", "dashboard.milestones"], ["resources", "dashboard.resources"], ["master.equipment", "master.equipment"], ["dashboard.target", "dashboard.process"], ["master.targets", "master.processes"]])("normalizes compatible %s", (input, expected) => {
     expect(normalizeWorkspaceScreen(input)).toBe(expected);
   });
   it.each([null, undefined, {}, 0, "", "dashboard.unknown", "master.unknown", "https://evil.example"]) ("rejects unknown destination %s", input => {

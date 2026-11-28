@@ -1,5 +1,5 @@
 import type { DisplayNameTranslations } from "./display-name-translations";
-import type { ControlRole, EquipmentRole, EquipmentType, LogisticsSystemType, ManagementUnit, SystemLayer, SystemRole, SystemScope } from "./logistics";
+import type { EquipmentRole, EquipmentType, LogisticsSystemType, ManagementUnit, SystemRole, SystemScope } from "./logistics";
 import type { DependencyType, ProjectDto, ProjectLinkDto, ProjectTaskDto } from "./projects";
 import type { ProjectAssignmentDto } from "./resources";
 
@@ -87,7 +87,6 @@ export interface TemplateEquipmentSnapshotItem {
   quantity: number;
   /** Null is an unassigned primary process, supported from logistics version 7. */
   processCode: string | null;
-  controlSystems: Array<{ systemCode: string; controlRole: ControlRole }>;
   resourceRoles: Array<{ resourcePublicId: string; role: EquipmentRole; isPrimary: boolean }>;
   manufacturer?: string;
   model?: string;
@@ -100,10 +99,8 @@ export interface TemplateSystemSnapshotItem {
   code: string;
   name: string;
   systemType: LogisticsSystemType;
-  layer: SystemLayer;
   scope: SystemScope;
   processCodes: string[];
-  coordinatedSystemCodes: string[];
   resourceRoles: Array<{ resourcePublicId: string; role: SystemRole; isPrimary: boolean }>;
   vendor?: string;
   description?: string;
@@ -196,7 +193,7 @@ export interface ProjectTemplateSnapshot {
     taskEquipmentLinks: TemplateTaskEquipmentLinkSnapshotItem[];
     taskSystemLinks: TemplateTaskSystemLinkSnapshotItem[];
     /** Omitted for historical snapshots; version 7 adds nullable Equipment primary process codes. */
-    schemaVersion?: 2 | 3 | 4 | 5 | 6 | 7;
+    schemaVersion?: 2 | 3 | 4 | 5 | 6 | 7 | 8;
     /** Version 5 preserves all project-owned areas, including unused areas. */
     projectWorkAreas?: TemplateProjectWorkAreaSnapshotItem[];
     /** Version 4 preserves explicit Equipment locations and Task contexts, including empty selections. */

@@ -20,7 +20,6 @@ export interface MilestoneDashboardFilterInput {
   equipmentIds?: string[];
   systemIds?: string[];
   roleResourceIds?: string[];
-  systemView?: "direct" | "coordination";
   activeOnly?: boolean;
   includeDescendantProcesses?: boolean;
   mdPerMm?: number | null;
@@ -41,7 +40,6 @@ export interface MilestoneDashboardFiltersDto {
   equipmentIds: string[];
   systemIds: string[];
   roleResourceIds: string[];
-  systemView: "direct" | "coordination";
   activeOnly: boolean;
   includeDescendantProcesses: boolean;
   mdPerMm: number | null;

@@ -319,10 +319,11 @@ test("#734 유형 OR 필터와 controls·Task association 출처는 서로 추�
   test.setTimeout(120_000);
   const f = await timedSeed(page, origin, observeIsolatedApi);
   await f.mutate("/logistics/equipment", { processId: f.processIds[1], code: "AGV", name: "다른 유형 작업없는 설비", equipmentType: "agv", managementUnit: "fleet", quantity: 3 });
-  await f.mutate("/logistics/systems", { code: "CTRL", name: "업무무관 제어 전용 시스템", systemType: "acs", layer: "controller", scope: "processes", processIds: [f.processIds[0]] });
+  await f.mutate("/logistics/systems", { code: "CTRL", name: "업무무관 제어 전용 시스템", systemType: "acs", scope: "processes", processIds: [f.processIds[0]] });
   const logistics = (await f.snapshot()).data.logistics!;
   const control = logistics.systems.find(system => system.code === "CTRL")!;
-  await f.mutate(`/logistics/equipment/${f.equipment.id}/systems`, { systems: [{ systemId: control.id, controlRole: "primary" }] }, "put");
+  const retired = await page.request.put(`${f.api}/logistics/equipment/${f.equipment.id}/systems`, { headers: { Origin: origin }, data: { systems: [{ systemId: control.id, controlRole: "primary" }] } });
+  expect(retired.status()).toBe(404);
   const first = nextReport(page); await page.reload(); await openEquipment(page); const all = (await (await first).json()).data as WbsViewReportDto;
   await openWbsViewControls(root(page));
   const types = root(page).getByRole("group", { name: "설비 유형", exact: true });
@@ -340,7 +341,7 @@ test("#734 유형 OR 필터와 controls·Task association 출처는 서로 추�
   const report = await apply(page, ["system"], { equipmentTypeCodes: [] }), equipment = report.children.find(row => row.selector.id === f.equipment.id)!;
   expect(equipment.children.find(row => row.selector.id === control.id)?.taskIds ?? []).toEqual([]);
   expect(equipment.children.find(row => row.selector.id === f.system.id)!.taskIds).toEqual([f.task.taskId]);
-  const metadata = report.configurationCatalog.equipment.find(row => row.id === f.equipment.id)!; expect(metadata.controlSystems).toContainEqual(expect.objectContaining({ systemId: control.id, controlRole: "primary" }));
+  const metadata = report.configurationCatalog.equipment.find(row => row.id === f.equipment.id)!; expect(metadata).not.toHaveProperty("controlSystems");
   await root(page).getByText("설비 원본 정보", { exact: true }).click(); const disclosure = root(page).locator("details").filter({ has: page.locator("summary").filter({ hasText: /^설비 원본 정보$/ }) });
-  await disclosure.locator("details").filter({ has: page.locator("summary").filter({ hasText: f.equipment.name }) }).locator(":scope > summary").click(); await expect(disclosure).toContainText(control.name);
+  await disclosure.locator("details").filter({ has: page.locator("summary").filter({ hasText: f.equipment.name }) }).locator(":scope > summary").click(); await expect(disclosure).not.toContainText(control.name);
 });

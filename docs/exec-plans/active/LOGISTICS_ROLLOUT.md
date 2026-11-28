@@ -1,3 +1,9 @@
+## Issue #925 — 현행 폐기 범위 (2026-11-28)
+
+제어·조율 CRUD/layer·roll-up을 폐기한다. 아래 최초 LG 관계 구현 이력은 신규 제공 계약이 아니다. 공정·설비·System Type/scope·Task/Summary/역할·Target archive·일정은 유지한다. 실제 검증/게시 상태는 #925 Packet과 Issue FINAL이 원본이다.
+
+[설계·AC·실제 검증·원장](ISSUE_925.md)을 따른다. 최종 검증·게시 완료의 선기록이 아니다.
+
 # 물류 구축 관리 기능 실행 계획
 
 ## 1. 상태와 범위

@@ -11,7 +11,7 @@ export async function seedWbsViewComposer(page: Page, origin: string, observeApi
   await f.mutate("/work-calendar", { countryRules: [], customDates: [] }, "put");
   await f.mutate("/logistics/equipment", { processId: f.processIds[0], code: "E10", name: "다공정 장거리 통합 반송 설비 Long operational equipment name", equipmentType: "amr", managementUnit: "fleet", quantity: 123456789 });
   await f.mutate("/logistics/equipment", { processId: f.processIds[1], code: "IDLE", name: "등록만 설비", equipmentType: "amr", managementUnit: "fleet", quantity: 7 });
-  await f.mutate("/logistics/systems", { code: "ACS", name: "통합 시스템", systemType: "acs", layer: "controller", scope: "processes", processIds: f.processIds });
+  await f.mutate("/logistics/systems", { code: "ACS", name: "통합 시스템", systemType: "acs", scope: "processes", processIds: f.processIds });
   const logistics = (await f.snapshot()).data.logistics!;
   const equipment = logistics.equipment.find(row => row.code === "E10")!;
   const system = logistics.systems.find(row => row.code === "ACS")!;

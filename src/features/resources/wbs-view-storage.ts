@@ -26,7 +26,10 @@ function checked(value: unknown, root: WbsViewSpec["root"]): WbsViewStoredState 
   const parsed = stateSchema.safeParse(value);
   if (!parsed.success) return null;
   if(parsed.data.filters.from && parsed.data.filters.to && parsed.data.filters.from > parsed.data.filters.to)return null;
-  const spec = validateWbsViewSpec(parsed.data.spec);
+  const saved = parsed.data.spec;
+  const normalized = saved && typeof saved === "object" && !Array.isArray(saved) ? { ...saved } as Record<string, unknown> : saved;
+  if (normalized && typeof normalized === "object" && !Array.isArray(normalized)) delete (normalized as Record<string, unknown>).systemView;
+  const spec = validateWbsViewSpec(normalized);
   if (!spec.ok || spec.spec.root !== root) return null;
   const path = parsed.data.selected?.path;
   const stages = [[root], ...(spec.spec.levels ?? []).map(level => typeof level === "string" ? [level] : level.dimensions)];

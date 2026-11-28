@@ -27,7 +27,7 @@ function fixture(): MilestoneDashboardCalculationInput {
     catalogRevision: 3, tasks, stageSnapshot: stageSnapshotFromProject(tasks, [{ id: "link", predecessorExternalId: "M2", successorExternalId: "M1", type: "FS", lag: 0 }]),
     assignments, resources: [{ id: "r1", name: "R1", code: "R1", description: "", active: true, developerGrade: "ADVANCED", roles: ["PI", "DEVELOPER"] }],
     groups: [{ id: "g1", name: "G1", code: null, description: "", active: true, memberResourceIds: ["r1"] }, { id: "g2", name: "G2", code: null, description: "", active: true, memberResourceIds: ["r1"] }],
-    logistics: { processes: [], equipment: [], systems: [], systemLinks: [] },
+    logistics: { processes: [], equipment: [], systems: [], },
     calendarForResource: () => createWorkingCalendar({ timezone: "Asia/Seoul", weekendDays: [6, 0], holidays: [] }),
     filter: {}, now: new Date("2026-10-06T01:00:00Z"),
   };
@@ -85,7 +85,7 @@ describe("milestone dashboard full-stage and scoped effort", () => {
     input.resources.push({ id: "r2", name: "R2", code: "R2", description: "", active: true, developerGrade: "ADVANCED", roles: ["DEVELOPER"] });
     input.assignments[0] = { ...input.assignments[0], target: { kind: "resource", id: "r2" } };
     input.logistics.processes = [{ id: "p", code: "P", name: "P", parentProcessId: null, sortOrder: 0, active: true, createdAt: "", updatedAt: "" }];
-    input.logistics.equipment = [{ id: "eq", processId: "p", code: "EQ", name: "EQ", equipmentType: "AGV", managementUnit: "unit", quantity: 1, manufacturer: "", model: "", description: "", active: true, controlSystems: [], resourceRoles: [], createdAt: "", updatedAt: "" }];
+    input.logistics.equipment = [{ id: "eq", processId: "p", code: "EQ", name: "EQ", equipmentType: "AGV", managementUnit: "unit", quantity: 1, manufacturer: "", model: "", description: "", active: true, resourceRoles: [], createdAt: "", updatedAt: "" }];
     input.logistics.taskEquipmentLinks = [{ taskId: "t1", equipmentId: "eq", scope: "self" }];
     input.filter = { equipmentIds: ["eq"], resourceIds: ["r1"] };
 
@@ -156,7 +156,7 @@ describe("milestone dashboard full-stage and scoped effort", () => {
   });
   it("selects related M via matching member and evaluates outside-filter members without changing logistics totals", () => {
     const input = fixture(); input.logistics.processes = [{ id: "p", code: "P", name: "P", parentProcessId: null, sortOrder: 0, active: true, createdAt: "", updatedAt: "" }];
-    input.logistics.equipment = [{ id: "eq", processId: "p", code: "EQ", name: "EQ", equipmentType: "AGV", managementUnit: "unit", quantity: 1, manufacturer: "", model: "", description: "", active: true, controlSystems: [], resourceRoles: [], createdAt: "", updatedAt: "" }];
+    input.logistics.equipment = [{ id: "eq", processId: "p", code: "EQ", name: "EQ", equipmentType: "AGV", managementUnit: "unit", quantity: 1, manufacturer: "", model: "", description: "", active: true, resourceRoles: [], createdAt: "", updatedAt: "" }];
     input.logistics.taskEquipmentLinks = [{ taskId: "t1", equipmentId: "eq", scope: "self" }, { taskId: "t1", equipmentId: "eq", scope: "self" }];
     input.filter = { equipmentIds: ["eq"] };
     const before = calculateLogisticsDashboardPure({ ...input, stageSnapshot: undefined });

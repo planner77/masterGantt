@@ -1,3 +1,9 @@
+## Issue #925 — 도메인 번역 보존 (2026-11-28)
+
+0042는 System ID/public UUID·유형·scope와0036 owner translation을 유지한다. Copy/Template8은 번역 ID 재연결을 유지하며 관계 필드만 제외한다. 사용자 이름·설명을 키워드로 삭제하지 않는다.
+
+[설계·AC·실제 검증·원장](exec-plans/active/ISSUE_925.md)을 따른다. 최종 검증·게시 완료의 선기록이 아니다.
+
 ## REWORK-B007 — 기준정보 테이블 이름+번역 버튼 밀도 (2026-11-05)
 
 - In Full #3518.1 Chromium shard7, #457 Master populated table row maximum was 87px vs strict <=48px. Existing input occupied 100% width and new translation dialog trigger wrapped below because Project Master CSS Module omitted the referenced .nameControl class.

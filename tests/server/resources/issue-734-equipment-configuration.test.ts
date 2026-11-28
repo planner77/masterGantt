@@ -73,22 +73,20 @@ describe("#734 same-snapshot registered Equipment and exact common-ledger scope"
     } finally { f.database.close(); }
   });
 
-  it("returns original inactive/idle metadata, explicit owner and actual controls without Task-derived relationships", async () => {
+  it("returns original inactive/idle metadata and explicit owner without retired controls without Task-derived relationships", async () => {
     const f = wbsDashboardViewsFixture("mixed");
     try {
       f.database.prepare("UPDATE project_equipment SET active=0 WHERE id=?").run(f.idleEquipment.id);
       f.logistics.replaceEquipmentResourceRoles(f.project.id, f.idleEquipment.id, [{ resourceId: f.resources.get("R2")!.id, role: "owner", isPrimary: 1 }], now);
-      f.logistics.setEquipmentSystems(f.project.id, f.idleEquipment.id, [{ systemId: f.systems[0].id, controlRole: "primary" }], now);
       const before = f.state(), response = await query(f, { spec, filters });
       expect(response.status).toBe(200); expect(response.headers.get("set-cookie")).toBeNull();
       expect(response.headers.get("cache-control")).toBe("private, no-store");
       const data = (await response.json()).data as WbsViewReportDto;
       const original = data.configurationCatalog.equipment.find(row => row.id === f.idleEquipment.publicId)!;
       expect(original).toMatchObject({ name: "등록만 설비", active: false, equipmentType: "amr", equipmentTypeName: "AMR (자율이동로봇)", managementUnit: "fleet", quantity: 7, primaryProcessId: f.processA.publicId, workAreaLinks: [],
-        resourceRoles: [{ resourceId: f.resources.get("R2")!.publicId, resourceName: f.resources.get("R2")!.name, role: "owner", isPrimary: true, active: true }],
-        controlSystems: [{ systemId: f.systems[0].publicId, systemName: "ACS-A", controlRole: "primary" }] });
+        resourceRoles: [{ resourceId: f.resources.get("R2")!.publicId, resourceName: f.resources.get("R2")!.name, role: "owner", isPrimary: true, active: true }], });
       expect(data.configurationCatalog.equipment.find(row => row.id === f.equipment[0].publicId)!.workAreaLinks).toHaveLength(2);
-      expect(data.configurationCatalog.equipment.find(row => row.id === f.equipment[0].publicId)!.controlSystems).toEqual([]);
+      expect(data.configurationCatalog.equipment.find(row => row.id === f.equipment[0].publicId)).not.toHaveProperty("controlSystems");
       assertScope(f, child(data, "equipment", f.idleEquipment.publicId), [], [], 0);
       const unassigned = child(data, "equipment", null);
       expect(unassigned.taskIds).toEqual(expect.arrayContaining(ids(f, "UNASSIGNED", "GROUP_ONLY")));
@@ -193,7 +191,7 @@ describe("#734 same-snapshot registered Equipment and exact common-ledger scope"
     } finally { f.database.close(); }
   });
 
-  it.each(["name", "quantity", "active", "owner", "controls"] as const)("invalidates an old scope when original Equipment %s metadata changes without revision bumps", field => {
+  it.each(["name", "quantity", "active", "owner", "model"] as const)("invalidates an old scope when original Equipment %s metadata changes without revision bumps", field => {
     const f = wbsDashboardViewsFixture("direct");
     try {
       const before = report(f), path = child(before, "equipment", f.idleEquipment.publicId).path;
@@ -202,7 +200,7 @@ describe("#734 same-snapshot registered Equipment and exact common-ledger scope"
         quantity: () => f.database.prepare("UPDATE project_equipment SET quantity=11 WHERE id=?").run(f.idleEquipment.id),
         active: () => f.database.prepare("UPDATE project_equipment SET active=0 WHERE id=?").run(f.idleEquipment.id),
         owner: () => f.logistics.replaceEquipmentResourceRoles(f.project.id, f.idleEquipment.id, [{ resourceId: f.resources.get("R2")!.id, role: "owner", isPrimary: 1 }], now),
-        controls: () => f.logistics.setEquipmentSystems(f.project.id, f.idleEquipment.id, [{ systemId: f.systems[0].id, controlRole: "supporting" }], now),
+        model: () => f.database.prepare("UPDATE project_equipment SET model='Changed model' WHERE id=?").run(f.idleEquipment.id),
       };
       changes[field]();
       expect(report(f).snapshotId).not.toBe(before.snapshotId);

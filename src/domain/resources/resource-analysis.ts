@@ -142,7 +142,7 @@ export function buildResourceAnalysis(input: { ledger: WbsTaskLedgerInput; sourc
   const spend = (rows: number) => { work += Math.max(1, rows); if (work > RESOURCE_ANALYSIS_LIMITS.selectionRows) fail("ANALYSIS_LIMIT_EXCEEDED"); };
   validateConditions(snapshot, conditions, spend);
   const scope = input.sourceScope;
-  const narrowedSource = context.path.length > 0 || context.scope !== undefined || context.spec.systemView !== undefined || context.spec.systemIds !== undefined;
+  const narrowedSource = context.path.length > 0 || context.scope !== undefined || context.spec.systemIds !== undefined;
   if (narrowedSource && !scope) fail("SOURCE_MISMATCH");
   if (scope) {
     assertResourceAnalysisSource(scope.source, input.source);
@@ -164,7 +164,7 @@ export function buildResourceAnalysis(input: { ledger: WbsTaskLedgerInput; sourc
       const narrowed = { ...row };
       for (const axis of ["process", "workArea", "equipment", "system"] as const) {
         const field = `${axis}Ids` as "processIds" | "workAreaIds" | "equipmentIds" | "systemIds";
-        const path = context.path.filter(entry => entry.dimension === axis && !(axis === "system" && context.spec.systemView === "coordination"));
+        const path = context.path.filter(entry => entry.dimension === axis);
         narrowed[field] = row[field].filter(id => sourceRow[field].includes(id) && path.every(entry => entry.id === id));
       }
       return narrowed;
@@ -186,7 +186,7 @@ export function buildResourceAnalysis(input: { ledger: WbsTaskLedgerInput; sourc
       rows = rows.filter(row => assignedTaskIds.has(row.taskId) || !rawAssigned.has(row.taskId));
     }
     const diagnosticIds = new Set(scope.diagnosticTaskIds);
-    const disjointPhysicalPath = context.path.some(entry => ["process", "workArea", "equipment", "system"].includes(entry.dimension) && !(entry.dimension === "system" && context.spec.systemView === "coordination") && activeConditions[entry.dimension]?.length && !activeConditions[entry.dimension]!.includes(entry.id));
+    const disjointPhysicalPath = context.path.some(entry => ["process", "workArea", "equipment", "system"].includes(entry.dimension) && activeConditions[entry.dimension]?.length && !activeConditions[entry.dimension]!.includes(entry.id));
     const t0 = disjointPhysicalPath ? [] : selected.selection.t0.filter(row => diagnosticIds.has(row.taskId));
     return { ...selected, rows, taskIds: rows.map(row => row.taskId), assignments, assignmentIds: assignments.map(row => row.assignmentId),
       selection: { ...selected.selection, assignments, t0, t0Ids: new Set(t0.map(row => row.taskId)) } };

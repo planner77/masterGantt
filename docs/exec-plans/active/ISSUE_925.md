@@ -1,0 +1,58 @@
+# Issue #925 Work Packet — 제어·조율 관계 폐기
+
+## PLAN / REUSE_REVIEW
+
+- Primary [#925](https://github.com/planner77/masterGantt/issues/925), AC1~AC7와 2026-11-28 Owner의 구현·일반 main FF·고유 SHA/정식 GHCR·수동 종료 위임을 적용한다. 운영 배포, 실제 운영 DB migration, rolling/latest 변경은 제외한다. 선행 #912/#922/#923/#924 CLOSED를 실제 조회했다. [#923 FINAL](https://github.com/planner77/masterGantt/issues/923#issuecomment-7238844569)을 회귀·정식 게시 기준으로 재사용한다.
+- workflow_mode=LOCAL_ONLY. 선행 ChatGPT 분석 기준과 최신 main은 `3fc0918e85a4adf2034251043101e35c5828c05b`, package/lock0.150.0, migration0041이다. 인계 원격 branch/commit은 없고 요구하지 않는다. 새 worktree `local/issue-925`에서 기존 사용자 checkout의 branch/dirty/untracked를 보존했다.
+- execution_mode=SINGLE, spawn0. Manager 단일 writer: src/DB migration/직접 영향 tests/docs/package/lock. 실제 세션 신원 Codex GPT-6 계열이며 세부 런타임 모델/effort 메타데이터는 미제공(설정값을 실제값으로 주장하지 않는다). HIGH: 파괴적 forward migration, 공통 WBS 원장·Template·공유 DTO/UI·번역 소비자. 독립 migration/집계 QA가 필요하면 정확 source를 고정한 read-only 검토만 최소 위임하고 근거를 추가한다.
+- REUSE_DECISION=EXTEND, TEST_LIFECYCLE_REVIEW=EXTEND/KEEP_UNIQUE. 기존 migration transaction/checksum ledger, logistics CRUD/Task 직접·상속/Target archive resolver, WBS ledger/query/snapshot/transport, Copy/Template graph validation/ID mapping·transaction, Excel, i18n registry/override, Workspace navigation normalization 및 deterministic prepr/publisher/recovery CLI를 확장한다. 새 원장/계산기/runner/관계 대체 모델은 만들지 않는다. Owner 요청이 재사용 및 폐기 positive→absence/거부/보존 검사 전환의 승인 근거다.
+- layer는 System 인스턴스의 controller/coordinator 관계 검증 값이며 글로벌 System Type catalog에는 없다. 유형·scope/Resource 역할/Task 관계는 유지한다. 독립 업무 의미 또는 유지 데이터의 모호성이 발견되면 해당 부분 구현을 차단하고 판단을 요청한다.
+- 초기 운영 읽기 전용 조사: better-sqlite3 readonly 연결, 관계 equipment/system1행, coordination0행, System1행, Template1행, integrity=ok/FK오류0. 사용자명·업무 원문·경로·원시 DB/로그는 공개하지 않는다. Template 버전 분포와 호환 이전 exact digest/backup·격리 복원은 추가 조사·실증 대상이며 아직 NOT TESTED다. 운영 source에 migration/쓰기/복원하지 않는다.
+- version 후보0.151.0(MINOR, 폐기 계약에 대한 기존 0.x 버전 정책 확인 및 게시 직전 registry/Git tag 충돌 확인). package/lock/CHANGELOG 동기화 후 final source를 고정한다.
+
+## 소비자 inventory / 설계
+
+| 영역 | 기존 생산·소비자와 변경 | 보존·호환 경계 |
+| --- | --- | --- |
+| DB | 0042: 두 관계 테이블 DROP 후 Systems.layer DROP COLUMN, 기존0041까지 checksum 불변 | 0042는 FK toggle/부모 DROP 없음. 41→42 FK ON, fresh의 기존0039 runner 재사용은 실패 원장 참조. processes/roles/task links/Target archive/translations/0026 guards·ID/UUID 전수 비교 |
+| API | logistics DTO/contract/handler/service/repository 및 두 관계 endpoint 제거, 폐기 field/mode 명시 거부 | Task의 systemLinks/direct/inherited/effective/summary는 유지. Origin/session/If-Match/foreign/stale/atomicity 유지 |
+| UI | project-logistics-management/workspace-navigation/readonly, dashboard 설정·표·도움말·fetch 제거 | legacy master.relations는 입구에서 master.systems(비표시시 schedule)로 정규화, 기존4기준정보/6관점·#921/#923/#892 유지 |
+| 집계 | wbs-task-ledger/dashboard-core/query/transport/snapshot·6대시보드의 조율 확장 제거 | 유효 직접/Summary/Target archive 연관, 같은 Task 교차 분석, Task/Assignment dedup·전체/빈/미연결·Gate/Capacity/공수·상세/Excel 유지 |
+| 전송 | Copy/Template graph/service/contracts/Excel inventory, 신규Template8에서 관계/layer 없음 | v2~7의 폐기 필드만 명시 제거. v7/8 nullable process·나머지 ID/번역/역할/WorkArea/원자성 보존. 현행 일정JSON은 기존 경계 유지 |
+| i18n | ko/en/vi 관계 전용 키/manifest/published override 소비자 제거 | 다른 override·자유 입력·도메인 번역 보존. 과거 migration/완료 Issue·원장과 한정 구버전 변환/음성 테스트는 역사·호환 예외 |
+
+## AC_TEST_COVERAGE / 검증 계획
+
+- AC1: 기존 project-logistics-management/workspace-tabs/readonly·i18n 및 dashboard Chromium을 EXTEND. 3언어×5폭(390/768/1024/1440/1920), 구URL/저장/뒤로가기/keyboard·DOM/fetch0, focus/overflow, Gantt identity/viewport·CRUD를 확인한다.
+- AC2: logistics contract/service/handlers·WBS query/transport 음성 및 source/routes/SQL inventory. 일반 controller/controls/coordinates·Task links는 제거 범위로 기계 치환하지 않는다.
+- AC3: tests/server/db/database.test.ts와 기존 #917 migration seam을 EXTEND. 실제 native SQLite fresh/41→42·0/다수/공유/비활성/legacy·전체 보존 snapshot·trigger/FK/index·failure rollback/restart/checksum·#912 backup/이전 exact digest 격리 복원. 합성 실험6PASS는 SCOPED 전달 사실이며 제품 PASS/admission이 아니다.
+- AC4: 기존 wbs-task-ledger/acceptance 및 issue-735/system/equipment/KPI/resource/milestone·Excel suites를 EXTEND. 명시 MCS만 선택, 다른 ACS/설비 Task 확장0, 공통 Task/Assignment1회·빈/미연결/fullGate/Capacity 검산.
+- AC5: 기존 logistics/optional-equipment/task-logistics-links/Target/Task Editor/Issue selector·i18n suites KEEP_UNIQUE. #917/#921/#923/#892의 실제 HTTP/SQLite 및 권한·revision 회귀 유지.
+- AC6: 기존 Copy/Template graph/service/Excel/현행JSON suites EXTEND, v2~8와 field-only 변환·원자성/유효 ID mapping 확인.
+- AC7: inventory와 문서 동기화, append-only 실패 원장/Regression Index, 기존 controlled launcher의 `node scripts/verify-prepr.mjs --mode=workflow --issue=925 --base=3fc0918e85a4adf2034251043101e35c5828c05b` 및 필요한 실제 include/fullChromium 선정. clean exact commit/동일 source·fixture·lock·환경의 fast/targeted/docker/admit와 publishAllowed=true가 필수다. 최초 실패/SCOPED 결과를 final admission으로 승계하지 않는다.
+- qa_method=OWNER_MANAGED_LOCAL(현재 독립 QA 미실행), independent_qa=N/A. 최종 판단 전 HIGH migration/집계의 독립 검토 필요성을 재평가한다. 필수 FAIL/BLOCKED/NOT TESTED/UNKNOWN/drift는 Push/Publish/Close 차단.
+
+## DOCUMENTATION_SYNC 계획 / 게시 gate
+
+UPDATED 대상: DESIGN, REQUIREMENTS, ARCHITECTURE, LOGISTICS_DOMAIN_DESIGN/IMPLEMENTATION_GUIDELINES/ROLLOUT, PROJECT_UX/UI_UX_GUIDELINES, API/DB_SCHEMA/WBS_TASK_LEDGER, 관련 Dashboard/Task/Copy/Template/Import/Export/I18N/사용자 가이드, TEST_PLAN/CHANGELOG/active PLAN/본Packet/실패 원장/Regression Index JSON·MD. 항목별 최종 UPDATED 또는 N/A(reason)를 추가한다. 역사·기존 Migration checksum·실패 원본은 보존한다.
+
+GitHub live 초기 조회: Actions.enabled=false, actor push/admin=true, openPR0, Ruleset24043042 active/bypass[]/deletion+non_fast_forward, classic protection 인증404. 실제 Push 직전 재조회와 최신main ancestry/FF·exact admission을 요구한다. 원격 SHA/새자동Run0 재조회 후 #909 publisher와 #923 정식 승격 절차로 동일 검증 OCI를 재빌드 없이 sha-fullSHA→1.0.0/annotated Git tag→exact Pull/API/SQLite restart smoke한다. 기존 tags·rollback digest를 보존한다. 실행 전 단계의 제품검사/게시/종료는 NOT TESTED/NOT PUBLISHED이며 미리 PASS로 기록하지 않는다.
+
+## 버전 결정 보완 — 현행 MAJOR 정책
+
+최초0.151.0은 Owner 요청의 검토 후보였다. CI_CD §4는 호환되지 않는 API/교환 형식 변경에 MAJOR를 요구한다. 이번 폐기는 public DTO/endpoint/요청 mode와 Template 신규 형식을 변경하므로 최종 후보를1.0.0으로 정렬한다. 이는 Owner의 실제 버전 정책에 따른 정식 게시·종료 위임 범위다. 기존0.150.0/immutable tag는 보존하고 새 exact1.0.0/annotated v1.0.0·고유 SHA만 게시한다. rolling/latest·운영 배포는 제외한다. registry/Git 부재는 게시 직전 다시 검산한다.
+
+
+## LOCAL_IMPLEMENTED / 검증 source 동결 준비
+
+Manager 단일 writer를 유지했다. 독립 DB 안전성 검토만 기존 read-only qa_docs 세션으로 위임했다(동시1/누적1, 네이티브 spawn0). HIGH migration·공통 집계의 별도 시각이 필요했다. 최초 independent_qa=FAIL/BLOCKED와 수정 내용은 F925-004에 보존하며 최종 source 후속 검토 전 PASS로 승격하지 않는다. qa_method=OWNER_MANAGED_LOCAL+INDEPENDENT_SCOPED_REVIEW.
+
+WIP 전체 Unit 4101PASS/0FAIL/기존 default opt-in3SKIP는 원인 교정 확인이며 최종 source admission이 아니다. 최종 실제 결과·source SHA·manifest/증거·게시 digest는 self-reference 없이 Issue FINAL에 결속한다. 이 Packet의 검증 계획과 이전 NOT TESTED는 해당 시점 기록이다.
+
+실제 운영 read-only 조사·Online Backup/AES-GCM verify/격리 restore 및 대응 이전 exact digest의 API/auth/SQLite restart smoke를 수행했다. source111a897b/schema40의 운영 원본에는 쓰지 않았다. 최신0041 fixture의 보존/실패 rollback은 별도 native 제품검사다. 실제 데이터 원문·암호문·키·경로는 공개하지 않는다. 암호화 backup ID/대응 digest는 F925-005에 결속했고 final candidate의 복원 사본 upgrade는 후속 gate다.
+
+현재 잔존 폐기 문자열은 입력 거부, legacy navigation/storage/template 변환에 한정한다. 별개의 글로벌 project-master 관계(Business Unit/Product/Site), Task systemLinks, Gantt/DOM controls, Calendar layer는 제거 대상이 아니다. 현재 소스의 SQL에 폐기 테이블 소비자는 없고 과거 migration 및 old-schema fixture만 역사 예외다.
+
+DOCUMENTATION_SYNC: UPDATED — DESIGN, REQUIREMENTS, ARCHITECTURE, LOGISTICS_DOMAIN_DESIGN, LOGISTICS_IMPLEMENTATION_GUIDELINES, LOGISTICS_DASHBOARD, WBS_TASK_LEDGER, PROJECT_UX, UI_UX_GUIDELINES, API, DB_SCHEMA, RESOURCE_KPI_DASHBOARD, TASK_EDITOR, ISSUE_27_COPY_PROJECT, IMPORT_EXPORT, EXCEL_EXPORT, IMPORT_SCHEMA, JSON_IMPORT, I18N_OVERRIDES, I18N_PHASE_B/C, PROJECT_ISSUES_USER_GUIDE, TARGET_RESOURCE_USER_GUIDE, MILESTONE_USER_GUIDE, TEST_PLAN, LOCAL_PREPR, CHANGELOG, active PLAN/LOGISTICS_ROLLOUT, 본 Packet, ISSUE_925_FAILURE_ANALYSIS, REGRESSION_INDEX MD/JSON. N/A(reason) — CI_CD/DEPLOYMENT(현행 exact archive·digest·backup·복원·수동 gate 재사용, 운영 정책 변경 없음), SECURITY/LOGGING/HTTP_OPERATION(비밀·권한·로그·proxy 계약 변경 없음), I18N_PHASE_A(원본 fallback 정책 유지), SCHEDULING_ENGINE/COUNTRY_CALENDAR_DATA(일정 산식/캘린더 원본 변경 없음), VBA_EXPORT(폐기 물류 관계를 생산하지 않음), history·완료 Issue Packets·0001~0041(역사/기존 checksum 보존).
+
+UI_EVIDENCE_CONTRACT: 기존 captureSyntheticUiEvidence v2를 사용해 합성 fixture edit/readonly×KO/EN/VI×5폭의 폐기 DOM/fetch0·4메뉴·URL/저장값·keyboard/history·동일 Gantt identity·문서 overflow를 기록한다. 기존 Chromium 회귀가 viewport/Task 수정/권한/Issue/번역을 검증한다. 자동 Chromium은 Owner UAT·보조기술·실제 기기 실증을 의미하지 않는다.

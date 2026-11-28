@@ -1,10 +1,16 @@
+## Issue #925 — 명시 System Task 선택 (2026-11-28)
+
+systemCoordination dimension·controls/coordinates provenance·descendants graph를 제거했다. system selector는 유효 직접/Summary 상속/Target archive 시스템 ID만 사용한다. 같은 Task의 equipment/system 교차 분석은 업무 연관이며 구성의 부모-자식 관계가 아니다. 원본 Task/Assignment 합집합·전체/빈 선택/미연결·full Gate/Capacity·상세/Excel 산식은 재사용한다. WBS systemIds 생략은 전체 기존 모집단, []는 빈 선택이다.
+
+[설계·AC·실제 검증·원장](exec-plans/active/ISSUE_925.md)을 따른다. 최종 검증·게시 완료의 선기록이 아니다.
+
 ## Issue #785 — 공개 실물 출처와 내부 legacy 해석
 
 WBS ledger의 동일 Task/Assignment 원장·F3 whole/subset/coverage·다중 조상 상속·공유 실물 dedup은 그대로다. 기존 내부 graph를 직접 행으로 평탄화하지 않는다. 공개 v2는 실물 ID·source Task·opaque 관계 참조로 제공하고 Target 엔터티 ID/이름·카탈로그·진단을 노출하지 않는다. 내부 golden test와 명시 deprecated v1은 이전 의미를 감사한다. T0/A/R·non-additive 소계·full Gate·same-Task 교집합·W2 명시0/null을 유지한다. [변환 설계/예외](exec-plans/active/ISSUE_785.md), [공개 버전](API.md).
 
-## Issue #735 — 시스템 직접·조율 selector의 공개 소비
+## Issue #735 — 시스템 selector의 공개 소비
 
-시스템 전용 consumer의 `systemView`는 기존 `system` 또는 `systemCoordination` 선택을 공통 WBS report/details/scope에 일관되게 적용한다. mode와 시스템 ID 선택은 spec/snapshot에 결속하며 하위 경로는 동일 Task/Assignment를 계속 교차한다. 조회 모드가 Task 공정·controls·coordinates·개인배정을 생성하지 않는다. 기존 명시 coordinates/controls 검증과 cyclic/foreign 거부를 재사용하며 화면별 계산기를 추가하지 않는다. [API](API.md#issue-735--시스템-root의-직접조율-선택) 및 [검증 원장](exec-plans/active/ISSUE_735.md)을 따른다.
+시스템 consumer는 유효 systemIds와 원시 Task/Assignment 교집합을 report/details/scope에 동일 적용한다. spec/snapshot·하위 경로를 결속하며 Task 공정이나 배정을 생성하지 않는다.
 
 ## Issue #733 — 공정 관점의 구성-only 경로
 
@@ -25,7 +31,7 @@ WBS ledger의 동일 Task/Assignment 원장·F3 whole/subset/coverage·다중 �
 | 미연결 일반 Task | 일반 Task 중 유효 설비/System이 모두 없는 정확 Task ID; 기존 leaf(Task+Milestone) 진단과 분모 별도 |
 | 개인 미배정·Group-only | 전체 일반 Task의 원시 개인 Assignment 유무; 역할·등록·Group 배정만으로 개인 공수를 생성하지 않음 |
 | 공수 미설정 | 일반 Task 개인 Assignment의 allocationPercent=null인 정확 Assignment/Task ID. 설정된0과 구별 |
-| Owner/PI/주제어 | 기존 active master·active 역할 Resource·실제 controls 정책의 정확 master ID 목록 |
+| Owner/PI | 기존 active master·active 역할 Resource의 정확 master ID 목록 |
 | WorkArea 관련 수량 | 해당 구성 membership의 고유 equipmentId quantity; W-A/W-B에 E10이 각각10으로 보여도 상위는10, 작업 수행/공수의 증거 아님 |
 | full Milestone Gate | 기존 전체 canonical effective membership·직접 선행. 선택 Task 범위로 Ready를 축소하지 않음 |
 
@@ -51,19 +57,18 @@ WBS 일반 Task가 중심 원장이다. 공정·WorkArea·설비·물류 시스�
 
 `resolveWbsTaskLedger`가 검증·정규화한 snapshot을 `selectWbsTaskLedger`의 단계별 selector, `summarizeWbsTaskLedger`의 원시 합집합, `projectWbsTaskLedger`의 순서별 projection이 공유한다. `calculateWbsTaskLedgerKpi`는 이 경계를 묶는 opt-in 호출이며 `selectWbsTaskLedgerPlanScope`는 기존 Resource Plan에 선택/전체 배정과 R을 인계한다. `WBS_TASK_LEDGER_KPI_DICTIONARY`는 실행 가능한 지표 정의다. `summarizeWbsTaskLedgerConfiguration`의 `configurationReference`는 Task 개인배정 모집단과 분리된 기준정보 고유 합집합이다. 사용/미적용 구성 selector를 함께 반환하여 Milestone/WBS/개인 조건을 구성 수량에 적용한 것처럼 표시하지 않는다.
 
-입력 version은 `wbs-task-ledger:v1`, 문맥 기준은 `explicit-task-context:v1` 또는 opt-in `legacy-target-context:v0`다. `snapshotProjectPublicId`는 KPI의 Project ID와 일치해야 한다. 컬렉션은 #725/#727 DTO 그대로 전달하며 장비/System의 명시 제어·조율·책임 역할 metadata도 제공한다. 선택적 `processActivity`/`workAreaActivity`는 비활성 기존 참조 진단을 보강하며 미제공은 `metadata.activitySource=not-supplied`로 구분한다. 빈 성공과 미조회 상태를 같은 의미로 표시하지 않는다. `participation.registeredCount`는 프로젝트 전체 명시 등록 인원이고 `assignedCount`는 현재 선택 A의 배정 인원이다. 프로젝트 전체 일반 Task의 배정 인원은 별도 `projectAssignedCount`로 제공한다. 서로 다른 모집단을 합산하거나 선택 배정 수를 전사/프로젝트 전체라고 표시하지 않는다.
+입력 version은 `wbs-task-ledger:v1`, 문맥 기준은 `explicit-task-context:v1` 또는 opt-in `legacy-target-context:v0`다. `snapshotProjectPublicId`는 KPI의 Project ID와 일치해야 한다. 컬렉션은 #725/#727 DTO 그대로 전달하며 장비/System의 책임 역할 metadata도 제공한다. 선택적 `processActivity`/`workAreaActivity`는 비활성 기존 참조 진단을 보강하며 미제공은 `metadata.activitySource=not-supplied`로 구분한다. 빈 성공과 미조회 상태를 같은 의미로 표시하지 않는다. `participation.registeredCount`는 프로젝트 전체 명시 등록 인원이고 `assignedCount`는 현재 선택 A의 배정 인원이다. 프로젝트 전체 일반 Task의 배정 인원은 별도 `projectAssignedCount`로 제공한다. 서로 다른 모집단을 합산하거나 선택 배정 수를 전사/프로젝트 전체라고 표시하지 않는다.
 
 조회 경계는 `kpi.resources`의 고유 Resource ID와 `resourceMemberships`의 ID가 정확히 일치해야 한다. 일부 페이지만 들어오면 `RESOURCE_MEMBERSHIP_SNAPSHOT_INCOMPLETE`로 실패하며 등록 인원·구성 출처를 과소 계산하지 않는다. 미지정 Global Role의 Assignment는 기존 Resource KPI가 `UNSPECIFIED`로 표시하지만 신규 WBS `role: null`(미분류)과 `role: "UNSPECIFIED"`(명시 코드) 선택 모두에서 확인할 수 있다. 개인배정이 없는 Task의 null 분기, 기할당 Task의 Assignment 단위 필터·원시 Task ID를 보존한다. [#728 누적 실패 및 보완 원장](ISSUE_728_FAILURE_ANALYSIS.md)을 따른다.
 
 신규 `process` selector ID는 Project-local 공정 ID이고 `processOccurrence`는 catalog occurrence ID다. 기존 Resource Target projection의 `process`가 occurrence ID였던 계약과 혼용하지 않는다. HTTP wire 이름/버전은 #729가 별도로 고정한다.
 
-`system`의 유효 Task 직접/Target 연관과 `systemCoordination`의 명시 조율 조회는 구분한다. 조율 구성을 선택해도 다른 Task/Assignment를 현재 하위 범위에 새로 합류시키지 않는다. 기존 `ResourceKpiInput.filters`는 기존 의미의 선행 필터이며 새 selector가 그 범위를 교차한다. 새 명시 공정 selector를 구 Target 공정 필드의 무승인 의미 변경으로 대신하지 않는다.
+system은 유효 직접/상속/Target archive 연관만 선택한다. ResourceKpiInput.filters 의미와 Task/Assignment 교집합을 유지하며 명시 공정을 Target 공정으로 치환하지 않는다.
 
 ## 관계와 정확 범위
 
 - `task-association`: 같은 Task에 명시 공정·설비·System이 연결된 작업 연관이다. 실제 설비 소속/제어관계가 없어도 유효하다.
 - `membership`: 구성 WorkArea 소속 및 프로젝트 Resource 등록이다. 작업 연관·개인배정과 별개다.
-- `controls` / `coordinates`: 원본의 설비 제어·시스템 조율 관계다. Task 공통 연관에서 새로 만들어내지 않는다.
 - `assignment`: 기존 Task 개인배정이다. Group-only·책임 역할·프로젝트 등록으로 개인배정을 생성하지 않는다. 개인축 null 분기는 원시 개인배정 없는 Task와 선택 개인배정의 미분류를 보존하며 `metadata.personalNullBranch`와 T0 진단으로 두 의미를 구별한다. 개인/기간 필터로 A에서 사라진 배정을 원시 미배정으로 바꾸지 않는다.
 
 selector를 순차 적용할 때 매 단계의 선택 Task ID와 Assignment ID 교집합을 유지한다. `E1 → M → 공정`에서 E1-t1과 E2-t2가 Milestone M을 공유해도 t2나 그 담당자의 Assignment를 가져오지 않는다. 같은 Task의 여러 공정/설비/System은 교차 조회할 수 있다. 축 순서·중복 source·여러 Group·다중 WorkArea·Milestone 때문에 원시 ID를 복제하거나 상위 총계를 자식 소계 합으로 계산하지 않는다.

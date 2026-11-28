@@ -7,6 +7,7 @@ import { readStageSnapshot, withStageProjection } from "../projects/milestone-st
 import { PersistedScheduleInvalidError } from "../projects/project-service-core";
 import {
   snapshotLogisticsTemplateGraph,
+  normalizeRetiredTemplateRelationships,
   restoreLogisticsTemplateGraph,
 } from "./logistics-template-graph-core";
 import { randomUUID } from "node:crypto";
@@ -302,10 +303,8 @@ export class ProjectTemplateService {
         name: s.name,
         ...(s.translations ? { translations: s.translations } : {}),
         systemType: s.systemType,
-        layer: s.layer,
         scope: s.scope,
         processCodes: s.processIds.map((pid) => requiredLogisticsReference(processCodeById, pid, "시스템 담당 공정")),
-        coordinatedSystemCodes: s.coordinatedSystemIds.map((cid) => requiredLogisticsReference(systemCodeById, cid, "조율 시스템")),
         resourceRoles: s.resourceRoles.map((r) => ({
           resourcePublicId: r.resourceId,
           role: r.role,
@@ -324,10 +323,6 @@ export class ProjectTemplateService {
         managementUnit: e.managementUnit,
         quantity: e.quantity,
         processCode: e.processId === null ? null : requiredLogisticsReference(processCodeById, e.processId, "설비 주 관리 공정"),
-        controlSystems: e.controlSystems.map((cs) => ({
-          systemCode: requiredLogisticsReference(systemCodeById, cs.systemId, "설비 제어 시스템"),
-          controlRole: cs.controlRole,
-        })),
         resourceRoles: e.resourceRoles.map((r) => ({
           resourcePublicId: r.resourceId,
           role: r.role,
@@ -468,7 +463,7 @@ export class ProjectTemplateService {
       active: record.active,
       taskCount: record.taskCount,
       milestoneCount: record.milestoneCount,
-      contentJson: record.contentJson,
+      contentJson: JSON.stringify(normalizeRetiredTemplateRelationships(JSON.parse(record.contentJson) as ProjectTemplateSnapshot)),
       now: nowText,
     });
 
@@ -514,7 +509,7 @@ export class ProjectTemplateService {
     if (input.visibility !== undefined && input.visibility !== "public" && input.visibility !== "private") {
       throw new ProjectTemplateError("INVALID_TEMPLATE_REQUEST", "Invalid project visibility.");
     }
-    const snapshot = JSON.parse(template.contentJson) as ProjectTemplateSnapshot;
+    const snapshot = normalizeRetiredTemplateRelationships(JSON.parse(template.contentJson) as ProjectTemplateSnapshot);
     const passwordParameters = await this.hashPassword(input.editPassword);
 
     const now = this.clock();
@@ -848,7 +843,6 @@ export class ProjectTemplateService {
             code: s.code,
             name: s.name,
             systemType: s.systemType,
-            layer: s.layer,
             scope: s.scope,
             vendor: s.vendor,
             description: s.description,
@@ -883,21 +877,11 @@ export class ProjectTemplateService {
           }
         }
 
-        // 조율 시스템 링크
-        for (const s of logisticsSnapshot.systems) {
-          const sourceSys = systemByCode.get(s.code);
-          if (!sourceSys || !s.coordinatedSystemCodes?.length) continue;
-          const targetIds = s.coordinatedSystemCodes.map((c) => requiredLogisticsReference(systemByCode, c, "조율 시스템").id);
-          if (targetIds.length > 0) {
-            this.logisticsRepo.setCoordinatedSystems(project.id, sourceSys.id, targetIds, nowText);
-          }
-        }
-
         // 7.3 설비
         const equipmentByCode = new Map<string, { id: number; publicId: string }>();
         for (const e of logisticsSnapshot.equipment) {
-          if (e.processCode === null && logisticsSnapshot.schemaVersion !== 7) {
-            throw new PublicApiError(409, "TEMPLATE_LOGISTICS_VERSION_UNSUPPORTED", "공정 미지정 설비는 Template version 7에서만 지원합니다.");
+          if (e.processCode === null && (logisticsSnapshot.schemaVersion === undefined || logisticsSnapshot.schemaVersion < 7)) {
+            throw new PublicApiError(409, "TEMPLATE_LOGISTICS_VERSION_UNSUPPORTED", "공정 미지정 설비는 Template version 7 이상에서만 지원합니다.");
           }
           const proc = e.processCode === null ? null : requiredLogisticsReference(processByCode, e.processCode, "설비 주 관리 공정");
 
@@ -919,18 +903,6 @@ export class ProjectTemplateService {
           if (e.translations !== undefined && (logisticsSnapshot.schemaVersion === undefined || logisticsSnapshot.schemaVersion < 6)) throw new PublicApiError(409,"TEMPLATE_LOGISTICS_VERSION_UNSUPPORTED","표시명 번역은 Template version 6 이상에서만 지원합니다.");
             writeDisplayNameTranslations(this.database,"project_equipment",newEq.id,parseDisplayNameTranslations(e.translations,()=>{throw new PublicApiError(409,"TEMPLATE_LOGISTICS_REFERENCE_INVALID","표시명 번역을 복원할 수 없습니다.");}));
             equipmentByCode.set(e.code, { id: newEq.id, publicId: newEq.publicId });
-
-          // 제어 시스템
-          const controlSystems = e.controlSystems.map((cs) => {
-            const sys = requiredLogisticsReference(systemByCode, cs.systemCode, "설비 제어 시스템");
-            return {
-              systemId: sys.id,
-              controlRole: cs.controlRole,
-            };
-          });
-          if (controlSystems.length > 0) {
-            this.logisticsRepo.setEquipmentSystems(project.id, newEq.id, controlSystems, nowText);
-          }
 
           // 리소스 역할
           const roles = e.resourceRoles.map((r) => {
@@ -1084,7 +1056,7 @@ export class ProjectTemplateService {
     let systemCount = 0;
     let processMappingCount = 0;
     try {
-      const parsed = JSON.parse(record.contentJson) as ProjectTemplateSnapshot;
+      const parsed = normalizeRetiredTemplateRelationships(JSON.parse(record.contentJson) as ProjectTemplateSnapshot);
       if (parsed.logistics) {
         processCount = parsed.logistics.processes?.length ?? 0;
         equipmentCount = parsed.logistics.equipment?.length ?? 0;
@@ -1119,7 +1091,7 @@ export class ProjectTemplateService {
     let sourceRevision = 1;
 
     try {
-      const parsed = JSON.parse(record.contentJson) as ProjectTemplateSnapshot;
+      const parsed = normalizeRetiredTemplateRelationships(JSON.parse(record.contentJson) as ProjectTemplateSnapshot);
       sourceRevision = parsed.sourceRevision ?? 1;
       previewTasks = (parsed.tasks ?? []).map((t) => ({
         externalId: t.externalId,

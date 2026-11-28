@@ -112,12 +112,12 @@ describe("#728 WBS Task ledger — explicit W1/W2 source boundary", () => {
     expect(() => resolveWbsTaskLedger({ ...input, equipment: undefined } as unknown as WbsTaskLedgerInput)).toThrowError(expect.objectContaining({ code: "SNAPSHOT_COLLECTION_MISSING" }));
   });
 
-  it("AC4 distinguishes task-association/membership/controls/coordinates/assignment with both endpoints", () => {
+  it("AC4 retains membership/assignment but rejects the retired coordination dimension", () => {
     const snapshot = resolveWbsTaskLedger(wbsTaskLedgerFixture());
     expect(snapshot.configuration.sources.filter(row => row.sourceKind === "equipment-work-area").map(row => [row.entityId, row.relatedEntityId])).toEqual([["E10", "WA"], ["E10", "WB"]]);
-    expect(snapshot.configuration.sources).toContainEqual(expect.objectContaining({ relationKind: "controls", entityId: "E10", relatedEntityId: "ACS-A" }));
-    expect(snapshot.configuration.sources).toContainEqual(expect.objectContaining({ relationKind: "coordinates", entityId: "MCS", relatedEntityId: "ACS-B" }));
-    const selection = selectWbsTaskLedger(snapshot, [select("systemCoordination", "MCS")]);
+    expect(snapshot.configuration.sources.some(row => ["controls","coordinates"].includes(row.relationKind))).toBe(false);
+    expect(() => selectWbsTaskLedger(snapshot, [{dimension: "systemCoordination", id:"MCS"} as unknown as WbsTaskLedgerSelector])).toThrowError(expect.objectContaining({code:"INVALID_LEDGER_DIMENSION"}));
+    const selection = selectWbsTaskLedger(snapshot, [select("system", "MCS")]);
     expect(selection.taskIds).toEqual(["T0", "T1", "T2", "T3"]);
     expect(snapshot.rows.find(row => row.taskId === "T3")!.sources.some(row => row.relationKind === "assignment")).toBe(true);
   });
@@ -187,14 +187,14 @@ describe("#728 WBS Task ledger — explicit W1/W2 source boundary", () => {
     expect(snapshot.rows.find(row => row.taskId === input.taskContexts[0].taskId)!.processIds).toEqual(["PB"]);
   });
 
-  it("retains holiday overrides and validates context malformed states/coordination cycles/budgets", () => {
+  it("retains holiday overrides and validates malformed context, foreign systems and budgets", () => {
     const input = wbsTaskLedgerFixture();
     input.kpi.projectCalendar = createWorkingCalendar({ timezone: "Asia/Seoul", weekendDays: [6, 0], holidays: [{ date: "2026-10-06" }] });
     expect(md(input)).toBeCloseTo(14 * 4 / 5, 12);
     const malformed = { ...input, taskContexts: input.taskContexts.map(row => row.taskId === "T0" ? { ...row, processLinks: null } : row) };
     error(malformed, "INVALID_TASK_CONTEXT_STATE");
-    const cycle = { ...input, systems: input.systems.map(row => row.id === "MCS" ? { ...row, coordinatedSystemIds: ["MCS"] } : row) };
-    error(cycle, "CIRCULAR_COORDINATION");
+    const foreignSystem = { ...input, systems: [...input.systems, {id:"foreign",scope:"project" as const,processIds:[],resourceRoles:[]}] };
+    error(foreignSystem, "INSTANCE_REFERENCE_UNAVAILABLE");
     expect(() => projectWbsTaskLedger(resolveWbsTaskLedger({ ...input, maxProjectionCells: 1 }), ["process"])).toThrowError(expect.objectContaining({ code: "LEDGER_PROJECTION_LIMIT_EXCEEDED" }));
     const foreign = { ...input, taskContexts: input.taskContexts.map(row => row.taskId === "T0" ? { ...row, processLinks: [{ processId: "foreign", scope: "self" as const }] } : row) };
     error(foreign, "PROCESS_REFERENCE_UNAVAILABLE");
@@ -210,19 +210,20 @@ describe("#728 WBS Task ledger — explicit W1/W2 source boundary", () => {
     expect(snapshot.rows.find(row => row.taskId === "S")!.sources).toContainEqual(expect.objectContaining({ scope: "subtree", entityId: "PB" }));
   });
 
-  it("bounds complete snapshot inputs before cloning and iterative coordination ancestry before fanout", () => {
+  it("bounds complete snapshot inputs and Task ancestry without system DAG traversal", () => {
     const input = wbsTaskLedgerFixture();
     error({ ...input, kpi: { ...input.kpi, logistics: { ...input.kpi.logistics, limits: { inputRows: 10 } } } }, "LEDGER_INPUT_LIMIT_EXCEEDED");
-    const count = 200, systems = Array.from({ length: count }, (_, index) => ({ id: `C${index}`, layer: "coordinator" as const, scope: "project" as const, processIds: [], coordinatedSystemIds: index + 1 < count ? [`C${index + 1}`] : [], resourceRoles: [] }));
+    const count = 200, systems = Array.from({ length: count }, (_, index) => ({ id: `C${index}`, scope: "project" as const, processIds: [], resourceRoles: [] }));
     const deep = { ...input, systems: [...input.systems, ...systems], kpi: { ...input.kpi, logistics: { ...input.kpi.logistics, instances: [...input.kpi.logistics.instances, ...systems.map(row => ({ kind: "system" as const, entityId: row.id, quantity: 1, typeCode: "mcs" }))], limits: { lineageEdges: 1000 } } } };
-    expect(() => resolveWbsTaskLedger(deep)).toThrowError(expect.objectContaining({ name: "ResourceKpiTargetLimitError", dimension: "lineageEdges" }));
+    expect(() => resolveWbsTaskLedger(deep)).not.toThrow();
+    expect(() => resolveWbsTaskLedger({...input,kpi:{...input.kpi,logistics:{...input.kpi.logistics,limits:{lineageEdges:1}}}})).toThrowError(expect.objectContaining({ name: "ResourceKpiTargetLimitError", dimension: "lineageEdges" }));
     expect(() => resolveWbsTaskLedger({ ...deep, kpi: { ...deep.kpi, logistics: { ...deep.kpi.logistics, limits: { lineageEdges: 25000 } } } })).not.toThrow();
   });
 
   it("configuration reference binds instance/type and local process/occurrence on the same fact", () => {
     const input = wbsTaskLedgerFixture();
     input.kpi.logistics = { ...input.kpi.logistics, instances: input.kpi.logistics.instances.map(row => row.entityId === "E5" ? { ...row, typeCode: "conveyor" } : row) };
-    input.equipment = input.equipment.map(row => ({ ...row, controlSystems: [{ systemId: "ACS-A", controlRole: "primary" }] }));
+    input.equipment = input.equipment.map(row => ({ ...row, }));
     const snapshot = resolveWbsTaskLedger(input);
     expect(summarizeWbsTaskLedgerConfiguration(snapshot, [select("equipment", "E10"), select("equipmentType", "conveyor")])).toMatchObject({ equipmentQuantity: 0, systemCount: 0 });
     expect(summarizeWbsTaskLedgerConfiguration(snapshot, [select("process", "PA"), select("processOccurrence", "OB")])).toMatchObject({ equipmentQuantity: 0, systemCount: 0 });

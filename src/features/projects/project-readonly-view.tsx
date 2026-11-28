@@ -3386,13 +3386,10 @@ function ProjectWorkspace({ publicId, projectUrl = null, ownerName, issueDefault
           ref={node => { if (node) screenTabReferences.current.set(key, node); else screenTabReferences.current.delete(key); if (key === "dashboard.milestones") milestoneTabReference.current = node; if (key === "dashboard.resources") resourceTabReference.current = node; if (key === "master.processes") logisticsTabReference.current = node; }}
           id={key === "dashboard.milestones" ? "project-tab-milestones" : key === "dashboard.resources" ? "project-tab-resources" : key === "master.processes" ? "project-tab-logistics" : `project-tab-${key}`}
           role="tab" type="button" aria-controls={workspaceView(key) === "milestones" ? "project-panel-milestones" : workspaceView(key) === "resources" ? "project-panel-resources" : workspaceView(key) === "resource-master" ? "project-panel-resource-master" : "project-panel-logistics"}
-          aria-selected={activeScreen === key || (section === "master" && activeScreen === "master.relations" && key === "master.processes")} tabIndex={activeScreen === key || (section === "master" && activeScreen === "master.relations" && key === "master.processes") ? 0 : -1}
+          aria-selected={activeScreen === key} tabIndex={activeScreen === key ? 0 : -1}
           disabled={taskIssueRestoring || taskIssueCreateRequest !== null}
           onClick={() => selectScreen(key)} onKeyDown={event => handleNavigationKey(event, key, (section === "dashboard" ? DASHBOARD_SCREENS : MASTER_SCREENS).map(item => item.key), value => selectScreen(value as WorkspaceScreen))}>{t(label)}</button>)}
       </div>
-      {section === "master" ? <div className="project-workspace-auxiliary" aria-label={t("기준정보 보조 도구")}>
-        <button type="button" className="secondary-button" aria-pressed={activeScreen === "master.relations"} onClick={() => selectScreen("master.relations", false)}>{t("제어·조율 관계")}</button>
-      </div> : null}
     </div>)}
     {taskIssueRestoring ? <p role="status" aria-live="polite">{t("Issue 등록 후 작업 정보 복귀 중…")}</p> : null}
     <div className="resource-drill-strip"
@@ -3856,8 +3853,7 @@ function ProjectWorkspace({ publicId, projectUrl = null, ownerName, issueDefault
       <section
         id="project-panel-logistics"
         role="tabpanel"
-        aria-label={activeScreen === "master.relations" ? t("제어·조율 관계") : undefined}
-        aria-labelledby={activeScreen === "master.relations" ? undefined : activeScreen === "master.processes" ? "project-tab-logistics" : `project-tab-${activeScreen}`}
+        aria-labelledby={activeScreen === "master.processes" ? "project-tab-logistics" : `project-tab-${activeScreen}`}
         hidden={activeView !== "logistics"}
         className="project-workspace-panel project-logistics-panel"
       >
@@ -3867,7 +3863,7 @@ function ProjectWorkspace({ publicId, projectUrl = null, ownerName, issueDefault
           onNotice={message => notify("success", message, "공정 기준정보")}
           publicId={publicId} revision={project.revision} editable={editing}
           busy={busy || editorSession !== null || relationEditorRequest !== null || pendingTaskDelete !== null}
-          logistics={state.snapshot.data.logistics ?? { processes: [], equipment: [], systems: [], systemLinks: [] }}
+          logistics={state.snapshot.data.logistics ?? { processes: [], equipment: [], systems: [] }}
           onMutated={(newLogistics, newProject) => {
             const current = confirmedSnapshotReference.current;
             if (current) applySnapshot({ ...current, data: { ...current.data, project: newProject, logistics: newLogistics } });
@@ -3882,7 +3878,7 @@ function ProjectWorkspace({ publicId, projectUrl = null, ownerName, issueDefault
           onSubviewFocusUnavailable={() => workspaceFocusFallback(lastUnifiedScreen)?.focus({ preventScroll: true })}
           onSubviewChange={view => {
             if (view === "dashboard") selectScreen("dashboard.kpi", false);
-            else if (view === "processes" || view === "equipment" || view === "systems" || view === "relations") selectScreen(`master.${view}`, false);
+            else if (view === "processes" || view === "equipment" || view === "systems") selectScreen(`master.${view}`, false);
             else if (view === "unified") selectScreen(lastUnifiedScreen, false);
           }}
           perspective={lastUnifiedScreen === "dashboard.equipment" ? "equipment" : lastUnifiedScreen === "dashboard.system" ? "system" : "process"}

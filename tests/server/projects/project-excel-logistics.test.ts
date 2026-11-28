@@ -94,7 +94,6 @@ describe("Excel Logistics export report (Issue #189 LG-06)", () => {
             model: "STK-2000",
             description: "고속 스토커",
             active: true,
-            controlSystems: [{ systemId: "sys-uuid-1", controlRole: "primary" }],
             resourceRoles: [
               {
                 resourceId: "res-uuid-1",
@@ -115,10 +114,8 @@ describe("Excel Logistics export report (Issue #189 LG-06)", () => {
             code: "SCS",
             name: "스토커 제어 시스템",
             systemType: "scs",
-            layer: "controller",
             scope: "processes",
             processIds: ["proc-uuid-1"],
-            coordinatedSystemIds: [],
             resourceRoles: [],
             vendor: "현대무벡스",
             description: "SCS 제어기",
@@ -127,7 +124,6 @@ describe("Excel Logistics export report (Issue #189 LG-06)", () => {
             updatedAt: "2026-09-27T00:00:00.000Z",
           },
         ],
-        systemLinks: [],
         taskEquipmentLinks: [
           {
             taskId: "task-uuid-1",
@@ -182,7 +178,8 @@ describe("Excel Logistics export report (Issue #189 LG-06)", () => {
     // 4. 설비 마스터 및 제어/역할 검증
     expect(logisticsSheetXml).toContain("STK-01");
     expect(logisticsSheetXml).toContain("스토커 1호기");
-    expect(logisticsSheetXml).toContain("SCS(주)");
+    expect(logisticsSheetXml).not.toContain("SCS(주)");
+      expect(logisticsSheetXml).not.toContain("제어 시스템(역할)");
     expect(logisticsSheetXml).toContain("홍길동(주)[owner]");
 
     // 5. 시스템 마스터 검증
@@ -223,7 +220,8 @@ describe("Excel Logistics export report (Issue #189 LG-06)", () => {
     };
     const xml = extractZipEntries(buildProjectExcelWorkbook(snapshot, request)).get("xl/worksheets/sheet4.xml")!;
     expect(xml).toContain("STK-01"); expect(xml).toContain("공정 미지정");
-    expect(xml).toContain("SCS(주)"); expect(xml).toContain("홍길동(주)[owner]");
+    expect(xml).not.toContain("SCS(주)");
+    expect(xml).not.toContain("계층(Layer)"); expect(xml).toContain("홍길동(주)[owner]");
     expect(xml).toContain("eq-uuid-1");
     expect(() => buildProjectExcelWorkbook(snapshot, { ...request, includeLogistics: false }))
       .toThrow(expect.objectContaining({ code: "EXPORT_UNSUPPORTED" }));

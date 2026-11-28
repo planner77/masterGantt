@@ -53,22 +53,22 @@ function isDashboard(value: unknown): value is LogisticsDashboardDto {
   const nullableString = (item: unknown) => item === null || typeof item === "string";
   const numericFields = (item: unknown, fields: string[]) => isRecord(item) && fields.every((field) => number(item[field]));
   const filters = value.integrated.filters;
-  if ((filters.horizonDays ?? 14) !== value.horizonDays || (filters.systemView ?? "direct") !== value.systemView || (filters.activeOnly ?? false) !== value.activeOnly || (filters.asOfDate !== undefined && filters.asOfDate !== value.asOfDate)) return false;
+  if ((filters.horizonDays ?? 14) !== value.horizonDays || (filters.activeOnly ?? false) !== value.activeOnly || (filters.asOfDate !== undefined && filters.asOfDate !== value.asOfDate)) return false;
   const kpi = value.kpi;
   const effort = value.effort;
   const quality = value.quality;
-  if (!number(value.projectRevision) || typeof value.asOfDate !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value.asOfDate) || !number(value.horizonDays) || (value.systemView !== "direct" && value.systemView !== "coordination") || typeof value.activeOnly !== "boolean" || !strings(value.includedTaskIds)) return false;
+  if (!number(value.projectRevision) || typeof value.asOfDate !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value.asOfDate) || !number(value.horizonDays) || typeof value.activeOnly !== "boolean" || !strings(value.includedTaskIds)) return false;
   if (!numericFields(kpi, ["totalDuration", "taskCount", "overdueTaskCount", "milestoneTotalCount", "milestoneOverdueCount", "milestoneUpcomingCount"]) || !isRecord(kpi) || !nullableNumber(kpi.progressPercent) || !strings(kpi.overdueTaskIds) || !strings(kpi.milestoneOverdueIds) || !strings(kpi.milestoneUpcomingIds)) return false;
   if (!numericFields(effort, ["plannedMd", "unsetAllocationCount"]) || !isRecord(effort) || !nullableNumber(effort.plannedMm)) return false;
   if (value.milestoneStages !== undefined && (!isRecord(value.milestoneStages) || !strings(value.milestoneStages.milestoneTaskIds) || !Array.isArray(value.milestoneStages.rows) || !value.milestoneStages.rows.every(dashboardStageValid))) return false;
-  if (!numericFields(quality, ["unlinkedLeafTaskCount", "equipmentWithoutPrimaryControllerCount", "equipmentWithoutOwnerCount", "systemsWithoutPrimaryPICount", "totalEquipmentMasterCount", "totalEquipmentQuantity"]) || !isRecord(quality) || !nullableNumber(quality.unlinkedLeafTaskPercent)) return false;
+  if (!numericFields(quality, ["unlinkedLeafTaskCount", "equipmentWithoutOwnerCount", "systemsWithoutPrimaryPICount", "totalEquipmentMasterCount", "totalEquipmentQuantity"]) || !isRecord(quality) || !nullableNumber(quality.unlinkedLeafTaskPercent)) return false;
   if (!isRecord(value.breakdowns)) return false;
   for (const kind of ["processes", "equipment", "systems"]) {
     const rows = value.breakdowns[kind];
     if (!Array.isArray(rows) || !rows.every((row) => {
       if (!isRecord(row) || !["id", "code", "name"].every((field) => typeof row[field] === "string") || typeof row.active !== "boolean" || !numericFields(row, ["taskCount", "overdueTaskCount", "plannedMd"]) || !nullableNumber(row.progressPercent) || !strings(row.taskIds)) return false;
-      if (kind === "equipment") return typeof row.equipmentType === "string" && number(row.quantity) && ["processName", "primaryControllerName", "ownerName"].every((field) => nullableString(row[field]));
-      if (kind === "systems") return typeof row.systemType === "string" && typeof row.layer === "string" && nullableString(row.primaryPIName) && strings(row.taskIds);
+      if (kind === "equipment") return typeof row.equipmentType === "string" && number(row.quantity) && ["processName", "ownerName"].every((field) => nullableString(row[field]));
+      if (kind === "systems") return typeof row.systemType === "string" && nullableString(row.primaryPIName) && strings(row.taskIds);
       return true;
     })) return false;
   }
@@ -101,14 +101,12 @@ export function ProjectLogisticsDashboard({
   // derives the project-local date from the project timezone.
   const [asOfDate, setAsOfDate] = useState<string>("");
   const [horizonDays, setHorizonDays] = useState<string>("14");
-  const [systemView, setSystemView] = useState<"direct" | "coordination">("direct");
   const [activeOnly, setActiveOnly] = useState<boolean>(false);
   const [activeBreakdownTab, setActiveBreakdownTab] = useState<BreakdownTab>("processes");
   const [refreshKey, setRefreshKey] = useState(0);
 
   const asOfDateInputId = useId();
   const horizonDaysInputId = useId();
-  const systemViewSelectId = useId();
   const activeOnlyCheckboxId = useId();
 
   const tabId = useId();
@@ -117,7 +115,7 @@ export function ProjectLogisticsDashboard({
   const dayAttempt = useRef<string | null>(null), scheduledRefresh = useRef(false);
   const horizonNumber = Number(horizonDays);
   const horizonError = !horizonDays.trim() || !Number.isInteger(horizonNumber) || horizonNumber < 1 || horizonNumber > 90 ? "임박 기준은 1~90 사이의 정수로 입력해 주세요." : null;
-  const requestKey = JSON.stringify([publicId, revision, asOfDate, horizonDays, systemView, activeOnly, refreshKey, sourceRefreshKey]);
+  const requestKey = JSON.stringify([publicId, revision, asOfDate, horizonDays, activeOnly, refreshKey, sourceRefreshKey]);
   const currentRequest = useRef(requestKey);
   const currentInteraction = useRef({ active, busy });
   useLayoutEffect(() => { currentRequest.current = requestKey; currentInteraction.current = { active, busy }; }, [requestKey, active, busy]);
@@ -152,7 +150,7 @@ export function ProjectLogisticsDashboard({
       setOutcome({ key: requestKey, status: "loading" });
       lastAttempt.current = Date.now();
       scheduledRefresh.current = false;
-      const params = new URLSearchParams({ source: "integrated", horizonDays: String(horizonNumber), systemView });
+      const params = new URLSearchParams({ source: "integrated", horizonDays: String(horizonNumber) });
       if (asOfDate) params.set("asOfDate", asOfDate);
       if (activeOnly) params.set("activeOnly", "true");
       try {
@@ -162,7 +160,7 @@ export function ProjectLogisticsDashboard({
         if (!isRecord(wire) || !isRecord(wire.data) || wire.data.schema !== "logistics-kpi/2") throw new Error("KPI 조회 응답 버전이 일치하지 않습니다.");
         const json = fromResourcePublicV2(wire);
         const data = isRecord(json) ? json.data : null;
-        if (!isDashboard(data) || data.projectRevision !== revision || data.horizonDays !== horizonNumber || data.systemView !== systemView || data.activeOnly !== activeOnly || (asOfDate && data.asOfDate !== asOfDate)) throw new Error("대시보드 응답이 현재 조회 조건과 일치하지 않습니다. 다시 시도해 주세요.");
+        if (!isDashboard(data) || data.projectRevision !== revision || data.horizonDays !== horizonNumber || data.activeOnly !== activeOnly || (asOfDate && data.asOfDate !== asOfDate)) throw new Error("대시보드 응답이 현재 조회 조건과 일치하지 않습니다. 다시 시도해 주세요.");
         if (controller.signal.aborted) return;
         setDashboard(data);
         setOutcome({ key: requestKey, status: "ready" });
@@ -171,7 +169,7 @@ export function ProjectLogisticsDashboard({
       }
     })();
     return () => controller.abort();
-  }, [publicId, asOfDate, horizonNumber, horizonError, systemView, activeOnly, revision, requestKey]);
+  }, [publicId, asOfDate, horizonNumber, horizonError, activeOnly, revision, requestKey]);
 
   useEffect(() => {
     if (!active) return;
@@ -194,7 +192,7 @@ export function ProjectLogisticsDashboard({
     actionInFlight.current = true;
     setCheckingSource(true);
     try {
-      const params = new URLSearchParams({ source: "integrated", horizonDays: String(horizonNumber), systemView, snapshotId: expected });
+      const params = new URLSearchParams({ source: "integrated", horizonDays: String(horizonNumber), snapshotId: expected });
       if (asOfDate) params.set("asOfDate", asOfDate);
       if (activeOnly) params.set("activeOnly", "true");
       const response = await fetch(`/api/projects/${encodeURIComponent(publicId)}/logistics/kpi?${params}`, { credentials: "same-origin", cache: "no-store" });
@@ -250,19 +248,7 @@ export function ProjectLogisticsDashboard({
           {horizonError ? <p id={`${horizonDaysInputId}-error`} className={styles.fieldError} role="alert">{t(horizonError)}</p> : null}
         </div>
 
-        <div className={styles.filterGroup}>
-          <label htmlFor={systemViewSelectId} className={styles.filterLabel}>
-            {t("시스템 집계 범위")}</label>
-          <select
-            id={systemViewSelectId}
-            value={systemView}
-            onChange={(e) => setSystemView(e.target.value as "direct" | "coordination")}
-            className={styles.filterSelect}
-          >
-            <option value="direct">{t("직접 연결만 (Direct)")}</option>
-            <option value="coordination">{t("조율 범위 포함 (Coordination Roll-up)")}</option>
-          </select>
-        </div>
+
 
         <label htmlFor={activeOnlyCheckboxId} className={styles.filterCheckboxLabel}>
           <input
@@ -296,7 +282,7 @@ export function ProjectLogisticsDashboard({
           <p className={styles.scopeNote}>{t("현재 snapshot 평가일")}{" "}{formatLocaleDateOnly(dashboard.asOfDate, formatLocale)} · {dashboard.timezone} {t("· 과거 상태 복원이 아닙니다.")}{" "}{conversionLabel(dashboard.effort.mdPerMm, dashboard.effort.mdPerMmSource, locale)}</p>
           <div className={styles.headingRow}>
             <span className={styles.scopeNote}>{t("직접·상속·기존 연결 통합 · 공정은 Task 명시 기준")}</span>
-            <ContextHelp label={t("통합 집계 기준 도움말")}>{t("공정·설비·제어 및 조율 시스템은 Gantt WBS와 독립적으로 관리하며, 아래 KPI는 같은 프로젝트의 Task·Assignment 연결을 조회합니다. 직접 연결, 상속 연결과 기존 연결 출처를 합친 고유 Task·Assignment를 집계합니다. 기존 연결 출처만 있는 작업도 포함합니다. 공정별 현황은 Task에 명시한 공정 기준이며, 조상 공정만 연결된 작업이나 legacy 문맥을 같은 공정 실적으로 합치지 않습니다. 시스템 조율 범위는 위 선택에 따릅니다. 등록 구성·전체 프로젝트 진단, 현재 KPI 선택 범위, 관련 Milestone의 전체 상태는 서로 다른 범위입니다.")}</ContextHelp>
+            <ContextHelp label={t("통합 집계 기준 도움말")}>{t("공정·설비·물류 시스템은 Gantt WBS와 독립적으로 관리하며, 아래 KPI는 같은 프로젝트의 Task·Assignment 연결을 조회합니다. 직접 연결, 상속 연결과 기존 연결 출처를 합친 고유 Task·Assignment를 집계합니다. 기존 연결 출처만 있는 작업도 포함합니다. 공정별 현황은 Task에 명시한 공정 기준이며, 조상 공정만 연결된 작업이나 legacy 문맥을 같은 공정 실적으로 합치지 않습니다. 등록 구성·전체 프로젝트 진단, 현재 KPI 선택 범위, 관련 Milestone의 전체 상태는 서로 다른 범위입니다.")}</ContextHelp>
             {dashboard.integrated ? <IdentifierDetails label={t("집계 출처 정보")} identifiers={[{ label: "Snapshot ID", value: dashboard.integrated.snapshotId }, { label: "집계 출처", value: dashboard.integrated.source }, { label: "공정 문맥 버전", value: dashboard.integrated.contextSourceVersion }]} /> : null}
           </div>
           {/* 2. 핵심 KPI 카드 그리드 */}
@@ -483,17 +469,7 @@ export function ProjectLogisticsDashboard({
                 </span>
               </div>
 
-              <div className={styles.qualityItem}>
-                <span className={styles.qualityItemLabel}>{t("주 제어기 미매핑 설비")}</span>
-                <span
-                  className={`${styles.qualityItemValue} ${
-                    dashboard.quality.equipmentWithoutPrimaryControllerCount > 0
-                      ? styles.qualityItemWarn
-                      : ""
-                  }`}
-                >
-                  {formatNumber(dashboard.quality.equipmentWithoutPrimaryControllerCount)}{t("개")}</span>
-              </div>
+
 
               <div className={styles.qualityItem}>
                 <span className={styles.qualityItemLabel}>{t("주 담당자(Owner) 미지정 설비")}</span>
@@ -642,7 +618,7 @@ export function ProjectLogisticsDashboard({
                       <th>{t("설비명")}</th>
                       <th>{t("유형 / 수량")}</th>
                       <th>{t("배치 공정")}</th>
-                      <th>{t("주 제어 시스템")}</th>
+
                       <th>{t("주 담당자 (Owner)")}</th>
                       <th>{t("연결 작업 수")}</th>
                       <th>{t("진척률")}</th>
@@ -663,7 +639,7 @@ export function ProjectLogisticsDashboard({
                           <td><strong>{displayName(eq, locale).trim() || t("이름 확인 필요")}</strong><IdentifierDetails identifiers={[{ label: "설비 코드", value: eq.code }, { label: "설비 ID", value: eq.id }]} /> {!eq.active && <span style={{ color: "#94a3b8" }}>{t("(비활성)")}</span>}</td>
                           <td>{eq.equipmentType} ({formatNumber(eq.quantity)}{t("대)")}</td>
                           <td>{eq.processId === null ? t("공정 미지정") : eq.processName === null ? "-" : displayName({name:eq.processName,translations:eq.processTranslations},locale)}</td>
-                          <td>{eq.primaryControllerName !== null ? displayName({name:eq.primaryControllerName,translations:eq.primaryControllerTranslations},locale) : <span style={{ color: "#d97706" }}>{t("미지정")}</span>}</td>
+
                           <td>{eq.ownerName ?? <span style={{ color: "#d97706" }}>{t("미지정")}</span>}</td>
                           <td>{formatNumber(eq.taskCount)}{t("건")}</td>
                           <td>
@@ -728,7 +704,7 @@ export function ProjectLogisticsDashboard({
                       dashboard.breakdowns.systems.map((sys) => (
                         <tr key={sys.id}>
                           <td><strong>{displayName(sys, locale).trim() || t("이름 확인 필요")}</strong><IdentifierDetails identifiers={[{ label: "시스템 코드", value: sys.code }, { label: "시스템 ID", value: sys.id }]} /> {!sys.active && <span style={{ color: "#94a3b8" }}>{t("(비활성)")}</span>}</td>
-                          <td>{sys.systemType} ({sys.layer})</td>
+                          <td>{sys.systemType}</td>
                           <td>{sys.primaryPIName ?? <span style={{ color: "#d97706" }}>{t("미지정")}</span>}</td>
                           <td>{formatNumber(sys.taskCount)}{t("건")}</td>
                           <td>

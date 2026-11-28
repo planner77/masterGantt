@@ -384,22 +384,6 @@
   margin: 0;
 }
 
-/* Hierarchy tree styling */
-.treeItemLevel0 {
-  padding-left: 0.5rem;
-  font-weight: 600;
-}
-
-.treeItemLevel1 {
-  padding-left: 2rem;
-  color: var(--text-default);
-}
-
-.treeItemLevel2 {
-  padding-left: 3.5rem;
-  color: var(--text-muted);
-}
-
 /* Responsive adjustments */
 @media (max-width: 768px) {
   .headerSection,

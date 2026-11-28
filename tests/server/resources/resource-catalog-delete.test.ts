@@ -98,8 +98,8 @@ function insertLogisticsParents(database: Fixture["database"], projectId: number
   `).run(randomUUID(), projectId, processId, NOW, NOW).lastInsertRowid);
   const systemId = Number(database.prepare(`
     INSERT INTO project_logistics_systems
-      (public_id, project_id, code, name, system_type, layer, scope, vendor, description, active, created_at, updated_at)
-    VALUES (?, ?, 'SYS-329', 'System', 'mcs', 'coordinator', 'project', '', '', 1, ?, ?)
+      (public_id, project_id, code, name, system_type, scope, vendor, description, active, created_at, updated_at)
+    VALUES (?, ?, 'SYS-329', 'System', 'mcs', 'project', '', '', 1, ?, ?)
   `).run(randomUUID(), projectId, NOW, NOW).lastInsertRowid);
   return { equipmentId, systemId };
 }

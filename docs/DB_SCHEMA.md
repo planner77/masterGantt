@@ -1,3 +1,9 @@
+## Issue #925 — forward migration0042 (2026-11-28)
+
+0042_retire_control_coordination.sql은 project_equipment_systems·project_system_links를 DROP하고 project_logistics_systems.layer만 DROP COLUMN한다. 기존0001~0041과 ledger checksum은 불변이다. 부모 테이블을 DROP/rebuild하거나 새 FK OFF를 요청하지 않는다. project_system_processes/resource_roles/task_system_links/logistics_target_members·archive/0036 번역과0026 system_target_scope_guard를 보존한다. 원자 rollback·commit 전 FK 검사를 재사용한다. 호환 이전 DB snapshot+exact image digest로 복원한다.
+
+[설계·AC·실제 검증·원장](exec-plans/active/ISSUE_925.md)을 따른다. 최종 검증·게시 완료의 선기록이 아니다.
+
 ## Issue #885 — Migration 0038: Description Format (2026-11-07)
 
 `db/migrations/0038_description_formats.sql`은 `tasks` 및 `project_issues`의 `description_format TEXT NOT NULL DEFAULT 'plain' CHECK (description_format IN ('plain','markdown'))`을 추가한다. 과거 레코드의 body/hash/삭제·감사 이력은 변경하지 않는다. 애플리케이션만 `descriptionFormat` DTO/API와 연결한다. 재실행 시 checksum/원자적 migration runner의 기존 동작을 따르며 서버 DB 백업·복구 검증은 운영 전 필수. 기존 0032–0037은 수정하지 않는다.
@@ -144,9 +150,7 @@ projects
   │      └─< task_assignments >─ resources / resource_groups
   ├─< edit_sessions
   ├─< project_processes ──(self parent)──> project_processes
-  │      ├─< project_equipment ──< project_equipment_systems >── project_logistics_systems
   │      └─< project_system_processes >─────────────────────────────┘
-  └─< project_logistics_systems ──< project_system_links >── project_logistics_systems
 
 project_holidays (0006 이후 Project NON_WORKING 호환 VIEW + INSERT trigger)
 resource_catalog_state (singleton revision)
@@ -560,7 +564,7 @@ Issue #261의 NO_EFFECT 예외도 원래 dayType을 저장한다. 글로벌 Grou
 
 ### 5.16 `project_logistics_systems`
 
-프로젝트 내 제어 및 조율 소프트웨어 시스템을 정의한다.
+프로젝트 내 물류 소프트웨어 시스템을 정의한다. System Type과 업무 범위는 유지하며 제어/조율 관계는 저장하지 않는다.
 
 | Column | Type | Null | 의미 |
 |---|---|---:|---|
@@ -570,7 +574,6 @@ Issue #261의 NO_EFFECT 예외도 원래 dayType을 저장한다. 글로벌 Grou
 | `code` | TEXT | N | 시스템 코드 (Project 내 UNIQUE) |
 | `name` | TEXT | N | 시스템명 (1~200자) |
 | `system_type` | TEXT | N | `scs \| acs \| ocs \| lcs \| mcs \| other` |
-| `layer` | TEXT | N | `controller \| coordinator` |
 | `scope` | TEXT | N | `project \| processes` |
 | `vendor` | TEXT | N | 벤더사 (기본 '') |
 | `description` | TEXT | N | 설명 (최대 4000자, 기본 '') |
@@ -591,35 +594,9 @@ Scope가 `processes`인 시스템과 담당 공정 간의 다대다 매핑 테�
 
 `UNIQUE(project_id, system_id, process_id)`
 
-### 5.18 `project_equipment_systems`
+### 5.18 / 5.19 — 0042에서 폐기
 
-설비와 이를 제어하는 시스템 간의 매핑 테이블이다. 설비당 주 제어 시스템(`primary`)은 최대 1개(`WHERE control_role = 'primary'` partial unique index)만 허용되며, 보조 제어 시스템(`supporting`)은 복수 개 지정 가능하다. 제어 시스템(`controller`) 계층의 시스템만 연결 가능하다.
-
-| Column | Type | Null | 의미 |
-|---|---|---:|---|
-| `id` | INTEGER | N | PK |
-| `project_id` | INTEGER | N | Project FK, cascade |
-| `equipment_id` | INTEGER | N | 설비 PK (동일 프로젝트 composite FK, cascade) |
-| `system_id` | INTEGER | N | 시스템 PK (동일 프로젝트 composite FK, cascade) |
-| `control_role` | TEXT | N | `primary \| supporting` |
-| `created_at` | TEXT | N | UTC timestamp |
-
-`UNIQUE(project_id, equipment_id, system_id)`
-
-### 5.19 `project_system_links`
-
-상위 조율 시스템(`coordinator`)과 하위 제어/조율 시스템 간의 방향성 연계(DAG) 테이블이다.
-
-| Column | Type | Null | 의미 |
-|---|---|---:|---|
-| `id` | INTEGER | N | PK |
-| `project_id` | INTEGER | N | Project FK, cascade |
-| `source_system_id` | INTEGER | N | 상위 조율 시스템 PK (동일 프로젝트 composite FK, cascade) |
-| `target_system_id` | INTEGER | N | 하위 시스템 PK (동일 프로젝트 composite FK, cascade) |
-| `relation_type` | TEXT | N | `coordinates` (CHECK) |
-| `created_at` | TEXT | N | UTC timestamp |
-
-`UNIQUE(project_id, source_system_id, target_system_id)`, `CHECK(source_system_id <> target_system_id)`
+두 관계 테이블의 원래 SQL은 불변0009/0015 Migration 이력이며 현행 schema에는 없다.
 
 ### 5.20 `project_equipment_resource_roles`
 

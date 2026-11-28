@@ -26,7 +26,7 @@ const setup=()=>{
   const service=new LogisticsTargetService(db,{clock:()=>now});
   const logistics=new LogisticsRepository(db);
   const system=logistics.insertSystem({publicId:randomUUID(),projectId:project.id,
-    code:"MCS1",name:"MCS",systemType:"mcs",layer:"coordinator",scope:"project",now:now.toISOString()});
+    code:"MCS1",name:"MCS",systemType:"mcs",scope:"project",now:now.toISOString()});
   return {db,project,auth,service,logistics,system};
 };
 describe("Issue #616 Target persistence",()=>{
@@ -87,7 +87,7 @@ describe("Issue #616 Target persistence",()=>{
         createdAt:now.toISOString(),updatedAt:now.toISOString()
       });
       const foreign=f.logistics.insertSystem({publicId:randomUUID(),projectId:second.id,
-        code:"MCS2",name:"MCS2",systemType:"mcs",layer:"coordinator",scope:"project",now:now.toISOString()});
+        code:"MCS2",name:"MCS2",systemType:"mcs",scope:"project",now:now.toISOString()});
       const create=(members:unknown[])=>f.service.create(f.auth,1,{code:"X",name:"X",scope:"project_common",members});
       expect(()=>create([])).toThrow();
       expect(()=>create([{kind:"system",entityId:foreign.publicId}])).toThrow();
@@ -107,7 +107,7 @@ describe("Issue #616 Target persistence",()=>{
       });
       expect(()=>f.db.transaction(()=>copyLogisticsTargets(f.db,f.project.id,p2.id,new Map(),new Map(),new Map(),now.toISOString())).immediate()).toThrow();
       expect(f.service.list(p2.publicId).total).toBe(0);
-      const copied=f.logistics.insertSystem({publicId:randomUUID(),projectId:p2.id,code:"MCS1",name:"MCS",systemType:"mcs",layer:"coordinator",scope:"project",now:now.toISOString()});
+      const copied=f.logistics.insertSystem({publicId:randomUUID(),projectId:p2.id,code:"MCS1",name:"MCS",systemType:"mcs",scope:"project",now:now.toISOString()});
       expect(f.db.transaction(()=>copyLogisticsTargets(f.db,f.project.id,p2.id,new Map(),new Map(),new Map([[f.system.id,copied.id]]),now.toISOString())).immediate()).toBe(1);
       const results=f.service.list(p2.publicId).targets;
       expect(results[0].id).not.toBe(target.data.target!.id);

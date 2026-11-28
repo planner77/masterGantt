@@ -1,3 +1,9 @@
+## Issue #925 — 현행 시스템 업무 연관 (2026-11-28)
+
+제어 매핑·조율 DAG·관계 전용 layer는 폐기한다. System은 유형·project/processes scope·PI/Developer를 갖는 독립 원본이다. 시스템별 Task/공수는 유효 명시 연결, Summary 상속과 보존된 Target archive로 결정한다. 같은 Task의 설비/시스템 교차 조회·고유 Task/Assignment·전체/빈 선택/미연결·full Gate/Capacity 의미를 유지하며 다른 시스템/설비 Task로 자동 확장하지 않는다.
+
+[설계·AC·실제 검증·원장](exec-plans/active/ISSUE_925.md)을 따른다. 최종 검증·게시 완료의 선기록이 아니다.
+
 ## Issue #923 — Description 표시와 Issue 설비 선택
 
 공통 Markdown 본문/읽기의 H1~H6 단계 구분·목록 marker·체크 상태 및 저장 roundtrip을 보장한다. 원문 모드 오른쪽의 로컬 문법 도움말은 실제 지원 서식만 ko/en/vi로 안내하고 모드별 입력 차이를 명시하며 본문/쓰기 상태를 바꾸지 않는다.
@@ -88,7 +94,7 @@ Target0에서 Resource 단독 및 사용자 선택 공정/WorkArea/설비·Syste
 
 ## Issue #735 — 물류 시스템 최상위 대시보드
 
-System 인스턴스를 root로 하여 Target0에서 단독 및 사용자 선택 공정/WorkArea/설비/리소스·Milestone 교차 조회를 제공한다. 직접 연결만/조율 범위 포함을 명시하고 유형·계층·프로젝트 공통/공정 범위·PI/개발자 속성으로 시스템을 선택한다. 고유 구성 System/제어 설비량, 일반 Task/진척/계획공수와 미배정·미설정·full Milestone Gate를 구별하며 공유 경로의 원시 ID/공수를 중복 합산하지 않는다. 작업0·공정0·역할 미설정은 정상 현황/진단으로 남긴다. 실제 관계 없는 Task 공통 연관을 제어관계로 바꾸거나 실적/가동률을 추정하지 않는다. 원본 상세/편집·정확 일정·같은 조회 복귀와 readonly/dirty/stale/error·5폭 접근성은 기존 gateway를 재사용한다. [수용 기준과 증거](exec-plans/active/ISSUE_735.md)를 따른다.
+System 인스턴스를 root로 하여 Target0에서 단독 및 사용자 선택 공정/WorkArea/설비/리소스·Milestone 교차 조회를 제공한다. 유형·프로젝트 공통/공정 범위·PI/개발자 속성으로 시스템을 선택한다. 고유 구성 System/설비 원본 수량, 일반 Task/진척/계획공수와 미배정·미설정·full Milestone Gate를 구별하며 공유 경로의 원시 ID/공수를 중복 합산하지 않는다. 작업0·공정0·역할 미설정은 정상 현황/진단으로 남긴다. 실제 관계 없는 Task 공통 연관을 제어관계로 바꾸거나 실적/가동률을 추정하지 않는다. 원본 상세/편집·정확 일정·같은 조회 복귀와 readonly/dirty/stale/error·5폭 접근성은 기존 gateway를 재사용한다. [수용 기준과 증거](exec-plans/active/ISSUE_735.md)를 따른다.
 
 ## Issue #733 — 공정&WorkArea 관점
 

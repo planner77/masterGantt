@@ -1,12 +1,18 @@
+import { LogisticsRepository as FacadeLogisticsRepository } from "../../../src/server/repositories/logistics-repository";
+import { LogisticsRepository as BarrelLogisticsRepository } from "../../../src/server/repositories";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type Database from "better-sqlite3";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { openDatabase } from "../../../src/server/db/core";
 import { LogisticsRepository } from "../../../src/server/repositories/logistics-repository-core";
 import { ProjectRepository } from "../../../src/server/repositories/project-repository-core";
+
+vi.mock("server-only",()=>({}));
+
+it("#925 production repository facades expose the current shared Task/role repository",()=>{expect(FacadeLogisticsRepository).toBe(LogisticsRepository);expect(BarrelLogisticsRepository).toBe(LogisticsRepository);expect(FacadeLogisticsRepository.prototype).not.toHaveProperty("setEquipmentSystems");expect(BarrelLogisticsRepository.prototype).not.toHaveProperty("setCoordinatedSystems");});
 
 const migrationsDirectory = join(process.cwd(), "db", "migrations");
 const temporaryDirectories: string[] = [];
@@ -180,7 +186,6 @@ describe("LogisticsRepository Core", () => {
       code: "MCS-01",
       name: "통합 MCS",
       systemType: "mcs",
-      layer: "coordinator",
       scope: "project",
       now: "2026-09-27T00:00:00.000Z",
     });
@@ -191,93 +196,20 @@ describe("LogisticsRepository Core", () => {
       code: "ACS-01",
       name: "AGV 제어시스템",
       systemType: "acs",
-      layer: "controller",
       scope: "processes",
       now: "2026-09-27T00:00:00.000Z",
     });
 
-    // Set coordination link: MCS -> ACS
-    repo.setCoordinatedSystems(project.id, mcs.id, [acs.id], "2026-09-27T00:00:00.000Z");
-    const children = repo.listCoordinatedSystems(project.id, mcs.id);
-    expect(children).toEqual([acs.id]);
-    expect(repo.countCoordinatedTargets(project.id, mcs.id)).toBe(1);
-    expect(repo.countCoordinatingSources(project.id, acs.id)).toBe(1);
+    expect(repo).not.toHaveProperty("setCoordinatedSystems");
+    expect(repo.listSystems(project.id).map(row=>row.id)).toEqual(expect.arrayContaining([mcs.id,acs.id]));
+    expect(db.prepare("SELECT name FROM sqlite_schema WHERE name='project_system_links'").all()).toEqual([]);
   }, 15000);
 
-  it("enforces at most one primary control system per equipment", () => {
-    const db = createTestDatabase();
-    const project = insertTestProject(db);
-    const repo = new LogisticsRepository(db);
-
-    const proc = repo.insertProcess({
-      publicId: "proc-1",
-      projectId: project.id,
-      code: "P1",
-      name: "공정 1",
-      parentId: null,
-      now: "2026-09-27T00:00:00.000Z",
-    });
-
-    const eq = repo.insertEquipment({
-      publicId: "eq-1",
-      projectId: project.id,
-      processId: proc.id,
-      code: "E1",
-      name: "설비 1",
-      equipmentType: "conveyor",
-      managementUnit: "unit",
-      quantity: 1,
-      now: "2026-09-27T00:00:00.000Z",
-    });
-
-    const sys1 = repo.insertSystem({
-      publicId: "s1",
-      projectId: project.id,
-      code: "SYS1",
-      name: "시스템 1",
-      systemType: "lcs",
-      layer: "controller",
-      scope: "project",
-      now: "2026-09-27T00:00:00.000Z",
-    });
-
-    const sys2 = repo.insertSystem({
-      publicId: "s2",
-      projectId: project.id,
-      code: "SYS2",
-      name: "시스템 2",
-      systemType: "other",
-      layer: "controller",
-      scope: "project",
-      now: "2026-09-27T00:00:00.000Z",
-    });
-
-    // 1 primary and 1 supporting is allowed
-    repo.setEquipmentSystems(
-      project.id,
-      eq.id,
-      [
-        { systemId: sys1.id, controlRole: "primary" },
-        { systemId: sys2.id, controlRole: "supporting" },
-      ],
-      "2026-09-27T00:00:00.000Z",
-    );
-
-    const eqSystems = repo.listEquipmentSystems(project.id, eq.id);
-    expect(eqSystems.length).toBe(2);
-
-    // 2 primaries should throw due to UNIQUE index on primary
-    expect(() => {
-      repo.setEquipmentSystems(
-        project.id,
-        eq.id,
-        [
-          { systemId: sys1.id, controlRole: "primary" },
-          { systemId: sys2.id, controlRole: "primary" },
-        ],
-        "2026-09-27T00:00:00.000Z",
-      );
-    }).toThrow();
+  it("rejects retired control mapping SQL and has no relationship repository writer", () => {
+    const db=createTestDatabase(),repo=new LogisticsRepository(db);
+    expect(repo).not.toHaveProperty("setEquipmentSystems");
+    expect(()=>db.prepare("INSERT INTO project_equipment_systems(project_id,equipment_id,system_id,control_role,created_at) VALUES(1,1,1,'primary','synthetic')").run()).toThrow(/no such table/);
+    expect(db.pragma("foreign_keys",{simple:true})).toBe(1);
   });
 
   it("cascades logistics records on project deletion", () => {
@@ -310,7 +242,6 @@ describe("LogisticsRepository Core", () => {
       code: "SYS",
       name: "시스템",
       systemType: "acs",
-      layer: "controller",
       scope: "project",
       now: "2026-09-27T00:00:00.000Z",
     });

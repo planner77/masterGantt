@@ -152,15 +152,13 @@ function WbsViewDashboardRoot({consumer,publicId,revision,root,active,busy,bindi
   if (state.rowSearch?.trim()) advancedConditions.unshift(`${t("표의 이름 찾기")}: ${state.rowSearch}`);
   if (state.sort === "name-desc") advancedConditions.push(`${t("이름 정렬")}: ${t("내림차순")}`);
   if (state.spec.systemIds !== undefined) advancedConditions.push(`${t("선택 시스템")}: ${formatNumber(state.spec.systemIds.length)}${t("식")}${state.spec.systemIds.length ? ` · ${displayValue("systemIds", state.spec.systemIds)}` : ` (${t("선택 없음")})`}`);
-  if (state.spec.systemView === "coordination") advancedConditions.push(`${t("시스템 연결 범위")}: ${t("조율 범위 포함")}`);
   function clearAdvancedConditions() {
     cancelOriginal(); setSelection(null);
     setState(previous => {
       const filters = Object.keys(previous.filters).some(key => !quickFilterKeys.has(key)) ? Object.fromEntries(Object.entries(previous.filters).filter(([key]) => quickFilterKeys.has(key))) : previous.filters;
       let spec = previous.spec;
-      if (spec.systemIds !== undefined || spec.systemView === "coordination") {
+      if (spec.systemIds !== undefined) {
         spec = { ...spec }; delete spec.systemIds;
-        if (root === "system") spec.systemView = consumer?.defaultSpec.systemView ?? "direct";
       }
       return { ...previous, filters, spec, rowSearch: "", sort: "name-asc", selected: null };
     });
@@ -178,7 +176,7 @@ function WbsViewDashboardRoot({consumer,publicId,revision,root,active,busy,bindi
       <span className={styles.refresh}><button type="button" disabled={pending} onClick={()=>{cancelOriginal();setRefresh(value=>value+1);setSelection(null);}}>{t("계층 새로고침")}</button></span>
     </div>
     {advancedConditions.length ? <div className={styles.filterSummary} aria-label={t("적용된 고급 조건")}><p className={styles.subtle}>{advancedConditions.join(" · ")}{state.rowSearch?.trim() ? t(" · 표 이름만 좁히며 서버 고유 총계는 유지합니다.") : ""}</p><button type="button" onClick={clearAdvancedConditions}>{t("고급 조건 초기화")}</button></div> : null}
-    {root === "system" ? <p className={styles.subtle}>{t("시스템 연결 범위:")}{" "}{state.spec.systemView === undefined && state.spec.systemIds === undefined ? t("기존 전체 작업 (호환)") : state.spec.systemView === "coordination" ? t("조율 범위 포함") : t("직접 연결만")} {t("· 시스템 선택:")}{" "}{state.spec.systemIds === undefined ? t("전체") : t("{value0}식", {value0: state.spec.systemIds.length})}</p> : null}
+    {root === "system" ? <p className={styles.subtle}>{t("시스템 선택:")}{" "}{state.spec.systemIds === undefined ? t("전체") : t("{value0}식", {value0: state.spec.systemIds.length})}</p> : null}
     <div id={controlsId} data-wbs-controls className={styles.advancedPanel} hidden={!controlsOpen} onKeyDown={event => {
       if (event.key !== "Escape" || event.defaultPrevented) return;
       event.preventDefault(); event.stopPropagation();

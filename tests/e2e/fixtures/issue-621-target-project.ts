@@ -14,7 +14,7 @@ export async function seedIssue621(page: Page, origin: string, observeApi: Obser
     const response = await f.seedLegacy("/logistics/targets", {
       code: `TARGET-${code}`, name: `기존 물류 연결 ${code} · 긴 물류 설비 통합 제어 이름`, scope: "process", projectProcessId: f.processIds[index % 2],
       ...(index === 0 ? { workAreaId: f.catalog.data.workAreas[0].id } : {}),
-      members: [{ kind: "system", create: { code: `ACS-${code}`, name: `제어 시스템 ${code}`, systemType: "acs", layer: "controller", scope: "project" } }],
+      members: [{ kind: "system", create: { code: `ACS-${code}`, name: `제어 시스템 ${code}`, systemType: "acs", scope: "project" } }],
     });
     targets.push((response as LogisticsTargetMutationResponse).data.target!);
   }

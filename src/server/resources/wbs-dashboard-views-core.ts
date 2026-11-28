@@ -7,12 +7,12 @@ import { resourceFingerprint } from "./resource-data-context-core";
 const limit = (): never => { throw new PublicApiError(422, "REPORT_LIMIT_EXCEEDED", "WBS 조회 계층·출처 한도를 초과했습니다. 조회 단계 또는 범위를 줄여 주세요."); };
 const unavailable = (): never => { throw new PublicApiError(400, "INVALID_SELECTION", "현재 WBS 조회의 정확한 경로를 다시 선택해 주세요."); };
 import type { WbsViewNode } from "../../contracts/wbs-dashboard-views";
-export function wbsViewSelectedSources(row: WbsTaskLedgerRow, assignmentIds: ReadonlySet<string>, path: readonly WbsViewPathEntry[] = [], systemView?: "direct" | "coordination") {
+export function wbsViewSelectedSources(row: WbsTaskLedgerRow, assignmentIds: ReadonlySet<string>, path: readonly WbsViewPathEntry[] = []) {
   return row.sources.filter(source => {
     if (source.effective === false) return false;
     if (source.assignmentId) return assignmentIds.has(source.assignmentId);
     if (source.entityKind === "equipment" && !row.equipmentIds.includes(source.entityId) || source.entityKind === "system" && !row.systemIds.includes(source.entityId)) return false;
-    if (["process", "workArea", "equipment", "system"].includes(source.dimension)) return path.filter(entry => entry.dimension === source.dimension && !(systemView === "coordination" && entry.dimension === "system")).every(entry => entry.id === source.entityId);
+    if (["process", "workArea", "equipment", "system"].includes(source.dimension)) return path.filter(entry => entry.dimension === source.dimension).every(entry => entry.id === source.entityId);
     return true;
   });
 }
@@ -20,14 +20,14 @@ export function wbsViewSelectedSources(row: WbsTaskLedgerRow, assignmentIds: Rea
 export function createWbsViewProjection(ledger: WbsTaskLedgerSnapshot, input: WbsViewQueryInput, labels: ReadonlyMap<string, string>, restriction?: { tasks: ReadonlySet<string>; assignments?: ReadonlySet<string> }) {
   const stages: WbsViewDimension[][] = [[input.spec.root], ...(input.spec.levels ?? []).map(level => typeof level === "string" ? [level] : level.dimensions)];
   const equipmentTypes = input.filters?.equipmentTypeCodes ?? [];
-  const systemSelection = input.spec.systemView !== undefined || input.spec.systemIds !== undefined;
+  const systemSelection = input.spec.systemIds !== undefined;
   const systemIds = input.spec.systemIds ?? ledger.configuration.systems.map(row => row.id);
   if (systemIds.some(id => !ledger.configuration.systems.some(row => row.id === id))) unavailable();
   // Validate type codes before expanding a possibly empty systemIds cross-product.
   const availableEquipmentTypes = new Set(ledger.prepared.logistics!.instances
     .filter(row => row.kind === "equipment").map(row => row.typeCode));
   if (equipmentTypes.some(code => !availableEquipmentTypes.has(code))) unavailable();
-  const selectors = (path: readonly WbsViewPathEntry[]) => path.map(entry => ({ ...entry, dimension: entry.dimension === "system" && input.spec.systemView === "coordination" ? "systemCoordination" as const : entry.dimension }));
+  const selectors = (path: readonly WbsViewPathEntry[]) => [...path];
   const branches = (path: WbsViewPathEntry[]) => path.length || !systemSelection ? [selectors(path)] : systemIds.map(id => selectors([{ dimension: "system", id }]));
   const variants = (path: WbsViewPathEntry[]) => branches(path).flatMap(branch => equipmentTypes.length
     ? equipmentTypes.map(id => [{ dimension: "equipmentType" as const, id }, ...branch]) : [branch]);
@@ -109,10 +109,6 @@ export function createWbsViewProjection(ledger: WbsTaskLedgerSnapshot, input: Wb
         const process = path.find(entry => entry.dimension === "process");
         const instancePath = path.some(entry => entry.dimension === "equipment" || entry.dimension === "system");
         const equipmentIds = new Set(configured.equipmentIds);
-        // A System reaches an area only through its actual controls relation.
-        for (const systemId of configured.systemIds) for (const equipment of ledger.configuration.equipment) {
-          if (equipment.controlSystems.some(control => control.systemId === systemId) && (!equipmentTypes.length || equipmentTypes.includes(logistics.byInstance.get(JSON.stringify(["equipment", equipment.id]))!.typeCode))) equipmentIds.add(equipment.id);
-        }
         const membershipAreas = new Set(ledger.configuration.equipmentWorkAreas
           .filter(row => equipmentIds.has(row.equipmentId) &&
             (!process || process.id !== null && row.processId === process.id))
@@ -167,7 +163,7 @@ export function createWbsViewProjection(ledger: WbsTaskLedgerSnapshot, input: Wb
     return entries.map(selector => {
       const childPath = [...path, selector], selection = select(childPath);
       const assignments = new Set(selection.assignmentIds);
-      const provenance = selection.rows.map(row => ({ taskId: row.taskId, sources: wbsViewSelectedSources(row, assignments, childPath, input.spec.systemView) }));
+      const provenance = selection.rows.map(row => ({ taskId: row.taskId, sources: wbsViewSelectedSources(row, assignments, childPath) }));
       for (const row of provenance) { sourceRows += row.sources.length; if (sourceRows > WBS_VIEW_LIMITS.sourceRows) limit(); }
       return { selector, path: childPath, viewRowKey: resourceFingerprint({ projectPublicId: ledger.input.snapshotProjectPublicId, spec: input.spec, path: childPath }), name: selector.id === null ? null : labels.get(JSON.stringify([selector.dimension, selector.id])) ?? selector.id,
         taskIds: selection.taskIds, assignmentIds: selection.assignmentIds, totals: summary(selection, childPath), provenance, children: build(childPath, depth + 1) };

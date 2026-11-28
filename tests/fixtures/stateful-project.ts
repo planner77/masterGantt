@@ -52,7 +52,7 @@ function canonicalTasks(fixture: StatefulProjectFixture) {
   return fixture.tasks.map((entry) => ({ ...entry, membership:projection.membership.get(entry.taskId)!, ...(entry.type === "milestone" ? { stageGate:projection.gates.get(entry.taskId)! } : {}) }));
 }
 function snapshot(fixture: StatefulProjectFixture) {
-  return { data: { project: { ...fixture.project }, tasks: canonicalTasks(fixture), links: fixture.links.map((entry) => ({ ...entry })), permission: "readonly" as const, logistics: fixture.logistics ?? { processes: [], equipment: [], systems: [], systemLinks: [] } } };
+  return { data: { project: { ...fixture.project }, tasks: canonicalTasks(fixture), links: fixture.links.map((entry) => ({ ...entry })), permission: "readonly" as const, logistics: fixture.logistics ?? { processes: [], equipment: [], systems: [], } } };
 }
 function taskMutation(fixture: StatefulProjectFixture, changedTaskExternalIds: string[]): TaskMutationResponse {
   return { data: {
@@ -144,7 +144,7 @@ export async function installStatefulProjectFixture(page: Page): Promise<Statefu
       await route.fulfill({ status: 201, json: applySuccessfulCreate(fixture, payload) }); return;
     }
     if (pathname === `${projectPath}/logistics` && request.method() === "GET") {
-      await route.fulfill({ json: { data: { project: { ...fixture.project }, logistics: fixture.logistics ?? { processes: [], equipment: [], systems: [], systemLinks: [] }, permission: fixture.sessionEditable ? "edit" : "readonly" } } }); return;
+      await route.fulfill({ json: { data: { project: { ...fixture.project }, logistics: fixture.logistics ?? { processes: [], equipment: [], systems: [], }, permission: fixture.sessionEditable ? "edit" : "readonly" } } }); return;
     }
     if (pathname.startsWith(`${taskPath}/`) && request.method() === "PATCH") {
       fixture.patchRequests.push(request); await route.fulfill({ status: 500, json: errorBody("UNEXPECTED_PATCH") }); return;

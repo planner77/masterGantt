@@ -40,8 +40,6 @@ import {
   parseCreateProcessInput,
   parseReplaceTaskLogisticsLinksInput,
   parseSetEquipmentResourceRolesInput,
-  parseSetEquipmentSystemsInput,
-  parseSetSystemChildrenInput,
   parseSetSystemProcessesInput,
   parseSetSystemResourceRolesInput,
   parseUpdateEquipmentRequest,
@@ -385,35 +383,6 @@ export async function handleDeleteEquipment(
   }
 }
 
-export async function handleSetEquipmentSystems(
-  request: Request,
-  publicId: string,
-  equipmentPublicId: string,
-  dependencies: LogisticsHandlerDependencies,
-): Promise<Response> {
-  const requestId = (dependencies.requestId ?? randomUUID)();
-  try {
-    if (!isCanonicalUuidV4(publicId)) {
-      throw new PublicApiError(404, "PROJECT_NOT_FOUND", "Project not found.");
-    }
-    const url = appUrl(dependencies);
-    requireOrigin(request, url);
-    const auth = requireAuthorizedSession(request, publicId, dependencies, url);
-    const expectedRevision = parseRequiredIfMatch(request);
-    const raw = await readBoundedJson(request);
-    const parsed = parseSetEquipmentSystemsInput(raw);
-    if (!parsed.success) {
-      throw new PublicApiError(400, "INVALID_REQUEST", "The equipment systems input is invalid.", toDetails(parsed.details));
-    }
-
-    const service = resolve(dependencies.logisticsService);
-    const result = service.setEquipmentSystems(auth, expectedRevision, equipmentPublicId, parsed.data);
-    return mutationResponse(result, 200);
-  } catch (error) {
-    return mapError(error, requestId);
-  }
-}
-
 // --- Systems Handlers ---
 
 export async function handleCreateSystem(
@@ -519,35 +488,6 @@ export async function handleSetSystemProcesses(
 
     const service = resolve(dependencies.logisticsService);
     const result = service.setSystemProcesses(auth, expectedRevision, systemPublicId, parsed.data);
-    return mutationResponse(result, 200);
-  } catch (error) {
-    return mapError(error, requestId);
-  }
-}
-
-export async function handleSetSystemChildren(
-  request: Request,
-  publicId: string,
-  coordinatorPublicId: string,
-  dependencies: LogisticsHandlerDependencies,
-): Promise<Response> {
-  const requestId = (dependencies.requestId ?? randomUUID)();
-  try {
-    if (!isCanonicalUuidV4(publicId)) {
-      throw new PublicApiError(404, "PROJECT_NOT_FOUND", "Project not found.");
-    }
-    const url = appUrl(dependencies);
-    requireOrigin(request, url);
-    const auth = requireAuthorizedSession(request, publicId, dependencies, url);
-    const expectedRevision = parseRequiredIfMatch(request);
-    const raw = await readBoundedJson(request);
-    const parsed = parseSetSystemChildrenInput(raw);
-    if (!parsed.success) {
-      throw new PublicApiError(400, "INVALID_REQUEST", "The system children input is invalid.", toDetails(parsed.details));
-    }
-
-    const service = resolve(dependencies.logisticsService);
-    const result = service.setCoordinatedSystems(auth, expectedRevision, coordinatorPublicId, parsed.data);
     return mutationResponse(result, 200);
   } catch (error) {
     return mapError(error, requestId);
@@ -757,9 +697,7 @@ export async function handleGetLogisticsDashboard(
       horizonDays = parsed;
     }
 
-    const systemViewRaw = url.searchParams.get("systemView");
-    const systemView = systemViewRaw === "coordination" ? "coordination" : "direct";
-
+    if (url.searchParams.has("systemView")) throw new PublicApiError(400, "INVALID_REQUEST", "Retired systemView is not supported.");
     const activeOnly = url.searchParams.get("activeOnly") === "true";
     const includeDescendantProcesses = url.searchParams.get("includeDescendantProcesses") !== "false";
 
@@ -794,7 +732,6 @@ export async function handleGetLogisticsDashboard(
     const dashboard = service.getDashboard(publicId, {
       asOfDate,
       horizonDays,
-      systemView,
       activeOnly,
       includeDescendantProcesses,
       mdPerMm,

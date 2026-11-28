@@ -39,7 +39,7 @@ async function fixture(filename=":memory:") {
   const a=insert("A","summary",null,0), task=insert("T","task",a.id,0), other=insert("U","task",a.id,1);
   const b=insert("B","summary",null,1), bChild=insert("V","task",b.id,0), milestone=insert("M","milestone",null,2);
   const logistics=new LogisticsRepository(db);
-  const system=logistics.insertSystem({projectId:pid,publicId:randomUUID(),code:"MCS",name:"Shared",systemType:"mcs",layer:"coordinator",scope:"project",now:stamp});
+  const system=logistics.insertSystem({projectId:pid,publicId:randomUUID(),code:"MCS",name:"Shared",systemType:"mcs",scope:"project",now:stamp});
   const revision=()=>Number(db.prepare("SELECT revision FROM projects WHERE id=?").pluck().get(pid));
   const targets=new LogisticsTargetService(db,{clock:()=>now});
   const createTarget=(code:string)=>targets.create(auth,revision(),{code,name:code,scope:"project_common",projectProcessId:null,workAreaId:null,members:[{kind:"system",entityId:system.publicId}]}).data.target!;
@@ -141,7 +141,7 @@ describe("Issue #617 explicit binding transfer and hierarchy",()=>{
       const templates=new ProjectTemplateService(f.db,{clock:()=>now,hashPassword});
       const template=templates.createTemplateFromProject(f.auth,f.revision(),{name:"Bindings"});
       const saved=JSON.parse(f.db.prepare("SELECT content_json FROM project_templates WHERE public_id=?").pluck().get(template.id) as string);
-      expect(saved.logistics.schemaVersion).toBe(3);
+      expect(saved.logistics.schemaVersion).toBe(8);
       expect(saved.logistics.taskTargetBindings).toHaveLength(2);
       const instantiated=await templates.instantiateProject(template.id,{name:"Template",ownerName:"Owner",editPassword:"password123",projectStartDate:"2026-10-14"});
       const publicIds=[copy.response.data.project.publicId,instantiated.response.data.project.publicId];

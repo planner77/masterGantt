@@ -131,9 +131,8 @@ test("Issue #130 Phase 4 일정·리소스 필터는 같은 조작 계층과 API
   const timestamp = "2026-09-28T00:00:00.000Z";
   fixture.logistics = {
     processes: [{ id: "process-long-1", code: "PROC-LONG-001", name: "조립 공정 매우 긴 표시 이름", parentProcessId: null, sortOrder: 0, active: true, createdAt: timestamp, updatedAt: timestamp }],
-    equipment: [{ id: "equipment-long-1", processId: "process-long-1", code: "EQUIP-LONG-001", name: "자동 반송 설비 매우 긴 표시 이름", equipmentType: "conveyor", managementUnit: "unit", quantity: 1, manufacturer: "", model: "", description: "", active: true, controlSystems: [], resourceRoles: [], createdAt: timestamp, updatedAt: timestamp }],
-    systems: [{ id: "system-long-1", code: "SYSTEM-LONG-001", name: "물류 제어 시스템 매우 긴 표시 이름", systemType: "mcs", layer: "coordinator", scope: "project", processIds: ["process-long-1"], coordinatedSystemIds: [], resourceRoles: [], vendor: "", description: "", active: true, createdAt: timestamp, updatedAt: timestamp }],
-    systemLinks: [], taskEquipmentLinks: [], taskSystemLinks: [],
+    equipment: [{ id: "equipment-long-1", processId: "process-long-1", code: "EQUIP-LONG-001", name: "자동 반송 설비 매우 긴 표시 이름", equipmentType: "conveyor", managementUnit: "unit", quantity: 1, manufacturer: "", model: "", description: "", active: true, resourceRoles: [], createdAt: timestamp, updatedAt: timestamp }],
+    systems: [{ id: "system-long-1", code: "SYSTEM-LONG-001", name: "물류 제어 시스템 매우 긴 표시 이름", systemType: "mcs", scope: "project", processIds: ["process-long-1"], resourceRoles: [], vendor: "", description: "", active: true, createdAt: timestamp, updatedAt: timestamp }], taskEquipmentLinks: [], taskSystemLinks: [],
   };
   await page.goto(`/projects/${publicId}`);
   const ganttIdentity = await rememberGanttRoot(page);

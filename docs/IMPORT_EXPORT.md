@@ -1,3 +1,9 @@
+## Issue #925 — 물류 전송 경계 (2026-11-28)
+
+Copy/Template8·Logistics Excel은 폐기 관계/layer를 생성·전송하지 않는다. 구 Template v2~7의 폐기 필드만 제거하고 나머지 ID mapping/공정·WorkArea/Task/역할·번역·archive를 보존한다. 현행 일정 JSON 형식·검증·미지원 물류 손실 차단은 유지한다. #379 full-reference JSON/#30 VBA→JSON2.0을 중복 구현하거나 관계를 재도입하지 않는다.
+
+[설계·AC·실제 검증·원장](exec-plans/active/ISSUE_925.md)을 따른다. 최종 검증·게시 완료의 선기록이 아니다.
+
 ## Issue #885 — Markdown 원문 무손실 원칙 (2026-11-07)
 
 `schemaVersion: "1.1"` JSON 및 기존 Excel 템플릿에는 Description 형식 식별 필드가 없다. 원본 Project에 비어 있지 않은 Markdown Task Description이 있으면 현행 내보내기를 `EXPORT_UNSUPPORTED`로 안전하게 중단해 Markdown을 `plain`으로 오인하는 재가져오기·원문 파괴를 방지한다. 기존 `plain` Task는 지금처럼 입출력하며 Project Copy는 형식값을 포함해 복제한다. 형식 있는 JSON/Excel roundtrip은 새 schema version·column 계약 승인 후 후속 구현한다.

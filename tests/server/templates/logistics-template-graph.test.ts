@@ -82,17 +82,14 @@ async function fixture(filename = ":memory:") {
     code:"AMR-A",name:"Fork AMR A",equipmentType:"amr",managementUnit:"fleet",quantity:10,now:stamp});
   const eqB=logistics.insertEquipment({publicId:randomUUID(),projectId:project,processId:pB.id,
     code:"AMR-B",name:"Fork AMR B",equipmentType:"amr",managementUnit:"fleet",quantity:5,now:stamp});
-  const system=(code:string,type:"acs"|"mcs",scope:"processes"|"project",layer:"controller"|"coordinator")=>
+  const system=(code:string,type:"acs"|"mcs",scope:"processes"|"project")=>
     logistics.insertSystem({publicId:randomUUID(),projectId:project,code,name:code,
-      systemType:type,scope,layer,now:stamp});
-  const acsA=system("ACS-A","acs","processes","controller");
-  const acsB=system("ACS-B","acs","processes","controller");
-  const mcs=system("MCS1","mcs","project","coordinator");
+      systemType:type,scope,now:stamp});
+  const acsA=system("ACS-A","acs","processes");
+  const acsB=system("ACS-B","acs","processes");
+  const mcs=system("MCS1","mcs","project");
   logistics.setSystemProcesses(project,acsA.id,[pA.id],stamp);
   logistics.setSystemProcesses(project,acsB.id,[pB.id],stamp);
-  logistics.setEquipmentSystems(project,eqA.id,[{systemId:acsA.id,controlRole:"primary"}],stamp);
-  logistics.setEquipmentSystems(project,eqB.id,[{systemId:acsB.id,controlRole:"primary"}],stamp);
-  logistics.setCoordinatedSystems(project,mcs.id,[acsA.id,acsB.id],stamp);
 
   const targetService=new LogisticsTargetService(db,{clock:()=>now});
   const projectRevision=()=>new ProjectRepository(db).findByPublicId(sourceId)!.revision;
@@ -116,6 +113,34 @@ async function fixture(filename = ":memory:") {
 }
 
 describe("Issue #616 versioned Template Target/member graph",()=>{
+  it.each([2,3,4,5,6,7,8])("#925 version %i restores only supported business data and never revives retired relationships",async version=>{
+    const f=await fixture();
+    try {
+      const template=f.templates.createTemplateFromProject(f.authorization,f.projectRevision(),{name:"Version compatibility"});
+      const original=JSON.parse((f.db.prepare("SELECT content_json FROM project_templates WHERE public_id=?").get(template.id) as {content_json:string}).content_json);
+      const saved=structuredClone(original);saved.logistics.schemaVersion=version;
+      if(version<5) delete saved.logistics.projectWorkAreas;
+      if(version<4){delete saved.logistics.equipmentWorkAreas;delete saved.logistics.taskContexts;}
+      if(version<3) delete saved.logistics.taskTargetBindings;
+      if(version<8){
+        for(const equipment of saved.logistics.equipment) equipment.controlSystems=[{systemCode:"RETIRED-NOT-RESOLVED",controlRole:"primary"}];
+        for(const system of saved.logistics.systems){system.layer="coordinator";system.coordinatedSystemCodes=["RETIRED-NOT-RESOLVED"];}
+      }
+      f.db.prepare("UPDATE project_templates SET content_json=? WHERE public_id=?").run(JSON.stringify(saved),template.id);
+      const duplicate=f.templates.duplicateTemplate(template.id,{name:"Compatibility duplicate"});
+      const duplicateBytes=JSON.parse((f.db.prepare("SELECT content_json FROM project_templates WHERE public_id=?").get(duplicate.id) as {content_json:string}).content_json);
+      expect(duplicateBytes.logistics.equipment.every((row:object)=>!Object.hasOwn(row,"controlSystems"))).toBe(true);
+      expect(duplicateBytes.logistics.systems.every((row:object)=>!Object.hasOwn(row,"layer")&&!Object.hasOwn(row,"coordinatedSystemCodes"))).toBe(true);
+      const {response}=await f.templates.instantiateProject(template.id,{name:"Version "+version,ownerName:"Owner",editPassword:"password123",projectStartDate:"2026-10-12"});
+      const projectId=(f.db.prepare("SELECT id FROM projects WHERE public_id=?").get(response.data.project.publicId) as {id:number}).id;
+      const repository=new LogisticsRepository(f.db);
+      expect(repository.listEquipment(projectId).map(row=>[row.code,row.quantity,row.managementUnit]).sort()).toEqual(repository.listEquipment(f.project).map(row=>[row.code,row.quantity,row.managementUnit]).sort());
+      expect(repository.listSystems(projectId).map(row=>[row.code,row.systemType,row.scope]).sort()).toEqual(repository.listSystems(f.project).map(row=>[row.code,row.systemType,row.scope]).sort());
+      expect(new Set(repository.listEquipment(projectId).map(row=>row.publicId))).not.toEqual(new Set(repository.listEquipment(f.project).map(row=>row.publicId)));
+      expect(f.db.prepare("SELECT name FROM sqlite_schema WHERE name IN ('project_equipment_systems','project_system_links')").all()).toEqual([]);
+      expect(f.db.pragma("foreign_key_check")).toEqual([]);
+    } finally {f.db.close();}
+  });
   it("roundtrips two process Targets and common MCS while preserving distinct local IDs",async()=>{
     const f=await fixture();
     try {
@@ -124,7 +149,7 @@ describe("Issue #616 versioned Template Target/member graph",()=>{
       const saved=(f.db.prepare("SELECT content_json FROM project_templates WHERE public_id=?")
         .get(template.id) as {content_json:string});
       const payload=JSON.parse(saved.content_json);
-      expect(payload.logistics.schemaVersion).toBe(2);
+      expect(payload.logistics.schemaVersion).toBe(8);
       expect(payload.logistics.processMappings).toHaveLength(2);
       expect(payload.logistics.targets).toHaveLength(3);
       expect(payload.logistics.targets.find((t:{code:string})=>t.code==="TARGET-A").workAreaId)
@@ -207,6 +232,7 @@ describe("Issue #616 versioned Template Target/member graph",()=>{
       delete legacy.logistics.schemaVersion;
       delete legacy.logistics.processMappings;
       delete legacy.logistics.targets;
+      delete legacy.logistics.projectWorkAreas; delete legacy.logistics.equipmentWorkAreas; delete legacy.logistics.taskContexts; delete legacy.logistics.taskTargetBindings;
       f.db.prepare("UPDATE project_templates SET content_json=? WHERE public_id=?")
         .run(JSON.stringify(legacy),template.id);
       const {response}=await f.templates.instantiateProject(template.id,{
@@ -248,7 +274,7 @@ describe("Issue #725 Copy/Template process context preservation",()=>{
       }else{
         const saved=f.templates.createTemplateFromProject(f.authorization,f.projectRevision(),{name:"Context v4"});
         const payload=JSON.parse((f.db.prepare("SELECT content_json FROM project_templates WHERE public_id=?").get(saved.id) as {content_json:string}).content_json);
-        expect(payload.logistics.schemaVersion).toBe(4);
+        expect(payload.logistics.schemaVersion).toBe(8);
         expect(payload.logistics.taskTargetBindings).toEqual([]);
         expect(payload.logistics.equipmentWorkAreas).toEqual([{equipmentCode:"AMR-B",workAreaLinks:[{processCode:"PROC-A",workAreaId:f.areaPublicId}]}]);
         expect(payload.logistics.taskContexts.find((t:{taskExternalId:string})=>t.taskExternalId==="Explicit-empty")).toMatchObject({processLinks:[],workAreaLinks:[]});
@@ -418,7 +444,7 @@ describe("Issue #762 project-owned WorkArea exchange",()=>{
       else {
         const saved=f.templates.createTemplateFromProject(f.authorization,revision,{name:"Direct v5"});
         const payload=JSON.parse((f.db.prepare("SELECT content_json FROM project_templates WHERE public_id=?").get(saved.id) as {content_json:string}).content_json);
-        expect(payload.logistics.schemaVersion).toBe(5);
+        expect(payload.logistics.schemaVersion).toBe(8);
         expect(payload.logistics.projectWorkAreas).toHaveLength(3);
         expect(payload.logistics.projectWorkAreas.map((row:{workAreaId:string})=>row.workAreaId).sort()).toEqual([f.areaA,f.areaB,f.unused].sort());
         target=(await f.templates.instantiateProject(saved.id,{name:"Direct installed",ownerName:"Owner",editPassword:"password123",projectStartDate:"2026-10-12"})).response.data.project.publicId;
@@ -556,7 +582,7 @@ describe("Issue #762 project-owned WorkArea exchange",()=>{
       expect(snapshotProjectContexts(f.db,f.project)).toEqual({equipmentWorkAreas:[],taskContexts:[]});
       const saved=f.templates.createTemplateFromProject(f.authorization,f.projectRevision(),{name:"Unused direct"});
       const payload=JSON.parse((f.db.prepare("SELECT content_json FROM project_templates WHERE public_id=?").get(saved.id) as {content_json:string}).content_json);
-      expect(payload.logistics).toMatchObject({schemaVersion:5,equipmentWorkAreas:[],taskContexts:[],taskTargetBindings:[],projectWorkAreas:[{workAreaId:direct,processCode:"PROC-A",active:false}]});
+      expect(payload.logistics).toMatchObject({schemaVersion:8,equipmentWorkAreas:[],taskContexts:[],taskTargetBindings:[],projectWorkAreas:[{workAreaId:direct,processCode:"PROC-A",active:false}]});
       const installed=(await f.templates.instantiateProject(saved.id,{name:"Only areas",ownerName:"Owner",editPassword:"password123",projectStartDate:"2026-10-12"})).response.data.project.publicId;
       expect(f.db.prepare("SELECT COUNT(*) FROM project_work_areas w JOIN projects p ON p.id=w.project_id WHERE p.public_id=?").pluck().get(installed)).toBe(1);
       expect(()=>new ProjectJsonExportService(f.db).get(f.sourceId,f.projectRevision())).toThrow(expect.objectContaining({code:"PROCESS_CONTEXT_EXPORT_UNSUPPORTED"}));
@@ -586,13 +612,13 @@ describe("Issue #917 Template nullable primary process", () => {
       const contexts = new ProcessContextRepository(db);
       contexts.replaceEquipment(source.projectId, source.equipment.id, contexts.validateEquipmentWorkAreas(source.projectId, [{ processId: source.process.publicId, workAreaId: sourceAreaId }]));
       const graph = snapshotLogisticsTemplateGraph(db, source.projectId);
-      expect(graph.schemaVersion).toBe(7);
+      expect(graph.schemaVersion).toBe(8);
       expect(graph.equipmentWorkAreas).toEqual([{ equipmentCode: "INDEPENDENT", workAreaLinks: [{ processCode: "AREA-OWNER", workAreaId: sourceAreaId }] }]);
       expect(graph.projectWorkAreas).toEqual([expect.objectContaining({ workAreaId: sourceAreaId, processCode: "AREA-OWNER" })]);
       expect(graph.taskContexts).toEqual([]); expect(graph.taskTargetBindings).toEqual([]);
       const snapshot: NonNullable<ProjectTemplateSnapshot["logistics"]> = {
         processes: [{ code: source.process.code, name: source.process.name, parentCode: null, sortOrder: 0, active: true }],
-        equipment: [{ code: source.equipment.code, name: source.equipment.name, processCode: null, equipmentType: "amr", managementUnit: "fleet", quantity: 4, active: true, controlSystems: [], resourceRoles: [] }],
+        equipment: [{ code: source.equipment.code, name: source.equipment.name, processCode: null, equipmentType: "amr", managementUnit: "fleet", quantity: 4, active: true, resourceRoles: [] }],
         systems: [], taskEquipmentLinks: [], taskSystemLinks: [], ...graph,
       };
       const result = db.transaction(() => restoreLogisticsTemplateGraph(db, destination.projectId, JSON.parse(JSON.stringify(snapshot)), {
@@ -604,7 +630,7 @@ describe("Issue #917 Template nullable primary process", () => {
       expect(restoredAreaId).not.toBe(sourceAreaId);
       expect(contexts.equipmentLinks(destination.projectId)).toEqual([expect.objectContaining({ equipmentId: destination.equipment.publicId, processId: destination.process.publicId, workAreaId: restoredAreaId })]);
       expect(logistics.listEquipment(destination.projectId)).toEqual([expect.objectContaining({ processId: null, quantity: 4 })]);
-      expect(snapshotLogisticsTemplateGraph(db, destination.projectId)).toMatchObject({ schemaVersion: 7, equipmentWorkAreas: [{ equipmentCode: "INDEPENDENT", workAreaLinks: [{ processCode: "AREA-OWNER", workAreaId: restoredAreaId }] }] });
+      expect(snapshotLogisticsTemplateGraph(db, destination.projectId)).toMatchObject({ schemaVersion: 8, equipmentWorkAreas: [{ equipmentCode: "INDEPENDENT", workAreaLinks: [{ processCode: "AREA-OWNER", workAreaId: restoredAreaId }] }] });
       expect(db.pragma("foreign_key_check")).toEqual([]);
     } finally { db.close(); }
   });
@@ -614,7 +640,6 @@ describe("Issue #917 Template nullable primary process", () => {
     try {
       const repository = new LogisticsRepository(f.db);
       const eq = repository.insertEquipment({ publicId: randomUUID(), projectId: f.project, processId: null, code: "UNASSIGNED", name: "Unassigned", equipmentType: "amr", managementUnit: "fleet", quantity: 7, now: stamp });
-      repository.setEquipmentSystems(f.project, eq.id, [{ systemId: repository.listSystems(f.project).find(system => system.code === "ACS-A")!.id, controlRole: "supporting" }], stamp);
       const contexts = new ProcessContextRepository(f.db);
       const directAreaId = randomUUID();
       f.db.prepare("INSERT INTO project_work_areas(public_id,project_id,process_id,code,name,active,sort_order,created_at,updated_at) VALUES(?,?,?,?,?,1,0,?,?)").run(directAreaId, f.project, f.pB.id, "DIRECT-B", "Independent area", stamp, stamp);
@@ -625,7 +650,7 @@ describe("Issue #917 Template nullable primary process", () => {
       repository.replaceTaskEquipmentLinks(f.project, taskId, [{ equipmentId: eq.id, scope: "self" }], stamp);
       const template = f.templates.createTemplateFromProject(f.authorization, f.projectRevision(), { name: "Nullable graph" });
       const content = JSON.parse((f.db.prepare("SELECT content_json FROM project_templates WHERE public_id=?").get(template.id) as { content_json: string }).content_json);
-      expect(content.logistics.schemaVersion).toBe(7);
+      expect(content.logistics.schemaVersion).toBe(8);
       expect(content.logistics.equipment.find((e: { code: string }) => e.code === "UNASSIGNED").processCode).toBeNull();
       const { response } = method === "template"
         ? await f.templates.instantiateProject(template.id, { name: "Nullable clone", ownerName: "Owner", editPassword: "password123", projectStartDate: "2026-10-12" })
@@ -634,7 +659,7 @@ describe("Issue #917 Template nullable primary process", () => {
       const restored = repository.listEquipment(projectId).find(row => row.code === "UNASSIGNED")!;
       expect(restored.processId).toBeNull(); expect(restored.quantity).toBe(7); expect(restored.publicId).not.toBe(eq.publicId);
       expect(repository.listEquipment(projectId)).toHaveLength(3);
-      expect(repository.listEquipmentSystems(projectId, restored.id)).toEqual([expect.objectContaining({ controlRole: "supporting" })]);
+      expect(repository).not.toHaveProperty("listEquipmentSystems");
       expect(repository.listAllTaskEquipmentLinks(projectId)).toEqual([expect.objectContaining({ equipmentId: restored.id, scope: "self" })]);
       const restoredLinks = contexts.equipmentLinks(projectId).filter(link => link.equipmentId === restored.publicId);
       expect(restoredLinks).toHaveLength(2);
@@ -655,10 +680,10 @@ describe("Issue #917 Template nullable primary process", () => {
       const original = JSON.parse((f.db.prepare("SELECT content_json FROM project_templates WHERE public_id=?").get(template.id) as { content_json: string }).content_json);
       const before = f.db.prepare("SELECT COUNT(*) FROM projects").pluck().get();
       const cases: Array<{ change: (value: typeof original) => void; code: string }> = [
-        { change: p => { p.logistics.equipment[0].processCode = null; }, code: "TEMPLATE_LOGISTICS_VERSION_UNSUPPORTED" },
+        { change: p => { p.logistics.schemaVersion=6; p.logistics.equipment[0].processCode = null; }, code: "TEMPLATE_LOGISTICS_VERSION_UNSUPPORTED" },
         ...["MISSING", "", undefined].map(processCode => ({ change: (p: typeof original) => { p.logistics.equipment[0].processCode = processCode; }, code: "TEMPLATE_LOGISTICS_REFERENCE_INVALID" })),
         { change: p => { p.logistics.processes[0].parentCode = "MISSING"; }, code: "TEMPLATE_LOGISTICS_REFERENCE_INVALID" },
-        { change: p => { p.logistics.equipment[0].controlSystems[0].systemCode = "MISSING"; }, code: "TEMPLATE_LOGISTICS_REFERENCE_INVALID" },
+        { change: p => { p.logistics.equipment[0].controlSystems = [{systemCode:"MISSING",controlRole:"primary"}]; }, code: "TEMPLATE_LOGISTICS_REFERENCE_INVALID" },
         { change: p => { p.logistics.taskEquipmentLinks = [{ taskExternalId: "MISSING", equipmentCode: "AMR-A", scope: "self" }]; }, code: "TEMPLATE_LOGISTICS_REFERENCE_INVALID" },
       ];
       for (const test of cases) {

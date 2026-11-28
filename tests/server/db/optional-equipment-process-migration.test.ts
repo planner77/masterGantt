@@ -42,8 +42,11 @@ function seed(db: Database.Database) {
   const parent = repo.insertProcess({ projectId: project.id, publicId: randomUUID(), code: "PARENT", name: "Parent", parentId: null, now: stamp });
   const process = repo.insertProcess({ projectId: project.id, publicId: randomUUID(), code: "P", name: "Process", parentId: parent.id, now: stamp });
   const equipment = repo.insertEquipment({ projectId: project.id, publicId: randomUUID(), processId: process.id, code: "E", name: "Fleet", equipmentType: "amr", managementUnit: "fleet", quantity: 9, active: 0, now: stamp });
-  const system = repo.insertSystem({ projectId: project.id, publicId: randomUUID(), code: "S", name: "Controller", systemType: "acs", layer: "controller", scope: "project", now: stamp });
-  repo.setEquipmentSystems(project.id, equipment.id, [{ systemId: system.id, controlRole: "primary" }], stamp);
+  // Historical migration fixtures retain the old schema using SQL, not retired runtime CRUD.
+  const oldSchema = (db.pragma("table_info(project_logistics_systems)") as Array<{name:string}>).some(row => row.name === "layer");
+  const systemId = oldSchema ? Number(db.prepare("INSERT INTO project_logistics_systems(public_id,project_id,code,name,system_type,layer,scope,created_at,updated_at) VALUES(?,?,?,?,?,'controller','project',?,?)").run(randomUUID(), project.id, "S", "System", "acs", stamp, stamp).lastInsertRowid) : repo.insertSystem({ projectId: project.id, publicId: randomUUID(), code: "S", name: "System", systemType: "acs", scope: "project", now: stamp }).id;
+  const system = repo.findSystemById(project.id, systemId)!;
+  if (oldSchema) db.prepare("INSERT INTO project_equipment_systems(project_id,equipment_id,system_id,control_role,created_at) VALUES(?,?,?,?,?)").run(project.id, equipment.id, system.id, "primary", stamp);
   const resource = new ResourceCatalogRepository(db).insertResource({ publicId: randomUUID(), code: "R", name: "Owner", description: "", now: stamp });
   repo.replaceEquipmentResourceRoles(project.id, equipment.id, [{ resourceId: resource.id, role: "owner", isPrimary: 1 }], stamp);
   const task = new ScheduleRepository(db).insertTask({ projectId: project.id, publicId: randomUUID(), externalId: "TASK", name: "Task", type: "task", parentId: null, scheduleMode: "auto", requestedStart: "2026-11-13", startDate: "2026-11-13", endDate: "2026-11-13", duration: 1, progress: 0, sortOrder: 0, createdAt: stamp, updatedAt: stamp });
@@ -152,5 +155,86 @@ describe("Issue #917 legacy Target HTTP conflict", () => {
     const request = new Request(`${base}/api/projects/${f.project.publicId}/logistics/equipment/${f.equipment.publicId}`, { method: "PATCH", headers: { Origin: base, Cookie: `${editSessionCookieName("production", new URL(base))}=${token.rawToken}`, "If-Match": '"1"', "Content-Type": "application/json" }, body: JSON.stringify({ name: "Retained Target" }) });
     expect((await handleUpdateEquipment(request, f.project.publicId, f.equipment.publicId, deps)).status).toBe(200);
     expect(f.repo.findEquipmentById(f.project.id, f.equipment.id)).toMatchObject({ processId: f.process.id, name: "Retained Target", quantity: 9 });
+  });
+});
+
+// #925 extends the established real-native migration/whole-graph preservation seam.
+describe("Issue #925 migration 0042", () => {
+  function survivingRows(db: Database.Database) {
+    return snapshot(db).filter(row => !["project_equipment_systems", "project_system_links"].includes(row.table)).map(row => ({ ...row,
+      rows: row.table === "project_logistics_systems" ? (row.rows as Array<Record<string, unknown>>).map(value => Object.fromEntries(Object.entries(value).filter(([field])=>field!=="layer"))) : row.rows,
+    }));
+  }
+  function oldFixture(db: Database.Database, mode: string) {
+    const f = seed(db), task = db.prepare("SELECT id FROM tasks WHERE project_id=?").pluck().get(f.project.id) as number;
+    const owner = db.prepare("SELECT id FROM resources LIMIT 1").pluck().get() as number;
+    const systems: number[] = [];
+    for (let index = 0; index < 3; index++) {
+      const id = Number(db.prepare("INSERT INTO project_logistics_systems(public_id,project_id,code,name,system_type,layer,scope,active,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)")
+        .run(randomUUID(), f.project.id, `S${index}`, `System ${index}`, index ? "acs" : "mcs", index ? "controller" : "coordinator", index === 2 ? "processes" : "project", index === 2 ? 0 : 1, stamp, stamp).lastInsertRowid);
+      systems.push(id);
+      db.prepare("INSERT INTO project_logistics_systems_translations VALUES(?,?,?)").run(id, "vi", `Synthetic system ${index}`);
+      f.repo.replaceSystemResourceRoles(f.project.id, id, [{ resourceId: owner, role: index ? "developer" : "pi", isPrimary: index ? 0 : 1 }], stamp);
+    }
+    f.repo.setSystemProcesses(f.project.id, systems[2], [f.process.id], stamp);
+    f.repo.replaceTaskSystemLinks(f.project.id, task, [{ systemId: systems[0], scope: "self" }, { systemId: systems[1], scope: "self" }], stamp);
+    db.transaction(() => {
+      const target = Number(db.prepare("INSERT INTO logistics_targets(public_id,project_id,code,name,scope,created_at,updated_at) VALUES(?,?,?,?,?,?,?)").run(randomUUID(), f.project.id, "SYSTEM-T", "System archive", "project_common", stamp, stamp).lastInsertRowid);
+      const member = Number(db.prepare("INSERT INTO logistics_target_members(public_id,project_id,target_id,kind,system_id,created_at) VALUES(?,?,?,?,?,?)").run(randomUUID(), f.project.id, target, "system", systems[0], stamp).lastInsertRowid);
+      db.prepare("UPDATE logistics_targets SET anchor_member_id=? WHERE id=?").run(member, target);
+    })();
+    if (mode === "none") db.prepare("DELETE FROM project_equipment_systems").run();
+    else {
+      db.prepare("INSERT INTO project_equipment_systems(project_id,equipment_id,system_id,control_role,created_at) VALUES(?,?,?,?,?)").run(f.project.id, f.equipment.id, systems[1], "supporting", stamp);
+      db.prepare("INSERT INTO project_system_links(project_id,source_system_id,target_system_id,relation_type,created_at) VALUES(?,?,?,?,?)").run(f.project.id, systems[0], systems[1], "coordinates", stamp);
+      db.prepare("INSERT INTO project_system_links(project_id,source_system_id,target_system_id,relation_type,created_at) VALUES(?,?,?,?,?)").run(f.project.id, systems[0], systems[2], "coordinates", stamp);
+      if (mode === "shared-inactive-legacy") db.prepare("INSERT INTO project_system_links(project_id,source_system_id,target_system_id,relation_type,created_at) VALUES(?,?,?,?,?)").run(f.project.id, systems[1], systems[2], "coordinates", stamp);
+    }
+    return { ...f, systems };
+  }
+  it.each(["none", "multiple", "shared-inactive-legacy"])("preserves every surviving row, ID, UUID, field, FK/index/trigger across 41→42, backup/reopen/re-run: %s", async mode => {
+    const dir = directory(), oldDir = migrations(join(dir, "through41"), 41), filename = join(dir, "upgrade.sqlite3");
+    const db = open(filename, oldDir), f = oldFixture(db, mode), before = survivingRows(db);
+    const beforeFull = snapshot(db), beforeSchema = db.prepare("SELECT type,name,tbl_name,sql FROM sqlite_schema ORDER BY name").all();
+    expect(db.pragma("foreign_keys", {simple:true})).toBe(1);
+    const objects = db.prepare("SELECT type,name,tbl_name,sql FROM sqlite_schema WHERE type IN ('index','trigger') AND tbl_name NOT IN ('project_equipment_systems','project_system_links') ORDER BY type,name").all();
+    const ledger = db.prepare("SELECT * FROM schema_migrations ORDER BY version").all();
+    await db.backup(join(dir, "consistent-before.sqlite3"));
+    expect(runMigrations(db, migrationDir).applied).toEqual(["0042_retire_control_coordination.sql"]);
+    expect(survivingRows(db)).toEqual(before);
+    expect(db.prepare("SELECT type,name,tbl_name,sql FROM sqlite_schema WHERE type IN ('index','trigger') AND tbl_name NOT IN ('project_equipment_systems','project_system_links') ORDER BY type,name").all()).toEqual(objects);
+    expect(db.prepare("SELECT * FROM schema_migrations WHERE version<=41 ORDER BY version").all()).toEqual(ledger);
+    expect(db.prepare("SELECT name FROM sqlite_schema WHERE name IN ('project_equipment_systems','project_system_links')").all()).toEqual([]);
+    expect(db.pragma("table_info(project_logistics_systems)")).not.toContainEqual(expect.objectContaining({name:"layer"}));
+    expect(db.pragma("foreign_keys", {simple:true})).toBe(1); expect(db.pragma("foreign_key_check")).toEqual([]); expect(db.pragma("integrity_check", {simple:true})).toBe("ok");
+    // The surviving 0026 guard still protects a project-common system archive.
+    expect(() => db.prepare("UPDATE project_logistics_systems SET scope='processes' WHERE id=?").run(f.systems[0])).toThrow();
+    db.close();
+    const reopened = open(filename); expect(survivingRows(reopened)).toEqual(before); expect(runMigrations(reopened, migrationDir).applied).toEqual([]);
+    const fresh = open(":memory:");
+    const schema = (d: Database.Database) => d.prepare("SELECT type,name,tbl_name,sql FROM sqlite_schema WHERE name NOT LIKE 'sqlite_%' ORDER BY type,name").all();
+    expect(schema(reopened)).toEqual(schema(fresh));
+    const restored = open(join(dir, "consistent-before.sqlite3"), oldDir);
+    expect(restored.prepare("SELECT MAX(version) FROM schema_migrations").pluck().get()).toBe(41);
+    expect(snapshot(restored)).toEqual(beforeFull);
+    expect(restored.prepare("SELECT type,name,tbl_name,sql FROM sqlite_schema ORDER BY name").all()).toEqual(beforeSchema);
+    expect(restored.prepare("SELECT * FROM schema_migrations ORDER BY version").all()).toEqual(ledger);
+    expect(survivingRows(restored)).toEqual(before); expect(restored.pragma("foreign_key_check")).toEqual([]);
+    expect(runMigrations(restored, migrationDir).applied).toEqual(["0042_retire_control_coordination.sql"]); expect(survivingRows(restored)).toEqual(before);
+  });
+  it.each([1,2,3,4])("rolls back schema, all data and checksum ledger after statement %i failure, then restarts successfully", statement => {
+    const dir = directory(), oldDir = migrations(join(dir,"through41"),41), badDir = migrations(join(dir,"bad42"),42), filename = join(dir,"failure42.sqlite3");
+    const db = open(filename,oldDir); oldFixture(db,"shared-inactive-legacy");
+    const before = snapshot(db), schema = db.prepare("SELECT * FROM sqlite_schema ORDER BY name").all(), ledger = db.prepare("SELECT * FROM schema_migrations ORDER BY version").all();
+    const path = join(badDir,"0042_retire_control_coordination.sql"), sql = readFileSync(path,"utf8"), fragments = sql.split(";");
+    if(statement===4) writeFileSync(path,sql+"\nCREATE TRIGGER synthetic_ledger_failure BEFORE INSERT ON schema_migrations WHEN NEW.version=42 BEGIN SELECT RAISE(ABORT, 'synthetic ledger failure'); END;\n");
+    else {fragments.splice(statement,0,"INSERT INTO deliberately_missing_table VALUES(1)"); writeFileSync(path,fragments.join(";"));}
+    expect(() => runMigrations(db,badDir)).toThrow(/rolled back/);
+    expect(snapshot(db)).toEqual(before); expect(db.prepare("SELECT * FROM sqlite_schema ORDER BY name").all()).toEqual(schema); expect(db.prepare("SELECT * FROM schema_migrations ORDER BY version").all()).toEqual(ledger);
+    expect(db.pragma("foreign_keys",{simple:true})).toBe(1); expect(db.pragma("foreign_key_check")).toEqual([]); db.close();
+    const reopened = open(filename,oldDir); expect(snapshot(reopened)).toEqual(before); expect(runMigrations(reopened,migrationDir).applied).toEqual(["0042_retire_control_coordination.sql"]);
+    const checksumFile=join(badDir,"0042_retire_control_coordination.sql"); writeFileSync(checksumFile,sql+"\n-- checksum drift\n");
+    expect(() => runMigrations(reopened,badDir)).toThrow(/Checksum mismatch/);
+    expect(reopened.pragma("integrity_check",{simple:true})).toBe("ok");
   });
 });

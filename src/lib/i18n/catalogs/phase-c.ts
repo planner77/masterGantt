@@ -2904,10 +2904,6 @@ export const phaseCMessages = {
     "en": "Server edit authorization could not be verified. Reload the latest information.",
     "vi": "Không thể xác minh quyền chỉnh sửa trên máy chủ. Hãy tải lại thông tin mới nhất."
   },
-  "설비 및 제어시스템 연결은 WBS 일정과 독립된 물류 메타데이터입니다.": {
-    "en": "Equipment and control-system links are logistics metadata independent of the WBS schedule.",
-    "vi": "Liên kết thiết bị và hệ thống điều khiển là siêu dữ liệu logistics độc lập với lịch trình WBS."
-  },
   " 요약 작업(Summary)은 '하위 작업 포함(subtree)'을 선택해 하위 작업에 일괄 파생할 수 있습니다.": {
     "en": " For a Summary task, select 'Include descendants (subtree)' to derive links for its descendant tasks.",
     "vi": " Với tác vụ Summary, chọn 'Bao gồm tác vụ con (subtree)' để tạo liên kết dẫn xuất cho các tác vụ bên dưới."

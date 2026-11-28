@@ -68,7 +68,7 @@ export function LogisticsKpiConfiguration({ data, dashboard, tasks, logistics, e
   const selectedTaskIds = current ? exactTaskIds(current.kind, current.ids) : [];
   return <details className={styles.configuration} data-testid="logistics-kpi-configuration">
     <summary ref={summary}>{t("구성·연결 진단")}</summary>
-    <div className={styles.headingRow}><h3>{t("등록 구성과 연결 상태")}</h3><ContextHelp label={t("구성·연결 진단 도움말")}>{t("등록 구성은 관련 일반 Task·Assignment 집계와 별개입니다. 설비는 고유 인스턴스와 수량을 구별합니다. 미배정과 개인 투입률 미설정은 서로 다른 진단이며 설정된 0%는 미설정이 아닙니다. 진단은 전체 프로젝트의 일반 Task 기준이며 Owner·PI·주 제어기는 활성 마스터 기준입니다. 일정 이동은 서버가 반환한 정확한 Task ID로 제한합니다.")}</ContextHelp></div>
+    <div className={styles.headingRow}><h3>{t("등록 구성과 연결 상태")}</h3><ContextHelp label={t("구성·연결 진단 도움말")}>{t("등록 구성은 관련 일반 Task·Assignment 집계와 별개입니다. 설비는 고유 인스턴스와 수량을 구별합니다. 미배정과 개인 투입률 미설정은 서로 다른 진단이며 설정된 0%는 미설정이 아닙니다. 진단은 전체 프로젝트의 일반 Task 기준이며 Owner·PI는 활성 마스터 기준입니다. 일정 이동은 서버가 반환한 정확한 Task ID로 제한합니다.")}</ContextHelp></div>
     <p className={styles.scopeNote}>{t("전체 프로젝트 구성·진단 · 현재 KPI 선택 범위와 별도")}</p>
     <div className={styles.configurationGrid} aria-label={t("등록 구성")}>
       {entry("등록 공정", "process", configuration.processIds)}
@@ -88,7 +88,6 @@ export function LogisticsKpiConfiguration({ data, dashboard, tasks, logistics, e
       {entry("개인 배정 없음", "task", diagnostics.personallyUnassignedTaskIds)}
       {entry("그룹 전용 배정", "task", diagnostics.groupOnlyTaskIds)}
       {entry("개인 투입률 미설정", "assignment", diagnostics.unsetAllocationAssignmentIds, "건")}
-      {entry("주 제어기 미매핑 설비", "equipment", diagnostics.equipmentWithoutPrimaryControllerIds)}
       {entry("Owner 미지정 설비", "equipment", diagnostics.equipmentWithoutOwnerIds)}
       {entry("PI 미지정 시스템", "system", diagnostics.systemsWithoutPrimaryPIIds)}
       {entry("일반 Task 없는 공정", "process", diagnostics.processWithoutTaskIds)}

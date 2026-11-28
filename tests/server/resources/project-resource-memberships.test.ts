@@ -1,3 +1,4 @@
+import { insertSystemFixture } from "../../fixtures/legacy-system";
 import { randomUUID } from "node:crypto";
 import { inflateRawSync } from "node:zlib";
 import { buildProjectExcelWorkbook } from "../../../src/server/exports/project-excel-export-core";
@@ -125,7 +126,7 @@ describe("Issue727 persisted Project participation", () => {
     f.catalog.replaceTaskAssignments(f.a.authorization, f.a.revision(), task.taskId, { catalogRevision: f.catalog.getCatalog(f.admin.rawToken).data.revision, targets: [{ kind: "resource", id: f.r.id }] });
     const process = Number(f.db.prepare("INSERT INTO project_processes(public_id,project_id,code,name,sort_order,active,created_at,updated_at) VALUES(?,?,'P','P',0,1,?,?)").run(randomUUID(), f.a.authorization.projectId, now, now).lastInsertRowid);
     const equipment = Number(f.db.prepare("INSERT INTO project_equipment(public_id,project_id,process_id,code,name,equipment_type,management_unit,quantity,manufacturer,model,description,active,created_at,updated_at) VALUES(?,?,?,'E','E','stocker','unit',1,'','','',1,?,?)").run(randomUUID(), f.a.authorization.projectId, process, now, now).lastInsertRowid);
-    const system = Number(f.db.prepare("INSERT INTO project_logistics_systems(public_id,project_id,code,name,system_type,layer,scope,vendor,description,active,created_at,updated_at) VALUES(?,?,'S','S','mcs','coordinator','project','','',1,?,?)").run(randomUUID(), f.a.authorization.projectId, now, now).lastInsertRowid);
+    const system = Number(f.db.prepare("INSERT INTO project_logistics_systems(public_id,project_id,code,name,system_type,scope,vendor,description,active,created_at,updated_at) VALUES(?,?,'S','S','mcs','project','','',1,?,?)").run(randomUUID(), f.a.authorization.projectId, now, now).lastInsertRowid);
     f.db.prepare("INSERT INTO project_equipment_resource_roles(project_id,equipment_id,resource_id,role,is_primary,created_at,updated_at) VALUES(?,?,?,'owner',1,?,?)").run(f.a.authorization.projectId, equipment, id(role.id), now, now);
     f.db.prepare("INSERT INTO project_system_resource_roles(project_id,system_id,resource_id,role,is_primary,created_at,updated_at) VALUES(?,?,?,'developer',0,?,?)").run(f.a.authorization.projectId, system, id(role.id), now, now);
     f.register(f.b, unrelated.id);
@@ -314,7 +315,7 @@ describe("Issue727 persisted Project participation", () => {
     const catalog = new ResourceCatalogRepository(initial), legacyResource = catalog.insertResource({ publicId: randomUUID(), name: "Legacy person", code: null, description: "", now });
     catalog.replaceTaskAssignments({ projectId: legacyProject.id, taskId: legacyTask.id, now, targets: [{ kind: "resource", publicId: legacyResource.publicId, internalId: legacyResource.id, assignmentPublicId: randomUUID(), assignmentStart: null, assignmentEnd: null, allocationPercent: null }] });
     const logistics = new LogisticsRepository(initial);
-    const legacySystem = logistics.insertSystem({ projectId: legacyProject.id, publicId: randomUUID(), code: "SYS", name: "SYS", systemType: "mcs", layer: "coordinator", scope: "project", now });
+    const legacySystem = insertSystemFixture(initial, { projectId: legacyProject.id, publicId: randomUUID(), code: "SYS", name: "SYS", systemType: "mcs", scope: "project", now });
     logistics.replaceSystemResourceRoles(legacyProject.id, legacySystem.id, [{ resourceId: legacyResource.id, role: "developer", isPrimary: 0 }], now);
     const tables = ["projects", "tasks", "task_assignments", "resources", "project_system_resource_roles"];
     // Compare every historical value except the newly introduced public-default column.
@@ -326,7 +327,7 @@ describe("Issue727 persisted Project participation", () => {
       return { table, rows: rows.map(row => Object.fromEntries(Object.entries(row).filter(([name]) => !additions.includes(name)))) };
     });
     const legacyRows = snapshotRows();
-    expect(runMigrations(initial, migrationsDirectory).applied).toEqual(["0029_project_resource_memberships.sql", "0030_project_work_areas.sql", "0031_project_visibility.sql", "0032_project_issues.sql", "0033_project_issue_credentials_soft_delete.sql", "0034_project_issue_business_status.sql", "0035_country_calendar_catalog.sql", "0036_display_name_translations.sql", "0037_project_workspace_tabs.sql", "0038_description_formats.sql", "0039_optional_equipment_process.sql", "0040_project_issue_equipment.sql", "0041_ui_translation_overrides.sql"]);
+    expect(runMigrations(initial, migrationsDirectory).applied).toEqual(["0029_project_resource_memberships.sql", "0030_project_work_areas.sql", "0031_project_visibility.sql", "0032_project_issues.sql", "0033_project_issue_credentials_soft_delete.sql", "0034_project_issue_business_status.sql", "0035_country_calendar_catalog.sql", "0036_display_name_translations.sql", "0037_project_workspace_tabs.sql", "0038_description_formats.sql", "0039_optional_equipment_process.sql", "0040_project_issue_equipment.sql", "0041_ui_translation_overrides.sql", "0042_retire_control_coordination.sql"]);
     expect(snapshotRows()).toEqual(legacyRows);
     expect(initial.prepare("SELECT description_format FROM tasks WHERE id=?").pluck().get(legacyTask.id)).toBe("plain");
     expect(initial.prepare("SELECT visibility FROM projects WHERE id = ?").pluck().get(legacyProject.id)).toBe("public");

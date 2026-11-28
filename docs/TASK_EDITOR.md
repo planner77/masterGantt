@@ -1,3 +1,9 @@
+## Issue #925 — Task 연결 유지 (2026-11-28)
+
+Task/Summary 설비·물류 시스템 직접 연결, self/subtree, 직접/상속·Target archive 출처를 유지한다. 폐기는 설비↔시스템 제어와 시스템↔시스템 조율에만 적용하며 Task systemLinks는 제거하지 않는다. #921/#923 Issue 관련 설비·유형/UUID 선택·Markdown·도움말·#892 번역 관리를 유지한다.
+
+[설계·AC·실제 검증·원장](exec-plans/active/ISSUE_925.md)을 따른다. 최종 검증·게시 완료의 선기록이 아니다.
+
 ## Issue #923 — 공통 Description 서식과 로컬 도움말
 
 Task/Summary/Milestone과 Project Issue가 같은 제목 scale·목록 marker·안전 읽기 renderer를 사용한다. 원문 모드 바로 오른쪽 문법 도움말은 두 모드에서 열며 ko/en/vi·native Task dialog top layer·Escape/focus 복원·viewport 내부 scroll을 제공한다. 예제는 초안/selection/undo·원문·resize를 초기화하거나 저장하지 않는다. 기존 표/코드·Tab 폼 이동·plain 명시 변환·권한/원문 제한과 Task→Issue handoff는 동일하다. [상세 실행/미검증](exec-plans/active/ISSUE_923.md).

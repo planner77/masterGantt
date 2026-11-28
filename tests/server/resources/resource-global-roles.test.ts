@@ -141,8 +141,8 @@ describe("Issue #412 global Resource roles", () => {
       `).run(randomUUID(), project.id, processId, NOW, NOW).lastInsertRowid);
       const systemId = Number(f.database.prepare(`
         INSERT INTO project_logistics_systems
-          (public_id, project_id, code, name, system_type, layer, scope, vendor, description, active, created_at, updated_at)
-        VALUES (?, ?, 'S412', 'System', 'mcs', 'coordinator', 'project', '', '', 1, ?, ?)
+          (public_id, project_id, code, name, system_type, scope, vendor, description, active, created_at, updated_at)
+        VALUES (?, ?, 'S412', 'System', 'mcs', 'project', '', '', 1, ?, ?)
       `).run(randomUUID(), project.id, NOW, NOW).lastInsertRowid);
       f.database.prepare(`
         INSERT INTO project_equipment_resource_roles

@@ -162,7 +162,8 @@ describe("#731 explicit integrated logistics KPI consumer", () => {
     expect(data.effort).toMatchObject({ plannedMd: 10, unsetAllocationCount: 1 });
     expect(data.integrated!.effortState).toBe("partial");
     expect(diagnostic.equipmentWithoutOwnerIds).toHaveLength(data.quality.equipmentWithoutOwnerCount);
-    expect(diagnostic.equipmentWithoutPrimaryControllerIds).toHaveLength(data.quality.equipmentWithoutPrimaryControllerCount);
+    expect(diagnostic).not.toHaveProperty("equipmentWithoutPrimaryControllerIds");
+    expect(data.quality).not.toHaveProperty("equipmentWithoutPrimaryControllerCount");
     expect(diagnostic.systemsWithoutPrimaryPIIds).toHaveLength(data.quality.systemsWithoutPrimaryPICount);
     expect(diagnostic.equipmentWithoutTaskIds).toContain(f.idleEquipment.publicId);
     expect(diagnostic.systemsWithoutTaskIds).toContain(f.idleSystem.publicId);
@@ -176,7 +177,7 @@ describe("#731 explicit integrated logistics KPI consumer", () => {
     expect(response.headers.get("x-content-type-options")).toBe("nosniff"); expect(response.headers.get("set-cookie")).toBeNull();
     expect(data.integrated!.snapshotId).toMatch(/^[a-f0-9]{64}$/);
     const good = await f.request(`source=integrated&asOfDate=2026-10-12&snapshotId=${data.integrated!.snapshotId}`); expect(good.status).toBe(200);
-    for (const query of ["", "source=direct", "source=integrated&source=integrated", "source=integrated&activeOnly=invalid", "source=integrated&systemView=invalid", "source=integrated&equipmentIds=", "source=integrated&processIds=,", "source=integrated&asOfDate=", `source=integrated&equipmentIds=${randomUUID()}`]) expect((await f.request(query)).status).toBe(400);
+    for (const query of ["", "source=direct", "source=integrated&source=integrated", "source=integrated&activeOnly=invalid", "source=integrated&systemView=invalid", "source=integrated&systemView=direct", "source=integrated&systemView=coordination", "source=integrated&equipmentIds=", "source=integrated&processIds=,", "source=integrated&asOfDate=", `source=integrated&equipmentIds=${randomUUID()}`]) expect((await f.request(query)).status).toBe(400);
     expect((await f.request("source=integrated", randomUUID())).status).toBe(404);
     const one = (await (await f.request(`source=integrated&equipmentIds=${f.equipment[0].publicId}`)).json()).data;
     const duplicate = (await (await f.request(`source=integrated&equipmentIds=${f.equipment[0].publicId}&equipmentIds=${f.equipment[0].publicId}`)).json()).data;
@@ -187,16 +188,14 @@ describe("#731 explicit integrated logistics KPI consumer", () => {
     const stale = await f.request(`source=integrated&asOfDate=2026-10-12&snapshotId=${data.integrated!.snapshotId}`);
     expect(stale.status).toBe(409); expect((await stale.json()).error.code).toBe("STALE_KPI_SOURCE");
   });
-  it("coordination opt-in includes controlled Equipment without inventing a direct System Task link", () => {
+  it("system selection excludes Equipment-only Tasks without inventing a System Task link", () => {
     const f = fixture("direct");
     f.logistics.replaceTaskSystemLinks(f.project.id, f.tasks.get("T1")!.id, [], now);
-    f.logistics.setEquipmentSystems(f.project.id, f.equipment[0].id, [{ systemId: f.systems[0].id, controlRole: "primary" }], now);
-    f.logistics.setCoordinatedSystems(f.project.id, f.systems[2].id, [f.systems[0].id, f.systems[1].id], now);
     const direct = f.report({ systemIds: [f.systems[2].publicId] });
     expect(direct.includedTaskIds).not.toContain(f.tasks.get("T1")!.publicId);
-    const coordination = f.report({ systemIds: [f.systems[2].publicId], systemView: "coordination" });
-    expect(coordination.includedTaskIds).toContain(f.tasks.get("T1")!.publicId);
-    expect(coordination.effort.plannedMd).toBe(14);
+    const coordination = f.report({ systemIds: [f.systems[2].publicId] });
+    expect(coordination.includedTaskIds).not.toContain(f.tasks.get("T1")!.publicId);
+    expect(coordination.effort.plannedMd).toBe(11);
     expect(coordination.integrated!.taskSources.find(row => row.taskId === f.tasks.get("T1")!.publicId)!.systemIds).toEqual([]);
     f.database.prepare("UPDATE project_equipment SET active=0 WHERE id=?").run(f.equipment[0].id);
     const active = f.report({ activeOnly: true });

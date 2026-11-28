@@ -149,7 +149,7 @@ describe("#620 canonical SQLite Target Resource report", () => {
     const addSystems = new LogisticsRepository(f.database);
     f.database.transaction(() => {
       for (let i = 0; i < 52; i++) {
-        const system = addSystems.insertSystem({ publicId: randomUUID(), projectId: f.project.id, code: `MORE${i}`, name: `MORE${i}`, systemType: "mcs", layer: "coordinator", scope: "project", now: RESOURCE_DASHBOARD_NOW });
+        const system = addSystems.insertSystem({ publicId: randomUUID(), projectId: f.project.id, code: `MORE${i}`, name: `MORE${i}`, systemType: "mcs", scope: "project", now: RESOURCE_DASHBOARD_NOW });
         f.database.prepare("INSERT INTO logistics_target_members(public_id,project_id,target_id,kind,system_id,created_at) VALUES(?,?,?,?,?,?)").run(randomUUID(), f.project.id, f.targets[0].internalId, "system", system.id, RESOURCE_DASHBOARD_NOW);
       }
       const people = Array.from({ length: 60 }, (_, i) => f.catalog.insertResource({ publicId: randomUUID(), name: `Person${i}`, code: null, description: "", now: RESOURCE_DASHBOARD_NOW }));
@@ -180,7 +180,7 @@ describe("#620 canonical SQLite Target Resource report", () => {
     for (const binding of [undefined, { sourceContext: report.resourceScopeContext!, scope: { kind: "exactAssignments", assignmentIds: [f.assignmentIds.get("A1")!] } }]) {
       for (const filters of [{ targetIds: [f.targets[0].id] }, { projectionOrder: ["target"] }]) expect(() => parseResourceExcelOptions({ ...options, ...(binding ? { binding } : {}), expectedReport: { ...options.expectedReport, filters } })).not.toThrow();
     }
-    const extra = f.logistics.insertSystem({ publicId: randomUUID(), projectId: f.project.id, code: "NEW", name: "NEW", systemType: "mcs", layer: "coordinator", scope: "project", now: RESOURCE_DASHBOARD_NOW });
+    const extra = f.logistics.insertSystem({ publicId: randomUUID(), projectId: f.project.id, code: "NEW", name: "NEW", systemType: "mcs", scope: "project", now: RESOURCE_DASHBOARD_NOW });
     f.database.prepare("INSERT INTO logistics_target_members(public_id,project_id,target_id,kind,system_id,created_at) VALUES(?,?,?,?,?,?)").run(randomUUID(), f.project.id, f.targets[0].internalId, "system", extra.id, RESOURCE_DASHBOARD_NOW);
     expect(() => f.service.getExcelReport(f.project.publicId, options)).toThrowError(expect.objectContaining({ status: 409, code: "REPORT_STALE" }));
     const afterMember = f.service.getDashboard(f.project.publicId)!;

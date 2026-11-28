@@ -50,13 +50,13 @@ test("#726 Target0 master 설비·시스템 생성, 유형 실패 복구, Fleet�
   expect(saved.equipment[0]).toMatchObject({ code: "AMRA", managementUnit: "fleet", quantity: 10, workAreaIds: [f.catalog.data.workAreas[0].id] });
 
   await openWorkspaceView(page, "systems");
-  for (const [code, type, layer, scope] of [["ACS-A", "acs", "controller", "processes"], ["MCS", "mcs", "coordinator", "project"]]) {
+  for (const [code, type, scope] of [["ACS-A", "acs", "processes"], ["MCS", "mcs", "project"]]) {
     await page.getByRole("button", { name: "+ 시스템 추가", exact: true }).click();
     dialog = page.getByRole("dialog", { name: "시스템 추가", exact: true });
     await dialog.getByRole("textbox", { name: "시스템 코드", exact: false }).fill(code);
     await dialog.getByRole("textbox", { name: "시스템명", exact: false }).fill(`${code} 원본`);
     await dialog.getByRole("combobox", { name: "시스템 유형", exact: false }).selectOption(type);
-    await dialog.getByRole("combobox", { name: /계층/ }).selectOption(layer);
+    await expect(dialog.getByRole("combobox", { name: /계층/ })).toHaveCount(0);
     await dialog.getByRole("combobox", { name: /적용 범위/ }).selectOption(scope);
     if (scope === "processes") {
       await expect(dialog.getByRole("button", { name: "저장", exact: true })).toBeDisabled();
@@ -77,7 +77,7 @@ test("#726 Target0 master 설비·시스템 생성, 유형 실패 복구, Fleet�
     await expect(codeInput).toHaveValue(code);
     await expect(dialog.getByRole("textbox", { name: "시스템명", exact: false })).toHaveValue(`${code} 원본`);
     await expect(dialog.getByRole("combobox", { name: "시스템 유형", exact: false })).toHaveValue(type);
-    await expect(dialog.getByRole("combobox", { name: /계층/ })).toHaveValue(layer);
+    await expect(dialog.getByRole("combobox", { name: /계층/ })).toHaveCount(0);
     await expect(dialog.getByRole("combobox", { name: /적용 범위/ })).toHaveValue(scope);
     if (scope === "processes") await expect(dialog.getByRole("checkbox", { name: /A 공정/ })).toBeChecked();
     await dialog.getByRole("button", { name: "저장", exact: true }).click();
@@ -87,7 +87,7 @@ test("#726 Target0 master 설비·시스템 생성, 유형 실패 복구, Fleet�
   expect(saved.equipment).toHaveLength(1);
   expect(saved.systems).toHaveLength(2);
   expect(saved.systems.find(system => system.code === "ACS-A")).toMatchObject({ scope: "processes", processIds: [f.processIds[0]] });
-  expect(saved.systems.find(system => system.code === "MCS")).toMatchObject({ layer: "coordinator", scope: "project" });
+  expect(saved.systems.find(system => system.code === "MCS")).toMatchObject({ scope: "project" });
   expect((await f.snapshot()).data.tasks).toEqual(baseline.data.tasks);
   const targets = await page.request.get(`${f.api}/logistics/targets`);
   expect(targets.status()).toBe(410);expect((await targets.json()).error.code).toBe("LOGISTICS_API_RETIRED");
