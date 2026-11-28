@@ -302,3 +302,7 @@ F892-021은 #924 반영에 따른 최신 main 및 증거 기준 이동이다. �
 ## #925 Chromium 전체 실행의 후속 실패
 
 현재 실제 실패193개. [F925-008/F925-009](ISSUE_925_FAILURE_ANALYSIS.md)는 clean bb231d06의452PASS/4FAIL/기존before캡처1SKIP를 보존한다. 현행 계약에 맞춘 기존3개 fixture 기대와 대량 Gantt30초 시간초과를 구분하고, 모든 필수 단언·기존 예산을 유지해 교정/분리재현 후 새 source 전체 workflow를 실행한다.
+
+## #925 좁은 Grid 실제 포인터 실패 추가
+
+현재 실제 실패194개. [F925-010](ISSUE_925_FAILURE_ANALYSIS.md)은exact06의455PASS/1FAIL을보존한다. 저장한page좌표가Task아닌header를클릭한trace에따라동일교차영역의cell상대locator실제포인터를사용하고기존5폭·예산·전체단언을유지한다. 새source전체workflow는별도다.

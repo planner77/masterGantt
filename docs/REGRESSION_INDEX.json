@@ -23696,6 +23696,83 @@
           ]
         }
       ]
+    },
+    {
+      "id": "F925-010",
+      "issue": 925,
+      "ledger": "docs/ISSUE_925_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        514,
+        852
+      ],
+      "domain": "gantt-grid-pointer-geometry",
+      "layer": "browser-fixture",
+      "keywords": [
+        "Grid",
+        "reveal",
+        "pointer",
+        "fullscreen",
+        "viewport",
+        "stale-coordinate"
+      ],
+      "cause": "header/row reflow 사이에 저장한 page절대좌표가다른DOM을클릭",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/e2e/grid-task-start-reveal.spec.ts",
+          "case": "#514 narrow logical viewport smoke and three-wide page start reveal geometry",
+          "historical": false
+        }
+      ],
+      "residualRisk": "새source전체PASS필수;모든원본단언/5폭/기존예산유지",
+      "events": [
+        {
+          "id": "F925-010-exact06-stale-page-point",
+          "at": null,
+          "timeNote": "925-exact04 원본 보고서에 실제 시작/종료 시각 보존",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "bd8c1e860a5cf21716d9057e61294e6ddd1928f2",
+          "fixSourceSha": null,
+          "sourceFingerprint": "24d4d701f1cf470a942ad6ece72d311d9d4435d58dcda485d43cb3fa41d984e6",
+          "sourceNote": "clean exact bd8c1e86의정식exact06전체실행",
+          "environment": "local-925-controlled-TMPDIR",
+          "environmentVersion": "Node22.14.0/npm11.10.0/better-sqlite3 13.0.3/SQLite3.53.4;runtime image 별도 결속",
+          "command": [
+            "env",
+            "TMPDIR=LOCAL:925-private-temp",
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=workflow",
+            "--issue=925",
+            "--base=3fc0918e85a4adf2034251043101e35c5828c05b",
+            "--report-dir=.prepr-reports/925-exact06"
+          ],
+          "exit": 1,
+          "exitNote": "Chromiumexit1;후속docker/admit미실행",
+          "expected": "현행 계약 및 Gantt 상태/기하 보존; 필수 전체 검사 통과",
+          "actual": "공통4109PASS/buildPASS/targetedUnitPASS. Chromium455PASS/1FAIL/기존before캡처1SKIP. 좁은viewport의두번째Task좌표77,284.5에서elementFromPoint가Task아닌columnheader를반환; 실제page.mouse.click가그좌표로향해선택단언5초실패",
+          "input": "합성 fixture; 공개 운영 원문 없음",
+          "classification": "FIXTURE",
+          "recovery": "동일visibleintersection을현재cell상대좌표locator.click의실제포인터로전달해stable/receives-events재검사. force/timeout/retry/fixture축소/단언삭제없음",
+          "residualRisk": "분리5폭검사및새finalsource전체workflow필수;최초실패보존",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:925-exact04-original"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_925_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

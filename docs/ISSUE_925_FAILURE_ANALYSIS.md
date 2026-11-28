@@ -109,3 +109,9 @@ clean e624d34a의3102 private 분리실행은수정3건과변경없는대량Gant
 ### F925-003 후속 — 정식 Chromium 보고서의 trace viewer와 lint 탐색
 
 exact05의clean88954a86는공통정적검사/typecheck후lint에서FAIL했다. 직전exact04가보존한HTMLtraceviewer의생성JS7파일을rootESLint가탐색해259errors를반환했다. 새제품회귀를PASS로숨기지않고Unit이후미실행으로보존한다. 자기exact04보고서전체를Git밖0700privatearchive로이동했으며모든파일의SHA256동등과원래경로mapping을검산·보존했다. lint설정/ignore/필수검사는변경하지않는다. 새source의전체workflow를재실행하며새로생긴정식최종증거는그원래보고경로에보존한다.
+
+## F925-010 — 좁은 Grid reveal fixture의 오래된 page 좌표
+
+clean bd8c1e86의정식exact06은공통4109PASS/0FAIL/기존opt-in3SKIP·buildPASS·targetedUnitPASS였고 Chromium455PASS/1FAIL/기존before캡처1SKIP였다. 기존수정3건과대량3000행Gantt(21.5초)는전체실행에서PASS였다. 새실패는#514의390px fullscreen에서두번째Task선택이다. trace의첫클릭77,318.5는Task의placeholder였지만다음클릭77,284.5는columnheader를가리켰고page.mouse.click가그절대좌표로클릭해선택단언이기존5초안에충족되지않았다. fixture가레이아웃사이에저장한page좌표를재사용했다. 제품Gantt변경이원인이라고확대하지않는다.
+
+동일한visible Grid/cell intersection을현재cell상대좌표로전달하는locator.click의실제포인터입력으로교정해Playwright의stable/receives-events검사를받도록한다. force·timeout증가·retry·fixture축소·선택/날짜reveal/viewport/identity단언제거는없다. 모든5폭·일반/fullscreen검증을유지하고새clean source에서분리재현후정식전체workflow를다시실행한다. 최초report/trace/SHA256은소스밖privatearchive에원본그대로보존한다.

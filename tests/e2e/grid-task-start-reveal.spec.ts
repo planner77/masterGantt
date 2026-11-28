@@ -382,9 +382,12 @@ test("#514 narrow logical viewport smoke and three-wide page start reveal geomet
         const hit = await page.evaluate(({ x, y }) => ({ node: document.elementFromPoint(x, y)?.outerHTML.slice(0, 350), scrollY, viewportHeight: innerHeight }), { x: (left + right) / 2, y: bounds!.y + bounds!.height / 2 });
         observations.push({ width, targetGeometry: { bounds, grid, hit, nativePoint: { x: (left + right) / 2, y: bounds!.y + bounds!.height / 2 } } });
         await saveEvidence(info, "five-widths", { observations });
-        // The clipped label's center can be under the Chart. Click its actual
-        // visible intersection with the Grid using a real pointer event.
-        await page.mouse.click((left + right) / 2, bounds!.y + bounds!.height / 2);
+        // The clipped label's center can be under the Chart. Keep the visible
+        // intersection, but anchor the real pointer to the current cell so
+        // actionability rechecks its position after a reveal/header reflow.
+        await name.click({ position: {
+          x: (left + right) / 2 - bounds!.x, y: bounds!.height / 2,
+        } });
       }
       await expect(row).toHaveClass(/wx-selected/);
       await settle(page);
