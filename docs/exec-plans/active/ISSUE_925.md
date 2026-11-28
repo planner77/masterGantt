@@ -82,3 +82,5 @@ F925-010의기존5폭/fullscreen1case는cell상대실제포인터교정후13.7�
 exact07(67721056)은전체4109PASS/buildPASS·targetedUnitPASS·Chromium456PASS/0FAIL/기존before1SKIP뒤legacy8producer의source경로PNG/JSON으로snapshot auditBLOCKED였다(F925-011). 기존출력정책에따라case별outputPath로출력만이관하고역사자료/제품입력/단언/guard를그대로유지한다. 제품검사성공과admission차단을구분하며새source전체workflow로판단한다.
 
 legacy출력8producer의전체112case는교정후PASS이고snapshot/dependency audit/sourceStablePASS였다(SCOPED). 새source의동일launcher·base·전용TMPDIR 전체workflow에서판단한다. 최종실제검사/보고checksum·mainSHA/정식digest·복원·미배포범위는Issue FINAL에결속한다.
+
+exact08의 공통 검증은 4,109 PASS와 빌드 PASS였다. Chromium은 캡처 실패 4건을 포함한 부분 실행 이후 호스트 재시작으로 중단됐다. 같은 소스에서 캡처를 포함한 동일 4건과 snapshot audit가 분리 실행에서 통과했다. 기존 조건으로 최종 전체 검증을 재개한다. [F925-012](../../ISSUE_925_FAILURE_ANALYSIS.md)

@@ -310,3 +310,7 @@ F892-021은 #924 반영에 따른 최신 main 및 증거 기준 이동이다. �
 ## #925 legacy 증거 출력 경계 차단
 
 현재 실제 실패195개. [F925-011](ISSUE_925_FAILURE_ANALYSIS.md)은Chromium456PASS뒤snapshot artifact변경으로BLOCKED된최초원본을보존한다. 현행#898출력규칙을8개기존producer에확장하며guard/ignore/단언은그대로다. 새source전체workflow와실제audit가필수다.
+
+## #925 Chromium 캡처 중단과 분리 재현
+
+현재 실패 기록은 196개다. [F925-012](ISSUE_925_FAILURE_ANALYSIS.md)는 exact08의 브라우저 부분 결과와 4건의 캡처 시간초과, 이후 호스트 재시작에 따른 중단, 같은 소스에서 캡처를 포함한 4건의 분리 재현 및 snapshot audit 결과를 기록한다.

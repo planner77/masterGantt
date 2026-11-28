@@ -23983,6 +23983,135 @@
           }
         }
       ]
+    },
+    {
+      "id": "F925-012",
+      "issue": 925,
+      "ledger": "docs/ISSUE_925_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        261,
+        525
+      ],
+      "domain": "browser-screenshot-runtime",
+      "layer": "chromium-capture",
+      "keywords": [
+        "Chromium",
+        "screenshot",
+        "timeout",
+        "reboot",
+        "CDP"
+      ],
+      "cause": "Chromium 캡처 정체와 이후 검증 호스트 재시작. 캡처 정체의 원인은 미확정.",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/e2e/project-resource-calendar-persistence.spec.ts",
+          "case": "기존 캡처와 함께 실제 SQLite 및 5폭 상태 검증",
+          "historical": false
+        },
+        {
+          "path": "tests/e2e/project-resource-workload-status.spec.ts",
+          "case": "기존 캡처와 함께 실제 SQLite 및 5폭 상태 검증",
+          "historical": false
+        }
+      ],
+      "residualRisk": "최초 실패와 실행 중단을 보존하고 최종 전체 workflow/게시 검산에 결속.",
+      "events": [
+        {
+          "id": "F925-012-exact08-interrupted-screenshot",
+          "at": null,
+          "timeNote": "925-exact04 원본 보고서에 실제 시작/종료 시각 보존",
+          "stage": "PLAYWRIGHT",
+          "status": "BLOCKED",
+          "sourceSha": "4acd49aa6b2c1c1b47163bc34bac7e3733854d8e",
+          "fixSourceSha": null,
+          "sourceFingerprint": "191f965fac37c8a5b7164d96e326f0dbd2064311b4d9adab062d3f085934f06c",
+          "sourceNote": "clean exact08 fast report와 Chromium 부분 로그",
+          "environment": "local-925-controlled-TMPDIR",
+          "environmentVersion": "Node22.14.0/npm11.10.0/better-sqlite3 13.0.3/SQLite3.53.4;runtime image 별도 결속",
+          "command": [
+            "env",
+            "TMPDIR=LOCAL:925-private-temp",
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=workflow",
+            "--issue=925",
+            "--base=3fc0918e85a4adf2034251043101e35c5828c05b",
+            "--report-dir=.prepr-reports/925-exact08"
+          ],
+          "exit": null,
+          "exitNote": "호스트 재시작 후 workflow/Chromium 프로세스 소멸 및 최종 보고서 미생성. 종료 코드 UNKNOWN.",
+          "expected": "현행 계약 및 Gantt 상태/기하 보존; 필수 전체 검사 통과",
+          "actual": "fast 4,109 PASS·build PASS. Chromium 부분 422 PASS·4 FAIL. 리소스 캘린더 1건과 리소스 현황 3건의 캡처가 fonts loaded 뒤 기존 제한을 초과. 나머지 실행 및 snapshot audit 미확인.",
+          "input": "합성 fixture; 공개 운영 원문 없음",
+          "classification": "UNKNOWN",
+          "recovery": "정확 소스, 같은 기존 검사 조건의 4건 분리 재현에서 CDP 캡처와 snapshot/의존성을 확인하고 새 최종 workflow를 실행.",
+          "residualRisk": "전체 실행에서 최초 캡처 정체의 원인 미확정. 실행한 검사와 미완료 검사를 구분하며 최종 검증을 요구.",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:925-exact04-original"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_925_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "F925-012-four-screenshot-cases-scoped-pass",
+          "at": null,
+          "timeNote": "925-exact04 원본 보고서에 실제 시작/종료 시각 보존",
+          "stage": "PLAYWRIGHT",
+          "status": "PASS",
+          "sourceSha": "4acd49aa6b2c1c1b47163bc34bac7e3733854d8e",
+          "fixSourceSha": null,
+          "sourceFingerprint": "191f965fac37c8a5b7164d96e326f0dbd2064311b4d9adab062d3f085934f06c",
+          "sourceNote": "clean exact08 소스의 별도 3102 진단",
+          "environment": "local-925-controlled-TMPDIR",
+          "environmentVersion": "Node22.14.0/npm11.10.0/better-sqlite3 13.0.3/SQLite3.53.4;runtime image 별도 결속",
+          "command": [
+            "env",
+            "TMPDIR=LOCAL:925-private-temp",
+            "node",
+            "LOCAL:925-private-screenshot-protocol-probe"
+          ],
+          "exit": 0,
+          "exitNote": "Chromium exit0 및 기존 snapshot/의존성 audit PASS",
+          "expected": "현행 계약 및 Gantt 상태/기하 보존; 필수 전체 검사 통과",
+          "actual": "동일 4건에서 실제 PNG 캡처 포함 4 PASS. 원본 소스 불변 및 기존 snapshot audit PASS. 정체 미재현.",
+          "input": "합성 fixture; 공개 운영 원문 없음",
+          "classification": "UNKNOWN",
+          "recovery": "원래 제품과 검사 코드, 캡처, 시간제한을 유지한 채 공식 실행기 전체 검증을 새 소스에서 다시 수행.",
+          "residualRisk": "전체 실행에서 최초 캡처 정체의 원인 미확정. 실행한 검사와 미완료 검사를 구분하며 최종 검증을 요구.",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:925-exact04-original"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_925_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "verification": {
+            "sourceSha": "4acd49aa6b2c1c1b47163bc34bac7e3733854d8e",
+            "environment": "local-925-controlled-TMPDIR",
+            "imageDigest": null,
+            "backupId": null
+          }
+        }
+      ]
     }
   ]
 }

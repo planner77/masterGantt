@@ -131,3 +131,9 @@ F925-011보존범위: 최초report/runnerJSON/log/audit의before/after파일SHA2
 ### F925-011 후속 — 기존8producer 전체파일112PASS와 audit PASS
 
 clean ebd53de6의기존8파일전체case는112PASS/0FAIL이었다. 기존snapshot/dependency audit와root sourceStable도PASS이며새PNG/JSON은Playwright case출력에만생성됐다. 모든화면/geometry/키보드/데이터단언·예산/guard는동일하다. 진단snapshot은허용보고경로에서audit후소스밖에보존했다. SCOPED이며새finalsource의전체workflow/admission으로승계하지않는다.
+
+## F925-012 — Chromium 캡처 시간초과와 호스트 재시작
+
+`4acd49aa`의 exact08 공통 검증은 전체 Unit/Integration 4,109건과 production build를 통과했다. Chromium 부분 로그는 422 PASS와 4 FAIL을 기록했다. 리소스 캘린더 1건과 리소스 현황 3건에서 글꼴 준비가 끝난 뒤 화면 캡처가 기존 시간제한을 초과했다. 이후 호스트 재시작으로 workflow가 중단됐으며 종료 코드, 남은 케이스와 최종 snapshot audit는 확인되지 않았다. 자체 실행의 로그, 작업 사본과 당시 잠금 정보를 소스 밖에 보존했다.
+
+재시작 후 동일 소스에서 캡처를 포함한 기존 4건을 분리 실행해 4 PASS와 기존 snapshot 및 의존성 audit PASS를 확인했다. 캡처 정체는 재현되지 않아 원인을 확정하지 못했다. 제품 코드와 테스트, 캡처 설정 및 시간제한을 유지하고 새 최종 소스에서 공식 전체 검증을 실행한다. 분리 결과는 SCOPED다.
