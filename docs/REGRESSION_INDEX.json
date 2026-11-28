@@ -23148,6 +23148,79 @@
           }
         }
       ]
+    },
+    {
+      "id": "F925-006",
+      "issue": 925,
+      "ledger": "docs/ISSUE_925_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        912,
+        923
+      ],
+      "domain": "local-validation-environment",
+      "layer": "backup-temp-isolation",
+      "keywords": [
+        "backup",
+        "TMPDIR",
+        "Git-boundary",
+        "full-unit"
+      ],
+      "cause": "공유임시경로에서 outsideGit 보호 거부; 분리실행PASS, 전용TMPDIR 격리로검증환경고정",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/scripts/sqlite-backup.test.ts",
+          "case": "기존 실제CLI keygen/backup/verify/restore 및 Git경계 거부",
+          "historical": false
+        }
+      ],
+      "residualRisk": "최종 격리환경 전체PASS와상세원인미수집을구분;기존FAIL보존",
+      "events": [
+        {
+          "id": "F925-006-shared-temp-git-guard",
+          "at": null,
+          "timeNote": "로컬 WIP/독립 검토의 원본 보존;완료 시각은 private 보고서 원본",
+          "stage": "UNIT",
+          "status": "FAIL",
+          "sourceSha": "f553599dfa54abcfc41a59ae5de8e4e2346ff2d3",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "동일 clean source의 final01-fast 원본 report; SCOPED 실패 보존",
+          "environment": "local-WIP",
+          "environmentVersion": "Node22.14.0/npm11.10.0/better-sqlite3 13.0.3/SQLite3.53.4;runtime image 별도 결속",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=fast",
+            "--issue=925",
+            "--base=3fc0918e85a4adf2034251043101e35c5828c05b",
+            "--report-dir=.prepr-reports/925-final03-fast"
+          ],
+          "exit": 1,
+          "exitNote": "실제 SCOPED 실행;final gate/게시/운영 미실행과 구분",
+          "expected": "같은 원본 ID/업무 자료 보존 및 필수 검사",
+          "actual": "전체4106PASS/2FAIL/기존opt-in3SKIP. #912 CLI keygen/다음fixture outsideGit GIT_DESTINATION_REFUSED. 분리동일16건PASS. 원시경로/오염process미확인",
+          "input": "합성 fixture 또는 승인된 readonly 운영 snapshot;공개 원본 자료 없음",
+          "classification": "ENVIRONMENT",
+          "recovery": "Git밖 소유자0700 전용TMPDIR를 모든최종gate/publisher 동일launcher환경으로 고정. guard/assertion/skip/timeout/retry완화없이새환경전체실행",
+          "residualRisk": "final clean source 전체 검증/게시 gate 별도;운영 배포·파괴적 운영 migration 제외",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:925-private-evidence"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_925_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

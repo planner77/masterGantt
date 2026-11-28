@@ -64,3 +64,5 @@ UI_EVIDENCE_CONTRACT: 기존 captureSyntheticUiEvidence v2를 사용해 합성 f
 정식 workflow를 우선 시도했으나 다른 작업이 소유한3100 포트로 prepare 단계에서 차단됐다(F925-003). 이 환경에서 기존 실행기의 fast/docker는 독립 실행하고, 포트 해제 후 같은 final source/controlled Node launcher·base·fixture·환경으로 targeted/admit를 연결할 수 있다. LOCAL_PREPR의 기존 모드만 사용하고 포트 gate/서버 보존/선정/필수 검사를 완화하지 않는다. workflow의 미실행과 개별 실제 모드 결과는 구분 보고한다.
 
 full 관련 Chromium 선정은 실제136개(89 Unit/Integration 직접·인접/47 Chromium 전체파일)다. Task 물류/권한·저장·수정·복사/JSON·Issue·3언어 관리·기준정보4/대시보드6·Milestone/Gantt/View/viewport·Resource/Calendar 소비자를 포함한다. 새 #925 matrix는 edit/readonly×3언어×5폭을 수행한다. 비선정 독립 화면은 해당 producer/consumer 영향이 없는 기존 실행기 판정이며 전체 제품 Chromium을 실행했다고 주장하지 않는다. 최종 actual selection·case 수·환경·잔여 skip/미실행은 같은 source report/Issue FINAL에 기록한다.
+
+최종 controlled launcher는 env TMPDIR=<Git밖 소유자0700 전용925 임시루트> node로 고정한다(F925-006). source/base/fixture/lock/PATH와 이 TMPDIR를 fast/targeted/docker/admit/고유SHA publisher/정식승격에 동일 적용한다. 기본임시루트의이전FAIL과 새환경PASS를 구분하며 이전source/환경결과를 admission으로승계하지 않는다. 실제 경로는 private 보고서에만 보존한다.

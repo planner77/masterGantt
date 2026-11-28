@@ -71,3 +71,9 @@ final01-fast는 자체 보존한 진단 snapshot의 생성 JS가 루트 ESLint �
 ### F925-003 후속 — 기본 parent 원장 비교 차단
 
 final02-fast는 version/discovery/Markdown PASS 뒤 원장 단계에서 FAIL했다. 바로 이전 commit의 잘못된 신규 event sourceSha=null을 실제 report SHA로 정정한 변경을 기본 HEAD^ append-only 비교가 감지했다. 잘못된 값/교정 이력은 Git과 최초 보고서에 보존하며, 이전 event의 사실을 지우지 않았다. 정정 후 본 후속을 append한 source에서 기본 parent 및 고정 main 비교를 모두 실제 실행하고 새 fast를 수행한다.
+
+## F925-006 — 공유 임시 경로에서 백업 Git 경계 거부
+
+final03-fast는 version/discovery/문서/원장/dependency/typecheck/lint PASS 뒤 전체 Unit에서4106PASS/2FAIL/기존opt-in3SKIP였다. 실패는 #912 실제CLI keygen과 다음 fixture의 outsideGit 경계 GIT_DESTINATION_REFUSED이며 그 외 제품 회귀는 PASS였다. 즉시 같은 source의 해당16건 분리 실행은16PASS/0FAIL이었다. 원본 guard/최초보고/stack은 보존한다. 원시 경로를 출력하지 않는 기존 CLI이므로 오염한 실제 프로세스·정확 경로는 확인하지 못했고 특정 다른 작업이 원인이라고 주장하지 않는다.
+
+공유 host의 기본 임시 루트 의존성을 제거하기 위해 Git 밖 소유자0700 새 전용 TMPDIR를 만들고 모든 최종 fast/targeted/docker/admit/publisher를 동일 env TMPDIR·controlled Node launcher·source/base/fixture로 실행한다. 별도 작업/서버/기존 자료는 변경하지 않는다. 보안 guard·assertion·skip·timeout·retry·실행기는 그대로다. 새로운 격리 환경에서 전체 검사를 실제 실행하기 전 회복 PASS/admission으로 승격하지 않는다.

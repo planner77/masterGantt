@@ -294,3 +294,5 @@ F892-021은 #924 반영에 따른 최신 main 및 증거 기준 이동이다. �
 [F925-001~003](ISSUE_925_FAILURE_ANALYSIS.md)의 선행 환경 차단·합성 실험 한계와 WIP 타입/schema/fixture 교정 실패를 보존한다. 실제 제품검증과 same-source admission은 별도다. 기존 원장 prefix는 유지한다.
 
 #925의 독립 DB QA와 실제 recovery 준비 차단·격리 회복은 [F925-004/005](ISSUE_925_FAILURE_ANALYSIS.md)에 append했다. 전체 WIP red/회복과 최종 source admission·운영 제외 범위를 구분한다.
+
+#925 최종 공통 검사의 공유 임시 경로 Git 경계 차단과 전용 TMPDIR 환경 고정은 [F925-006](ISSUE_925_FAILURE_ANALYSIS.md)에 보존한다. 보안 검사를 완화하지 않는다.
