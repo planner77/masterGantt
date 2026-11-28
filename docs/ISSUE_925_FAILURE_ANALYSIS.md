@@ -67,3 +67,7 @@ SCOPED #925 edit/readonly×3언어 최초6건은 숨겨진 Gantt에 toBeVisible�
 진단06은3FAIL/4PASS였다. edit×3언어와 기존음성은PASS였고 readonly×3언어만 identity가 달랐다. 이전 Next state 가설만으로 해결되지 않았음을 보존한다. 실제 원인은 기존 ProjectPermissionRecheckBoundary가 popstate에서 readonly/만료 권한이면 의도적으로 hard reload하는 보안 계약이다. 제품 권한/복귀 정책은 변경하지 않았다. matrix의 화면 내 탭/폭 전환은 모두 같은 Gantt DOM을 요구하고, 실제 구URL history 복귀는 edit만 같은 DOM·readonly는 새 DOM과 올바른 systems 복귀를 요구하도록 보안 계약에 맞췄다.
 
 final01-fast는 자체 보존한 진단 snapshot의 생성 JS가 루트 ESLint 탐색에 섞여 lint에서 중단됐다. 해당 실행기의 자체 lint process만 종료했고 보고서는 FAIL로 보존했다. 자기 진단5개 worktree 및 결과를 전용 private root로 git worktree move해 원본을 보존했으며 다른 작업/서버는 변경하지 않았다. ESLint ignore나 gate를 수정하지 않았다. 이전 source fast/admission은 재사용하지 않고 새 source에서 실행한다.
+
+### F925-003 후속 — 기본 parent 원장 비교 차단
+
+final02-fast는 version/discovery/Markdown PASS 뒤 원장 단계에서 FAIL했다. 바로 이전 commit의 잘못된 신규 event sourceSha=null을 실제 report SHA로 정정한 변경을 기본 HEAD^ append-only 비교가 감지했다. 잘못된 값/교정 이력은 Git과 최초 보고서에 보존하며, 이전 event의 사실을 지우지 않았다. 정정 후 본 후속을 append한 source에서 기본 parent 및 고정 main 비교를 모두 실제 실행하고 새 fast를 수행한다.
