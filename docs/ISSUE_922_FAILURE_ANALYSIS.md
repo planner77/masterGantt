@@ -53,3 +53,9 @@ D의 첫 실제 case discovery에서 `--json` 바로 뒤의 대상이 선택 인
 HIGH 실험군 `7603ec60`의 구현 턴에서 동일 suite를 네 번 실행했다. 최초 집중 실행 exit 1, 6 FAIL과 필터 제외 54였다. 전체 suite 실행 exit 1, 30 PASS·30 FAIL에는 `spawnSync git EPERM`가 있었다. 다음 집중 실행 exit 1, 3 PASS·7 FAIL과 필터 제외 50이었다. 하위 프로세스 stdout·stderr를 별도 파일 descriptor로 받도록 합성 하네스를 수정한 뒤 집중 실행 exit 0, 6 PASS와 필터 제외 54를 확인했다. 독립 실행은 중복 옵션을 차단한 실제 CLI 결과와 반복 가능한 옵션의 허용 경계를 확인했다. `LOCAL:922-pilot-high-treatment-exec`.
 
 위 실행은 같은 턴 안의 세 번 재실행과 테스트 하네스 수정으로 집계한다. 별도 Codex 재개는 없었다. 집중 실행의 필터 제외와 파일럿의 전체 공통·영향 검사에서 적용하는 기존 skip을 구분한다. 합성 변경은 파일럿 작업 트리에 한정해 보존한다. `LOCAL:922-pilot-implementation-unit-calls`.
+
+## F922-010 — 파일럿 구현 토큰 절감 가설 미달
+
+고정 base `3b5567322d42f4a928c0f65519bd9e62aea9404e`에서 독립 수용을 통과한 합성 구현 세션 6개의 입력+출력 토큰은 대조군 978,531, 실험군 969,306였다. 합산 절감률은 0.94%이며 HIGH 실험군은 55.5% 늘었다. 실제 계측 가설 비교는 exit 1이었다. 이 계산의 범위는 구현 세션이며, 가설 결과와 필수 검증·admission 판정은 별도다. `LOCAL:922-pilot-implementation-hypothesis`.
+
+위험도별 한 쌍에서 모델·effort·캐시·같은 세션 재실행이 함께 변했다. 기존 품질 게이트와 독립 검토 범위를 유지하며, 원인별 효과는 같은 모델·effort·캐시 조건에서 개별 실행과 `workflow`를 다시 비교한다. 운영 회귀와 추후 재작업은 실제 관찰이 필요한 별도 항목이다.

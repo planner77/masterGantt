@@ -16974,6 +16974,78 @@
           }
         }
       ]
+    },
+    {
+      "id": "F922-010",
+      "issue": 922,
+      "ledger": "docs/ISSUE_922_FAILURE_ANALYSIS.md",
+      "relatedIssues": [],
+      "domain": "local-automation",
+      "layer": "pilot measurement",
+      "keywords": [
+        "pilot",
+        "token usage",
+        "reasoning",
+        "rework",
+        "절감률"
+      ],
+      "cause": "The implementation pilot varied model/effort and cache exposure together, with one pair per risk. The measured combined saving was less than the initial hypothesis.",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/scripts/codex-usage.test.ts",
+          "case": "reconciles cumulative resume and repeated samples with exactly one per-turn increment",
+          "historical": false
+        },
+        {
+          "path": "tests/scripts/codex-usage.test.ts",
+          "case": "links pilot test receipts to the candidate source while preserving the measured rollout base",
+          "historical": false
+        }
+      ],
+      "residualRisk": "One matched pair per risk cannot isolate routing, caching, model, and same-turn rework. Local quality gate retention and separate activation approval remain in effect.",
+      "events": [
+        {
+          "id": "f922-010-implementation-hypothesis",
+          "at": "2026-11-28T00:15:25.493800+00:00",
+          "timeNote": "Local retained measurement timestamp (UTC)",
+          "stage": "LOCAL_PREP",
+          "status": "FAIL",
+          "sourceSha": "3b5567322d42f4a928c0f65519bd9e62aea9404e",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "Six measured isolated pilot rollouts share this base. The source is the measured starting point, not a publication candidate.",
+          "environment": "Codex CLI 0.171.0, isolated synthetic worktrees, independent acceptance for all six implementations",
+          "environmentVersion": "masterGantt 0.147.1 / Codex CLI 0.171.0",
+          "command": [
+            "python3",
+            ".prepr-reports/issue-922/pilot/check-implementation-hypothesis.py"
+          ],
+          "exit": 1,
+          "exitNote": null,
+          "expected": "Exploratory hypothesis: 30–50% combined implementation token savings. This calculation does not act as a validation or publication gate.",
+          "actual": "978,531 -> 969,306 input plus output tokens; measured saving 0.94%. HIGH treatment increased measured usage 55.5%.",
+          "input": "Six root-only measured synthetic pilot implementation sessions. Deterministic validation wall time and any later work are accounted separately.",
+          "classification": "PILOT_HYPOTHESIS",
+          "recovery": "Keep all exact quality gates. Compare the two runner paths again with model, effort, and cache state controlled before attributing the result. Retain separate rework and deployment observations.",
+          "residualRisk": "The sample and confounders limit extrapolation; this is not evidence of a product defect or a failed required gate.",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:922-pilot-implementation-hypothesis"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_922_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

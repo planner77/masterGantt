@@ -133,4 +133,52 @@ B 권한 실측은 쓰기 가능 부모의 V2 read-only 역할이 부모 filesys
 
 구현 단계의 입력+출력은 대조 978,531, 실험 969,306(−0.9%)이다. LOW −55.6%, MEDIUM −49.8%, HIGH +55.5%였다. 구현 wall time은 대조 207.027초, 실험 231.434초다. API Standard 가정값은 대조 $0.4237, 실험 $0.4122다. 구독 청구와 장기 운영 회귀는 UNKNOWN이다. 캐시 상태는 로컬 측정치이며 코호트 간 상태를 고정하지 않았다. 위험도별 한 쌍이고 모델·effort·실행 방식이 함께 변하므로 원인별 절감 효과를 분리할 수 없다.
 
-구현 세션을 추가로 재개한 사례는 0건이다. 구현 중 모델이 호출한 Unit은 대조 MEDIUM/HIGH 각 1회, 실험 MEDIUM 1회/HIGH 4회였다. HIGH 실험군은 같은 세션 안에서 세 번 실패한 뒤 테스트 하네스를 수정해 집중 6건을 통과했다. 30~50% 절감 가설을 통합 결과로 뒷받침하지 못했고, HIGH 비교에서는 기존 품질 게이트·단독 high와 필요한 독립 검토 경계를 유지한다. 추가 관측은 같은 모델·effort·캐시 조건으로 기존 모드와 workflow를 각각 비교해야 한다. [F922-009](../../ISSUE_922_FAILURE_ANALYSIS.md#f922-009--high-파일럿-내-unit-재실행). `LOCAL:922-pilot-paired-summary` `LOCAL:922-pilot-api-standard-price-scenario`.
+구현 세션을 추가로 재개한 사례는 0건이다. 구현 중 모델이 호출한 Unit은 대조 MEDIUM/HIGH 각 1회, 실험 MEDIUM 1회/HIGH 4회였다. HIGH 실험군은 같은 세션 안에서 세 번 실패한 뒤 테스트 하네스를 수정해 집중 6건을 통과했다. 30~50% 절감 가설을 통합 결과로 뒷받침하지 못했고, HIGH 비교에서는 기존 품질 게이트·단독 high와 필요한 독립 검토 경계를 유지한다. 추가 관측은 같은 모델·effort·캐시 조건으로 기존 모드와 workflow를 각각 비교해야 한다. [F922-009](../../ISSUE_922_FAILURE_ANALYSIS.md#f922-009--high-파일럿-내-unit-재실행). [F922-010](../../ISSUE_922_FAILURE_ANALYSIS.md#f922-010--파일럿-구현-토큰-절감-가설-미달). `LOCAL:922-pilot-paired-summary` `LOCAL:922-pilot-api-standard-price-scenario`.
+
+### F 파일럿의 실제 전체 검증
+
+표의 합계는 측정된 구현·독립 수용과 로컬 검증의 wall time을 더한 값이다. 코호트 간 대기·설치·별도 검토 시간은 포함하지 않는다. 대조군은 개별 모드, 실험군은 `workflow` 한 번으로 각 저장소의 고정 SHA를 검증했다.
+
+| 범위 | 공통 Unit PASS | 기존 Unit SKIP | 영향 Unit PASS | Chromium PASS | Docker | `admit` | 검증 초 | 구현+검증 초 |
+| --- | ---: | ---: | ---: | ---: | --- | --- | ---: | ---: |
+| low-control | 4,048 | 3 | 22 | N/A | N/A | PASS | 315.631 | 342.042 |
+| low-treatment | 4,048 | 3 | 22 | N/A | N/A | PASS | 294.387 | 311.920 |
+| medium-control | 4,096 | 3 | 137 | 58 | 10 PASS | PASS | 1530.497 | 1622.309 |
+| medium-treatment | 4,055 | 3 | 96 | 58 | 10 PASS | PASS | 1734.393 | 1791.622 |
+| high-control | 4,054 | 3 | 82 | N/A | 10 PASS | PASS | 517.421 | 606.225 |
+| high-treatment | 4,054 | 3 | 82 | N/A | 10 PASS | PASS | 520.292 | 676.964 |
+
+LOW의 양쪽 `admit`은 동일한 공통 검사, 영향 경로 1개와 Docker 적용 여부를 확인했다. base·fixture·lock·환경 지문이 일치했다.
+
+MEDIUM의 양쪽 `admit`은 동일한 공통 검사, 영향 경로 9개와 Docker 적용 여부를 확인했다. base·fixture·lock·환경 지문이 일치했다.
+
+HIGH의 양쪽 `admit`은 동일한 공통 검사, 영향 경로 2개와 Docker 적용 여부를 확인했다. base·fixture·lock·환경 지문이 일치했다.
+
+세 작업의 합계로 대조군 978,531→실험군 969,306토큰(-0.9%), 구현+검증 2570.576→2780.506초(+8.2%)였다. 여섯 후보의 독립 수용과 필수 검증이 통과했다. 기존 세 skip과 HIGH 구현 세션 재실행은 별도 기록했다. 표본이 위험도당 한 쌍이며 운영 회귀 관찰은 아직 없다. `LOCAL:922-pilot-paired-summary`.
+
+### 수용 기준과 최종 기록 위치
+
+| 기준 | 대조할 실제 근거 | 현재 남은 판정 |
+| --- | --- | --- |
+| AC01 | Phase A 초기·동일 세션 재개와 SIGINT 후 재개, 과거 제출 범위의 UNKNOWN, CLI 0.171.0 root+child 증분 재검산. `LOCAL:922-current-cli-family-counter-check` | 각 스레드의 유일 총량과 누락 표기를 확인했다. |
+| AC02 | 실제 Sol/Astra·Terra/Luna 역할 smoke와 미지원 모델 차단, 현재 세 독립 읽기 전용 역할 및 대표 실제 쓰기 거부. [F922-007](../../ISSUE_922_FAILURE_ANALYSIS.md#f922-007--v2-읽기-전용-역할의-부모-권한-상속) | 설치 CLI 0.171.0에서 대조했다. |
+| AC03 | 기본 root-only 0 하위 실행, 실제 V2 동시 상한, 독립 하위 역할·high override의 관측과 여섯 파일럿의 단일 세션. [Agent 운영 계약](../../AGENT_CONFIGURATION.md) | 실행 모드·사유·종료 조건과 관측 동시/누적을 대조했다. |
+| AC04 | 기존 `fast`·`targeted`·`docker`·`admit`을 호출한 통합 receipt, 같은 소스에서 최초 실패 후 미실행 분류와 정확 재실행. [F922-008](../../ISSUE_922_FAILURE_ANALYSIS.md#f922-008--전체-unit-임시-경로의-git-ancestor-검사-실패) | 기존 게이트의 운영 입력·지문·실패 차단을 유지한다. |
+| AC05 | 단일 Work Packet, Regression Index 조회와 최초 실패 발췌, 현재 AGENTS 지침 예산과 역할·QA 계약 자동 검사, D/E 읽기 전용 독립 검토. [로컬 검증 계약](../../LOCAL_PREPR.md) | 문서·설정·회귀를 일치시켰다. |
+| AC06 | 같은 합성 suite의 fast·targeted와 새 발견에서 일치한 실제 ID 7건, 누락·skip·변조·조건 차이 차단 회귀. `LOCAL:922-phase-d-final` | 그림자 비교 PASS. 게이트 적용은 별도 Owner 결정 대기다. |
+| AC07 | 이전 exact `admit` 재실행, 최종 관측 문서 링크·원장 검사, 설치·제품 지문 일치, 범위·이름 변경·변조 거부. `LOCAL:922-phase-e-final` | 그림자 비교 PASS. 게이트 적용은 별도 Owner 결정 대기다. |
+| AC08 | LOW·MEDIUM·HIGH 쌍별 검증과 구현 토큰·wall time·같은 세션 재실행·표본 한계. [F922-009](../../ISSUE_922_FAILURE_ANALYSIS.md#f922-009--high-파일럿-내-unit-재실행) | 여섯 후보의 필수 검증이 실제로 통과했다. 절감 가설의 결과와 보완 조건은 F922-010에 기록했다. |
+| AC09 | REUSE_REVIEW, TEST_LIFECYCLE_REVIEW, AC_TEST_COVERAGE와 원장 검산. 통합 `3b556732` exact-source 전수 통과. `LOCAL:922-role-safe-retry` | 결과를 담은 마지막 커밋을 같은 전수 게이트로 검증한다. |
+| AC10 | #905/#911/#912의 수동 단계, 포장 도구 공식 서명·고정 binary·도구 옵션 대조. `LOCAL:922-publish-tool-validation` | 빌드 입력을 바꾼 Next.js 보안 수정이 포함되어 이미지 적용 가능 범위를 별도 승인한다. main·GHCR·운영 배포·종료는 각각 승인과 실행 증거가 필요하다. |
+
+Phase C 사용 중 철회가 필요하면 문서와 운영 절차에서 기존 `fast`, `targeted`, `docker`, `admit` 개별 호출로 복귀한다. 기존 모드를 유지하고 두 LOW 경로에서 같은 입증 결과를 확인했다. Agent 설정을 철회할 때는 이전 역할 설정의 검증된 커밋과 현재 권한 경계를 비교한다. 보안 잠금 변경은 별도 커밋 `b722ae5a`에 연결되어 있다. 이미지 게시 전 exact SHA와 고유 `sha-<full SHA>` 태그를 대조하며, 승인된 운영 배포에는 기존 정상 digest·호환 SQLite 백업과 검증 절차를 연결한다. [게시 계약](../../CI_CD.md) · [배포·복구 계약](../../DEPLOYMENT.md).
+
+배포 준비에서 main과 검증 소스 `3b556732`의 SQLite 마이그레이션 Git tree가 일치했고 복원 CLI와 Dockerfile도 동일했다. 같은 소스의 실제 합성 백업·복원 Unit 16건과 Docker API·SQLite 영속성/무결성 두 단계가 통과했다. 운영 백업의 실제 출처·호환 이미지 및 복원 준비는 승인된 배포 단계의 증거로 확인한다. `LOCAL:922-deployment-compatibility-preflight`.
+
+MEDIUM 공통 Unit은 대조군 4,096건, 실험군 4,055건을 통과했다. 두 후보가 변경한 Task Editor suite에서 대조 97건과 실험 56건의 차이가 나왔다. 수정되지 않은 323개 suite는 case와 결과가 일치했다. 그중 322개는 원본 이름이 직접 일치했고, 한 suite는 시험 입력으로 생성한 UUID가 제목에 들어가 비교에서 해당 값만 정규화했다. 이 차이는 소요시간 비교의 해석에 포함한다. `LOCAL:922-pilot-medium-paired-unit-evidence`.
+
+MEDIUM의 Chromium 58건은 두 실제 JSON 보고서의 case ID·상태가 모두 일치했다. `admit`의 필수 검증과 환경 지문도 일치했다. 소요 시간은 대조 1622.309초, 실험 1791.622초로 실험군이 10.4% 길었다. 모델·캐시·테스트 구현이 함께 달라 이 차이를 실행 모드별 효과로 분리하지 않는다. `LOCAL:922-pilot-medium-paired-browser-evidence`.
+
+HIGH 후보의 실제 검증 CLI 파일은 두 커밋에서 같은 Git blob이다. 공통 Unit 4,054건과 영향 Unit 82건을 각각 통과했고, 영향 Unit 경로도 일치했다. 이 파일럿의 Chromium은 영향 선정 범위 밖이다. `LOCAL:922-pilot-high-paired-unit-evidence`.
+
+동일 production lock `121bf26e4c2d872c34a764fc8444de67f5b72421dd92023890c43b1357652183`의 `npm audit --omit=dev --json` 재실행은 exit 0이며 알려진 취약점 0건이었다. `LOCAL:922-production-audit-current`.
