@@ -1,3 +1,9 @@
+## [0.150.0] — Issue #923 (2026-11-28)
+
+- Issue/Task 공통 Markdown 제목 1~6과 bullet/number/check 표시를 보완하고 원문 모드 오른쪽에 ko/en/vi 로컬 문법 도움말을 제공한다. 초안·원문·undo·안전 AST/저장 계약은 유지한다.
+- 관련 설비를 유형→개별 설비 단일 계층에서 선택하며 유형의 동적 포함과 명시 UUID를 구분한다. fine34/coarse44px와 compact 제어·검색/필터·오류 복구 및 Task 기본값을 유지한다.
+- 실제 source별 검증·최초 실패와 정식 GHCR 게시/미배포 상태는 [Work Packet](docs/exec-plans/active/ISSUE_923.md)·[실패 원장](docs/ISSUE_923_FAILURE_ANALYSIS.md)·원격 Issue FINAL에 기록한다. 이 항목은 실행 전 변경 설명이며 게시 완료 선기록이 아니다.
+
 ## [0.149.0] — Issue #892
 
 - Project Master 관리에서 KO/EN/VI 고정 UI 문구를 검색하고 기본 문구·현재 값과 비교할 수 있다. 초안 검증, 미리보기, 게시, 철회와 이전 게시 revision 복원을 제공한다.

@@ -1,3 +1,9 @@
+## Issue #923 — 본문 서식·문법 도움말·계층형 설비 선택
+
+공통 Description 본문과 읽기에 H1~H6 1.50/1.35/1.25/1.15/1.075/1.00em 및 650 굵기를 적용한다. 목록 marker/들여쓰기와 체크 표시는 본문 안으로 한정하며 전역 페이지·Gantt·편집 도구/중첩 UI를 바꾸지 않는다. 원문 모드 오른쪽의 문법 도움말은 ko/en/vi의 로컬 예제·안전 렌더러·native popover를 사용하고 두 모드에서 초안/원문/undo를 보존한다. Escape는 도움말부터 닫아 trigger focus를 복원한다.
+
+관련 설비는 하나의 disclosure 안에서 유형→개별 설비를 탐색한다. 유형 checkbox와 펼침 버튼, 개별 UUID checkbox는 독립이며 동적 포함과 명시 선택을 구분한다. fine 행34px/coarse44px, 이름 우선·코드/모델 보조·단일 내부 목록 scroll을 사용한다. 전체/유형의 미래 포함과 기존 오류/Task 초기값·원본 저장 계약은 동일하다. 같은 합성 fixture의 실제 접힘231→142px, 펼침786→495.5px 관측은 [Work Packet](docs/exec-plans/active/ISSUE_923.md)에 연결하며 최종 source 검증/게시와 구분한다.
+
 ## Issue #920 — 터치 지원 PC의 실제 입력별 행 밀도
 
 터치 지원 여부만으로 마우스 Ctrl+휠을 잠그지 않는다. 초기 touch-capable 환경과 실제 본문 터치 조작은44px를 사용한다. 실제 Ctrl+휠 아래는44→34→32→30→28px로 전환하며, 초기44px에서 휠 위는44px를 유지한다. fine 프로파일 확대 상한은34px다. 세 View의 행 안 제어는 실제 프로파일을 따라 이웃 행을 침범하지 않는다. 기존 단일 Coordinator·body hit-test·브라우저 확대 제외 영역·잠금과 canonical 쓰기0를 유지한다. [실행·검증](docs/exec-plans/active/ISSUE_920.md).

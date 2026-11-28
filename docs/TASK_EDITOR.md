@@ -1,3 +1,7 @@
+## Issue #923 — 공통 Description 서식과 로컬 도움말
+
+Task/Summary/Milestone과 Project Issue가 같은 제목 scale·목록 marker·안전 읽기 renderer를 사용한다. 원문 모드 바로 오른쪽 문법 도움말은 두 모드에서 열며 ko/en/vi·native Task dialog top layer·Escape/focus 복원·viewport 내부 scroll을 제공한다. 예제는 초안/selection/undo·원문·resize를 초기화하거나 저장하지 않는다. 기존 표/코드·Tab 폼 이동·plain 명시 변환·권한/원문 제한과 Task→Issue handoff는 동일하다. [상세 실행/미검증](exec-plans/active/ISSUE_923.md).
+
 ## Issue #891 — 편집 도구 안내와 세로 크기
 
 Task/Summary/Milestone의 공통 Markdown 편집 도구는 hover와 keyboard focus에 기능명·실제 단축키를 표시한다. 단축키가 없는 도구도 현재 언어로 안내한다. 시각적/원문 편집의 내용 영역은 우측 하단에서 세로로 조절하며 폭은 유지한다. 편집창 전체 기본 높이는 기존 실제 열림 높이의1.5배를 목표로 하되 현재 화면의 안전 상한을 우선한다. 상단 제목·탭·하단 저장/취소와 본문 스크롤을 분리하고 legacy plain·readonly·저장·revision/dirty/stale 계약은 유지한다. [설계·실측/검증 범위](exec-plans/active/ISSUE_891.md).

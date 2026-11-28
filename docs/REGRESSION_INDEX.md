@@ -271,3 +271,16 @@ F892-019는 #456의 세 Chromium 화면 캡처 timeout과 같은 테스트의 �
 F892-020은 Standalone에 포함된 번역 후보 원본 JSON으로 인해 Docker 이미지 정책이 실패한 경우다. 생성 모듈, 사전 대조 테스트, 실제 Docker image policy를 [#892 원장](ISSUE_892_FAILURE_ANALYSIS.md#f892-020--standalone-docker에-번역-후보-원본-파일-포함)과 연결한다.
 
 F892-021은 #924 반영에 따른 최신 main 및 증거 기준 이동이다. 원래 실행의 중단·미실행과 정확 새 기준의 재검사를 [#892 원장](ISSUE_892_FAILURE_ANALYSIS.md#f892-021--로컬-chromium-검증-도중-최신-main-이동)에 연결한다.
+
+
+## #923 Markdown/계층 설비와 진단 입력
+
+[실패 원장 F923-001~009](ISSUE_923_FAILURE_ANALYSIS.md)은 이전 환경 차단, 실제 heading/marker red와 CSS 회복, caption/숨은행·locale 상위locator·가린외부click·빈문단구조·체크목록 모드차이·baseline CLI 혼용을 분리한다. 기존 #885/#891/#921 원본과 전체index prefix는 유지한다. 기존 Markdown/HTTP·SQLite/Task·Issue/선택 원본 회귀를 확장하고 WIP 4PASS/1FAIL 및 단독 회복을 final admission으로 승계하지 않는다. 실제 exact source·게시/미배포/종료 결과는 Work Packet과 Issue FINAL을 따른다.
+
+[F923-010](ISSUE_923_FAILURE_ANALYSIS.md)은 설치 완료 전 보조 lint 호출 취소를 보존한다. 고정 설치를 확인한 뒤 기존 공통 gate를 순차 실행하며 새 의존성/검증 기준 변경은 없다.
+
+[F923-011](ISSUE_923_FAILURE_ANALYSIS.md)은 exact02의167UnitPASS뒤자가test-results존재로Chromium미시작한환경차단이다. 원본/hash·실제미실행을보존하고새source전체gate를수행한다. 검사/ignore/timeout변경없음.
+
+[F923-012](ISSUE_923_FAILURE_ANALYSIS.md)은 검증 도중 c1bc774e/0.149.0 main 이동으로 중단한 exact03과 원본 ref 보존·최신 prefix 통합을 기록한다. #892 override 경계를 유지한 새 0.150.0 source에서 전체 gate를 수행한다.
+
+[F923-013](ISSUE_923_FAILURE_ANALYSIS.md)은 새 후보 signature를 persisted admin rows에서 찾은 진단 입력 오류다. 기존 공유 manifest/API 계약을 그대로 재사용하며 실제 게시·철회·초안/identity 검증을 유지한다.

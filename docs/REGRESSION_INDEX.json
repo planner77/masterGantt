@@ -90,6 +90,11 @@
       "issue": 892,
       "primaryIssue": 892,
       "ledger": "docs/ISSUE_892_FAILURE_ANALYSIS.md"
+    },
+    {
+      "issue": 923,
+      "primaryIssue": 923,
+      "ledger": "docs/ISSUE_923_FAILURE_ANALYSIS.md"
     }
   ],
   "failures": [
@@ -20741,6 +20746,1022 @@
         }
       ],
       "issue": 892
+    },
+    {
+      "id": "F923-001",
+      "issue": 923,
+      "ledger": "docs/ISSUE_923_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        885,
+        891,
+        921,
+        924
+      ],
+      "domain": "markdown-issue-equipment",
+      "layer": "local-validation",
+      "keywords": [
+        "Markdown",
+        "heading",
+        "list",
+        "equipment",
+        "hierarchy",
+        "popover",
+        "locale"
+      ],
+      "cause": "이전 ChatGPT 환경의 제품 검증 차단",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/e2e/project-task-editor-persistence.spec.ts",
+          "case": "Issue #923 task local syntax help preserves modes, locale and draft",
+          "historical": false
+        }
+      ],
+      "residualRisk": "SCOPED와최종same-source증거구분·실기기/AT/운영별도",
+      "events": [
+        {
+          "id": "F923-001-initial",
+          "at": null,
+          "timeNote": "정확 개별관측시각 미수집; 2026-11-28 진단 로그·trace를 참조",
+          "stage": "LOCAL_PREP",
+          "status": "BLOCKED",
+          "sourceSha": "111a897b0dd6e463d1d5e3ad1269351685938c68",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "SCOPED 이전baseline/dirty 진단; full source 지문 미수집, 최종admission아님",
+          "environment": "ChatGPT 이전 격리 후보 환경",
+          "environmentVersion": "Node22.16.0/git2.47.3; 제품도구없음",
+          "command": [
+            "git",
+            "ls-remote",
+            "https://github.com/planner77/masterGantt.git",
+            "refs/heads/main"
+          ],
+          "exit": null,
+          "exitNote": "정제원문에정확exit숫자미수집",
+          "expected": "실제제품계약및정확진단입력·원본보존",
+          "actual": "git ls-remote DNS/도구부재·제품gate미실행",
+          "input": "합성프로젝트·설비·Markdown;운영자료사용없음",
+          "classification": "ENVIRONMENT",
+          "recovery": "기존로컬환경에서정확분석후보수신",
+          "residualRisk": "수정후정확최종source전체gate/정식게시·Owner수용은별도",
+          "evidenceScope": "SCOPED",
+          "synthetic": false,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:923-remote-comment-7235556692"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_923_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F923-002",
+      "issue": 923,
+      "ledger": "docs/ISSUE_923_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        885,
+        891,
+        921,
+        924
+      ],
+      "domain": "markdown-issue-equipment",
+      "layer": "local-validation",
+      "keywords": [
+        "Markdown",
+        "heading",
+        "list",
+        "equipment",
+        "hierarchy",
+        "popover",
+        "locale"
+      ],
+      "cause": "진단 전 공용3100포트 점유",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/e2e/project-task-editor-persistence.spec.ts",
+          "case": "Issue #923 task local syntax help preserves modes, locale and draft",
+          "historical": false
+        }
+      ],
+      "residualRisk": "SCOPED와최종same-source증거구분·실기기/AT/운영별도",
+      "events": [
+        {
+          "id": "F923-002-initial",
+          "at": null,
+          "timeNote": "정확 개별관측시각 미수집; 2026-11-28 진단 로그·trace를 참조",
+          "stage": "LOCAL_PREP",
+          "status": "BLOCKED",
+          "sourceSha": "64581a591088cdb4e11105166c74f4a4dbaac29b",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "SCOPED 이전baseline/dirty 진단; full source 지문 미수집, 최종admission아님",
+          "environment": "별도 로컬 worktree 및 기존 isolatedApplication 합성 HTTP/SQLite fixture",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Next16.4.6/MDXEditor4.3.3/Playwright1.63.0",
+          "command": [
+            "npx",
+            "--no-install",
+            "playwright",
+            "test",
+            "--config=LOCAL:923-diagnostic-config",
+            "tests/e2e/project-task-editor-persistence.spec.ts",
+            "--project=chromium"
+          ],
+          "exit": 1,
+          "exitNote": "실제전체진단command exit1;수정후SCOPED단독/배치성공은원장후속과분리",
+          "expected": "실제제품계약및정확진단입력·원본보존",
+          "actual": "Playwright webServer 시작전포트점유",
+          "input": "합성프로젝트·설비·Markdown;운영자료사용없음",
+          "classification": "ENVIRONMENT",
+          "recovery": "타프로세스보존·임시isolated fixture 진단;정식gate불변",
+          "residualRisk": "수정후정확최종source전체gate/정식게시·Owner수용은별도",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:923-baseline-launch"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_923_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F923-003",
+      "issue": 923,
+      "ledger": "docs/ISSUE_923_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        885,
+        891,
+        921,
+        924
+      ],
+      "domain": "markdown-issue-equipment",
+      "layer": "browser",
+      "keywords": [
+        "Markdown",
+        "heading",
+        "list",
+        "equipment",
+        "hierarchy",
+        "popover",
+        "locale"
+      ],
+      "cause": "제목 동일 크기와 목록marker none",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/e2e/project-task-editor-persistence.spec.ts",
+          "case": "Issue #923 Markdown heading scale and visible list commands",
+          "historical": false
+        }
+      ],
+      "residualRisk": "SCOPED와최종same-source증거구분·실기기/AT/운영별도",
+      "events": [
+        {
+          "id": "F923-003-initial",
+          "at": null,
+          "timeNote": "정확 개별관측시각 미수집; 2026-11-28 진단 로그·trace를 참조",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "64581a591088cdb4e11105166c74f4a4dbaac29b",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "SCOPED 이전baseline/dirty 진단; full source 지문 미수집, 최종admission아님",
+          "environment": "별도 로컬 worktree 및 기존 isolatedApplication 합성 HTTP/SQLite fixture",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Next16.4.6/MDXEditor4.3.3/Playwright1.63.0",
+          "command": [
+            "npx",
+            "--no-install",
+            "playwright",
+            "test",
+            "--config=LOCAL:923-diagnostic-config",
+            "tests/e2e/project-task-editor-persistence.spec.ts",
+            "--project=chromium"
+          ],
+          "exit": 1,
+          "exitNote": "실제전체진단command exit1;수정후SCOPED단독/배치성공은원장후속과분리",
+          "expected": "실제제품계약및정확진단입력·원본보존",
+          "actual": "H3~H6=14.4px·bullet/number marker none;실제명령/source정상",
+          "input": "합성프로젝트·설비·Markdown;운영자료사용없음",
+          "classification": "PRODUCT",
+          "recovery": "본문한정CSS·실제CSS집중회복1PASS",
+          "residualRisk": "수정후정확최종source전체gate/정식게시·Owner수용은별도",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:923-baseline-markdown"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_923_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F923-004",
+      "issue": 923,
+      "ledger": "docs/ISSUE_923_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        885,
+        891,
+        921,
+        924
+      ],
+      "domain": "markdown-issue-equipment",
+      "layer": "browser",
+      "keywords": [
+        "Markdown",
+        "heading",
+        "list",
+        "equipment",
+        "hierarchy",
+        "popover",
+        "locale"
+      ],
+      "cause": "밀도 probe에 caption/숨은행 포함",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/e2e/issue-726-task-logistics.spec.ts",
+          "case": "#921 real Issue mixed Catalog types and equipment, canonical Task defaults, locale/geometry and dynamic roundtrip",
+          "historical": false
+        }
+      ],
+      "residualRisk": "SCOPED와최종same-source증거구분·실기기/AT/운영별도",
+      "events": [
+        {
+          "id": "F923-004-initial",
+          "at": null,
+          "timeNote": "정확 개별관측시각 미수집; 2026-11-28 진단 로그·trace를 참조",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "64581a591088cdb4e11105166c74f4a4dbaac29b",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "SCOPED 이전baseline/dirty 진단; full source 지문 미수집, 최종admission아님",
+          "environment": "별도 로컬 worktree 및 기존 isolatedApplication 합성 HTTP/SQLite fixture",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Next16.4.6/MDXEditor4.3.3/Playwright1.63.0",
+          "command": [
+            "npx",
+            "--no-install",
+            "playwright",
+            "test",
+            "--config=LOCAL:923-diagnostic-config",
+            "tests/e2e/issue-726-task-logistics.spec.ts",
+            "--project=chromium"
+          ],
+          "exit": 1,
+          "exitNote": "실제전체진단command exit1;수정후SCOPED단독/배치성공은원장후속과분리",
+          "expected": "실제제품계약및정확진단입력·원본보존",
+          "actual": "caption19.5px에선택행34px단언적용;wip01전체1PASS3FAIL",
+          "input": "합성프로젝트·설비·Markdown;운영자료사용없음",
+          "classification": "TOOLING",
+          "recovery": "checkboxlabel/checkVisibility/scrollclip측정·원본단언유지",
+          "residualRisk": "수정후정확최종source전체gate/정식게시·Owner수용은별도",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:923-wip01"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_923_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F923-005",
+      "issue": 923,
+      "ledger": "docs/ISSUE_923_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        885,
+        891,
+        921,
+        924
+      ],
+      "domain": "markdown-issue-equipment",
+      "layer": "browser",
+      "keywords": [
+        "Markdown",
+        "heading",
+        "list",
+        "equipment",
+        "hierarchy",
+        "popover",
+        "locale"
+      ],
+      "cause": "언어 전환 후 한국어 상위 locator 고정",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/e2e/project-task-editor-persistence.spec.ts",
+          "case": "Issue #923 task local syntax help preserves modes, locale and draft",
+          "historical": false
+        }
+      ],
+      "residualRisk": "SCOPED와최종same-source증거구분·실기기/AT/운영별도",
+      "events": [
+        {
+          "id": "F923-005-initial",
+          "at": null,
+          "timeNote": "정확 개별관측시각 미수집; 2026-11-28 진단 로그·trace를 참조",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "64581a591088cdb4e11105166c74f4a4dbaac29b",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "SCOPED 이전baseline/dirty 진단; full source 지문 미수집, 최종admission아님",
+          "environment": "별도 로컬 worktree 및 기존 isolatedApplication 합성 HTTP/SQLite fixture",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Next16.4.6/MDXEditor4.3.3/Playwright1.63.0",
+          "command": [
+            "npx",
+            "--no-install",
+            "playwright",
+            "test",
+            "--config=LOCAL:923-diagnostic-config",
+            "tests/e2e/project-task-editor-persistence.spec.ts",
+            "--project=chromium"
+          ],
+          "exit": 1,
+          "exitNote": "실제전체진단command exit1;수정후SCOPED단독/배치성공은원장후속과분리",
+          "expected": "실제제품계약및정확진단입력·원본보존",
+          "actual": "EN실제도움말존재하나한국어Task dialog locator90초timeout",
+          "input": "합성프로젝트·설비·Markdown;운영자료사용없음",
+          "classification": "TOOLING",
+          "recovery": "native dialog+Description고정ID;번역/assertion유지",
+          "residualRisk": "수정후정확최종source전체gate/정식게시·Owner수용은별도",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:923-wip01"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_923_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F923-006",
+      "issue": 923,
+      "ledger": "docs/ISSUE_923_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        885,
+        891,
+        921,
+        924
+      ],
+      "domain": "markdown-issue-equipment",
+      "layer": "browser",
+      "keywords": [
+        "Markdown",
+        "heading",
+        "list",
+        "equipment",
+        "hierarchy",
+        "popover",
+        "locale"
+      ],
+      "cause": "도움말에 가린 title 중앙 클릭",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/e2e/project-task-editor-persistence.spec.ts",
+          "case": "Issue #923 task local syntax help preserves modes, locale and draft",
+          "historical": false
+        }
+      ],
+      "residualRisk": "SCOPED와최종same-source증거구분·실기기/AT/운영별도",
+      "events": [
+        {
+          "id": "F923-006-initial",
+          "at": null,
+          "timeNote": "정확 개별관측시각 미수집; 2026-11-28 진단 로그·trace를 참조",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "64581a591088cdb4e11105166c74f4a4dbaac29b",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "SCOPED 이전baseline/dirty 진단; full source 지문 미수집, 최종admission아님",
+          "environment": "별도 로컬 worktree 및 기존 isolatedApplication 합성 HTTP/SQLite fixture",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Next16.4.6/MDXEditor4.3.3/Playwright1.63.0",
+          "command": [
+            "npx",
+            "--no-install",
+            "playwright",
+            "test",
+            "--config=LOCAL:923-diagnostic-config",
+            "tests/e2e/project-task-editor-persistence.spec.ts",
+            "--project=chromium"
+          ],
+          "exit": 1,
+          "exitNote": "실제전체진단command exit1;수정후SCOPED단독/배치성공은원장후속과분리",
+          "expected": "실제제품계약및정확진단입력·원본보존",
+          "actual": "helpExample이pointerintercept하여90초timeout",
+          "input": "합성프로젝트·설비·Markdown;운영자료사용없음",
+          "classification": "TOOLING",
+          "recovery": "가시외부target왼쪽에서일반click·force없음",
+          "residualRisk": "수정후정확최종source전체gate/정식게시·Owner수용은별도",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:923-wip01"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_923_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F923-007",
+      "issue": 923,
+      "ledger": "docs/ISSUE_923_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        885,
+        891,
+        921,
+        924
+      ],
+      "domain": "markdown-issue-equipment",
+      "layer": "browser",
+      "keywords": [
+        "Markdown",
+        "heading",
+        "list",
+        "equipment",
+        "hierarchy",
+        "popover",
+        "locale"
+      ],
+      "cause": "단축 입력 probe의 기존 bullet 구조 잔존",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/e2e/project-task-editor-persistence.spec.ts",
+          "case": "Issue #923 Markdown lists, shortcuts and native SQLite roundtrip render the same readonly typography",
+          "historical": false
+        }
+      ],
+      "residualRisk": "SCOPED와최종same-source증거구분·실기기/AT/운영별도",
+      "events": [
+        {
+          "id": "F923-007-initial",
+          "at": null,
+          "timeNote": "정확 개별관측시각 미수집; 2026-11-28 진단 로그·trace를 참조",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "64581a591088cdb4e11105166c74f4a4dbaac29b",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "SCOPED 이전baseline/dirty 진단; full source 지문 미수집, 최종admission아님",
+          "environment": "별도 로컬 worktree 및 기존 isolatedApplication 합성 HTTP/SQLite fixture",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Next16.4.6/MDXEditor4.3.3/Playwright1.63.0",
+          "command": [
+            "npx",
+            "--no-install",
+            "playwright",
+            "test",
+            "--config=LOCAL:923-diagnostic-config",
+            "tests/e2e/project-task-editor-persistence.spec.ts",
+            "--project=chromium"
+          ],
+          "exit": 1,
+          "exitNote": "실제전체진단command exit1;수정후SCOPED단독/배치성공은원장후속과분리",
+          "expected": "실제제품계약및정확진단입력·원본보존",
+          "actual": "rich.fill이LI구조유지;1. Shortcut item문자·wip03 4PASS1FAIL",
+          "input": "합성프로젝트·설비·Markdown;운영자료사용없음",
+          "classification": "TOOLING",
+          "recovery": "공용toolbar해제및빈문단ul/ol0단언후단축입력",
+          "residualRisk": "수정후정확최종source전체gate/정식게시·Owner수용은별도",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:923-wip03"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_923_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F923-008",
+      "issue": 923,
+      "ledger": "docs/ISSUE_923_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        885,
+        891,
+        921,
+        924
+      ],
+      "domain": "markdown-issue-equipment",
+      "layer": "browser",
+      "keywords": [
+        "Markdown",
+        "heading",
+        "list",
+        "equipment",
+        "hierarchy",
+        "popover",
+        "locale"
+      ],
+      "cause": "시각적 체크 문법을 원문 문법과 혼동",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/e2e/project-task-editor-persistence.spec.ts",
+          "case": "Issue #923 Markdown lists, shortcuts and native SQLite roundtrip render the same readonly typography",
+          "historical": false
+        }
+      ],
+      "residualRisk": "SCOPED와최종same-source증거구분·실기기/AT/운영별도",
+      "events": [
+        {
+          "id": "F923-008-initial",
+          "at": null,
+          "timeNote": "정확 개별관측시각 미수집; 2026-11-28 진단 로그·trace를 참조",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "64581a591088cdb4e11105166c74f4a4dbaac29b",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "SCOPED 이전baseline/dirty 진단; full source 지문 미수집, 최종admission아님",
+          "environment": "별도 로컬 worktree 및 기존 isolatedApplication 합성 HTTP/SQLite fixture",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Next16.4.6/MDXEditor4.3.3/Playwright1.63.0",
+          "command": [
+            "npx",
+            "--no-install",
+            "playwright",
+            "test",
+            "--config=LOCAL:923-diagnostic-config",
+            "tests/e2e/project-task-editor-persistence.spec.ts",
+            "--project=chromium"
+          ],
+          "exit": 1,
+          "exitNote": "실제전체진단command exit1;수정후SCOPED단독/배치성공은원장후속과분리",
+          "expected": "실제제품계약및정확진단입력·원본보존",
+          "actual": "-공백에서bullet생성후[ ]문자;actual1FAIL",
+          "input": "합성프로젝트·설비·Markdown;운영자료사용없음",
+          "classification": "COMPATIBILITY",
+          "recovery": "설치CHECK_LIST의빈문단[ ]공백재사용;원문- [ ]및모드차이안내;wip05 1PASS",
+          "residualRisk": "수정후정확최종source전체gate/정식게시·Owner수용은별도",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:923-wip04"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_923_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F923-009",
+      "issue": 923,
+      "ledger": "docs/ISSUE_923_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        885,
+        891,
+        921,
+        924
+      ],
+      "domain": "markdown-issue-equipment",
+      "layer": "local-validation",
+      "keywords": [
+        "Markdown",
+        "heading",
+        "list",
+        "equipment",
+        "hierarchy",
+        "popover",
+        "locale"
+      ],
+      "cause": "baseline 보충 측정에 다른 CLI 설치 혼용",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/e2e/issue-726-task-logistics.spec.ts",
+          "case": "#921 real Issue mixed Catalog types and equipment, canonical Task defaults, locale/geometry and dynamic roundtrip",
+          "historical": false
+        }
+      ],
+      "residualRisk": "SCOPED와최종same-source증거구분·실기기/AT/운영별도",
+      "events": [
+        {
+          "id": "F923-009-initial",
+          "at": null,
+          "timeNote": "정확 개별관측시각 미수집; 2026-11-28 진단 로그·trace를 참조",
+          "stage": "LOCAL_PREP",
+          "status": "BLOCKED",
+          "sourceSha": "64581a591088cdb4e11105166c74f4a4dbaac29b",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "SCOPED 이전baseline/dirty 진단; full source 지문 미수집, 최종admission아님",
+          "environment": "별도 로컬 worktree 및 기존 isolatedApplication 합성 HTTP/SQLite fixture",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Next16.4.6/MDXEditor4.3.3/Playwright1.63.0",
+          "command": [
+            "npx",
+            "--no-install",
+            "playwright",
+            "test",
+            "--config=LOCAL:923-diagnostic-config",
+            "tests/e2e/issue-726-task-logistics.spec.ts",
+            "--project=chromium"
+          ],
+          "exit": 1,
+          "exitNote": "실제전체진단command exit1;수정후SCOPED단독/배치성공은원장후속과분리",
+          "expected": "실제제품계약및정확진단입력·원본보존",
+          "actual": "다른@playwright/test인스턴스의test.use/No tests found",
+          "input": "합성프로젝트·설비·Markdown;운영자료사용없음",
+          "classification": "TOOLING",
+          "recovery": "baseline자체cwd/CLI로교정;제품/원래테스트불변",
+          "residualRisk": "수정후정확최종source전체gate/정식게시·Owner수용은별도",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:923-baseline-count-launch"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_923_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F923-010",
+      "issue": 923,
+      "ledger": "docs/ISSUE_923_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        885,
+        891,
+        921,
+        924
+      ],
+      "domain": "markdown-issue-equipment",
+      "layer": "local-validation",
+      "keywords": [
+        "Markdown",
+        "heading",
+        "list",
+        "equipment",
+        "hierarchy",
+        "popover",
+        "locale"
+      ],
+      "cause": "의존성 재설치 완료 전 보조 ESLint 호출",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/scripts/prepr-verifier.test.ts",
+          "case": "preserves first command failure and withholds admission and subsequent required execution",
+          "historical": false
+        }
+      ],
+      "residualRisk": "SCOPED와최종same-source증거구분·실기기/AT/운영별도",
+      "events": [
+        {
+          "id": "F923-010-initial",
+          "at": null,
+          "timeNote": "정확 개별관측시각 미수집; 2026-11-28 진단 로그·trace를 참조",
+          "stage": "LOCAL_PREP",
+          "status": "BLOCKED",
+          "sourceSha": "64581a591088cdb4e11105166c74f4a4dbaac29b",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "SCOPED 이전baseline/dirty 진단; full source 지문 미수집, 최종admission아님",
+          "environment": "별도 로컬 worktree 및 기존 isolatedApplication 합성 HTTP/SQLite fixture",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Next16.4.6/MDXEditor4.3.3/Playwright1.63.0",
+          "command": [
+            "npx",
+            "--no-install",
+            "eslint",
+            "src/features/markdown"
+          ],
+          "exit": 1,
+          "exitNote": "실제전체진단command exit1;수정후SCOPED단독/배치성공은원장후속과분리",
+          "expected": "실제제품계약및정확진단입력·원본보존",
+          "actual": "npm ci진행중실행파일부재로npx취소;eslint새버전설치없음",
+          "input": "합성프로젝트·설비·Markdown;운영자료사용없음",
+          "classification": "TOOLING",
+          "recovery": "npm ci완료후고정실행파일검사·동시명령금지·정식fast는순차수행",
+          "residualRisk": "수정후정확최종source전체gate/정식게시·Owner수용은별도",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:923-final-focused-lint-initial"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_923_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F923-011",
+      "issue": 923,
+      "ledger": "docs/ISSUE_923_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        885,
+        891,
+        921,
+        924
+      ],
+      "domain": "markdown-issue-equipment",
+      "layer": "local-validation",
+      "keywords": [
+        "Markdown",
+        "heading",
+        "list",
+        "equipment",
+        "hierarchy",
+        "popover",
+        "locale"
+      ],
+      "cause": "최초 진단의 자가 test-results가 남아 최종 브라우저 시작 차단",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/scripts/prepr-verifier.test.ts",
+          "case": "blocks reserved output/SQLite and occupied port and allows a clean fixture",
+          "historical": false
+        }
+      ],
+      "residualRisk": "SCOPED와최종same-source증거구분·실기기/AT/운영별도",
+      "events": [
+        {
+          "id": "F923-011-exact02-initial",
+          "at": "2026-11-28T09:49:22.478Z",
+          "timeNote": "실제targeted report completedAt",
+          "stage": "LOCAL_PREP",
+          "status": "BLOCKED",
+          "sourceSha": "a223018ff10c27df33ca27e4f60c65564476b65a",
+          "fixSourceSha": null,
+          "sourceFingerprint": "748ccf9f463f29315b9a31fa0292b32bc6b73210698b807dc18f02a66410a9b2",
+          "sourceNote": "실제exactsource source/environment stable; Unit167PASS뒤Chromium미시작",
+          "environment": "c12705dcf38047e36be134953ff50ca100d1386322067a504d9cd1cb72a8c8ae",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Next16.4.6/MDXEditor4.3.3/Playwright1.63.0",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=targeted",
+            "--base=18b8da1e96cf2e03f3120c2be105c1564ecaaf35",
+            "--issue=923",
+            "--report-dir=.prepr-reports/923-exact02/targeted"
+          ],
+          "exit": 1,
+          "exitNote": "실제전체진단command exit1;수정후SCOPED단독/배치성공은원장후속과분리",
+          "expected": "실제제품계약및정확진단입력·원본보존",
+          "actual": "Unit13파일167PASS뒤test-results존재로BLOCKED;Chromium미시작",
+          "input": "합성프로젝트·설비·Markdown;운영자료사용없음",
+          "classification": "ENVIRONMENT",
+          "recovery": "자가.last-run.json의mtime/hash검산후원본이동보존;새source전체gate",
+          "residualRisk": "수정후정확최종source전체gate/정식게시·Owner수용은별도",
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:923-exact02-targeted"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_923_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F923-012",
+      "issue": 923,
+      "ledger": "docs/ISSUE_923_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        892,
+        924
+      ],
+      "domain": "markdown-issue-equipment",
+      "layer": "local-validation",
+      "keywords": [
+        "Markdown",
+        "heading",
+        "list",
+        "equipment",
+        "hierarchy",
+        "popover",
+        "locale"
+      ],
+      "cause": "최종 검증 중 원격 main c1bc774e/버전0.149.0 반영에 따른 source/base drift",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/scripts/prepr-verifier.test.ts",
+          "case": "preserves first command failure and withholds admission and subsequent required execution",
+          "historical": false
+        }
+      ],
+      "residualRisk": "SCOPED와최종same-source증거구분·실기기/AT/운영별도",
+      "events": [
+        {
+          "id": "F923-012-main-drift-interrupted",
+          "at": "2026-11-28T09:54:05.278Z",
+          "timeNote": "실제중단fast report completedAt",
+          "stage": "LOCAL_PREP",
+          "status": "BLOCKED",
+          "sourceSha": "b386354883a6f3e54b94f2bfc1c0f7333cd1f636",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "SCOPED actual중단report·raw보존;최종통합source미검증",
+          "environment": "c12705dcf38047e36be134953ff50ca100d1386322067a504d9cd1cb72a8c8ae",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Next16.4.6/MDXEditor4.3.3/Playwright1.63.0",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=workflow",
+            "--base=18b8da1e96cf2e03f3120c2be105c1564ecaaf35",
+            "--issue=923",
+            "--report-dir=.prepr-reports/923-exact03"
+          ],
+          "exit": 1,
+          "exitNote": "실제전체진단command exit1;수정후SCOPED단독/배치성공은원장후속과분리",
+          "expected": "실제제품계약및정확진단입력·원본보존",
+          "actual": "main/version이동감지후자가workflow SIGINT;fast Unit중단·후속미실행",
+          "input": "합성프로젝트·설비·Markdown;운영자료사용없음",
+          "classification": "SOURCE_DRIFT",
+          "recovery": "원본branch/ref보존;최신main별도localbranch로three-way통합·prefix보존·0.150.0·새source전체검증",
+          "residualRisk": "수정후정확최종source전체gate/정식게시·Owner수용은별도",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:923-exact03-interrupted"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_923_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F923-013",
+      "issue": 923,
+      "ledger": "docs/ISSUE_923_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        892,
+        924
+      ],
+      "domain": "markdown-issue-equipment",
+      "layer": "local-validation",
+      "keywords": [
+        "Markdown",
+        "heading",
+        "list",
+        "equipment",
+        "hierarchy",
+        "popover",
+        "locale"
+      ],
+      "cause": "새 MDX UI 회귀가 미저장 정적 후보를 admin persisted records에서 조회",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/e2e/i18n-overrides.spec.ts",
+          "case": "#923 Markdown help follows real published UI overrides without resetting the Task draft",
+          "historical": false
+        }
+      ],
+      "residualRisk": "SCOPED와최종same-source증거구분·실기기/AT/운영별도",
+      "events": [
+        {
+          "id": "F923-013-manifest-input",
+          "at": null,
+          "timeNote": "WIP 실제test6.4초/command exit1;정확완료시각미수집",
+          "stage": "LOCAL_PREP",
+          "status": "BLOCKED",
+          "sourceSha": "c1bc774e408aaf573e062a0b841811b980a1b295",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "SCOPED 최신main위dirty통합후보;정식source지문미수집",
+          "environment": "c12705dcf38047e36be134953ff50ca100d1386322067a504d9cd1cb72a8c8ae",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Next16.4.6/MDXEditor4.3.3/Playwright1.63.0",
+          "command": [
+            "npx",
+            "--no-install",
+            "playwright",
+            "test",
+            "--config=LOCAL:923-main-sync-ui",
+            "tests/e2e/i18n-overrides.spec.ts",
+            "--grep=#923 Markdown help follows",
+            "--project=chromium"
+          ],
+          "exit": 1,
+          "exitNote": "실제전체진단command exit1;수정후SCOPED단독/배치성공은원장후속과분리",
+          "expected": "실제제품계약및정확진단입력·원본보존",
+          "actual": "첫save전persisted records에신규entry가없어undefined/1FAIL",
+          "input": "합성프로젝트·설비·Markdown;운영자료사용없음",
+          "classification": "TOOLING",
+          "recovery": "기존공유manifest source signature재사용;실제API/DOM/원본단언불변",
+          "residualRisk": "수정후정확최종source전체gate/정식게시·Owner수용은별도",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:923-main-sync-ui-initial"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_923_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

@@ -623,3 +623,177 @@ test("Issue #891 native Chromium 125 percent zoom preserves dialog actions and d
     } finally { await context.close(); }
   } finally { await rm(temporary, { recursive: true, force: true }); }
 });
+
+// #923 uses the real MDXEditor and native HTTP/SQLite fixture, including CSS cascade.
+test("Issue #923 Markdown heading scale and visible list commands", async ({ page }, info) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  const fixture = await seedMarkdownFixture891(page);
+  const dialog = await openMarkdownTask891(page, fixture.tasks[0]);
+  const field = dialog.locator("#task-description");
+  const source = field.getByRole("radio", { name: /^원문 모드/ });
+  const visual = field.getByRole("radio", { name: /^시각적 편집/ });
+  await source.click();
+  await field.locator('.cm-content[contenteditable="true"]').fill("# H1\n\n## H2\n\n### H3\n\n#### H4\n\n##### H5\n\n###### H6\n\n- Bullet\n\n1. Number\n\n- [ ] Check");
+  await visual.click();
+  const rich = field.locator('.mastergantt-markdown-contenteditable[contenteditable="true"]');
+  await expect(rich.locator("h6")).toHaveText("H6");
+  const observation = await rich.evaluate(element => ({
+    headings: [...element.querySelectorAll("h1,h2,h3,h4,h5,h6")].map(node => ({ tag: node.tagName, size: parseFloat(getComputedStyle(node).fontSize), weight: getComputedStyle(node).fontWeight })),
+    lists: [...element.querySelectorAll("ul,ol")].map(node => ({ tag: node.tagName, marker: getComputedStyle(node).listStyleType, padding: getComputedStyle(node).paddingInlineStart })),
+  }));
+  await writeFile(info.outputPath("markdown923-computed-style.json"), JSON.stringify(observation));
+  await info.attach("markdown923-computed-style", { body: Buffer.from(JSON.stringify(observation)), contentType: "application/json" });
+  await field.screenshot({ path: info.outputPath("markdown923-typography.png") });
+  for (let i = 0; i < 5; i++) expect.soft(observation.headings[i].size, `H${i+1}>H${i+2}`).toBeGreaterThan(observation.headings[i+1].size);
+  expect.soft(observation.headings[0].size / observation.headings[1].size).toBeLessThan(1.25);
+  expect.soft(observation.lists.find(item => item.tag === "OL")?.marker).toBe("decimal");
+  expect.soft(observation.lists[0].marker).toBe("disc");
+  await rich.fill("Command item");
+  await field.getByRole("button", { name: /^글머리표 목록/ }).click();
+  await expect(rich.locator("ul > li")).toHaveText("Command item");
+  expect.soft(await rich.locator("ul").evaluate(node => getComputedStyle(node).listStyleType)).toBe("disc");
+  await source.click();
+  await expect.poll(async () => (await field.locator(".cm-line").allTextContents()).join("\n")).toMatch(/^[*-] Command item/);
+  await dialog.getByRole("button", { name: "취소", exact: true }).click();
+});
+
+for (const surface of ["task", "issue"] as const) test(`Issue #923 ${surface} local syntax help preserves modes, locale and draft`, async ({ page }, info) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  const fixture = await seedMarkdownFixture891(page);
+  if (surface === "task") await openMarkdownTask891(page, fixture.tasks[0]);
+  else await openMarkdownIssue891(page, fixture.issues[0].name);
+  const dialog = surface === "task" ? page.locator("dialog[open]", {has:page.locator("#task-description")})
+    : page.getByTestId("project-issue-workspace").getByRole("dialog");
+  const field = dialog.locator(surface === "task" ? "#task-description" : "#project-issue-description");
+  const rich = field.locator('.mastergantt-markdown-contenteditable[contenteditable="true"]');
+  await rich.fill("Original draft 923");
+  const identity = await rich.elementHandle();
+  let writes = 0;
+  page.on("request", request => { if (["POST","PUT","PATCH","DELETE"].includes(request.method()) && !isWbsViewReadQuery(request)) writes++; });
+  const source = field.getByRole("radio", { name: /^원문 모드/ });
+  const help = field.getByRole("button", { name: /^Markdown 문법 도움말/ });
+  expect(await help.getAttribute("type")).toBe("button");
+  const order = await field.locator('.mdxeditor-toolbar').evaluate(toolbar => {
+    const source = toolbar.querySelector('[role="radio"][aria-label^="원문 모드"]')!;
+    const help = toolbar.querySelector('[aria-haspopup="dialog"]')!;
+    return !!(source.compareDocumentPosition(help) & Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+  expect(order).toBe(true);
+  await help.focus(); await page.keyboard.press("Enter");
+  const popup = page.getByRole("dialog", { name: "Markdown 문법 도움말", exact: true });
+  await expect(popup).toBeVisible();
+  await expect(popup).toBeFocused();
+  await expect(popup.locator("section")).toHaveCount(13);
+  await expect(popup.locator("h6")).toHaveText("H6");
+  await expect(popup.locator("table")).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await expect(popup).toHaveCount(0);
+  await expect(help).toBeFocused();
+  await expect(dialog).toBeVisible();
+  await expect(rich).toHaveText("Original draft 923");
+  expect(await rich.evaluate((element, original) => element === original, identity)).toBe(true);
+  await source.click();
+  const sourceText = field.locator('.cm-content[contenteditable="true"]');
+  await sourceText.fill("Source draft 923 **bold**");
+  const sourceIdentity = await sourceText.elementHandle();
+  const locales = page.getByRole("combobox", { name: /^(표시 언어|Display language|Ngôn ngữ hiển thị)$/ }).first();
+  for (const [locale, label, title] of [["ko","Markdown 문법 도움말","Markdown 문법 도움말"], ["en","Markdown syntax help","Markdown syntax help"], ["vi","Trợ giúp cú pháp Markdown","Trợ giúp cú pháp Markdown"]]) {
+    await locales.selectOption(locale);
+    for (const width of [390,768,1024,1440,1920]) {
+      await page.setViewportSize({width,height:720});
+      const trigger = field.getByRole("button", { name: new RegExp("^"+label) });
+      await trigger.click();
+      const panel = page.getByRole("dialog", {name:title,exact:true});
+      await expect(panel).toBeVisible();
+      const box = (await panel.boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(0); expect(box.y).toBeGreaterThanOrEqual(0);
+      expect(box.x+box.width).toBeLessThanOrEqual(width+1); expect(box.y+box.height).toBeLessThanOrEqual(721);
+      expect(await panel.evaluate(element => element.scrollWidth-element.clientWidth)).toBeLessThanOrEqual(1);
+      await panel.evaluate(element => {element.scrollTop=element.scrollHeight;});
+      await expect(panel.locator("section").last()).toBeInViewport();
+      await captureSyntheticUiEvidence(page, info, {
+        issue:923, acceptanceCriteria:["AC03","AC07"], state:`${surface}-help-${locale}-${width}`,
+        fixture:"synthetic-mdx-editor-http", fixtureData:{source:"Source draft 923 **bold**"}, locale:locale as "ko"|"en"|"vi",
+        flow:{id:"local-syntax-help",steps:["open in Source without mutation","locale and viewport change","scroll local examples"],outcome:"PASS"},
+        checks:[{ac:"AC03",designRef:"DESIGN.md",measurement:"panel.horizontalOverflow",expected:0,actual:await panel.evaluate(element=>element.scrollWidth-element.clientWidth),tolerance:1,outcome:"PASS"}],
+        elements:[{name:"syntaxHelp",locator:panel}], exclusions:[{scope:"Owner-UAT/real-touch/AT",reason:"automated synthetic Chromium only"}],
+      });
+      await page.keyboard.press("Escape");
+      await expect(trigger).toBeFocused();
+      expect(await sourceText.evaluate((element, original) => element === original, sourceIdentity)).toBe(true);
+      await expect(sourceText).toContainText("Source draft 923 **bold**");
+    }
+  }
+  await locales.selectOption("ko");
+  await help.click();
+  await dialog.locator(surface === "task" ? '[name="task-name"]' : "#project-issue-title").click({position:{x:4,y:4}});
+  await expect(popup).toHaveCount(0);
+  expect(writes).toBe(0);
+  await dialog.getByRole("button", { name: "취소", exact: true }).click();
+});
+
+
+test("Issue #923 Markdown lists, shortcuts and native SQLite roundtrip render the same readonly typography", async ({ page }, info) => {
+  test.setTimeout(90_000);
+  const fixture = await seedMarkdownFixture891(page);
+  const task = fixture.tasks[0];
+  const dialog = await openMarkdownTask891(page, task);
+  const field = dialog.locator("#task-description");
+  const rich = field.locator('.mastergantt-markdown-contenteditable[contenteditable="true"]');
+  for (const [shortcut, tag] of [["- ","ul"],["1. ","ol"],["[ ] ","ul"]]) {
+    const activeList = field.getByRole("button", {name:/^(글머리표 목록|번호 목록|체크 목록)/,pressed:true});
+    if (await activeList.count()) await activeList.click();
+    await expect(rich.locator("ul,ol")).toHaveCount(0);
+    await rich.fill(""); await rich.focus();
+    await page.keyboard.type(shortcut + "Shortcut item");
+    await expect(rich.locator(tag+" > li")).toHaveText("Shortcut item");
+    if (shortcut.includes("[")) await expect(rich.getByRole("checkbox")).toHaveAttribute("aria-checked","false");
+  }
+  await field.getByRole("button",{name:/^번호 목록/}).click();
+  await expect(rich.locator("ol > li")).toHaveText("Shortcut item");
+  await field.getByRole("button",{name:/^체크 목록/}).click();
+  const check = rich.getByRole("checkbox");
+  await expect(check).toHaveAttribute("aria-checked","false");
+  await check.click({position:{x:7,y:7}});
+  await expect(check).toHaveAttribute("aria-checked","true");
+  await field.getByRole("button",{name:/^체크 목록/}).click();
+  await expect(rich.locator("ul,ol")).toHaveCount(0);
+  const markdown = "# H1\n\n## H2\n\n### H3\n\n#### H4\n\n##### H5\n\n###### H6\n\n- Bullet\n  - Nested\n\n1. Number\n\n- [ ] Pending\n- [x] Done\n\n~~Removed~~ and **bold**";
+  await fillTaskMarkdown(dialog, markdown);
+  const patch = page.waitForResponse(response => response.url()===fixture.origin+fixture.api+"/tasks/"+task.taskId && response.request().method()==="PATCH");
+  await dialog.getByRole("button",{name:"저장",exact:true}).click();
+  expect((await patch).status()).toBe(200);
+  await expect(dialog).toHaveCount(0);
+  const saved = await (await page.request.get(fixture.api)).json() as ProjectSnapshotResponse;
+  expect(saved.data.tasks.find(item=>item.taskId===task.taskId)).toMatchObject({description:markdown,descriptionFormat:"markdown"});
+  const reopened = await openMarkdownTask891(page, task);
+  await fillTaskMarkdown(reopened, markdown);
+  await expect(reopened.locator(".cm-content")).toContainText("- [x] Done");
+  await reopened.getByRole("button",{name:"취소",exact:true}).click();
+  const context = await page.context().browser()!.newContext({baseURL:fixture.origin,locale:"ko-KR",viewport:{width:1440,height:1000}});
+  try {
+    const readonly = await context.newPage();
+    let writes=0;
+    readonly.on("request", request=>{if(["POST","PUT","PATCH","DELETE"].includes(request.method())&&!isWbsViewReadQuery(request))writes++;});
+    await readonly.goto(fixture.path);
+    await readonly.locator(`.wx-row[data-id=":${task.taskId}"]`).getByText(task.name,{exact:true}).click({button:"right"});
+    await chooseTaskInformation(readonly);
+    const preview=readonly.locator("#task-description [class*='preview']");
+    await expect(preview.locator("h6")).toHaveText("H6");
+    const sizes=await preview.locator("h1,h2,h3,h4,h5,h6").evaluateAll(nodes=>nodes.map(node=>parseFloat(getComputedStyle(node).fontSize)));
+    for(let i=0;i<5;i++)expect(sizes[i]).toBeGreaterThan(sizes[i+1]);
+    expect(await preview.locator("ol").evaluate(node=>getComputedStyle(node).listStyleType)).toBe("decimal");
+    expect(await preview.locator("ul").first().evaluate(node=>getComputedStyle(node).listStyleType)).toBe("disc");
+    await expect(preview.locator("ul ul")).toHaveCount(1);
+    await expect(preview.getByRole("checkbox")).toHaveCount(2);
+    for(const checkbox of await preview.getByRole("checkbox").all())await expect(checkbox).toBeDisabled();
+    expect(await preview.locator("li.task-list-item").first().evaluate(node=>getComputedStyle(node).listStyleType)).toBe("none");
+    await expect(preview.locator("del")).toHaveText("Removed");
+    expect(writes).toBe(0);
+    await captureSyntheticUiEvidence(readonly,info,{issue:923,acceptanceCriteria:["AC01","AC02"],state:"readonly-saved-markdown",fixture:"synthetic-mdx-editor-http",fixtureData:{markdown},locale:"ko",
+      flow:{id:"native-markdown-roundtrip",steps:["actual keyboard and list toolbar","native HTTP SQLite save","reopen source unchanged","readonly renderer has visible markers and disabled checks"],outcome:"PASS"},elements:[{name:"readonlyDescription",locator:preview}],
+      checks:[{ac:"AC01",designRef:"DESIGN.md",measurement:"H1>H6",expected:true,actual:sizes[0]>sizes[5],outcome:"PASS"}],exclusions:[{scope:"Owner-UAT/AT",reason:"automated Chromium only"}]});
+  } finally {await context.close();}
+});

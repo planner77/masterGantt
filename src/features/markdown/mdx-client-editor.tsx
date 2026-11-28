@@ -6,6 +6,7 @@ import { useI18n } from "@/lib/i18n/provider";
 import { overrideLookup } from "@/lib/i18n/override-runtime";
 import { translateMarkdownToolbar } from "./description-translations";
 import { EditorToolbarTooltips } from "./editor-toolbar-tooltips";
+import { DescriptionHelp } from "./description-help";
 import { DescriptionHistory, DescriptionLists, DescriptionInsertTable } from "./description-toolbar";
 import styles from "./description-field.module.css";
 import {
@@ -104,7 +105,7 @@ export function MdxClientEditor({ markdown, disabled, onChange, onError }: Props
         toolbarContents: () => <><DescriptionTranslationSync apple={apple} /><DiffSourceToggleWrapper options={["rich-text", "source"]}>
           <DescriptionHistory /><BoldItalicUnderlineToggles /><CodeToggle /><DescriptionBlockTypeSelect />
           <DescriptionLists /><CreateLink /><DescriptionInsertTable /><InsertCodeBlock /><InsertThematicBreak />
-        </DiffSourceToggleWrapper></>,
+        </DiffSourceToggleWrapper><DescriptionHelp overlay={overlay} /></>,
       }),
     ]}
   /></EditorToolbarTooltips> : null}</div>;

@@ -1,3 +1,4 @@
+import { getOverrideEntry } from "../../src/lib/i18n/override-manifest";
 import { chromium } from "@playwright/test";
 import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -142,4 +143,42 @@ test("#892 관리 화면은 실제 125% 확대와 세 언어 전환에서 초안
       }
     } finally { await context.close(); }
   } finally { await rm(temporary, { recursive: true, force: true }); }
+});
+
+import { seedMarkdownFixture891, openMarkdownTask891 } from "./helpers/markdown-editor-891";
+import { isWbsViewReadQuery } from "./helpers/read-only-requests";
+
+test("#923 Markdown help follows real published UI overrides without resetting the Task draft", async ({ page, baseURL }) => {
+  test.setTimeout(90_000);
+  const fixture = await seedMarkdownFixture891(page);
+  await openMarkdownTask891(page, fixture.tasks[0]);
+  const field = page.locator("#task-description");
+  const rich = field.locator('.mastergantt-markdown-contenteditable[contenteditable="true"]');
+  await rich.fill("Override draft 923");
+  const identity = await rich.elementHandle();
+  const before = await (await page.request.get(fixture.api)).json();
+  let writes = 0;
+  page.on("request",request=>{if(new URL(request.url()).pathname.startsWith(fixture.api)&&["POST","PUT","PATCH","DELETE"].includes(request.method())&&!isWbsViewReadQuery(request))writes++;});
+  await field.getByRole("button",{name:/^Markdown 문법 도움말/}).click();
+  await expect(page.getByRole("dialog",{name:"Markdown 문법 도움말",exact:true})).toBeVisible();
+  expect((await page.request.post("/api/project-master/admin-sessions",{headers:{Origin:baseURL!},data:{password}})).status()).toBe(201);
+  const command = async (action: "save"|"publish"|"withdraw") => {
+    const state=(await (await page.request.get("/api/i18n/admin")).json()).data;
+    const entry=getOverrideEntry("mdx.ui:helpTitle");
+    expect(entry).toBeTruthy();
+    const response=await page.request.post("/api/i18n/admin/commands",{headers:{Origin:baseURL!,"If-Match":`"${state.revision}"`},data:{action,id:entry!.id,signature:entry!.signature,...(action==="withdraw"?{}:{values:{ko:"합성 문법 도움말"},...(action==="publish"?{confirmed:true}:{})})}});
+    expect(response.ok()).toBe(true);
+  };
+  await command("save");await command("publish");
+  await page.evaluate(()=>window.dispatchEvent(new Event("focus")));
+  await expect(page.getByRole("dialog",{name:"합성 문법 도움말",exact:true})).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(field.getByRole("button",{name:/^합성 문법 도움말/})).toBeFocused();
+  await expect(rich).toHaveText("Override draft 923");
+  expect(await rich.evaluate((element,original)=>element===original,identity)).toBe(true);
+  await command("withdraw");
+  await page.evaluate(()=>window.dispatchEvent(new Event("focus")));
+  await expect(field.getByRole("button",{name:/^Markdown 문법 도움말/})).toBeVisible();
+  expect(await (await page.request.get(fixture.api)).json()).toEqual(before);
+  expect(writes).toBe(0);
 });

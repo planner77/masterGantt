@@ -1,3 +1,9 @@
+## Issue #923 — Description 표시와 Issue 설비 선택
+
+공통 Markdown 본문/읽기의 H1~H6 단계 구분·목록 marker·체크 상태 및 저장 roundtrip을 보장한다. 원문 모드 오른쪽의 로컬 문법 도움말은 실제 지원 서식만 ko/en/vi로 안내하고 모드별 입력 차이를 명시하며 본문/쓰기 상태를 바꾸지 않는다.
+
+Issue의 유형code와 개별 설비 UUID를 한 계층 탐색에서 복수/혼합 선택한다. none/all/selected·유형의 미래 포함·명시 UUID/중복제거·유형 해제시 명시 UUID 유지·전체 snapshot 전환·Task effective 초기값 1회 및 기존 권한/오류/재조회/412 계약은 불변이다. fine34/coarse44px·5폭/3언어·실제 키보드와 기존 69rem/본문 scroll을 검증한다. 새 API/DB/설비 master/의존성/저장 형식 변경은 없다. [AC/실행 근거](exec-plans/active/ISSUE_923.md).
+
 ## Issue #917 — 설비 독립 등록과 선택 주 관리 공정
 
 설비는 Project 소유의 독립 원본이며 주 관리 공정은 선택0..1이다. 공정0에서도 unit1/fleet양수 등록·조회·수정·재시작 영속과 공정 후지정/변경/해제/재지정을 지원한다. WorkArea0..N·System/역할·직접 Task는 독립이고 자동 공정/Target/Task 생성이나 관계 삭제는 없다. nullable API/DB/조회/Copy/Template와 기존 지정 원본은 무손실 보존하며 legacy 강한 참조 충돌·미지원 교환은 명시 오류로 전체 거부한다. [AC1~8/증거 계획](exec-plans/active/ISSUE_917.md), [실패 원장](ISSUE_917_FAILURE_ANALYSIS.md).

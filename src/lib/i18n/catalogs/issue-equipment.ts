@@ -1,6 +1,9 @@
 import type { MessageCatalog } from "../index";
 
 export const issueEquipmentMessages = {
+  "전체와 유형은 추가 설비도 포함합니다.": { en: "All and type selections include future equipment.", vi: "Chọn tất cả hoặc loại bao gồm cả thiết bị được thêm sau này." },
+  "설비 유형 및 개별 설비 선택": { en: "Select equipment types and individual equipment", vi: "Chọn loại thiết bị và từng thiết bị" },
+  "{name} 설비 펼침/접힘": { en: "Expand/collapse {name} equipment", vi: "Mở/thu gọn thiết bị {name}" },
   "선택 유형 {types}개 · 명시 설비 {explicit}개 · 현재 대상 미확인": {en:"Types: {types} · Explicit equipment: {explicit} · Current equipment: unverified",vi:"Loại: {types} · Thiết bị chọn riêng: {explicit} · Thiết bị hiện tại: chưa xác minh"},
   "설비 다시 조회": { en: "Reload equipment", vi: "Tải lại thiết bị" },
   "관련 설비/설비군": {

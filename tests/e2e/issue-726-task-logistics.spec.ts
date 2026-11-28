@@ -1,3 +1,4 @@
+import { writeFile } from "node:fs/promises";
 import { readLegacyFixtureCounts, seedLegacyLogistics } from "./fixtures/legacy-logistics-seed";
 import type { Locator, Page } from "@playwright/test";
 import { expect, isolatedApplicationOptions, test } from "./fixtures/isolated-application";
@@ -7,6 +8,7 @@ import { openWorkspaceView } from "./helpers/workspace-navigation";
 import type { ProjectLogisticsDto } from "../../src/contracts/logistics";
 import { readBrowserTaskLogisticsLinks } from "./helpers/browser-task-logistics-links";
 import type { TaskProcessContextResponse } from "../../src/contracts/process-context";
+import { isWbsViewReadQuery } from "./helpers/read-only-requests";
 import { captureSyntheticUiEvidence } from "./helpers/ui-evidence";
 
 // Successful reads/writes use real HTTP and disposable SQLite. Intercepts below
@@ -542,7 +544,6 @@ test("#792 Summary legacy source-only scope preview/confirm, real HTTP SQLite, 5
 test("#921 real Issue mixed Catalog types and equipment, canonical Task defaults, locale/geometry and dynamic roundtrip", async ({page,isolatedApplication,observeIsolatedApi},info) => {
   test.setTimeout(240_000);
   const f=await createTargetProject(page,isolatedApplication,observeIsolatedApi);
-  const headers={Origin:isolatedApplication};
   for (const [code,type] of [["E1","agv"],["E2","amr"],["E3","agv"],["E4","agv"],["E5","stocker"]])
     await f.mutate("/logistics/equipment",{code,name:`Equipment ${code}`,processId:code==="E4"?f.processIds[0]:null,equipmentType:type,managementUnit:code==="E2"?"fleet":"unit",quantity:code==="E2"?9:1});
   const originals=(await f.snapshot()).data.logistics!.equipment;
@@ -562,15 +563,35 @@ test("#921 real Issue mixed Catalog types and equipment, canonical Task defaults
   await expect(dialog.getByTestId("issue-equipment-count")).toContainText("명시 설비 4개");
   const selector=dialog.locator('fieldset[aria-describedby="issue-equipment-help"]');
   await expect(selector).toHaveAccessibleName("관련 설비/설비군");
-  await selector.locator("summary").filter({hasText:"설비 유형(설비군)"}).click();
+  const density923 = () => selector.evaluate(element => {
+    const rows = [...element.querySelectorAll("label:has(input[type=checkbox])")].filter(row=>row.checkVisibility()).map(row=>{
+      const r=row.getBoundingClientRect(),clip=(row.closest("[class*=equipmentChoices]")??element).getBoundingClientRect();
+      return {height:r.height,fullyVisible:r.top>=clip.top&&r.bottom<=clip.bottom,name:row.textContent};
+    });
+    return {height:element.getBoundingClientRect().height,paintedRows:rows.filter(row=>row.fullyVisible).length,rows};
+  });
+  const initialDensity = await density923();
+  await writeFile(info.outputPath("equipment923-initial-density.json"), JSON.stringify(initialDensity));
+  expect(initialDensity.height).toBeLessThan(231); // Same-fixture baseline: 231px, original two disclosures.
+  await info.attach("equipment923-initial-density", { body: Buffer.from(JSON.stringify(await density923())), contentType: "application/json" });
+  await selector.screenshot({ path: info.outputPath("equipment923-initial.png") });
+
+  await selector.locator("summary").filter({hasText:"설비 유형 및 개별 설비 선택"}).click();
   await expect(selector.getByRole("checkbox",{name:/ · agv(?: ·|$)/})).not.toBeChecked();
   await selector.getByRole("checkbox",{name:/ · agv(?: ·|$)/}).check();
   await selector.getByRole("checkbox",{name:/ · conveyor(?: ·|$)/}).check(); // selected type currently has zero equipment
-  await selector.locator("summary").filter({hasText:"개별 설비"}).click();
+  for (const disclosure of await selector.getByRole("button", {name:/설비 펼침\/접힘/}).all()) await disclosure.click();
+  const expandedDensity = await density923();
+  await writeFile(info.outputPath("equipment923-expanded-density.json"), JSON.stringify(expandedDensity));
+  expect(expandedDensity.paintedRows / expandedDensity.height).toBeGreaterThan(10 / 785.5);
+  expect(expandedDensity.height).toBeLessThan(786); // Same-fixture baseline fully expanded: 786px.
+  for (const row of expandedDensity.rows) expect(row.height).toBeGreaterThanOrEqual(34);
+  await info.attach("equipment923-expanded-density", { body: Buffer.from(JSON.stringify(await density923())), contentType: "application/json" });
+  await selector.screenshot({ path: info.outputPath("equipment923-expanded.png") });
   await selector.getByRole("checkbox",{name:/Equipment E2 · E2/}).uncheck();
   await selector.getByRole("checkbox",{name:/Equipment E5 · E5/}).check();
   await dialog.locator("#project-issue-title").fill("Issue #921 synthetic mixed draft");
-  await selector.locator("summary").filter({hasText:"개별 설비"}).click();
+  await selector.locator("summary").filter({hasText:"설비 유형 및 개별 설비 선택"}).click();
   const titleHandle=await dialog.locator("#project-issue-title").elementHandle();
   const locales=page.getByRole("combobox",{name:/^(표시 언어|Display language|Ngôn ngữ hiển thị)$/}).first();
   const evidenceFixture = {
@@ -654,4 +675,50 @@ test("#921 real Issue mixed Catalog types and equipment, canonical Task defaults
   expect((await patched).status()).toBe(200);
   const final=(await f.snapshot()).data.logistics!.equipment;
   expect(final.filter(item=>item.code!=="FUTURE")).toEqual(originals);
+  // Same real fixture, actual coarse media via touch-capable Chromium, no API writes.
+  const coarseContext=await page.context().browser()!.newContext({baseURL:isolatedApplication,locale:"ko-KR",hasTouch:true,storageState:await page.context().storageState()});
+  try {
+    const coarse=await coarseContext.newPage();
+    await coarse.goto(`/projects/${f.publicId}`);
+    expect(await coarse.evaluate(()=>matchMedia("(pointer: coarse)").matches)).toBe(true);
+    await coarse.getByRole("tab",{name:"Issue",exact:true}).click();
+    await coarse.getByRole("button",{name:saved.title,exact:true}).click();
+    const cdialog=coarse.locator('[role="dialog"]').filter({has:coarse.locator("#project-issue-title")});
+    const cselector=cdialog.locator('fieldset[aria-describedby="issue-equipment-help"]');
+    await cselector.locator("summary").click();
+    for(const button of await cselector.getByRole("button",{name:/설비 펼침\/접힘/}).all())await button.click();
+    const ctype=cselector.getByRole("checkbox",{name:/ · agv(?: ·|$)/});
+    const cchild=cselector.getByRole("checkbox",{name:/Equipment E1 · E1/});
+    await ctype.focus();await coarse.keyboard.press("Space");
+    await expect(cchild).not.toBeChecked(); // Dynamic type inclusion is distinct from explicit UUID.
+    await cchild.focus();await coarse.keyboard.press("Space");
+    await expect(cchild).toBeChecked();
+    let writes=0;
+    coarse.on("request",request=>{if(["POST","PUT","PATCH","DELETE"].includes(request.method())&&!isWbsViewReadQuery(request))writes++;});
+    const cLocales=coarse.getByRole("combobox",{name:/^(표시 언어|Display language|Ngôn ngữ hiển thị)$/}).first();
+    for(const locale of ["ko","en","vi"] as const){
+      await cLocales.selectOption(locale);
+      for(const width of [390,768,1024,1440,1920]){
+        await coarse.setViewportSize({width,height:720});
+        await expect(ctype).toBeChecked();await expect(cchild).toBeChecked();
+        const metrics=await cselector.evaluate(element=>({rows:[...element.querySelectorAll("[class*=equipmentChoices] label")].filter(row=>row.checkVisibility()).map(row=>row.getBoundingClientRect().height),overflow:element.scrollWidth-element.clientWidth}));
+        for(const height of metrics.rows)expect(height).toBeGreaterThanOrEqual(44);
+        expect(metrics.overflow).toBeLessThanOrEqual(1);
+        await captureSyntheticUiEvidence(coarse,info,{issue:923,acceptanceCriteria:["AC04","AC07"],state:`equipment-coarse-${locale}-${width}`,fixture:"issue921-real-task-logistics",fixtureData:evidenceFixture,locale,
+          flow:{id:"coarse-mixed-rule-draft",steps:["native checkbox Space independently selects type and UUID","locale and viewport preserve selection","actual coarse targets >=44px"],outcome:"PASS"},
+          checks:[{ac:"AC07",designRef:"DESIGN.md",measurement:"minimumCheckboxRow",expected:44,actual:Math.min(...metrics.rows),outcome:"PASS"}],elements:[{name:"equipmentSelector",locator:cselector}],exclusions:[{scope:"physical-touch/AT",reason:"touch-capable Chromium emulation; physical device and AT not tested"}]});
+      }
+    }
+    await cLocales.selectOption("ko");
+    await cselector.locator("#issue-equipment-search").fill("Equipment E2");
+    await coarse.keyboard.press("Enter");
+    await expect(cselector.getByTestId("issue-equipment-count")).toContainText("선택 유형 1개 · 명시 설비 1개");
+    await cselector.locator("#issue-equipment-search").fill("");
+    await expect(ctype).toBeChecked();await expect(cchild).toBeChecked();
+    expect((await cchild.boundingBox())!.x).toBeGreaterThan((await ctype.boundingBox())!.x);
+    await ctype.uncheck();await expect(cchild).toBeChecked();
+    await cdialog.getByRole("button",{name:"취소",exact:true}).click();
+    expect(writes).toBe(0);
+  } finally {await coarseContext.close();}
+
 });

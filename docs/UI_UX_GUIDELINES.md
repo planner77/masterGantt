@@ -1,3 +1,9 @@
+## Issue #923 — Markdown과 설비 선택의 상호작용
+
+Markdown H1~H6와 bullet/number/check marker는 본문 전용 CSS로 편집·읽기에 동일한 scale을 제공한다. native table/code UI·전역 제목은 범위 밖이다. 문법 도움말은 원문 버튼 바로 뒤, 명시적 type=button과 현재 언어/단축키 없음 tooltip을 제공한다. popup은 top layer/viewport 내부와 자체 scroll·닫기/Escape·focus 복원을 사용하며 draft/dirty/source/undo/resize·네트워크 쓰기를 만들지 않는다. 시각적 체크 단축 입력은 빈 문단의 `[ ] `, 원문은 `- [ ]`다. 취소선/표 원문은 Source에서 입력 후 Visual 전환으로 확인한다.
+
+설비는 단일 fieldset/legend·details와 semantic ul/li·native checkbox·독립 펼침 버튼을 사용한다. 불완전한 ARIA tree를 만들지 않는다. 유형/명시 UUID 의미와 inactive 기존 선택, 검색 숨은 선택·재조회 중 DOM/펼침·미확인수/복구 및 Task 기본값을 보존한다. 실제 선택 행 fine34/coarse44px, 장문은 자연 높이, 한 목록만 내부 scroll을 소유한다. 키보드 Space/Enter의 선택/펼침은 저장이나 Gantt 명령으로 누출하지 않고 Tab/Escape는 기존 폼 계약을 따른다. [실행 근거](exec-plans/active/ISSUE_923.md).
+
 ## Issue #920 — 터치 지원 PC의 실제 입력별 행 밀도
 
 터치 지원 여부만으로 마우스 Ctrl+휠을 잠그지 않는다. 초기 touch-capable 환경과 실제 본문 터치 조작은44px를 사용한다. 실제 Ctrl+휠 아래는44→34→32→30→28px로 전환하며, 초기44px에서 휠 위는44px를 유지한다. fine 프로파일 확대 상한은34px다. 세 View의 행 안 제어는 실제 프로파일을 따라 이웃 행을 침범하지 않는다. 기존 단일 Coordinator·body hit-test·브라우저 확대 제외 영역·잠금과 canonical 쓰기0를 유지한다. [실행·검증](exec-plans/active/ISSUE_920.md).

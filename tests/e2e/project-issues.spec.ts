@@ -711,7 +711,7 @@ test("#921 failed equipment source blocks save until explicit recovery and retry
   fail=false;
   await dialog.getByRole("button",{name:"다시 조회",exact:true}).click();
   await expect(dialog.getByRole("alert")).toHaveCount(0);
-  await dialog.locator("summary").filter({hasText:"설비 유형(설비군)"}).click();
+  await dialog.locator("summary").filter({hasText:"설비 유형 및 개별 설비 선택"}).click();
   const type=dialog.getByRole("checkbox",{name:/^AMR · amr(?: ·|$)/});
   await type.focus();await page.keyboard.press("Space");
   await expect(type).toBeChecked();

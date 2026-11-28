@@ -148,3 +148,13 @@ describe("#892 public snapshot refresh", () => {
   });
 
 });
+
+
+it("#923 registers local Markdown help in the existing MDX UI override manifest", () => {
+  const help = getOverrideEntry("mdx.ui:helpTitle")!;
+  expect(help.namespace).toBe("mdx.ui");
+  expect(help.baseline).toEqual({ko:"Markdown 문법 도움말",en:"Markdown syntax help",vi:"Trợ giúp cú pháp Markdown"});
+  expect(validateOverride(help,"ko","합성 문법 도움말")).toEqual([]);
+  expect(getOverrideEntry("mdx.ui:helpRule")?.baseline.en).toBe("Thematic break");
+  expect(getOverrideEntry("mdx.ui:helpNote")?.baseline.ko).toContain("[ ]");
+});

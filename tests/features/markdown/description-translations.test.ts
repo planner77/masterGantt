@@ -22,3 +22,18 @@ describe("installed MDX toolbar shortcut descriptions", () => {
     expect(translateMarkdownToolbar("en", "unrelated.message", "Value {{value}}", { value: "raw" })).toBe("Value raw");
   });
 });
+
+
+import { markdownHelpCopy, markdownHelpExamples } from "../../../src/features/markdown/description-help-content";
+import { isSafeMarkdownDescription } from "../../../src/lib/markdown/description-policy";
+
+it("keeps local help examples within the actual server Markdown policy for every locale", () => {
+  for (const locale of ["ko", "en", "vi"] as const) {
+    expect(markdownHelpCopy[locale].labels).toHaveLength(markdownHelpExamples.length);
+    expect(markdownHelpCopy[locale].title.length).toBeGreaterThan(0);
+  }
+  for (const example of markdownHelpExamples) expect(isSafeMarkdownDescription(example), example).toBe(true);
+  // The help is guidance, so unsupported forms cannot become advertised examples.
+  for (const unsafe of ["![image](https://example.com/image.png)", "<script>bad()</script>", "[bad](javascript:alert(1))"])
+    expect(isSafeMarkdownDescription(unsafe)).toBe(false);
+});

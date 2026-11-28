@@ -1,3 +1,9 @@
+## Issue #923 — 실제 Markdown/계층 설비 회귀
+
+기존 project-task-editor-persistence의 실제 HTTP/SQLite fixture와 MDXEditor를 확장해 H1~H6 computed scale/marker, toolbar·빈 문단 단축 입력·check/uncheck/해제, 원문 저장/재열기/readonly·disabled checkbox를 검사한다. 문법 도움말은 두 host/모드·ko/en/vi×5폭·Escape/외부닫기/focus/scroll·같은 DOM/draft/쓰기0 및 v2 PNG/geometry를 검증한다. description-translations의 예제를 실제 서버 AST 정책으로 검사하며 미지원 문법을 안내하지 않는다.
+
+기존 #921 실제 issue-726-task-logistics의 canonical Task 기본값·혼합 선택/미래 동적 포함/실제 POST/PATCH/SQLite를 보존하고 단일 계층 locator·독립 유형/UUID·검색 숨은 선택·coarse44/fine34·5폭/3언어·density/단일 scroll을 확장한다. project-issues의 source failure/retry·미확인 표시·키보드/언어 회귀 및 #891 Task/Summary/Milestone/툴팁/resize/native125%·i18n/서버 권한/Markdown 안전성 소비자를 그대로 실행한다. 같은 clean source에서 공통 fast·영향 targeted·Docker/runtime/API/SQLite·admit가 필요하며 실제 장치/AT/Owner UAT는 별도다. [Work Packet](exec-plans/active/ISSUE_923.md)·[원장](ISSUE_923_FAILURE_ANALYSIS.md).
+
 ## Issue #891 — 공통 Markdown UI 회귀
 
 기존 Issue/Task/i18n·폼 밀도·실제 HTTP/SQLite Markdown 저장/안전성 케이스를 확장한다. 모든 toolbar action의 hover/focus·실제 플랫폼 키·언어 왕복과 동일 editor/selection/undo/source draft, 두 모드의 실제 resize drag·min/max/폭·본문 scroll, 동일 fixture Dialog before/after 높이·5폭/낮은 화면/125%를 검사한다. 인접 handoff/권한/If-Match/412·plain·길이/AST·Escape/focus·Gantt instance 계약은 유지한다. 고유 missing boundary 외 중복 suite·기존 assertions/timeout/retry/skip 변경은 하지 않는다. 공통 fast·영향 targeted·Docker/runtime/SQLite·같은 exact source admit와 독립 QA는 [Work Packet](exec-plans/active/ISSUE_891.md), 최초 실패·후속 재검증은 [원장](ISSUE_891_FAILURE_ANALYSIS.md)에 귀속한다. 신규 원격 CI/8shard/Required3는 Owner 정책상 N/A다.

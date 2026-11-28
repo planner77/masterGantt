@@ -30,3 +30,35 @@
 .meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem; color: var(--text-muted); font-size: 0.75rem; padding: 0.25rem 0; }
 .loading { min-height: 11.5rem; margin: 0; padding: 0.5rem; color: var(--text-muted); }
 .error { color: var(--text-danger, #a12424); font-size: 0.8125rem; }
+
+/* Description typography only. Direct editor blocks exclude nested toolbar/table UI. */
+.preview h1, .container :global(.mastergantt-markdown-contenteditable) > h1 { font-size: 1.5em; }
+.preview h2, .container :global(.mastergantt-markdown-contenteditable) > h2 { font-size: 1.35em; }
+.preview h3, .container :global(.mastergantt-markdown-contenteditable) > h3 { font-size: 1.25em; }
+.preview h4, .container :global(.mastergantt-markdown-contenteditable) > h4 { font-size: 1.15em; }
+.preview h5, .container :global(.mastergantt-markdown-contenteditable) > h5 { font-size: 1.075em; }
+.preview h6, .container :global(.mastergantt-markdown-contenteditable) > h6 { font-size: 1em; }
+.preview :is(h1,h2,h3,h4,h5,h6), .container :global(.mastergantt-markdown-contenteditable) > :is(h1,h2,h3,h4,h5,h6) { font-weight: 650; line-height: 1.35; margin-block: .8em .4em; }
+.preview :is(ul,ol), .container :global(.mastergantt-markdown-contenteditable) :is(ul,ol) { padding-inline-start: 1.5em; margin-block: .5em; }
+.preview ul, .container :global(.mastergantt-markdown-contenteditable) ul { list-style-type: disc; }
+.preview ol, .container :global(.mastergantt-markdown-contenteditable) ol { list-style-type: decimal; }
+.preview ul:has(> .task-list-item), .container :global(.mastergantt-markdown-contenteditable) ul:has(> li[role="checkbox"]) { list-style-type: none; padding-inline-start: 0; }
+.preview :global(.task-list-item), .container :global(.mastergantt-markdown-contenteditable) li[role="checkbox"] { list-style-type: none; }
+.container :global(.mastergantt-markdown-contenteditable) li[role="checkbox"] { margin-inline-start: 0; padding-inline: 1.5em .25em; }
+.preview input[type="checkbox"] { margin-inline-end: .5em; }
+.helpPanel { position: fixed; inset: 0; margin: auto; width: min(48rem, calc(100vw - 1.5rem)); max-height: calc(100dvh - 1.5rem); box-sizing: border-box; overflow: auto; overscroll-behavior: contain; padding: .75rem; border: 1px solid var(--border-default); border-radius: 8px; background: var(--surface-panel); color: var(--text-default); font-family: inherit; font-size: .875rem; pointer-events: auto; box-shadow: 0 8px 32px rgb(0 0 0 / 16%); }
+.helpPanel header { position: sticky; top: -.75rem; z-index: 1; padding-block: .25rem; background: var(--surface-panel); border-bottom: 1px solid var(--border-default); display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.helpPanel header button { min-height: 34px; padding: .25rem .5rem; border: 1px solid var(--border-default); border-radius: 6px; cursor: pointer; }
+.helpPanel p { margin-block: .75rem; overflow-wrap: anywhere; }
+.helpPanel section { margin-block: .75rem; border-top: 1px solid var(--border-default); padding-top: .5rem; }
+.helpPanel section > h2 { font-size: 1rem; font-weight: 650; }
+.helpExample { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: .75rem; }
+.helpExample > div { min-width: 0; }
+.helpExample > div > h3 { color: var(--text-muted); font-size: .75rem; margin-block: .25rem; }
+.helpExample pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.helpExample .preview { min-height: 0; padding: .375rem; }
+@media (max-width: 30rem) { .helpExample { grid-template-columns: minmax(0,1fr); } }
+@media (pointer: coarse) { .helpPanel header button { min-height: 44px; } }
+
+.helpTrigger { min-width: 34px; min-height: 34px; }
+@media (pointer: coarse) { .helpTrigger { min-width: 44px; min-height: 44px; } }

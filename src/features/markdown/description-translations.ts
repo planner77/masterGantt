@@ -1,9 +1,10 @@
+import { markdownHelpUi } from "./description-help-content";
 import type { AppLocale } from "@/lib/i18n/locales";
 
 export const descriptionUi: Record<AppLocale, Record<string, string>> = {
-  ko: { convert: "Markdown 편집으로 전환", markdown: "Markdown · 시각적 / 원문 전환", plain: "기존 일반 텍스트 · 원문 유지", length: "Description 길이 제한을 초과했습니다. 본문을 줄인 후 저장해 주세요.", recover: "원문 모드에서 수정할 수 있습니다." },
-  en: { convert: "Switch to Markdown editor", markdown: "Markdown · Visual / Source", plain: "Legacy plain text · Original preserved", length: "Description exceeds the length limit. Shorten it before saving.", recover: "Correct the text in Source mode." },
-  vi: { convert: "Chuyển sang trình soạn thảo Markdown", markdown: "Markdown · Trực quan / Mã nguồn", plain: "Văn bản thuần cũ · Giữ nguyên bản gốc", length: "Mô tả vượt giới hạn độ dài. Hãy rút ngắn trước khi lưu.", recover: "Có thể sửa trong chế độ mã nguồn." }
+  ko: { ...markdownHelpUi("ko"), convert: "Markdown 편집으로 전환", markdown: "Markdown · 시각적 / 원문 전환", plain: "기존 일반 텍스트 · 원문 유지", length: "Description 길이 제한을 초과했습니다. 본문을 줄인 후 저장해 주세요.", recover: "원문 모드에서 수정할 수 있습니다." },
+  en: { ...markdownHelpUi("en"), convert: "Switch to Markdown editor", markdown: "Markdown · Visual / Source", plain: "Legacy plain text · Original preserved", length: "Description exceeds the length limit. Shorten it before saving.", recover: "Correct the text in Source mode." },
+  vi: { ...markdownHelpUi("vi"), convert: "Chuyển sang trình soạn thảo Markdown", markdown: "Markdown · Trực quan / Mã nguồn", plain: "Văn bản thuần cũ · Giữ nguyên bản gốc", length: "Mô tả vượt giới hạn độ dài. Hãy rút ngắn trước khi lưu.", recover: "Có thể sửa trong chế độ mã nguồn." }
 };
 export const markdownToolbarTranslations: Record<string, [string,string]> = {
   "toolbar.richText": ["시각적 편집", "Chỉnh sửa trực quan"], "toolbar.source": ["원문 모드", "Chế độ mã nguồn"],
