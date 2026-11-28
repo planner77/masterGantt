@@ -41,3 +41,5 @@
 - DOCUMENTATION_SYNC에I18N_OVERRIDES추가UPDATED,현재API/DB/schema41은최신main그대로이며우리diff에서변경없다. base이동전oldsourcePASS·미실행·중단은현재검증에사용하지않고새same-source전체workflow fast→targeted→docker→admit를수행한다. 최종보고는실제새SHA와기존원본·fixture/env/선정·미실행을구분하여IssueFINAL에기록한다.
 
 - 최신main통합집중검사:manifest/예제/기존override단위2파일11PASS,lintPASS. F923-013의입력교정뒤실제HTTP/SQLite새번역게시·철회1PASS(exit0),열린Task도움말제목·초안·DOMidentity보존/Project·Task명령0을확인했다. 이검사에서는의도한global번역관리명령을실행했으므로전체네트워크mutation0으로표시하지않는다. 앞의도움말표시전용회귀는모든mutation0을별도로검사한다. 이역시SCOPED이며새finalsource의공통/영향/Docker/admit는별도다.
+
+- F923-014: exact04 fast4083PASS/기존3SKIP·targeted175Unit/91ChromiumPASS,보조검산입력두오류뒤79개v2무결성exit0. 원장동기화때문에자가Docker를중단/BLOCKED·admit미실행으로보존했다. 기록추가새source에서전체gate를다시수행하며원본PASS를재사용하지않는다. UIvalidator는runner이관후실제artifacts경로와고정basec1bc774e를사용한다.

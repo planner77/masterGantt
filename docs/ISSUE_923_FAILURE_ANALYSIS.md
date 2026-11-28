@@ -63,3 +63,15 @@ exact a223018f의fast4061PASS/기존3SKIP·Docker10PASS뒤targeted Unit13파일1
 ## F923-013 — 새 번역 소비자 회귀의 admin records 입력 오해
 
 최신main통합뒤단위11PASS/lintPASS,새실제게시회귀는6.4초에초기entry조회undefined로1FAIL(exit1). GET /api/i18n/admin의records는저장된초안/게시원본만담고신규정적후보목록은기존공유manifest를사용한다. 빈DB에새mdx.ui:helpTitle row가이미있을것으로가정한테스트입력오류다. 원래관리UI와동일한getOverrideEntry의source signature로첫명령을구성하고HTTP저장/게시/철회·실제열린도움말·초안/identity/쓰기0단언은유지한다. 신규API나서버가짜성공은없다.
+
+## F923-014 — 보조 UI 증거 검산 입력의 경로·baseline 오류
+
+exact04 source792e6c1a/basec1bc774e의fast4083PASS/기존3SKIP·targeted175Unit/91ChromiumPASS와source/envstable을보존한다. 그뒤Manager가보조ui_evidence.py에이미runner가이관한browser-source/test-results를지정하여directory missing/BLOCKED(exit1),다음에는잘못된baseline792e6c1a를지정하여출처불일치FAIL(exit1)했다. 실제canonical artifact는targeted/report.json의artifacts가가리키는targeted/test-results이며baseline은고정c1bc774e다. 제품·fixture·PNG/manifest·검증기코드는변하지않았다.
+
+같은실제source792e6c1a/basec1bc774e와canonical경로로교정한원래검산은exit0,79개v2 EVIDENCE_VERIFIED_NOT_UAT/observedFailures0이다. 최초두원본·교정로그와summary를LOCAL:923-ui-evidence-exact04에보존한다. OwnerUAT/실기기/AT미실행을PASS로승격하지않는다.
+
+필수원장동기화가source변경을만드므로exact04Docker진행중자가workflow PID1009966에SIGINT를보내중단했다. Docker BLOCKED/interrupted=true(completedAt2026-11-28T10:37:11.089Z),admit미실행이다. 원본전체보고/HTML/PNG/OCI준비물과자가.next/.runtime-tools는저장소밖LOCAL:923-exact04-preserved로이동보존한다. 다른작업/사용자checkout·원래검사/ignore/timeout/skip는변하지않는다.
+
+REUSE_DECISION=EXTEND/KEEP_UNIQUE유지. 이기록의새source에서는기존workflow fast→targeted→docker→admit전부새실행한다. 앞의PASS를새source에전용하지않고#922의문서관측allowlist를임의확장하지않는다. 최종검산입력은실제report.artifacts·manifest.sourceSha/baselineSha를읽어사용한다.
+
+F923-014 원장 편집중 첫 validator는 새PASS event의verification 결속4필드 누락을 FAIL로탐지했다. 원본 제품결과를바꾸지않고실제source/environment/imageDigest=null/backupId=null의결속을추가하여구조를교정했다. 이편집중오류도원본로그LOCAL:923-F014-ledger-initial로보존하며기존validator/원장prefix불변이다.
