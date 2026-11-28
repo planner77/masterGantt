@@ -80,6 +80,11 @@
       "issue": 921,
       "primaryIssue": 921,
       "ledger": "docs/ISSUE_921_FAILURE_ANALYSIS.md"
+    },
+    {
+      "issue": 924,
+      "primaryIssue": 924,
+      "ledger": "docs/ISSUE_924_FAILURE_ANALYSIS.md"
     }
   ],
   "failures": [
@@ -18885,6 +18890,78 @@
             {
               "kind": "DOCUMENT",
               "reference": "docs/ISSUE_921_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F924-001",
+      "issue": 924,
+      "ledger": "docs/ISSUE_924_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        923,
+        911,
+        922
+      ],
+      "domain": "handoff-policy",
+      "layer": "local-validation",
+      "keywords": [
+        "handoff",
+        "Actions",
+        "DNS",
+        "exact-source"
+      ],
+      "cause": "이전 후보 작성 환경에서 원격 설정/로컬 실행 도구 접근 불가",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/scripts/agent-qa-contract.test.ts",
+          "case": "exercises exact-SHA worktree receipt, fast-forward, collision, dirty checkout and main drift in a synthetic bare repo",
+          "historical": false
+        }
+      ],
+      "residualRisk": "합성 Git과 실제 원격/제품 검증 증거를 분리; 현재 결과는 Issue FINAL에 연결",
+      "events": [
+        {
+          "id": "draft-environment-blocked",
+          "at": null,
+          "timeNote": "이전 환경 관측 시각 미수집; 원격 Issue 댓글 7236433567의 원본",
+          "stage": "LOCAL_PREP",
+          "status": "BLOCKED",
+          "sourceSha": "44c8298e7b8d4e298c4215125319205d188a3aa7",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "SCOPED 원격 미검증 후보; 당시 지문 미수집",
+          "environment": "ChatGPT 후보 작성 환경; 로컬 Codex 검증 환경과 다름",
+          "environmentVersion": "Node22.16.0/git2.47.3; Docker/gh 없음",
+          "command": [
+            "git",
+            "ls-remote",
+            "https://github.com/planner77/masterGantt.git",
+            "refs/heads/main"
+          ],
+          "exit": null,
+          "exitNote": "원격 댓글은 fatal DNS 오류만 보존, 실제 exit 숫자 미수집",
+          "input": "공개 Git 저장소 조회; 운영 입력 없음",
+          "expected": "main 조회 및 후보 검증/안전한 전달",
+          "actual": "DNS 실패·Actions permissions 접근 제한·제품 로컬 검증 불가; ref/main 쓰기 없음",
+          "classification": "ENVIRONMENT",
+          "recovery": "현재 로컬 Codex에서 SHA fetch 성공, 독립 worktree 및 인증된 gh live 조회 성공; 새 source 전체 검증 필요",
+          "residualRisk": "과거 합성5건은 최종 source admission이 아님",
+          "evidenceScope": "SCOPED",
+          "synthetic": false,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:924-remote-draft-comment-7236433567"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/exec-plans/active/ISSUE_924.md"
             }
           ]
         }

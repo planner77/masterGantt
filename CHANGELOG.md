@@ -1,3 +1,7 @@
+## 개발 정책 — Issue #924 (2026-11-28)
+
+- 기본 LOCAL_ONLY와 선택 CHATGPT_HANDOFF를 지원한다. 인계 ref의 안전조건과 exact SHA 수신 절차는 [HANDOFF_WORKFLOW](docs/HANDOFF_WORKFLOW.md)를 따른다. #922 SINGLE 우선 및 기존 로컬 검증·일반 main Push·수동 게시/종료 기준을 유지한다. 제품 버전/이미지는 변경하지 않는다. 적용 증거는 [Work Packet](docs/exec-plans/active/ISSUE_924.md)에 연결한다.
+
 ## [0.147.1] — Unreleased / Issue #920 (2026-11-15)
 
 - 터치스크린이 있는 PC에서도 일정표 본문의 실제 마우스 Ctrl+휠로 행 높이를 조절하고, 실제 터치 조작에는44px 목표를 복원한다. 초기44px의 확대 입력은 크기를 줄이지 않는다.

@@ -101,3 +101,5 @@ frontend/backend/scheduler/excel_vba 및 infrastructure-only 구현 infra는 지
 infra는 승인된 local build/main fast-forward Push/GHCR digest smoke·복구 증거만 수행한다. #911 live 설정·동일 source admission·Owner 승인 범위 전에는 main Push/Publish하지 않는다. 인계 전용 ref의 미검증 후보 보관은 [HANDOFF_WORKFLOW](HANDOFF_WORKFLOW.md)의 별도 안전 계약과 명시 위임 범위에서만 수행한다. 자동 workflow·Finalizer를 시작하거나 gate를 우회하지 않는다. Issue 댓글은 명시 위임된 STATUS/EXCEPTION만 쓴다.
 
 재작업은 기존 Issue/branch를 사용하고 최초 FAIL과 새 source를 연결한다. source/fixture/환경 변화 뒤 관련 테스트·admission·문서/QA를 재검증한다. 필수 미통과 상태는 BLOCKED이며 미게시/미배포와 구분한다.
+
+역할 지침의 일반 `Push/Publish/Close 차단`은 최종 main·게시·종료 gate다. 선택적 미검증 handoff ref 보관에만 HANDOFF_WORKFLOW의 좁은 예외를 적용하며 역할 지침을 제품 검증 면제로 해석하지 않는다.
