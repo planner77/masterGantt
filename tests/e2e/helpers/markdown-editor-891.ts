@@ -4,6 +4,7 @@ import { submitProjectAndExpectCreated } from "../fixtures/isolated-application"
 import { chooseTaskInformation } from "./task-context-menu";
 import { openMilestoneEditor } from "./milestone-ui";
 import { openWorkspaceView } from "./workspace-navigation";
+import { waitForGanttReadiness } from "./gantt-readiness";
 
 export const shortMarkdown891 = "Short synthetic description.";
 export const longMarkdown891 = "Long synthetic paragraph for geometry.\n\n".repeat(40);
@@ -59,7 +60,23 @@ export async function seedMarkdownFixture891(page: Page): Promise<MarkdownFixtur
 export async function openMarkdownTask891(page: Page, task: MarkdownFixture891["tasks"][number]): Promise<Locator> {
   if (task.type === "milestone") return openMilestoneEditor(page, task.taskId);
   await openWorkspaceView(page, "schedule");
-  await page.locator(`.wx-row[data-id=":${task.taskId}"]`).getByText(task.name, { exact: true }).click({ button: "right" });
+  const row = page.locator(`.wx-row[data-id=":${task.taskId}"]`).getByText(task.name, { exact: true });
+  if (page.viewportSize()?.width === 390) {
+    const frame = page.locator(".project-gantt-frame");
+    const response = await page.request.get(`/api${new URL(page.url()).pathname}`);
+    expect(response.status()).toBe(200);
+    const snapshot = await response.json() as ProjectSnapshotResponse;
+    await row.evaluate(element => element.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" }));
+    const ready = await waitForGanttReadiness(frame, {
+      operation: "observe", api: await frame.getAttribute("data-project-gantt-api-instance"),
+      revision: snapshot.data.project.revision, scale: "day", scope: null, query: "",
+      queryWitness: { kind: "unchanged" }, canonicalIds: snapshot.data.tasks.map(item => item.taskId),
+      visibleIds: snapshot.data.tasks.filter(item => item.type !== "milestone").map(item => item.taskId),
+      requireRenderedRows: true, allowCancelledPriorWork: true,
+    });
+    if (ready.currentWork?.phase === "SUPERSEDED") expect(ready.currentWork.kind).toBe("RANGE_EXTENSION");
+  }
+  await row.click({ button: "right" });
   await chooseTaskInformation(page);
   const dialog = page.getByRole("dialog", { name: "작업 정보", exact: true });
   await dialog.locator('.mastergantt-markdown-contenteditable[contenteditable="true"]').focus();

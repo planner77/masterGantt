@@ -65,3 +65,15 @@ Node 22.14.0, npm 11.10.0에서 `npm run typecheck -- --pretty false` exit 2였�
 ## F892-015 — 현재 spec 수와 역사적 spec 수를 비교한 집중 회귀
 
 위 수정을 적용한 첫 집중 검사에서 역사 메타데이터 147개와 신규 spec을 추가한 현재 148개를 직접 비교하는 과거 단언 하나가 남아 78 PASS/1 FAIL, exit 1이었다. 기록 당시 147개와 현재 148개를 각각 정확 검사하는 구조로 교정했다. 집중 재실행 4파일 85건 PASS, exit 0이며 새 후보의 전체 workflow는 별도로 실행한다.
+
+## F892-016 — #816/#822 32px 격리 fixture 실행 준비 중단
+
+`2453b4aac718959966fe8eb8e1dcedefd617c090` 동일 source/환경의 영향 검사에서 32px 케이스의 `isolatedApplicationRuntime` 준비가 약 120.054초에 종료됐다. 제품 시험은 0ms로 실행되지 않았다. trace 안에는 서버 준비/네트워크 진단이 없어 정확한 하위 지연 원인은 UNKNOWN이다. 같은 회귀의 34px와 28px 케이스는 원래 실행에서 PASS였다. 같은 Git source의 독립 실제 32px 단일 진단도 exit 0, 19.1초 PASS였다. fixture 및 기존 시간 제한을 유지하며 최종 전체 재검증으로 판정한다.
+
+## F892-017 — #891 390px 우클릭 전 문서 스크롤 정착
+
+같은 정확 source의 영향 검사에서 390px Task Editor의 메뉴 visible 통과 뒤 메뉴 count가 0으로 5초 동안 유지됐다. 원래 trace의 HTML scrollTop은 우클릭 전 1px, 메뉴가 나타났을 때 73px, count 검사 직전 52px였다. 마지막 공개 번역 GET은 우클릭보다 약 720ms 먼저 완료됐다. #891 F891-028의 브라우저 스크롤 경합과 일치하지만 정확한 닫힘 callback은 미확정으로 보존한다.
+
+독립 원래 케이스 재실행은 24.1초에 PASS였다. 실제 메뉴를 여는 대상 행을 먼저 중앙으로 스크롤하고 기존 Gantt 정착 검사로 현재 API/HTTP revision·행·native geometry를 확인한 다음 우클릭한다. 범위는 390px의 기존 준비 동작이다. 기존 메뉴·다이얼로그·5폭 단언과 시간 제한을 유지했다. 교정 진단은 17.2초 PASS였으며 두 우클릭 전후 HTML scrollTop이 52px에서 동일했다.
+
+두 원본 실패가 포함된 영향 검사 `06:01:56.348–06:50:28.669 UTC`는 Unit 795 PASS, Chromium 210 PASS/2 FAIL/0 SKIP, exit 1이다. source/환경 stable, Chromium snapshot audit PASS다. 당시 Docker 및 admission은 미실행이다.
