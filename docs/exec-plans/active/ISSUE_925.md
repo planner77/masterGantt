@@ -72,3 +72,5 @@ F925-007 추가 inventory로 #730/#737/#719와 Milestone HTTP fixture 실제11�
 현재 실제 운영 readonly 재조회는 schema40·관계equipment/system1행/coordination0·System1·TaskSystemLinks2·unversionedTemplate1·integrityok/FK0였다. 기존암호화backup의복원사본에서 실제unversionedTemplate1개의정규화가폐기3필드만제거하고나머지입력을보존하며 프로젝트생성이성공함을 native서비스로검증했다. probe의모든쓰기는사본outertransaction에서rollback했고운영쓰기0이다. 원문자료는private에보존하며 finalcandidate의동일backup격리upgrade/이전digest복원검산은별도gate다.
 
 exact04의 최신 실제 선정은144파일(89Unit/55Chromium 전체파일), UNKNOWN0/missing0이다. 공통4109PASS/buildPASS·targetedUnitPASS 뒤 Chromium452PASS/4FAIL/기존before전용캡처1SKIP로BLOCKED였다. F925-008/009에 최초결과를보존하고 현행fixture교정과대량Gantt분리재현 뒤새finalsource전체workflow를요구한다. 기존skip/timeout/retry/단언은완화하지않는다.
+
+F925-008/009분리case4PASS(대량Gantt20.4초)는진단audit경로BLOCKED와분리기록했다. 제품Gantt수정/timeout증가/skip추가는없다. 최종source는기존workflow의정상snapshot경로·같은전용TMPDIR에서전체fast/targeted/docker/admit를새로실행하며분리결과를admission으로승계하지않는다.

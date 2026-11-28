@@ -101,3 +101,7 @@ exact04(bb231d06)의 공통 전체4109PASS/0FAIL/기존opt-in3SKIP·buildPASS, t
 ## F925-009 — 대량 Gantt geometry 검사 시간초과
 
 같은 exact04의 #551 1000Task+2000Milestone peer Timeline 왕복·splitter·fullscreen·1024px resize 검사는 마지막 identity probe에서 기존30초를 초과해 FAIL했다. trace에는 이전 동작들이 완료돼 있고 단계별 rendering/RAF·splitter 지연이 관측됐지만 원인을 제품 회귀 또는 환경으로 단정하지 않는다. 기존5초 coordinator readiness·각5frame·전체3000행·30초·retry0·모든 identity/scroll/geometry/쓰기0 단언을 유지해 분리 재현한다. timeout 증가/skip/fixture 축소로 통과시키지 않는다. 새 final source 전체 검증은 별도다.
+
+### F925-008/009 후속 — 분리 case4PASS와 audit 차단 분리
+
+clean e624d34a의3102 private 분리실행은수정3건과변경없는대량Gantt를4PASS/0FAIL로반환했다. Gantt20.4초이며기존30초/3000행/5frame/5초readiness/단언은그대로다. 최초시간초과의근본원인은확정하지않는다. 진단snapshot을Git밖private경로로이동한orchestration의audit허용경로guard가BLOCKED를반환했으므로전체진단은BLOCKED다. 원본guard를완화하거나4PASS를admission으로전용하지않는다. 기존정식workflow의원래snapshot경로에서새finalsource전체검사·audit를실행한다.
