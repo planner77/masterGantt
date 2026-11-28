@@ -105,3 +105,7 @@ exact04(bb231d06)의 공통 전체4109PASS/0FAIL/기존opt-in3SKIP·buildPASS, t
 ### F925-008/009 후속 — 분리 case4PASS와 audit 차단 분리
 
 clean e624d34a의3102 private 분리실행은수정3건과변경없는대량Gantt를4PASS/0FAIL로반환했다. Gantt20.4초이며기존30초/3000행/5frame/5초readiness/단언은그대로다. 최초시간초과의근본원인은확정하지않는다. 진단snapshot을Git밖private경로로이동한orchestration의audit허용경로guard가BLOCKED를반환했으므로전체진단은BLOCKED다. 원본guard를완화하거나4PASS를admission으로전용하지않는다. 기존정식workflow의원래snapshot경로에서새finalsource전체검사·audit를실행한다.
+
+### F925-003 후속 — 정식 Chromium 보고서의 trace viewer와 lint 탐색
+
+exact05의clean88954a86는공통정적검사/typecheck후lint에서FAIL했다. 직전exact04가보존한HTMLtraceviewer의생성JS7파일을rootESLint가탐색해259errors를반환했다. 새제품회귀를PASS로숨기지않고Unit이후미실행으로보존한다. 자기exact04보고서전체를Git밖0700privatearchive로이동했으며모든파일의SHA256동등과원래경로mapping을검산·보존했다. lint설정/ignore/필수검사는변경하지않는다. 새source의전체workflow를재실행하며새로생긴정식최종증거는그원래보고경로에보존한다.

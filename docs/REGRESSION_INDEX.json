@@ -22740,6 +22740,52 @@
               "reference": "docs/ISSUE_925_FAILURE_ANALYSIS.md"
             }
           ]
+        },
+        {
+          "id": "F925-003-exact05-trace-viewer-lint",
+          "at": null,
+          "timeNote": "925-exact04 원본 보고서에 실제 시작/종료 시각 보존",
+          "stage": "STATIC",
+          "status": "FAIL",
+          "sourceSha": "88954a86b540ce031d8d9021d97e7240522d632c",
+          "fixSourceSha": null,
+          "sourceFingerprint": "4cd1906a9181ab354dd5e2a2c44b8508f37aa03bb04d283b88c222cff1ec8f3e",
+          "sourceNote": "clean exactHEAD의925-exact05/fast 원본",
+          "environment": "local-925-controlled-TMPDIR",
+          "environmentVersion": "Node22.14.0/npm11.10.0/better-sqlite3 13.0.3/SQLite3.53.4;runtime image 별도 결속",
+          "command": [
+            "env",
+            "TMPDIR=LOCAL:925-private-temp",
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=workflow",
+            "--issue=925",
+            "--base=3fc0918e85a4adf2034251043101e35c5828c05b",
+            "--report-dir=.prepr-reports/925-exact05"
+          ],
+          "exit": 1,
+          "exitNote": "lint exit1; Unit이후미실행",
+          "expected": "현행 계약 및 Gantt 상태/기하 보존; 필수 전체 검사 통과",
+          "actual": "직전exact04의보존HTMLtraceviewer JS7파일이rootESLint탐색에포함돼259errors. version/discovery/문서/원장/dependency/typecheckPASS; source/environment stable",
+          "input": "합성 fixture; 공개 운영 원문 없음",
+          "classification": "ENVIRONMENT",
+          "recovery": "자기이전보고서전체를Git밖privatearchive로이동하고모든파일SHA256동등검증. lint설정/ignore/단언완화없이새source전체workflow실행",
+          "residualRisk": "이전FAIL/보고원본보존; 최신source에서전체검증필수",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:925-exact04-original"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_925_FAILURE_ANALYSIS.md"
+            }
+          ]
         }
       ]
     },
