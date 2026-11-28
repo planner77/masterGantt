@@ -107,8 +107,11 @@ describe("historical E2E shard planner", () => {
     // #866 Phase A adds language-shell to shard 5; Phase B adds master-data to shard 7.
     // #880 신규 일정 View spec은 기존 배치를 유지하며 shard 3에 명시 등록한다.
     // #885/#894/#900/#902 records are immutable historical snapshots.
-    // #3596 F-003 is the newest eight-shard placement, all 147 unique.
-    expect(plan.shards.map(group => group.files.length)).toEqual([18, 18, 18, 20, 18, 17, 19, 19]);
+    // #892 registers its additional spec in the retained file inventory.
+    // #3596 evidence still describes the original 147 files.
+    const addedOverrideSpec = "tests/e2e/i18n-overrides.spec.ts";
+    expect(plan.shards.filter(group => group.files.includes(addedOverrideSpec)).map(group => group.shard)).toEqual([7]);
+    expect(plan.shards.map(group => group.files.length)).toEqual([18, 18, 18, 20, 18, 17, 20, 19]);
     expect(new Set(entries).size).toBe(entries.length);
     expect([...entries].sort()).toEqual(discovered); // New specs require deliberate plan slots.
     const selected = [1, 2, 3, 4, 5, 6, 7, 8].flatMap(shard =>
@@ -116,6 +119,8 @@ describe("historical E2E shard planner", () => {
     );
     expect([...selected].sort()).toEqual(discovered);
     expect(new Set(selected).size).toBe(discovered.length);
+    const historicalSpecCount = discovered.filter(file => file !== addedOverrideSpec).length;
+    expect(historicalSpecCount).toBe(147);
     const evidence = plan as typeof plan & {
       manualRebalance885: {
         sourceRunId: number; originalHeadSha: string; beforeFileCounts: number[];
@@ -145,7 +150,7 @@ describe("historical E2E shard planner", () => {
     // #885 is an immutable historical placement, not the live #894 layout.
     expect(incident.afterFileCounts).toEqual([17, 18, 17, 21, 17, 17, 21, 19]);
     expect(incident.jobTimeoutMinutes).toBe(35);
-    expect(incident.explicitSpecCount).toBe(discovered.length);
+    expect(incident.explicitSpecCount).toBe(historicalSpecCount);
     expect(incident.movedFiles).toHaveLength(6);
     const correction = evidence.manualRebalance894;
     expect(correction.sourceRunId).toBe(42446255333);
@@ -155,7 +160,7 @@ describe("historical E2E shard planner", () => {
     expect(correction.originalConclusion).toBe("cancelled");
     expect(correction.jobTimeoutMinutes).toBe(35);
     expect([correction.shard7ObservedPassCount, correction.shard7PlannedTestCount]).toEqual([116, 119]);
-    expect(correction.explicitSpecCount).toBe(discovered.length);
+    expect(correction.explicitSpecCount).toBe(historicalSpecCount);
     expect(correction.beforeFileCounts).toEqual(incident.afterFileCounts);
     expect(correction.afterFileCounts).toEqual([17, 19, 17, 22, 18, 16, 19, 19]);
     expect(correction.movedFiles).toHaveLength(4);
@@ -191,7 +196,7 @@ describe("historical E2E shard planner", () => {
     expect([rebalance900.cancelledShardSelectedCases, rebalance900.cancelledShardObservedPasses,
       rebalance900.cancelledShardUnfinishedCases]).toEqual([113, 102, 11]);
     expect(rebalance900.successfulShards).toEqual([1, 3, 4, 5, 6, 7, 8]);
-    expect(rebalance900.explicitSpecCount).toBe(discovered.length);
+    expect(rebalance900.explicitSpecCount).toBe(historicalSpecCount);
     expect(rebalance900.originalShardFileCounts).toEqual(correction.afterFileCounts);
     // #900 counts are historical, not the post-#902 live placements.
     expect(rebalance900.revisedShardFileCounts).toEqual(rebalance902.beforeFileCounts);
@@ -209,7 +214,7 @@ describe("historical E2E shard planner", () => {
     expect([rebalance902.cancelledShardSelectedCases, rebalance902.cancelledShardObservedPasses,
       rebalance902.cancelledShardUnfinishedCases]).toEqual([123, 121, 2]);
     expect(rebalance902.successfulShards).toEqual([1, 2, 3, 4, 5, 6, 7]);
-    expect(rebalance902.explicitSpecCount).toBe(discovered.length);
+    expect(rebalance902.explicitSpecCount).toBe(historicalSpecCount);
     expect(rebalance902.beforeFileCounts).toEqual(rebalance900.revisedShardFileCounts);
     expect(rebalance902.afterFileCounts).toEqual(rebalance902F003.beforeFileCounts);
     expect(rebalance902.movedFiles).toHaveLength(3);
@@ -226,9 +231,9 @@ describe("historical E2E shard planner", () => {
       rebalance902F003.cancelledShardExistingSkips, rebalance902F003.cancelledShardUnfinishedCases])
       .toEqual([126, 91, 1, 34]);
     expect(rebalance902F003.successfulShards).toEqual([1, 2, 3, 5, 6, 7, 8]);
-    expect(rebalance902F003.explicitSpecCount).toBe(discovered.length);
+    expect(rebalance902F003.explicitSpecCount).toBe(historicalSpecCount);
     expect(rebalance902F003.beforeFileCounts).toEqual(rebalance902.afterFileCounts);
-    expect(rebalance902F003.afterFileCounts).toEqual(plan.shards.map(group => group.files.length));
+    expect(rebalance902F003.afterFileCounts).toEqual(plan.shards.map(group => group.files.filter(file => file !== addedOverrideSpec).length));
     expect(rebalance902F003.movedFiles).toHaveLength(4);
     expect(new Set(rebalance902F003.movedFiles.map(item => item.file)).size).toBe(4);
     const historicalF002Counts = [...rebalance902F003.afterFileCounts];

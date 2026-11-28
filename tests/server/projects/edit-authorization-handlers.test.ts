@@ -565,6 +565,9 @@ describe("route security inventory", () => {
       "PUT /api/projects/{publicId}/tasks/{taskId}/logistics-links",
       "GET /api/projects/{publicId}/logistics/dashboard",
       "GET /api/projects/{publicId}/logistics/kpi",
+      "GET /api/i18n/runtime",
+      "GET /api/i18n/admin",
+      "POST /api/i18n/admin/commands",
     ]);
     for (const route of ROUTE_SECURITY_INVENTORY.filter(({ mutatesState }) => mutatesState)) {
       expect(route.method).not.toBe("GET");
@@ -620,6 +623,9 @@ describe("route security inventory", () => {
       route.policy,
     ]))).toMatchObject({
       "GET /api/projects": "public-read",
+      "GET /api/i18n/runtime": "public-read",
+      "GET /api/i18n/admin": "i18n-admin-read",
+      "POST /api/i18n/admin/commands": "origin-i18n-admin-if-match",
       "POST /api/projects": "origin-and-create-limit",
       "GET /api/project-master/catalog": "project-master-catalog-read",
       "POST /api/project-master/admin-sessions": "origin-project-master-admin-auth",

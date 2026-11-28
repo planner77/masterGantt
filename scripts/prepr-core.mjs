@@ -161,10 +161,16 @@ export function inventory(root) {
 const RULES = [
   {
     id: "issue-892-ui-translation-overrides", risk: "HIGH",
-    re: /^(?:scripts\/i18n-consumer-inventory\.ts|src\/(?:lib\/i18n\/(?:app-catalog\.ts|index\.ts|provider\.tsx|override-[^/]+\.ts|unused-app-messages\.json|catalogs\/i18n-admin\.ts)|app\/(?:i18n-admin\/|project-master-admin\/page\.tsx|api\/i18n\/)|components\/workspace-navigation\.tsx|features\/(?:i18n-admin\/|gantt\/(?:project-gantt\.tsx|schedule-view-panel\.tsx|svar-(?:locales|override-words)\.ts|svar-gantt\.tsx|viewport\/locale-presentation\.ts))|server\/i18n\/)|db\/migrations\/0041_ui_translation_overrides\.sql)/,
+    re: /^(?:scripts\/i18n-consumer-inventory\.ts|src\/(?:lib\/i18n\/(?:app-catalog\.ts|index\.ts|provider\.tsx|override-[^/]+\.ts|unused-app-messages\.json|catalogs\/i18n-admin\.ts)|app\/(?:i18n-admin\/|project-master-admin\/page\.tsx|api\/i18n\/)|components\/workspace-navigation\.tsx|features\/(?:i18n-admin\/|gantt\/(?:project-gantt\.tsx|svar-(?:locales|override-words)\.ts|svar-gantt\.tsx|viewport\/locale-presentation\.ts))|server\/i18n\/)|db\/migrations\/0041_ui_translation_overrides\.sql)/,
     unitPaths: ["tests/lib/i18n-overrides.test.ts", "tests/lib/i18n-phase-a.test.ts", "tests/lib/i18n-phase-c.test.ts", "tests/lib/i18n-translation-write-field.test.ts", "tests/server/security/admin-session-isolation.test.ts", "tests/server/db/database.test.ts", "tests/scripts/sqlite-backup.test.ts"],
     browser: ["i18n-overrides", "i18n", "i18n-master-data", "schedule-views", "project-task-editor-persistence", "project-issues", "gantt-demo"],
     reason: "Published UI catalog → manifest/source validation, session isolation, additive SQLite and restore, real admin and three-locale app/SVAR/MDX state",
+  },
+  {
+    id: "historical-browser-spec-inventory", risk: "HIGH",
+    re: /^tests\/config\/e2e-shard-plan\.json$/,
+    unitPaths: ["tests/scripts/e2e-shard-planner.test.ts", "tests/scripts/e2e-shard-optimizer-pr.test.ts"],
+    reason: "Retained file inventory completeness and historical evidence; validation remains local",
   },
   {
     id: "issue-921-equipment-selection", risk: "HIGH",

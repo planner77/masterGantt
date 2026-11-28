@@ -19941,6 +19941,168 @@
         }
       ],
       "issue": 892
+    },
+    {
+      "id": "F892-014",
+      "ledger": "docs/ISSUE_892_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        866,
+        889,
+        890,
+        891
+      ],
+      "domain": "fixed-ui-i18n",
+      "layer": "unit",
+      "keywords": [
+        "i18n",
+        "Project Master",
+        "translation override"
+      ],
+      "cause": "신규 spec/route 인벤토리 누락 및 panel 경로 과도 매칭",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/scripts/e2e-shard-planner.test.ts",
+          "case": "covers all current specs exactly once after #767 eight-shard escalation",
+          "historical": false
+        },
+        {
+          "path": "tests/scripts/prepr-verifier.test.ts",
+          "case": "정확한 조회 panel·reveal 경로를 실제 원본·geometry·포커스 소비자에 HIGH로 연결한다",
+          "historical": false
+        },
+        {
+          "path": "tests/server/projects/edit-authorization-handlers.test.ts",
+          "case": "enumerates every explicit route/method and maps state-changing methods to a policy",
+          "historical": false
+        }
+      ],
+      "residualRisk": "최종 exact source의 전체 admission과 정식 게시 확인 필요",
+      "events": [
+        {
+          "id": "initial",
+          "at": "2026-11-28T05:55:09.652Z",
+          "timeNote": "2026-11-28 독립 진단 snapshot, 종료 시각 초 단위 미수집",
+          "stage": "UNIT",
+          "status": "FAIL",
+          "sourceSha": "48bf042971bdc0091d37f8351aa5db48db89e0c1",
+          "fixSourceSha": null,
+          "sourceFingerprint": "da89516e80a0beaf0ad8375b087f06f94cd4717df77b866465f3c395e95c3e9e",
+          "sourceNote": "실제 48bf 정확 후보, report source와 환경 불변",
+          "environment": "adb04cfbe9046a988ac95c139220112f35650c2e2f43f7d2ea544e28e204628a",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Next16.4.6/Playwright1.63.0",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=workflow",
+            "--base=111a897b0dd6e463d1d5e3ad1269351685938c68",
+            "--issue=892",
+            "--keyword=i18n",
+            "--keyword=SVAR",
+            "--report-dir=.prepr-reports/892-final-workflow01"
+          ],
+          "exit": 1,
+          "exitNote": "실제 종료 상태",
+          "expected": "현재 제품 계약과 합성 fixture가 명령에서 검증됨",
+          "actual": "Unit 4075 PASS/3 FAIL/3 pre-existing SKIP; 이후 build/targeted/docker/admit 미실행",
+          "input": "합성 테스트 fixture 및 정적 source",
+          "classification": "TOOLING",
+          "recovery": "현재 spec/route 인벤토리 추가 및 공용 런타임 map과 직접 panel map을 조정",
+          "residualRisk": "최종 exact source의 전체 admission과 정식 게시 확인 필요",
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:892-final-workflow01"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_892_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ],
+      "issue": 892
+    },
+    {
+      "id": "F892-015",
+      "ledger": "docs/ISSUE_892_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        866,
+        889,
+        890,
+        891
+      ],
+      "domain": "fixed-ui-i18n",
+      "layer": "unit",
+      "keywords": [
+        "i18n",
+        "Project Master",
+        "translation override"
+      ],
+      "cause": "역사 인벤토리 스냅샷을 현재 파일 수에 비교",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/scripts/e2e-shard-planner.test.ts",
+          "case": "covers all current specs exactly once after #767 eight-shard escalation",
+          "historical": false
+        }
+      ],
+      "residualRisk": "최종 exact source의 전체 admission과 정식 게시 확인 필요",
+      "events": [
+        {
+          "id": "initial",
+          "at": null,
+          "timeNote": "집중 검사의 종료 UTC 미수집",
+          "stage": "UNIT",
+          "status": "FAIL",
+          "sourceSha": "48bf042971bdc0091d37f8351aa5db48db89e0c1",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "48bf 위 인벤토리 교정 중 scoped 후보",
+          "environment": "로컬 격리 개발 checkout, 합성 입력",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Next16.4.6/Playwright1.63.0",
+          "command": [
+            "npx",
+            "vitest",
+            "run",
+            "--config",
+            "tests/config/vitest.config.ts",
+            "tests/scripts/e2e-shard-planner.test.ts",
+            "tests/scripts/prepr-verifier.test.ts",
+            "tests/server/projects/edit-authorization-handlers.test.ts"
+          ],
+          "exit": 1,
+          "exitNote": "실제 종료 상태",
+          "expected": "현재 제품 계약과 합성 fixture가 명령에서 검증됨",
+          "actual": "78 PASS/1 FAIL, 역사 파일 147 대 현재 148 비교",
+          "input": "합성 테스트 fixture 및 정적 source",
+          "classification": "TOOLING",
+          "recovery": "보존 기록 147과 현재 148 양쪽 정확 단언 및 집중 재실행 85 PASS",
+          "residualRisk": "최종 exact source의 전체 admission과 정식 게시 확인 필요",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:892-inventory-retest"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_892_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ],
+      "issue": 892
     }
   ]
 }

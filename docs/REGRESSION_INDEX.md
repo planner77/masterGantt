@@ -254,3 +254,5 @@ F921-012~016: 기존출력사전차단,오류건수미확인,합성복구primary
 [F892-001~004](ISSUE_892_FAILURE_ANALYSIS.md)의 집중 컴파일·경로 alias·관리자 fixture·기존 테이블명 불일치를 추적한다. 최종 현행 source의 테스트와 SQLite upgrade/restart/restore 및 기존 #866·#889·#890·#891 소비자 연속성을 [Work Packet](exec-plans/active/ISSUE_892.md)과 연결한다.
 
 F892-005~011은 독립 Chromium locator/의존성, 새 원장 schema, additive migration 기대 목록을 다룬다. 125%·3언어, 독립 브라우저 게시/철회, 여러 일정 View 및 Markdown 초안 집중 결과는 최종 공통 admission과 별개로 기록했다.
+
+F892-012~015에 최신 조회 경합의 재작업, 브라우저 지연 응답 harness, 전체 Unit의 route/spec/영향 인벤토리 실패와 교정을 추가했다. 원격 shard 실행 없이 이미 보존된 역사 수치와 현재 로컬 spec 발견 계약을 검산한다.

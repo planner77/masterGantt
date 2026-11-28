@@ -192,6 +192,7 @@
         "tests/e2e/gantt-demo.spec.ts",
         "tests/e2e/gantt-state-product-integration.spec.ts",
         "tests/e2e/i18n-master-data.spec.ts",
+        "tests/e2e/i18n-overrides.spec.ts",
         "tests/e2e/inline-name-persistence.spec.ts",
         "tests/e2e/issue-732-milestone-dashboard.spec.ts",
         "tests/e2e/logistics-dashboard-request-state.spec.ts",

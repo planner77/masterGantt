@@ -57,3 +57,11 @@ Node 22.14.0, npm 11.10.0에서 `npm run typecheck -- --pretty false` exit 2였�
 ## F892-013 — 지연 GET의 Playwright 정리 경합
 
 격리 브라우저의 지연된 목록 조회 중 언어 입력, Override 제거, 저장이 비활성임을 확인했다. 다만 요청 재개 완료 전 `unroute`가 실행되어 Playwright가 `Route is already handled`로 실패했다. 응답 진행 완료를 먼저 기다리도록 진단 harness 순서를 교정했다.
+
+## F892-014 — 전체 Unit의 테스트·라우트 인벤토리와 영향 규칙
+
+`48bf042971bdc0091d37f8351aa5db48db89e0c1`의 첫 전체 workflow는 05:55:09.652 UTC에 fast Unit에서 실패했다. 4,075 PASS, 3 FAIL, 기존 벤치마크 3 SKIP이다. 원인은 새 관리자 spec의 보존 인벤토리 등록 누락, 공용 번역 영향 규칙의 독립 조회 panel 단독 변경에 대한 과도한 매칭, 그리고 기존 정확 보안 route 기대 목록의 새 3개 경로 누락이다. 원본 계획의 147개 역사 기록은 보존하고 현재 spec 인벤토리를 148개로 갱신했다. 기존 panel rule은 해당 실제 조회/locale 회귀를 담당하며 공용 manifest/runtime 변경의 새 소비자는 별도로 검증한다. 세 API는 현재 명령/보안 expected 목록에 추가했다.
+
+## F892-015 — 현재 spec 수와 역사적 spec 수를 비교한 집중 회귀
+
+위 수정을 적용한 첫 집중 검사에서 역사 메타데이터 147개와 신규 spec을 추가한 현재 148개를 직접 비교하는 과거 단언 하나가 남아 78 PASS/1 FAIL, exit 1이었다. 기록 당시 147개와 현재 148개를 각각 정확 검사하는 구조로 교정했다. 집중 재실행 4파일 85건 PASS, exit 0이며 새 후보의 전체 workflow는 별도로 실행한다.
