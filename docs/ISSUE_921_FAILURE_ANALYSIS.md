@@ -110,3 +110,10 @@ targeted02 audit: before/copied/originalAfterCopy/snapshotAfterRun hash5f0dfc007
 최초command는 node scripts/verify-prepr.mjs --mode=workflow --base=53194713caf5a26dbc29327bdbd629db3eb95674 --issue=921 --keyword=equipment --report-dir=.prepr-reports/921-resume-workflow01 (최종exit1/BLOCKED)이다. source/environment stable, 실제Playwright testcase FAIL·trace·5개KOmanifest와전체중단보고를보존했다. Manager가본실행의workflow와Playwright PID에만SIGINT를보냈으며타작업은중지하지않았다.
 
 관련fieldsets의고정aria-describedby로동일선택기DOM을식별하고기존한국어accessible name단언을별도로보존한다. 캡처는legend를관찰가능한위치로스크롤해유형/현재대상설명을볼수있게한다. timeout/retry/geometry·저장/동적선택단언은완화하지않는다. 교정source의집중사례와fast→targeted90→Docker/복구→admit를다시실행하며이전source성공은승계하지않는다.
+
+
+## F921-019 — 보존된 HTML trace의 루트 lint 입력 혼입
+
+68adba01 workflow02의fast는version/discovery/docs/ledger/dependencies/typecheck를통과한뒤lint가이전source77ed의 .prepr-reports/921-resume-workflow01/targeted/playwright-report/trace/assets 생성JS를읽었다. 실제BABEL500KB초과노트가해당경로를가리켰다. 기존F898의알려진원시산출물배치경계이며lint규칙을완화하지않는다. Manager가자기workflow와ESLint PID만SIGINT로중단했다. 최종exit1/BLOCKED, lint exit null/SIGINT, Unit/build/targeted/Docker/admit는NOT TESTED다. source/environment stable.
+
+이전workflow01전체원본은접근제한된저장소밖 LOCAL:921-20261128-previous-workflow01로이동보존했다. 원문report/log/trace/manifest bytes는바꾸지않았고Gittracked제품·테스트·정책/ignore는변경하지않았다. 이번workflow02의중단보고도보존한다. 원시HTML이없는새검증실행에서공통검사를다시실행하며이환경차단을숨기거나PASS로승격하지않는다. 별도설치의68adba01집중Chromium진단은정식admission대체가아니다.

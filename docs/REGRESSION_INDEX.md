@@ -245,3 +245,6 @@ F921-012~016: 기존출력사전차단,오류건수미확인,합성복구primary
 
 
 #921 재개source의v2캡처locale locator timeout을 [F921-018](ISSUE_921_FAILURE_ANALYSIS.md#f921-018--새-v2-캡처의-언어-의존-selector-timeout)에추가했다. KO5폭뒤EN캡처실패/24PASS·중단64미실행과전체BLOCKED를보존한다. 언어독립동일DOM식별후새source전체검증이필요하며기존원장prefix를수정하지않는다.
+
+
+#921의기존HTMLtrace가루트lint입력에혼입된 [F921-019](ISSUE_921_FAILURE_ANALYSIS.md#f921-019--보존된-html-trace의-루트-lint-입력-혼입)를연결한다. 기존F898원시산출물배치근거에따라저장소밖에원본을보존하며lint/ignore·admission규칙을완화하지않는다.

@@ -76,3 +76,6 @@ AC7: 최종 exact source 로컬 runner/admission·Docker·문서/원장·live ga
 ### 재개 workflow01의 F921-018 / 새 source 경계
 
 77ed969b는공통fast4058PASS/기존3SKIP와영향Unit538PASS였으나새v2캡처의한국어group locator가EN에서timeout되어24PASS/1FAIL/1중단/64미실행이다. Manager가이실행만중단했다. 원본보고/trace/KO5manifest·source/dependency감사는보존한다. 언어독립동일fieldset식별과기존accessible name단언을유지하고새clean source에서전체순차검증을다시실행한다. 최초새source집중결과도전체gate와구분한다.
+
+
+workflow02는이전보존HTMLtrace의루트lint혼입을확인해중단했다(F921-019). source/환경은stable이며Unit/build이후는미실행이다. workflow01전체원본을Git밖private위치에bytes불변보존하고새source순차검증을수행한다. 생성JS를ESLint/정책에서새로제외하지않는다.

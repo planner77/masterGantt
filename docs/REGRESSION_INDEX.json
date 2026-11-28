@@ -18810,6 +18810,85 @@
           ]
         }
       ]
+    },
+    {
+      "id": "F921-019",
+      "issue": 921,
+      "ledger": "docs/ISSUE_921_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        898,
+        899,
+        908
+      ],
+      "domain": "issue-equipment",
+      "layer": "local-validation",
+      "keywords": [
+        "equipment-type",
+        "migration",
+        "Task-handoff",
+        "Catalog"
+      ],
+      "cause": "이전 실패의 보존 HTML trace 생성 JS가 루트 ESLint 입력에 혼입",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/scripts/prepr-verifier.test.ts",
+          "case": "preserves first command failure and withholds admission and subsequent required execution",
+          "historical": false
+        }
+      ],
+      "residualRisk": "최종 same-source 공통/Chromium/Docker/backup/restore/admission 미완료",
+      "events": [
+        {
+          "id": "resume68-artifact-lint-interrupted",
+          "at": "2026-11-28T02:54:11.452Z",
+          "timeNote": "실제 fast report 완료",
+          "stage": "LOCAL_PREP",
+          "status": "BLOCKED",
+          "sourceSha": "68adba01ee488244b9f079737a3d17e038430066",
+          "fixSourceSha": null,
+          "sourceFingerprint": "9e7534d84c3c43b4aa76a82ee91c06f3249b4ef634de17d4adf3ef090324c463",
+          "sourceNote": "실제68adba01중단;후속sourcePASS아님",
+          "environment": "controlled environment e6be0707b7232d574069effb81ceec189aee7ece2b56fd0ee167004c1963b03b",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Next16.4.6/Playwright1.63.0",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=workflow",
+            "--base=53194713caf5a26dbc29327bdbd629db3eb95674",
+            "--issue=921",
+            "--keyword=equipment",
+            "--report-dir=.prepr-reports/921-resume-workflow02"
+          ],
+          "exit": 1,
+          "exitNote": "실제workflow exit1; lint exit null/SIGINT, Manager가자기실행만중단",
+          "expected": "루트lint에원시브라우저HTML생성JS혼입없이공통검증",
+          "actual": "기존workflow01의HTMLtrace assets JS500KB초과BABEL노트. 공통선행6단계PASS뒤lint중단,Unit/build이후미실행. source/env stable.",
+          "input": "합성 fixture; 운영 데이터 사용 없음",
+          "classification": "ENVIRONMENT",
+          "recovery": "이전source77ed의원본workflow01을저장소밖private위치에bytes불변이동보존;ignore/ESLint규칙변경없이새source공통검증",
+          "residualRisk": "최종source fast/targeted90Chromium/Docker/복구/admission/게시/수동종료미완료",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:921-resume-workflow02"
+            },
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:921-20261128-previous-workflow01"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_921_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
