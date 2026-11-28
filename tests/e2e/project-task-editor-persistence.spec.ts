@@ -324,7 +324,7 @@ test("linked requested dates, metadata, baseline and successor schedules persist
 // #891 extends the same actual HTTP/SQLite editor fixture, persistence and readonly boundaries.
 import { captureSyntheticUiEvidence } from "./helpers/ui-evidence";
 import {
-  seedMarkdownFixture891, openMarkdownTask891, openMarkdownIssue891, dialogGeometry891,
+  seedMarkdownFixture891, openMarkdownTask891, openMarkdownIssue891, dialogGeometry891, shortMarkdown891,
   checkToolbarTooltips891, resizeMarkdown891, checkLongMarkdownScroll891, longMarkdown891,
 } from "./helpers/markdown-editor-891";
 
@@ -742,11 +742,17 @@ test("Issue #923 Markdown lists, shortcuts and native SQLite roundtrip render th
   const dialog = await openMarkdownTask891(page, task);
   const field = dialog.locator("#task-description");
   const rich = field.locator('.mastergantt-markdown-contenteditable[contenteditable="true"]');
+  await expect(rich).toHaveText(shortMarkdown891);
   for (const [shortcut, tag] of [["- ","ul"],["1. ","ol"],["[ ] ","ul"]]) {
     const activeList = field.getByRole("button", {name:/^(글머리표 목록|번호 목록|체크 목록)/,pressed:true});
     if (await activeList.count()) await activeList.click();
     await expect(rich.locator("ul,ol")).toHaveCount(0);
-    await rich.fill(""); await rich.focus();
+    // Lexical owns this contenteditable: clear through its real keyboard path
+    // and verify the empty paragraph before testing a block shortcut.
+    await rich.focus();
+    await page.keyboard.press("ControlOrMeta+A");
+    await page.keyboard.press("Backspace");
+    await expect(rich).toHaveText("");
     await page.keyboard.type(shortcut + "Shortcut item");
     await expect(rich.locator(tag+" > li")).toHaveText("Shortcut item");
     if (shortcut.includes("[")) await expect(rich.getByRole("checkbox")).toHaveAttribute("aria-checked","false");

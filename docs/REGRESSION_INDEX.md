@@ -286,3 +286,5 @@ F892-021은 #924 반영에 따른 최신 main 및 증거 기준 이동이다. �
 [F923-013](ISSUE_923_FAILURE_ANALYSIS.md)은 새 후보 signature를 persisted admin rows에서 찾은 진단 입력 오류다. 기존 공유 manifest/API 계약을 그대로 재사용하며 실제 게시·철회·초안/identity 검증을 유지한다.
 
 [F923-014](ISSUE_923_FAILURE_ANALYSIS.md)은 보조 UI 검산의 이관 경로·baseline 입력 오류다. 실제canonical값으로79개무결성을확인했으나원장추가후새source전체gate를수행한다. exact04중단·미실행/원본을보존한다.
+
+[F923-015](ISSUE_923_FAILURE_ANALYSIS.md)은 빈문단 전제 미확인의 실제목록입력1FAIL이다. 초기본문/native삭제/빈본문assert를강화하고독립3회실제roundtripPASS를보존한다. 기존제품/검사기준불변·새source전체gate별도다.

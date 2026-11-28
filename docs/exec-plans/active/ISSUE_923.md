@@ -43,3 +43,5 @@
 - 최신main통합집중검사:manifest/예제/기존override단위2파일11PASS,lintPASS. F923-013의입력교정뒤실제HTTP/SQLite새번역게시·철회1PASS(exit0),열린Task도움말제목·초안·DOMidentity보존/Project·Task명령0을확인했다. 이검사에서는의도한global번역관리명령을실행했으므로전체네트워크mutation0으로표시하지않는다. 앞의도움말표시전용회귀는모든mutation0을별도로검사한다. 이역시SCOPED이며새finalsource의공통/영향/Docker/admit는별도다.
 
 - F923-014: exact04 fast4083PASS/기존3SKIP·targeted175Unit/91ChromiumPASS,보조검산입력두오류뒤79개v2무결성exit0. 원장동기화때문에자가Docker를중단/BLOCKED·admit미실행으로보존했다. 기록추가새source에서전체gate를다시수행하며원본PASS를재사용하지않는다. UIvalidator는runner이관후실제artifacts경로와고정basec1bc774e를사용한다.
+
+- F923-015: exact05 fast4083PASS/기존3SKIP·175UnitPASS·Chromium90PASS/1FAIL/source-envstable,후속Docker/admit미실행. 목록단축입력전에초기fixture확인·native전체선택/삭제·빈문단assert를추가했다. 실제roundtrip독립3회PASS/retries0는SCOPED다. 원본을보존하고새source전체workflow를재실행한다. 제품/timeout/skip/guard변경없음.

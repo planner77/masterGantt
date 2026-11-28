@@ -75,3 +75,11 @@ exact04 source792e6c1a/basec1bc774e의fast4083PASS/기존3SKIP·targeted175Unit/
 REUSE_DECISION=EXTEND/KEEP_UNIQUE유지. 이기록의새source에서는기존workflow fast→targeted→docker→admit전부새실행한다. 앞의PASS를새source에전용하지않고#922의문서관측allowlist를임의확장하지않는다. 최종검산입력은실제report.artifacts·manifest.sourceSha/baselineSha를읽어사용한다.
 
 F923-014 원장 편집중 첫 validator는 새PASS event의verification 결속4필드 누락을 FAIL로탐지했다. 원본 제품결과를바꾸지않고실제source/environment/imageDigest=null/backupId=null의결속을추가하여구조를교정했다. 이편집중오류도원본로그LOCAL:923-F014-ledger-initial로보존하며기존validator/원장prefix불변이다.
+
+## F923-015 — 목록 단축 입력 검사의 빈 본문 전제 미확인
+
+exact05 source04ef09a4/basec1bc774e에서fast4083PASS/기존3SKIP,영향175UnitPASS뒤실제Chromium90PASS/1FAIL(exit1,completedAt2026-11-28T11:04:45.276Z),source/envstable이다. 새목록검사의첫단축입력expected Shortcut item에fixture잔여hort synthetic description.이붙었다. trace는초기rich본문에fill("")후빈문단확인없이keyboard.type을호출한순서를보존한다. 제목/도움말·나머지90개회귀는PASS이나전체targetedFAIL이며Docker/admit미실행이다.
+
+공통helper의visible만으로본문준비를가정하지않고해당검사에초기shortMarkdown891본문확인을추가했다. Lexical이소유하는본문은nativeControlOrMeta+A/Backspace로삭제하고toHaveText("")로빈문단을확인한뒤동일단축입력을실행한다. 실제keyboard경로/전제단언을강화한테스트입력교정이며제품/MDX명령/shortcutengine·timeout/retry/skip/기존목록·저장단언변경없음. 원인은fill과초기상태동기화의진단입력차이로한정하며사용자실제삭제실패로확대해주장하지않는다.
+
+교정WIP06은동일원래90초제한/단일worker/retries0에서실제HTTP/SQLite roundtrip을repeat-each3으로독립실행하여3PASS(exit0,14.5/15.2/15.4초,total1.6분). 단축·toolbar/check·저장/재열기·readonly단언을그대로통과했다. 이SCOPED dirty결과는최종admission대체아님. Next가생성한격리types경로만확인하고진단뒤복원했다. 원본exact05report/trace/HTML/PNG·자가.next/.runtime-tools는LOCAL:923-exact05-preserved,집중3회원본은LOCAL:923-wip06에보존한다. 새최종source에서전체workflow를다시수행한다.
