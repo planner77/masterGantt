@@ -2,6 +2,8 @@
 
 ## 실행 결정
 
+[#924](https://github.com/planner77/masterGantt/issues/924)의 `workflow_mode`(LOCAL_ONLY 기본 / CHATGPT_HANDOFF 선택)는 환경 간 전달 방식이다. `execution_mode`(SINGLE/MULTI) 및 실제 모델·effort와 독립이며, 인계만으로 하위 Agent를 spawn하지 않는다. [인계 기준](HANDOFF_WORKFLOW.md).
+
 모든 작업은 Manager 단독 `SINGLE`로 시작한다. 조회·전달·테스트 실행·로그 집계는 Manager나 결정적 도구가 수행한다. 위임은 분리할 수 있는 업무, 실제 전문성 또는 독립 QA가 필요한 경우에 최소 역할로 수행한다. 독립 QA는 작업 위험과 검토 가치에 따라 판단한다.
 
 | 실행 모드 | 적용 조건 | 예 |

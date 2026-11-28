@@ -12,6 +12,10 @@
 
 Owner 2026-11-10 결정에 따라 모든 Issue에서 로컬 검증을 유일한 테스트 gate로 사용한다. PR·GitHub Actions·원격 CI·Trusted QA·Finalizer는 실행하지 않는다. 흐름은 [Issue Lifecycle](ISSUE_LIFECYCLE.md), 환경·CLI·실행 보고·admission은 [LOCAL_PREPR](LOCAL_PREPR.md)이 원본이다. 기존 제품 케이스/경계는 유지하며 과거 전체 테스트 계획은 [보존 기록](history/owner-ci-retired-20261110/TEST_PLAN.md)에 있다. 과거 원격 실행 요구는 현행 gate가 아니다.
 
+## Issue #924 — 선택적 환경 간 인계와 검증 경계
+
+[HANDOFF_WORKFLOW](HANDOFF_WORKFLOW.md)와 [Work Packet](exec-plans/active/ISSUE_924.md)을 따른다. 두 환경 선택의 최종 검증 gate는 동일하다. 정책/실행지침 변경은 단순 LOW docs-only로 분류하지 않는다. LOCAL_ONLY 무부담, 인계 후보 exact SHA/ancestry·변경/재사용·원장/미검증 기록, 수신 후 현재 main 정렬, ref 충돌/권한·Actions 설정 미확인·자동 Run·dirty checkout·source drift·무검증 main/게시 차단을 양성/음성으로 검토한다. 합성 bare repo 실험과 실제 원격 관측을 구분한다. 기존 prepr/snapshot/publisher/ledger 검증과 정책 문서 validator를 확장·재사용하고 공통 fast 및 필요한 영향 검증/admission을 유지한다. 제품/런타임 미변경의 이미지 N/A는 명시한다.
+
 ## Issue #697 — 변경 영향 기반 로컬 검증과 교차 회귀 선정
 
 PLAN/REWORK마다 실제 Issue AC, 변경 producer→직접/인접/음성 consumer, 기존 fixture·테스트와 [Regression Index](REGRESSION_INDEX.md)·실패 원장을 검색한다. #907의 [원장 계약](ISSUE_LEDGER.md)·validator도 #906/#907/#908 통합 범위에서 실제 검증하고 path/stale·중복/상태·append-only 이력의 오류를 기록한다. 이름이나 Issue 번호만으로 커버리지를 판단하지 않는다. 선택/제외 테스트와 이유, 미커버 경계·UNKNOWN·환경별 미실행을 Work Packet에 기록한다. source/base HEAD·변경 파일·fixture digest를 고정한다.

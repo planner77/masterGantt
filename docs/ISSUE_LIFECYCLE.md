@@ -2,6 +2,8 @@
 
 Owner 2026-11-10 최종 정책 [#905](https://github.com/planner77/masterGantt/issues/905)를 적용한다. LOW/MEDIUM/HIGH 모두 로컬 검증 후 main 직접 fast-forward Push를 사용한다. PR·GitHub Actions·원격 CI·Trusted QA·자동 Finalizer는 신규 작업에 사용하지 않는다. 문서·스크립트 준비와 실제 관리자 전환·게시·배포 완료를 구분한다.
 
+[#924](https://github.com/planner77/masterGantt/issues/924): 실행 환경 선택은 [HANDOFF_WORKFLOW](HANDOFF_WORKFLOW.md)를 따른다. `LOCAL_ONLY`가 기본이며 `CHATGPT_HANDOFF`는 선택적 사전 작업 인계다. 인계 성공은 제품 구현/검증/게시 완료가 아니다. 아래 단일 완료 lifecycle 및 모든 필수 gate는 양쪽에 동일하다.
+
 ## 1. 단일 상태와 완료 조건
 
 ```text
@@ -16,6 +18,7 @@ PLAN → REUSE_REVIEW → LOCAL_IMPLEMENTED → LOCAL_VERIFIED
 | --- | --- | --- |
 | PLAN | 실제 Issue 본문/댓글·현재 main SHA·version·기존 작업·범위/AC·담당/파일 소유권·위험·Owner 게시/배포 승인 범위 | 불명확한 요구·권한·실데이터 반입 |
 | REUSE_REVIEW | 기존 코드/API/fixture/테스트·관련 실패 원장 검색, 재사용 결정과 Owner 근거, TEST_LIFECYCLE_REVIEW | 승인 없는 신규 병렬 기능, 미해결 소비자/UNKNOWN |
+| CANDIDATE_PREPARED / HANDOFF_PUBLISHED / HANDOFF_ACCEPTED (선택) | CHATGPT_HANDOFF에서만 [인계 계약](HANDOFF_WORKFLOW.md)에 따른 후보/원격 exact ref/로컬 수신 근거를 각각 기록 | 인계 승인·live 권한/설정/보안/출처 불명확, 충돌, 미수신·재작업; LOCAL_ONLY는 N/A |
 | LOCAL_IMPLEMENTED | 승인된 범위의 코드·테스트, source/base·변경 파일·fixture 고정 | 관련 계약/테스트 누락 |
 | LOCAL_VERIFIED | [TEST_PLAN](TEST_PLAN.md)의 공통+영향+위험별 필수 검사, [LOCAL_PREPR](LOCAL_PREPR.md)의 동일 source·환경 보고·admission | 필수 FAIL/BLOCKED/NOT TESTED, 취소, source/fixture/환경 drift |
 | DOCUMENTATION_SYNC | 관련 문서 UPDATED 또는 항목별 N/A(reason), AC→실제 test·증거 링크, 실패 원장 append | 현재 코드/계약/문서 불일치 |
@@ -24,12 +27,13 @@ PLAN → REUSE_REVIEW → LOCAL_IMPLEMENTED → LOCAL_VERIFIED
 | DEPLOYED_VERIFIED | 운영 배포가 명시 요청된 경우 exact digest·호환 백업/복원 준비·실제 운영 smoke | 게시만 성공, backup/restore 미확보, 운영 미반영 |
 | OWNER_FINAL/CLOSED | 모든 요청 AC/gate와 증거를 담은 FINAL 기록, 실제 Owner의 범위별 최종 수용 또는 동일 범위 명시 위임·수동 종료 | 미완료 AC/선행 의존성/필수 미검증, FINAL 실패 |
 
-`PASS`는 해당 소스·환경에서 실제 실행해 성공한 검사다. `FAIL`은 실행 결과가 계약과 다르며, `BLOCKED`는 환경/권한/외부 의존성으로 수행 불가, `NOT TESTED`는 미실행이다. 이미지 `NOT PUBLISHED`, 운영 `NOT DEPLOYED`는 테스트 결과와 별도다. 위험 수용이 있어도 미실행을 PASS로 바꾸거나 필수 실패 상태에서 Push/Publish/Close하지 않는다. Owner가 범위를 명시 변경하면 남은 범위·미검증·사유를 DECISION 기록으로 보존한다.
+`PASS`는 해당 소스·환경에서 실제 실행해 성공한 검사다. `FAIL`은 실행 결과가 계약과 다르며, `BLOCKED`는 환경/권한/외부 의존성으로 수행 불가, `NOT TESTED`는 미실행이다. 이미지 `NOT PUBLISHED`, 운영 `NOT DEPLOYED`는 테스트 결과와 별도다. 위험 수용이 있어도 미실행을 PASS로 바꾸거나 필수 실패 상태에서 main Push/Publish/Close하지 않는다. 선택적 handoff ref의 미검증 후보 보관만 [HANDOFF_WORKFLOW](HANDOFF_WORKFLOW.md)의 좁은 예외를 따른다. 인계 자체의 안전성·live 설정·권한·출처 미확인은 예외가 아니다. Owner가 범위를 명시 변경하면 남은 범위·미검증·사유를 DECISION 기록으로 보존한다.
 
 ## 2. 역할과 실행 순서
 
 1. **최초 전환 이력(#911, 2026-11-11 완료):** Actions 활성 시 Issue 댓글도 원격 Run을 만들 수 있었으므로 당시 읽기 전용 snapshot·비활성을 먼저 확인했다. 신규 Issue에서는 이 초기 전환을 재실행하지 않고 현재 live 설정을 확인한다. Manager가 Issue·관련 원장·현재 main/작업 branch·설치 환경을 조회하고 [Work Packet](AGENT_PROMPTS.md)을 확정한다. 여러 이슈 통합은 Primary 원본을 하나 정하고 타 이슈에서 링크한다. GitHub 개발 Issue와 제품 내 Project Issue는 별도 원장이다.
 2. `REUSE_REVIEW`에 `REUSE_DECISION`, 후보, 호환 조건, Owner 근거를 기록한다. #895가 요구하는 재사용 결정이 불명확하고 기존 명시 승인으로 확인할 수 없으면 구현 전에 질문한다. 같은 승인 범위를 반복 질문하지 않는다.
+   - CHATGPT_HANDOFF인 경우에만 후보 작성, 안전한 원격 인계, 로컬 수신/재작업 단계를 수행한다. LOCAL_ONLY는 이 단계 없이 기존 구현으로 전진한다.
 3. 구현 Agent는 지정 파일만 수정하며 다른 Agent의 변경을 되돌리지 않는다. 단일 writer와 공용 interface 소유권을 유지한다. 독립 ui_ux/researcher/qa_docs는 read-only다.
 4. 로컬 검사 전에 source/base HEAD·tracked diff/untracked bytes·fixture digest·Node/npm/lock/browser 환경을 고정한다. 제품 소스 수정과 최종 검증을 동시에 실행하지 않는다. 각 검사 명령·exit·케이스 수·선택/제외·trace를 [실패 원장 계약](#5-실패재작업-원장)에 연결한다.
 5. Manager가 DOCUMENTATION_SYNC와 [로컬 QA](QA_REVIEW_POLICY.md), Owner 수용 범위를 확인한다. Push 전에 #911 live 전환·최신 main·동일 source admission을 확인한다. 원격 main이 이동하면 merge/rebase 결과를 새 source로 다시 검증한다. force Push·PR 우회 금지.
