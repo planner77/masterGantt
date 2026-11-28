@@ -1,0 +1,17 @@
+# Issue #923 Work Packet — Markdown / 설비 계층 선택
+
+## CANDIDATE_PREPARED — 분석 인계 (DRAFT_NOT_VERIFIED)
+
+- Primary [#923](https://github.com/planner77/masterGantt/issues/923), 정책 [#924](https://github.com/planner77/masterGantt/issues/924) CLOSED/main 적용 뒤 인계. baseline main `18b8da1e96cf2e03f3120c2be105c1564ecaaf35`, version0.148.0. 인계 ref `handoff/issue-923`; exact 후보 commit/tree와 live 원격 영수증은 Issue 댓글에 기록한다. 이번 후보 변경 파일은 이 Work Packet 하나다.
+- workflow_mode=CHATGPT_HANDOFF(Owner 명시 요청), execution_mode=SINGLE, spawn0. ChatGPT Manager가 원격 Issue 본문/댓글7235556692의 분석을 우선 재사용한다. 댓글의 ZIP/8개 코드 후보 bytes는 현 세션에 없으므로 코드가 인계·적용됐다고 주장하지 않는다. 분석만 인계한 뒤 로컬 Manager가 기존 실제 구현을 확장한다. 후보는 제품 구현/검증/PASS가 아니다.
+- Owner 기존 후속 요청은 분석/설계/구현/테스트/문서/정식GHCR/필수gate 뒤 수동 종료이며 현재 요청은 Handoff Branch/후속 구현이다. 운영배포·rolling/latest 변경은 미승인. 제품 버전 후보0.149.0(기능 추가 minor), 정식 version/고유sha 게시. 정확 범위는 기존 승인과 CI_CD를 따른다.
+- 위험 HIGH: issue-equipment-selector의 기존 영향 mapping floor HIGH 및 공통 Markdown editor/상태·언어/권한 인접 회귀. DB/API/인증/canonical/저장 형식/의존성·Gantt 변경 비범위. 구현writer=수신 뒤 로컬 Manager 한 명. 쓰기 범위 src/features/markdown/*, 기존 issue-equipment-selector/project-issue CSS, i18n, 영향 테스트/문서/package version. 서버/DB는 검증만.
+- REUSE_DECISION=EXTEND, TEST_LIFECYCLE_REVIEW=EXTEND/KEEP_UNIQUE. 기존 #885/#891 DescriptionField/MDXEditor/DescriptionLists/tooltip/overlay/MarkdownDescription, ContextHelp native popover 패턴, #921 selector의 fetch/revision/initialized/value/미확인수·재조회·오류·DTO/resolver를 확장. 새 editor/설비 master/migration/의존성/runner 없음. #922 SINGLE/결정적 workflow·필수같은source gate 유지.
+- AC01/02: 실제 MDXEditor/읽기 본문에서 H1>H2>H3>H4>H5>H6, 일반 bullet/number/check DOM marker·명령/keyboard/source/undo/저장roundtrip. 전역/toolbar/중첩UI에 영향 없는 범위 CSS. 실제 재현 후 원인 확정.
+- AC03: 원문 모드 오른쪽 문법 도움말을 ko/en/vi·두모드·native Task top layer에서 접근. 기존 tooltip 계약/실제 지원 문법만 표시, Escape 우선닫힘/focus복원·외부닫기/내부scroll·초안/source/undo/resize/쓰기0.
+- AC04/05/06: 단일 설비유형→설비 disclosure/native checkbox 계층. 유형code/명시UUID 독립·복수/혼합·미래자동포함·중복제거·유형해제시명시UUID보존·전체snapshot전환/none; Task effective dedup초기값1회·수동초안/접힘/locale/재조회오류보존. Fine34/coarse44px, 이름우선/보조code/model, 검색숨은선택/빈유형/비활성/nullable공정/fleet/권한·412 보존.
+- AC07: 동일 합성fixture의 실제 before/after 높이/가시행·PNG+geometry,5폭390/768/1024/1440/1920·ko/en/vi·fine/coarse·작은높이/긴문자열·키보드/ARIA/overflow. 실기기·AT/native125% 미실행은 별도표시. 기존69rem/sticky/scroll·title/draft/Gantt identity 보존.
+- AC08: 기존 project-issues/issue-726-task-logistics/Task editor/i18n/description-translations/server Markdown/실제HTTP·SQLite 회귀를 우선 확장. 기존 assertion/timeout/retry/skip/guard 유지. 같은clean exactsource/고정base/환경에서 기존 workflow fast→targeted→docker→admit, live 설정/일반mainFF→승인된 exactOCI/정식version→수동종료. Product fingerprint 실험은 재사용 승인 아님.
+- 관련 원장 #885/#891(F016~018/F020~028)/#921(F013/015/016/018/019), #920F008, Regression Index를 조사했다. 기존 원본 보존, F923-001 이전환경 DNS/도구 부재·SCOPED 합성 결과를 새source/실행과 혼동하지 않는다. 로컬 수신 후 기존 ISSUE_LEDGER 계약에 append한다.
+- DOCUMENTATION_SYNC 계획: DESIGN/UI_UX/PROJECT_ISSUES_USER_GUIDE/TASK_EDITOR/REQUIREMENTS/TEST_PLAN/CHANGELOG/본Packet/실패원장·RegressionIndex. API/DB_SCHEMA/LOGISTICS_DOMAIN_DESIGN/SECURITY는 계약불변이면 N/A(reason). 코드작성 전 설치Next 내장CSS/use-client, MDXEditor4.3.3공식문서/실제exports/theme/keymap을 대조한다.
+- 실행/미실행: 이 분석후보의 제품 typecheck/lint/unit/build/MDXEditor/HTTP·SQLite/Chromium/Docker/admission/GHCR 전부 NOT TESTED. #924의 정책검증PASS는 #923제품검증이 아니다. 다음 담당=로컬Manager, 수신 exactSHA/main/diff·공개보안/단일writer 확인 뒤 HANDOFF_ACCEPTED 또는 REWORK_REQUIRED. branch 자동삭제/재작성 금지, 추가 인계는 같은ref의FF만.
