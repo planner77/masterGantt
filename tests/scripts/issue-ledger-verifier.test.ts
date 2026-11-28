@@ -117,6 +117,24 @@ describe("Issue #907 — append-only 원본과 실제 결과 경계", () => {
     const existing = gitLedgerBaseline(f.dir, "docs/REGRESSION_INDEX.json"); expect(existing.bootstrap).toBe(false); expect(check(f, f.index, existing.previous).status).toBe("PASS");
     f.index.failures[0].events[0].actual = "최초 실패 덮어쓰기"; expect(check(f, f.index, existing.previous).status).toBe("FAIL");
   });
+  it("Git 인덱스가 1MiB를 넘어도 추가를 허용하고 기존 event 수정은 거부한다", () => {
+    const f = fixture();
+    const git = repo(f);
+    const path = resolve(f.dir, "docs/REGRESSION_INDEX.json");
+    f.index.failures[0].events[0].actual = "합성 관측. ".repeat(120_000);
+    const baseline = JSON.stringify(f.index);
+    expect(Buffer.byteLength(baseline)).toBeGreaterThan(1024 * 1024);
+    writeFileSync(path, baseline);
+    git("add", ".");
+    git("commit", "-m", "large index baseline");
+
+    f.index.failures[0].events.push(pass(f));
+    writeFileSync(path, JSON.stringify(f.index));
+    const previous = gitLedgerBaseline(f.dir, "docs/REGRESSION_INDEX.json").previous;
+    expect(check(f, f.index, previous).status).toBe("PASS");
+    f.index.failures[0].events[0].actual = "최초 실패 덮어쓰기";
+    expect(check(f, f.index, previous).errors).toContain("append-only event 변경/삭제/순서 변경: F1-001/first");
+  });
   it("Git baseline이 없거나 옵션이 잘못되면 CLI는 BLOCKED이며 기록을 쓰지 않는다", () => {
     const f = fixture(); writeFileSync(resolve(f.dir, "docs/REGRESSION_INDEX.json"), JSON.stringify(f.index));
     const result = spawnSync(process.execPath, [resolve(root, "scripts/verify-issue-ledger.mjs"), `--root=${f.dir}`], { encoding: "utf8" });

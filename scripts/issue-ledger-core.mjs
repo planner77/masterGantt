@@ -5,6 +5,7 @@ import { isAbsolute, relative, resolve, sep } from "node:path";
 export const LOCAL_STAGES = ["LOCAL_PREP", "STATIC", "UNIT", "INTEGRATION", "PLAYWRIGHT", "VISUAL", "DOCKER", "SQLITE", "GIT_PUSH", "GHCR_BUILD", "GHCR_PUSH", "GHCR_PULL", "DEPLOY", "SMOKE", "OPERATION", "BACKUP", "RESTORE", "ROLLBACK"];
 const HISTORICAL_STAGES = ["PR_CI", "MAIN_CI", "RELEASE", "FINALIZER"];
 const STATES = ["PASS", "FAIL", "BLOCKED", "NOT TESTED"];
+const GIT_LEDGER_MAX_BUFFER = 16 * 1024 * 1024;
 const sha = (s) => typeof s === "string" && /^[a-f0-9]{40}$/.test(s);
 const digest = (s) => s === null || (typeof s === "string" && /^sha256:[a-f0-9]{64}$/.test(s));
 const nonempty = (s) => typeof s === "string" && s.trim().length > 0;
@@ -120,7 +121,12 @@ export function validateLedger(index, { root, previous = null, expectedSource = 
 }
 
 export function gitLedgerBaseline(root, indexPath, base = "") {
-  const git = (...args) => execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+  const git = (...args) => execFileSync("git", args, {
+    cwd: root,
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+    maxBuffer: GIT_LEDGER_MAX_BUFFER,
+  }).trim();
   const head = git("rev-parse", "HEAD");
   const read = (ref) => {
     const commit = git("rev-parse", "--verify", `${ref}^{commit}`);
@@ -142,7 +148,7 @@ export function validateLedgerFilePrefixes(root, index, baseSha) {
     if (!issue || typeof issue.ledger !== "string" || !/^docs\/ISSUE_[1-9][0-9]*_FAILURE_ANALYSIS\.md$/.test(issue.ledger)) continue;
     const found = execFileSync("git", ["ls-tree", "--name-only", baseSha, "--", issue.ledger], { cwd: root, encoding: "utf8" }).trim();
     if (!found) continue;
-    const old = execFileSync("git", ["show", `${baseSha}:${issue.ledger}`], { cwd: root, maxBuffer: 16 * 1024 * 1024 });
+    const old = execFileSync("git", ["show", `${baseSha}:${issue.ledger}`], { cwd: root, maxBuffer: GIT_LEDGER_MAX_BUFFER });
     const current = readFileSync(resolve(root, issue.ledger));
     compared += 1;
     if (current.length < old.length || !current.subarray(0, old.length).equals(old)) errors.push(`append-only Markdown 원본 변경/삭제: ${issue.ledger}`);
