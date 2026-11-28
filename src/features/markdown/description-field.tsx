@@ -6,6 +6,7 @@ import type { DescriptionFormat } from "@/contracts/description-format";
 import { MarkdownDescription } from "./markdown-description";
 import { plainToMarkdownLiteral } from "./plain-to-markdown";
 import { useI18n } from "@/lib/i18n/provider";
+import { overrideLookup } from "@/lib/i18n/override-runtime";
 import { descriptionUi } from "./description-translations";
 import styles from "./description-field.module.css";
 
@@ -28,8 +29,11 @@ interface Props {
 
 /** One editor for both Project Issue and Task; plain values stay literal until explicit conversion. */
 export function DescriptionField({ id, label, value, format, maxLength, identity, disabled, readOnly = false, onChange }: Props) {
-  const { locale } = useI18n();
-  const ui = descriptionUi[locale];
+  const { locale, overrides } = useI18n();
+  const text = (key: string) => {
+    const override = overrideLookup(`mdx.ui:${key}`, locale, overrides);
+    return typeof override === "string" ? override : descriptionUi[locale][key];
+  };
   const [error, setError] = useState<string | null>(null);
   const plain = format !== "markdown";
   const attachResizer = useCallback((element: HTMLDivElement | null) => {
@@ -45,18 +49,18 @@ export function DescriptionField({ id, label, value, format, maxLength, identity
     {plain || readOnly ? <MarkdownDescription value={value} format={format} /> : <div ref={attachResizer} className={styles.resizable} data-markdown-resizer="true"><ClientEditor
       key={identity} markdown={value} disabled={disabled} onChange={next => {
         if (Array.from(next).length > maxLength) {
-          setError(ui.length);
+          setError("length");
         } else setError(null);
         onChange(next, "markdown");
       }} onError={message => setError(message)} /></div>}
     {plain && !readOnly && !disabled ? <button type="button" className="secondary-button" onClick={() => {
       onChange(plainToMarkdownLiteral(value), "markdown");
       setError(null);
-    }}>{ui.convert}</button> : null}
+    }}>{text("convert")}</button> : null}
     <div className={styles.meta}>
-      <span>{format === "markdown" ? ui.markdown : ui.plain}</span>
+      <span>{format === "markdown" ? text("markdown") : text("plain")}</span>
       <span>{Array.from(value).length.toLocaleString()} / {maxLength.toLocaleString()}</span>
     </div>
-    {error ? <p role="alert" className={styles.error}>{error} {ui.recover}</p> : null}
+    {error ? <p role="alert" className={styles.error}>{error === "length" ? text("length") : error} {text("recover")}</p> : null}
   </div>;
 }

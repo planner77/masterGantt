@@ -304,3 +304,7 @@ Tooltip의 Escape 후 같은 focused 가상화 셀 재사용은 별도 fixture �
 ## PR #894 CI #3571.1 — U4 admission과 비동기 liveness 구분 (2026-11-08)
 
 [원본 #3571.1](https://github.com/planner77/masterGantt/actions/runs/42445304959)에서도 `resize-chart` 페어와 좌표 보존 `scroll-chart` 실행 뒤 `COMMAND_REJECTED`가 관측되었다. Core 반환값 자체를 미확정으로 바꾼 #3570 교정만으로는 해결되지 않았다. U4의 최초 `canChangeAxis` 검사는 요구 조건 그대로지만, 자기 자신의 axis 확대에 따른 일시적인 readReady/scale 재관측 변화를 **권한 상실**로 취급하면 정상적인 동일 lease가 불가피하게 중도 취소된다. 내부 `authorized`는 최초 승인 뒤 Coordinator source/gesture/context/intent·revision만 지속 검증하며 실제 axis/viewport 완료는 U4의 실측 3frame과 Coordinator fresh receipt가 판정한다. 해당 Source 자체가 취소되면 실패하며 일반 명령 거부/타임아웃·보안·프로젝트 쓰기 계약도 불변이다. 한정 수정의 로컬·신규 원격 결과는 새 Full 실행 전 NOT TESTED다.
+
+## Issue #892 — SVAR 게시 문구 적용
+
+유효한 게시 문구의 해당 locale words가 변경되면 #890의 캡처/공개 restore 구간을 기존 native Gantt에서 재사용한다. App·MDX 문구만 바뀌는 revision은 동일 SVAR words 객체를 사용해 Core 재초기화 입력을 만들지 않는다. WBS와 두 조회 View의 고정 열 제목은 같은 표시 source로 해석한다. 문구가 다른 키와 같을 때는 공개 header cell로 최종 문구를 렌더한다. [다국어 관리](I18N_OVERRIDES.md) · [SVAR columns API](https://docs.svar.dev/react/gantt/api/properties/columns/)

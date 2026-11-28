@@ -1,33 +1,23 @@
-import { issueEquipmentMessages } from "./catalogs/issue-equipment";
-import { scheduleViewMessages } from "./catalogs/schedule-views";
-import { shellMessages } from "./catalogs/shell";
-import { domainsMessages } from "./catalogs/domains";
-import { domainErrorsMessages } from "./catalogs/domain-errors";
-import { coreMessages } from "./catalogs/core";
-import { phaseCMessages } from "./catalogs/phase-c";
-import { workspaceVisibilityMessages } from "./catalogs/workspace-visibility";
+import { messages, type MessageParameters } from "./app-catalog";
 import { LOCALE_FORMATS, type AppLocale } from "./locales";
+import { getRuntimeOverrides, overrideLookup } from "./override-runtime";
+import { overrideTemplate } from "./override-validation";
+import type { RuntimeOverrideSnapshot } from "./override-contract";
 
-export type MessageParameters = Readonly<Record<string, string | number | null | undefined>>;
-export type MessageEntry = Readonly<{
-  ko?: string;
-  en: string;
-  vi: string;
-  plural?: Partial<Record<AppLocale, Readonly<{ one: string; other: string }>>>;
-}>;
-export type MessageCatalog = Readonly<Record<string, MessageEntry>>;
-const catalogs: MessageCatalog[] = [issueEquipmentMessages,workspaceVisibilityMessages, scheduleViewMessages, phaseCMessages, coreMessages, shellMessages, domainsMessages, domainErrorsMessages];
-export const messages: MessageCatalog = Object.assign({}, ...catalogs);
+export { messages } from "./app-catalog";
+export type { MessageCatalog, MessageEntry, MessageKey, MessageParameters } from "./app-catalog";
 
 /** Values are plain text. Callers render through React, never as HTML. */
-export function translate(locale: AppLocale, key: string | null | undefined, parameters: MessageParameters = {}): string {
+export function translate(locale: AppLocale, key: string | null | undefined, parameters: MessageParameters = {}, overrides: RuntimeOverrideSnapshot = getRuntimeOverrides()): string {
   const source = key ?? "";
   const entry = messages[source];
   const variants = entry?.plural?.[locale];
   const plural = variants && typeof parameters.count === "number"
     ? variants[new Intl.PluralRules(LOCALE_FORMATS[locale]).select(parameters.count) === "one" ? "one" : "other"]
     : undefined;
-  const message = locale === "ko" ? entry?.ko ?? source : plural ?? entry?.[locale] ?? entry?.ko ?? source;
+  const override = entry ? overrideLookup(`app:${source}`, locale, overrides) : undefined;
+  const baseline = locale === "ko" ? entry?.ko ?? source : plural ?? entry?.[locale] ?? entry?.ko ?? source;
+  const message = override ? overrideTemplate(override, locale, parameters.count) : baseline;
   return message.replace(/\{([A-Za-z][A-Za-z0-9_]*)\}/g, (placeholder, name: string) =>
     Object.hasOwn(parameters, name) ? (typeof parameters[name] === "number" ? formatLocaleNumber(parameters[name], locale) : String(parameters[name] ?? "")) : placeholder);
 }
@@ -52,5 +42,3 @@ const safeErrors: Readonly<Record<string, string>> = {
 export function translateErrorCode(locale: AppLocale, code: unknown): string {
   return translate(locale, typeof code === "string" && Object.hasOwn(safeErrors, code) ? safeErrors[code] : "요청을 처리하지 못했습니다. 다시 시도해 주세요.");
 }
-
-export type MessageKey = keyof typeof issueEquipmentMessages | keyof typeof workspaceVisibilityMessages | keyof typeof scheduleViewMessages | keyof typeof coreMessages | keyof typeof shellMessages | keyof typeof domainsMessages | keyof typeof domainErrorsMessages | keyof typeof phaseCMessages;

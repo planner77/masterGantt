@@ -675,3 +675,7 @@ Milestone 날짜는 Dashboard 상세/정확한 소속 Task 경로로 안내하�
 ## Issue #921 — Issue 설비 선택 read model
 
 Project Issue의 none/selected/all 및 UUID/code 규칙은 별도 Issue 관계 테이블에 저장한다. equipment-options는 기존 LogisticsService와 Catalog repository를 같은 read transaction에서 조합하는 Project-read projection이며 새 설비군 master나 물류 해석기를 만들지 않는다. Gantt/SVAR Core2.7.3·Task editor·canonical source 저장 경계는 유지한다. 기존 [SVAR Editor 공식 가이드](https://docs.svar.dev/react/gantt/guides/ui-layout/editor/)의 Task Editor와 별도인 애플리케이션 소유 Issue 폼이다.
+
+## Issue #892 — UI 표시 snapshot
+
+Source manifest는 App·SVAR·MDX 고정 문자열의 현재 서명을 정의한다. SQLite 관리 revision과 공개 게시 revision은 전역 번역 영역 소유다. 첫 렌더링은 정적 사전을 사용하고 클라이언트는 단일 읽기 전용 snapshot을 조건부 갱신한다. SVAR와 Markdown은 같은 인스턴스의 표시 갱신 경로에서 번역을 소비하며 canonical 쓰기에 참여하지 않는다. [상세 계약](I18N_OVERRIDES.md)

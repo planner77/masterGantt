@@ -253,3 +253,21 @@ F921-012~016: 기존출력사전차단,오류건수미확인,합성복구primary
 ## #924 선택적 인계 정책
 
 [F924-001](ISSUE_924_FAILURE_ANALYSIS.md)은 이전 후보 환경의 DNS/Actions/도구 부재와 현 로컬 SHA 수신·live 설정 조회를 구분한다. 기존 원장/index prefix를 보존하며 agent-qa-contract의 실제 합성 Git 회귀로 exact SHA·dirty 보호·create-only/FF/비FF·main drift를 검사한다. F924-002 보조 입력 오류도 원본에 기록했다. 실제 원격 인계/제품 검증/정식 게이트 성공은 각 Issue FINAL에 귀속된다.
+
+## Issue #892 — 고정 UI 번역 source/관리 HTTP 회귀
+
+[F892-001~004](ISSUE_892_FAILURE_ANALYSIS.md)의 집중 컴파일·경로 alias·관리자 fixture·기존 테이블명 불일치를 추적한다. 최종 현행 source의 테스트와 SQLite upgrade/restart/restore 및 기존 #866·#889·#890·#891 소비자 연속성을 [Work Packet](exec-plans/active/ISSUE_892.md)과 연결한다.
+
+F892-005~011은 독립 Chromium locator/의존성, 새 원장 schema, additive migration 기대 목록을 다룬다. 125%·3언어, 독립 브라우저 게시/철회, 여러 일정 View 및 Markdown 초안 집중 결과는 최종 공통 admission과 별개로 기록했다.
+
+F892-012~015에 최신 조회 경합의 재작업, 브라우저 지연 응답 harness, 전체 Unit의 route/spec/영향 인벤토리 실패와 교정을 추가했다. 원격 shard 실행 없이 이미 보존된 역사 수치와 현재 로컬 spec 발견 계약을 검산한다.
+
+F892-016/017은 동일 source의 Chromium 210 PASS/2 FAIL에서 격리 초기화 timeout과 #891 390px 기존 메뉴 정착 경계를 분리한다. 원본·독립 재시험·중앙 pre-scroll과 기존 공개 readiness를 사용한 교정 결과는 [#892 원장](ISSUE_892_FAILURE_ANALYSIS.md)에 보존했다.
+
+F892-018은 원본 Chromium HTML viewer를 보존한 경로가 다음 lint 입력에 포함된 환경 실패다. 259개 오류를 정제하고 해당 HTML 자료를 별도 보존했다.
+
+F892-019는 #456의 세 Chromium 화면 캡처 timeout과 같은 테스트의 독립 비교 결과다. 현재 제품 요구 검증은 [#892 Work Packet](exec-plans/active/ISSUE_892.md)을 따르며 호스트/브라우저 내부 지연 원인은 미확정이다.
+
+F892-020은 Standalone에 포함된 번역 후보 원본 JSON으로 인해 Docker 이미지 정책이 실패한 경우다. 생성 모듈, 사전 대조 테스트, 실제 Docker image policy를 [#892 원장](ISSUE_892_FAILURE_ANALYSIS.md#f892-020--standalone-docker에-번역-후보-원본-파일-포함)과 연결한다.
+
+F892-021은 #924 반영에 따른 최신 main 및 증거 기준 이동이다. 원래 실행의 중단·미실행과 정확 새 기준의 재검사를 [#892 원장](ISSUE_892_FAILURE_ANALYSIS.md#f892-021--로컬-chromium-검증-도중-최신-main-이동)에 연결한다.

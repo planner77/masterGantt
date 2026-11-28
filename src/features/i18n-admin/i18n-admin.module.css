@@ -1,0 +1,29 @@
+.panel, .workspace, .detail { display: grid; gap: 16px; min-width: 0; }
+.toolbar, .actions, .pagination { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.field { display: grid; gap: 5px; min-width: 0; font-size: 14px; font-weight: 500; }
+.field input, .field select, .field textarea { min-width: 0; min-height: 40px; width: 100%; padding: 8px 10px; color: var(--text-default); background: var(--surface-panel); border: 1px solid var(--border-control); border-radius: 6px; font: inherit; }
+.field textarea { min-height: 76px; resize: vertical; }
+.field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible, .tableScroll:focus-visible { outline: var(--focus-outline); outline-offset: var(--focus-offset); }
+.search { flex: 1 1 260px; }
+.toolbar button, .actions button, .pagination button { min-height: 40px; }
+.notice, .error { margin: 0; overflow-wrap: anywhere; }
+.error { color: var(--status-error); }
+.tableScroll { max-width: 100%; max-height: 480px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; }
+.table { width: 100%; min-width: 900px; border-collapse: collapse; table-layout: fixed; text-align: left; font-size: 14px; }
+.table th, .table td { padding: 8px 10px; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; vertical-align: top; }
+.table th { position: sticky; top: 0; z-index: 1; background: var(--surface-subtle); }
+.table th:first-child { width: 24%; }
+.table th:nth-child(2) { width: 13%; }
+.table th:last-child { width: 12%; }
+.table button { min-height: 40px; }
+.detail { padding: 16px; border: 1px solid var(--border); border-radius: 8px; }
+.detail h2, .detail h3, .detail p { margin: 0; overflow-wrap: anywhere; }
+.languages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.language { display: grid; align-content: start; gap: 8px; min-width: 0; padding: 12px; border: 1px solid var(--border); border-radius: 6px; }
+.value { white-space: pre-wrap; overflow-wrap: anywhere; }
+.muted { color: var(--text-muted); font-size: 13px; }
+.confirm { display: flex; gap: 8px; align-items: center; min-height: 40px; }
+.confirm input { width: 20px; height: 20px; }
+.history { overflow-wrap: anywhere; }
+@media (max-width: 850px) { .languages { grid-template-columns: minmax(0, 1fr); } }
+@media (pointer: coarse) { .toolbar input, .toolbar select, .toolbar button, .actions button, .pagination button, .table button { min-height: 44px; } }

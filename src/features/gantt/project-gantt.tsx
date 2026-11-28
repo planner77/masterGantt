@@ -30,6 +30,7 @@ import "@svar-ui/react-gantt/all.css";
 import { Locale } from "@svar-ui/react-core";
 import { weekCalendarInterval, weekCalendarScaleClass, weekCalendarIntervalFromClass, weekTimelineScaleClass } from "./week-calendar-interval";
 import { weekTimelineTooltip, type WeekTimelineTooltipData } from "./week-timeline-tooltip";
+import { getSvarOverrideWords } from "./svar-override-words";
 import { SVAR_LOCALES } from "./svar-locales";
 import { useI18n } from "@/lib/i18n/provider";
 import { LocaleSelector } from "@/lib/i18n/locale-selector";
@@ -478,7 +479,7 @@ export function ProjectGantt({
   viewRootTaskId = null,
   projectPublicId,
 }: ProjectGanttProps) {
-  const { locale, t, formatLocale: locales } = useI18n();
+  const { locale, overrides, t, formatLocale: locales } = useI18n();
   const [scheduleView, setScheduleView] = useState<"wbs" | "resource" | "equipment">("wbs");
   const [scheduleStatusContainer, setScheduleStatusContainer] = useState<HTMLDivElement | null>(null);
   const scheduleViewReference = useRef(scheduleView);
@@ -486,8 +487,8 @@ export function ProjectGantt({
   const editable = projectEditable && scheduleView === "wbs";
   const mutationLocked = projectMutationLocked || scheduleView !== "wbs";
   useLayoutEffect(() => { scheduleViewReference.current = scheduleView; }, [scheduleView]);
-  const ganttWords = SVAR_LOCALES[locale];
-  const nativeLocaleReference = useRef(locale);
+  const ganttWords = useMemo(() => getSvarOverrideWords(locale, overrides), [locale, overrides]);
+  const nativeLocaleReference = useRef({ locale, words: ganttWords });
   const localeSortIntentReference = useRef(0);
   const presentationSortReference = useRef<{ api: IApi | null; active: readonly PresentationSortClause[]; effective: readonly PresentationSortClause[] }>({ api: null, active: [], effective: [] });
   const { notify } = useWorkspaceNotifications();
@@ -1346,7 +1347,7 @@ export function ProjectGantt({
     await nextFrame();
     await nextFrame();
     if (apiReference.current !== api) return;
-    await api.exec("set-columns", { columns: currentLocaleColumns(savedColumns, nativeLocaleReference.current) });
+    await api.exec("set-columns", { columns: currentLocaleColumns(savedColumns, nativeLocaleReference.current.locale, nativeLocaleReference.current.words) });
     await restoreSummaryToggleState(api, summaryState);
   }, [restoreSummaryToggleState]);
 
@@ -1628,7 +1629,9 @@ export function ProjectGantt({
   const initialConfig = useState(() => ({
     tasks: projectTasksToSvarTasks(tasks, viewRootTaskId),
     links: projectLinksToSvarLinks(links, tasks),
-    columns: columns.map((column) => ({ ...column })),
+    columns: ganttWords === SVAR_LOCALES[locale]
+      ? columns.map(column => ({ ...column }))
+      : currentLocaleColumns(columns, locale, ganttWords),
   }))[0];
   const ganttColumnsReference = useRef<IColumnConfig[]>(initialConfig.columns);
   const initialRange = useState(() => {
@@ -2483,15 +2486,15 @@ export function ProjectGantt({
     return () => api.detach(tag);
   }, [apiInstanceId]);
   const localePresentationReference = useRef<{
-    locale: typeof locale; api: IApi; projection: CanonicalProjection; coordinator: ViewportCoordinator | null;
+    locale: typeof locale; words: typeof ganttWords; api: IApi; projection: CanonicalProjection; coordinator: ViewportCoordinator | null;
     columns: IColumnConfig[]; gridWidth: number; selected: string[];
     sort: LocaleSort[]; effectiveSort: readonly PresentationSortClause[]; sortPending: boolean; sortIntent: number;
     summaries: Map<string, boolean>; source: ViewportStamp | null;
     position: { left: number; top: number };
   } | null>(null);
   useLayoutEffect(() => {
-    if (nativeLocaleReference.current === locale) return;
-    nativeLocaleReference.current = locale;
+    if (nativeLocaleReference.current.words === ganttWords) return;
+    nativeLocaleReference.current = { locale, words: ganttWords };
     const api = apiReference.current;
     if (!api) return;
     const state = api.getState();
@@ -2506,7 +2509,7 @@ export function ProjectGantt({
     const activeSort = state._sort?.length ? state._sort : inheritPendingSort ? previous.sort : [];
     const effectiveSort = mergePresentationSort(activeSort.map(({ key, order }) => ({ key, order: order ?? "desc" })),
       presentationSortReference.current.api === api ? presentationSortReference.current.effective : []);
-    const saved = { locale, api, projection, coordinator: viewportCoordinatorReference.current, columns: currentLocaleColumns(state.columns ?? [], locale),
+    const saved = { locale, words: ganttWords, api, projection, coordinator: viewportCoordinatorReference.current, columns: currentLocaleColumns(state.columns ?? [], locale, ganttWords),
       gridWidth: state.gridWidth ?? 480, selected: (state.selected ?? []).map(String), summaries,
       sort: activeSort.map(descriptor => ({ ...descriptor })), effectiveSort, sortPending: true, sortIntent: localeSortIntentReference.current,
       source: viewportCoordinatorReference.current?.stamp() ?? null,
@@ -2522,10 +2525,10 @@ export function ProjectGantt({
     refreshNativeLocaleInputs(initialConfig, tasks, links, viewRootTaskId, summaries);
     projectionReceiptReference.current = null;
     consistencyReference.current?.observation.invalidate();
-  }, [locale, projection, svarTasks, tasks, links, viewRootTaskId, initialConfig]);
+  }, [ganttWords, locale, projection, svarTasks, tasks, links, viewRootTaskId, initialConfig]);
   useEffect(() => {
     const saved = localePresentationReference.current;
-    if (!saved || saved.locale !== locale) return;
+    if (!saved || saved.words !== ganttWords) return;
     let cancelled = false;
     let restoringInitColumns = true;
     const current = () => {
@@ -2541,7 +2544,7 @@ export function ProjectGantt({
       const api = saved.api;
       canonicalSyncDepthReference.current += 1;
       try {
-        await api.exec("set-columns", { columns: currentLocaleColumns(saved.columns, saved.locale) });
+        await api.exec("set-columns", { columns: currentLocaleColumns(saved.columns, saved.locale, saved.words) });
         if (!current()) return;
         await api.exec("resize-grid", { width: saved.gridWidth });
         // The init-only exception ends here. Filter, selection, and viewport
@@ -2575,7 +2578,7 @@ export function ProjectGantt({
       }
     });
     return () => { cancelled = true; };
-  }, [locale, visibleTaskIds, wbsDisplayMode]);
+  }, [ganttWords, visibleTaskIds, wbsDisplayMode]);
 
   useEffect(() => {
     const request = mutationRequest, coordinator = viewportCoordinatorReference.current;
@@ -2747,7 +2750,7 @@ export function ProjectGantt({
           ...nextColumns.map((column) => ({ ...column })),
         );
         diagnosticTraceReference.current?.record("effect-apply", "set-columns");
-        await api.exec("set-columns", { columns: currentLocaleColumns(nextColumns, nativeLocaleReference.current) });
+        await api.exec("set-columns", { columns: currentLocaleColumns(nextColumns, nativeLocaleReference.current.locale, nativeLocaleReference.current.words) });
         // Add/remove optional columns without consuming the user's name-column
         // width. Core's flex column otherwise absorbs the fixed stage width.
         if (previousWidth !== nextWidth) {
@@ -3383,7 +3386,7 @@ export function ProjectGantt({
     const restore = async () => {
       await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
       if (!cancelled) {
-        await api.exec("set-columns", { columns: currentLocaleColumns(savedColumns, nativeLocaleReference.current) });
+        await api.exec("set-columns", { columns: currentLocaleColumns(savedColumns, nativeLocaleReference.current.locale, nativeLocaleReference.current.words) });
         if (savedSummary && !cancelled && apiReference.current === api) await restoreSummaryToggleState(api, savedSummary);
         if (pendingScaleSummaryReference.current === savedSummary) pendingScaleSummaryReference.current = null;
         ensureTimelineEnd(api);

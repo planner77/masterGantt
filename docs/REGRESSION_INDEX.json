@@ -85,6 +85,11 @@
       "issue": 924,
       "primaryIssue": 924,
       "ledger": "docs/ISSUE_924_FAILURE_ANALYSIS.md"
+    },
+    {
+      "issue": 892,
+      "primaryIssue": 892,
+      "ledger": "docs/ISSUE_892_FAILURE_ANALYSIS.md"
     }
   ],
   "failures": [
@@ -18966,6 +18971,1776 @@
           ]
         }
       ]
+    },
+    {
+      "id": "F892-001",
+      "ledger": "docs/ISSUE_892_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        866,
+        889,
+        890,
+        891
+      ],
+      "domain": "fixed-ui-i18n",
+      "layer": "static",
+      "keywords": [
+        "i18n",
+        "Project Master",
+        "translation override"
+      ],
+      "cause": "신규 catalog union과 미등록 키 narrowing",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/lib/i18n-overrides.test.ts",
+          "historical": false,
+          "case": "matches static source, preserves merge precedence and explicitly checks reviewed collisions"
+        }
+      ],
+      "residualRisk": "최종 exact source의 전체 admission과 정식 게시 확인 필요",
+      "events": [
+        {
+          "id": "initial",
+          "at": null,
+          "timeNote": "초기 작업 중 정확 종료 UTC 미수집",
+          "stage": "STATIC",
+          "status": "FAIL",
+          "sourceSha": "111a897b0dd6e463d1d5e3ad1269351685938c68",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "고정 baseline 위 dirty 후보; 최종 source가 아님",
+          "environment": "로컬 격리 개발 checkout, 합성 입력",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Next16.4.6/Playwright1.63.0",
+          "command": [
+            "npm",
+            "run",
+            "typecheck",
+            "--",
+            "--pretty",
+            "false"
+          ],
+          "exit": 2,
+          "exitNote": "실제 종료 상태",
+          "expected": "현재 제품 계약과 합성 fixture가 명령에서 검증됨",
+          "actual": "manifest 3건과 service 1건의 TypeScript 오류",
+          "input": "합성 테스트 fixture 및 정적 source",
+          "classification": "PRODUCT",
+          "recovery": "MessageEntry 타입 및 등록 키 guard를 교정",
+          "residualRisk": "최종 exact source의 전체 admission과 정식 게시 확인 필요",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:892-initial-typecheck"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_892_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ],
+      "issue": 892
+    },
+    {
+      "id": "F892-002",
+      "ledger": "docs/ISSUE_892_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        866,
+        889,
+        890,
+        891
+      ],
+      "domain": "fixed-ui-i18n",
+      "layer": "unit",
+      "keywords": [
+        "i18n",
+        "Project Master",
+        "translation override"
+      ],
+      "cause": "새 manifest/adapter의 alias가 현행 test resolver에서 해석되지 않음",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/lib/i18n-overrides.test.ts",
+          "historical": false,
+          "case": "accepts only compatible published values and never retranslates an opaque name"
+        }
+      ],
+      "residualRisk": "최종 exact source의 전체 admission과 정식 게시 확인 필요",
+      "events": [
+        {
+          "id": "initial",
+          "at": "2026-11-28T05:30:01Z",
+          "timeNote": "초기 작업 중 정확 종료 UTC 미수집",
+          "stage": "UNIT",
+          "status": "FAIL",
+          "sourceSha": "111a897b0dd6e463d1d5e3ad1269351685938c68",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "고정 baseline 위 dirty 후보; 최종 source가 아님",
+          "environment": "로컬 격리 개발 checkout, 합성 입력",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Next16.4.6/Playwright1.63.0",
+          "command": [
+            "npx",
+            "vitest",
+            "run",
+            "--config",
+            "tests/config/vitest.config.ts",
+            "tests/lib/i18n-overrides.test.ts",
+            "tests/lib/i18n-phase-a.test.ts",
+            "tests/lib/i18n-phase-c.test.ts"
+          ],
+          "exit": 1,
+          "exitNote": "실제 종료 상태",
+          "expected": "현재 제품 계약과 합성 fixture가 명령에서 검증됨",
+          "actual": "3 suite failed, 0 tests",
+          "input": "합성 테스트 fixture 및 정적 source",
+          "classification": "TOOLING",
+          "recovery": "런타임 모듈 의존성을 상대경로로 교정하고 집중 17 tests PASS 확인",
+          "residualRisk": "최종 exact source의 전체 admission과 정식 게시 확인 필요",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:892-focused-alias"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_892_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ],
+      "issue": 892
+    },
+    {
+      "id": "F892-003",
+      "ledger": "docs/ISSUE_892_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        866,
+        889,
+        890,
+        891
+      ],
+      "domain": "fixed-ui-i18n",
+      "layer": "playwright",
+      "keywords": [
+        "i18n",
+        "Project Master",
+        "translation override"
+      ],
+      "cause": "합성 bootstrap 관리자 패스워드 길이 경계 미반영",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/e2e/i18n-overrides.spec.ts",
+          "historical": false,
+          "case": "관리자가 초안을 저장하고 게시·철회하며 동시 수정 시 입력을 보존한다"
+        }
+      ],
+      "residualRisk": "최종 exact source의 전체 admission과 정식 게시 확인 필요",
+      "events": [
+        {
+          "id": "initial",
+          "at": null,
+          "timeNote": "초기 작업 중 정확 종료 UTC 미수집",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "111a897b0dd6e463d1d5e3ad1269351685938c68",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "고정 baseline 위 dirty 후보; 최종 source가 아님",
+          "environment": "로컬 격리 개발 checkout, 합성 입력",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Next16.4.6/Playwright1.63.0",
+          "command": [
+            "npx",
+            "playwright",
+            "test",
+            "--config",
+            "tests/config/playwright.config.ts",
+            "tests/e2e/i18n-overrides.spec.ts"
+          ],
+          "exit": 1,
+          "exitNote": "실제 종료 상태",
+          "expected": "현재 제품 계약과 합성 fixture가 명령에서 검증됨",
+          "actual": "관리 POST/GET 401, 검색 locator 120초, 0 PASS/1 FAIL",
+          "input": "합성 테스트 fixture 및 정적 source",
+          "classification": "FIXTURE",
+          "recovery": "합성 비밀번호 길이 조건 교정 및 기존 route 대조",
+          "residualRisk": "최종 exact source의 전체 admission과 정식 게시 확인 필요",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:892-first-browser-trace"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_892_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ],
+      "issue": 892
+    },
+    {
+      "id": "F892-004",
+      "ledger": "docs/ISSUE_892_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        866,
+        889,
+        890,
+        891
+      ],
+      "domain": "fixed-ui-i18n",
+      "layer": "unit",
+      "keywords": [
+        "i18n",
+        "Project Master",
+        "translation override"
+      ],
+      "cause": "이전 물류 카탈로그 테이블명 오타",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/server/i18n/i18n-overrides.test.ts",
+          "historical": false,
+          "case": "isolates draft from public runtime and preserves other catalog revisions through publish, partial removal, withdrawal and restore"
+        }
+      ],
+      "residualRisk": "최종 exact source의 전체 admission과 정식 게시 확인 필요",
+      "events": [
+        {
+          "id": "initial",
+          "at": null,
+          "timeNote": "초기 작업 중 정확 종료 UTC 미수집",
+          "stage": "UNIT",
+          "status": "FAIL",
+          "sourceSha": "111a897b0dd6e463d1d5e3ad1269351685938c68",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "고정 baseline 위 dirty 후보; 최종 source가 아님",
+          "environment": "로컬 격리 개발 checkout, 합성 입력",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Next16.4.6/Playwright1.63.0",
+          "command": [
+            "npx",
+            "vitest",
+            "run",
+            "--config",
+            "tests/config/vitest.config.ts",
+            "tests/server/i18n/i18n-overrides.test.ts"
+          ],
+          "exit": 1,
+          "exitNote": "실제 종료 상태",
+          "expected": "현재 제품 계약과 합성 fixture가 명령에서 검증됨",
+          "actual": "10 PASS/1 FAIL",
+          "input": "합성 테스트 fixture 및 정적 source",
+          "classification": "FIXTURE",
+          "recovery": "실제 schema의 logistics_type_catalog_state 확인 및 fixture 조회 교정",
+          "residualRisk": "최종 exact source의 전체 admission과 정식 게시 확인 필요",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:892-backend-typo"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_892_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ],
+      "issue": 892
+    },
+    {
+      "id": "F892-005",
+      "ledger": "docs/ISSUE_892_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        866,
+        889,
+        890,
+        891
+      ],
+      "domain": "fixed-ui-i18n",
+      "layer": "playwright",
+      "keywords": [
+        "i18n",
+        "Project Master",
+        "translation override"
+      ],
+      "cause": "한국어 입력 locator의 중복 상세 영역 스코프",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/e2e/i18n-overrides.spec.ts",
+          "case": "관리자가 초안을 저장하고 게시·철회하며 동시 수정 시 입력을 보존한다",
+          "historical": false
+        }
+      ],
+      "residualRisk": "최종 exact source의 전체 admission과 정식 게시 확인 필요",
+      "events": [
+        {
+          "id": "initial",
+          "at": null,
+          "timeNote": "브라우저 실행범위 05:33~05:35 UTC, 정확 종료초 미수집",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "111a897b0dd6e463d1d5e3ad1269351685938c68",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "고정 baseline 위 dirty 후보; 최종 source가 아님",
+          "environment": "로컬 격리 개발 checkout, 합성 입력",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Next16.4.6/Playwright1.63.0",
+          "command": [
+            "npx",
+            "playwright",
+            "test",
+            "--config",
+            "tests/config/playwright.config.ts",
+            "tests/e2e/i18n-overrides.spec.ts",
+            "--workers=1",
+            "--output=/tmp/mastergantt-892-frontend-probe"
+          ],
+          "exit": 1,
+          "exitNote": "실제 종료 상태",
+          "expected": "현재 제품 계약과 합성 fixture가 명령에서 검증됨",
+          "actual": "실제 로그인/목록/상세 진입 성공 후 locator 120초, 0 PASS/1 FAIL",
+          "input": "합성 테스트 fixture 및 정적 source",
+          "classification": "FIXTURE",
+          "recovery": "입력 scope를 언어별 접근성 영역으로 교정",
+          "residualRisk": "최종 exact source의 전체 admission과 정식 게시 확인 필요",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:892-frontend-probe02"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_892_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ],
+      "issue": 892
+    },
+    {
+      "id": "F892-006",
+      "ledger": "docs/ISSUE_892_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        866,
+        889,
+        890,
+        891
+      ],
+      "domain": "fixed-ui-i18n",
+      "layer": "local_prep",
+      "keywords": [
+        "i18n",
+        "Project Master",
+        "translation override"
+      ],
+      "cause": "신규 failure field와 테스트 case 불일치",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/scripts/issue-ledger-verifier.test.ts",
+          "case": "단일 Primary 연결을 유지하고 중복 Failure/Issue/event ID를 거부한다",
+          "historical": false
+        }
+      ],
+      "residualRisk": "최종 exact source의 전체 admission과 정식 게시 확인 필요",
+      "events": [
+        {
+          "id": "initial",
+          "at": null,
+          "timeNote": "정확 종료 UTC 미수집",
+          "stage": "LOCAL_PREP",
+          "status": "FAIL",
+          "sourceSha": "111a897b0dd6e463d1d5e3ad1269351685938c68",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "고정 baseline 위 dirty 후보; 최종 source가 아님",
+          "environment": "로컬 격리 개발 checkout, 합성 입력",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Next16.4.6/Playwright1.63.0",
+          "command": [
+            "node",
+            "scripts/verify-issue-ledger.mjs",
+            "--base=111a897b0dd6e463d1d5e3ad1269351685938c68"
+          ],
+          "exit": 1,
+          "exitNote": "실제 종료 상태",
+          "expected": "현재 제품 계약과 합성 fixture가 명령에서 검증됨",
+          "actual": "원장 불일치와 case 누락 8오류",
+          "input": "합성 테스트 fixture 및 정적 source",
+          "classification": "TOOLING",
+          "recovery": "이번 새 레코드 4개의 필드를 실제 schema와 case에 맞춰 교정 후 구조 PASS",
+          "residualRisk": "최종 exact source의 전체 admission과 정식 게시 확인 필요",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:892-ledger-structural-01"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_892_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ],
+      "issue": 892
+    },
+    {
+      "id": "F892-007",
+      "ledger": "docs/ISSUE_892_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        866,
+        889,
+        890,
+        891
+      ],
+      "domain": "fixed-ui-i18n",
+      "layer": "local_prep",
+      "keywords": [
+        "i18n",
+        "Project Master",
+        "translation override"
+      ],
+      "cause": "독립 snapshot의 외부 node_modules symlink 제한",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/e2e/i18n-overrides.spec.ts",
+          "case": "#892 관리자가 초안을 저장하고 게시·철회하며 동시 수정 시 입력을 보존한다",
+          "historical": false
+        }
+      ],
+      "residualRisk": "최종 exact source의 전체 admission과 정식 게시 확인 필요",
+      "events": [
+        {
+          "id": "initial",
+          "at": null,
+          "timeNote": "2026-11-28 독립 진단 snapshot, 종료 시각 초 단위 미수집",
+          "stage": "LOCAL_PREP",
+          "status": "BLOCKED",
+          "sourceSha": "111a897b0dd6e463d1d5e3ad1269351685938c68",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "고정 baseline 위 dirty 후보; 최종 source가 아님",
+          "environment": "로컬 격리 개발 checkout, 합성 입력",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Next16.4.6/Playwright1.63.0",
+          "command": [
+            "npx",
+            "playwright",
+            "test",
+            "--config",
+            "tests/config/playwright.config.ts",
+            "tests/e2e/i18n-overrides.spec.ts",
+            "tests/e2e/i18n.spec.ts",
+            "tests/e2e/schedule-views.spec.ts",
+            "--workers=1",
+            "--grep=#892",
+            "--output=/tmp/mastergantt-892-ui-probe-2"
+          ],
+          "exit": 130,
+          "exitNote": "실제 종료 상태",
+          "expected": "현재 제품 계약과 합성 fixture가 명령에서 검증됨",
+          "actual": "서버 준비 오류, 실행 중단, 제품 case 미실행",
+          "input": "합성 테스트 fixture 및 정적 source",
+          "classification": "ENVIRONMENT",
+          "recovery": "외부 symlink 없이 같은 설치 입력의 hardlink snapshot 재준비",
+          "residualRisk": "최종 exact source의 전체 admission과 정식 게시 확인 필요",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:892-ui-probe-2"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_892_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ],
+      "issue": 892
+    },
+    {
+      "id": "F892-008",
+      "ledger": "docs/ISSUE_892_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        866,
+        889,
+        890,
+        891
+      ],
+      "domain": "fixed-ui-i18n",
+      "layer": "playwright",
+      "keywords": [
+        "i18n",
+        "Project Master",
+        "translation override"
+      ],
+      "cause": "관리자 alert와 Next route announcer의 locator 중복",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/e2e/i18n-overrides.spec.ts",
+          "case": "#892 관리자가 초안을 저장하고 게시·철회하며 동시 수정 시 입력을 보존한다",
+          "historical": false
+        }
+      ],
+      "residualRisk": "최종 exact source의 전체 admission과 정식 게시 확인 필요",
+      "events": [
+        {
+          "id": "initial",
+          "at": null,
+          "timeNote": "2026-11-28 독립 진단 snapshot, 종료 시각 초 단위 미수집",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "111a897b0dd6e463d1d5e3ad1269351685938c68",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "고정 baseline 위 dirty 후보; 최종 source가 아님",
+          "environment": "로컬 격리 개발 checkout, 합성 입력",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Next16.4.6/Playwright1.63.0",
+          "command": [
+            "npx",
+            "playwright",
+            "test",
+            "--config",
+            "tests/config/playwright.config.ts",
+            "tests/e2e/i18n-overrides.spec.ts",
+            "tests/e2e/i18n.spec.ts",
+            "tests/e2e/schedule-views.spec.ts",
+            "--workers=1",
+            "--grep=#892",
+            "--output=/tmp/mastergantt-892-ui-probe-3"
+          ],
+          "exit": 1,
+          "exitNote": "실제 종료 상태",
+          "expected": "현재 제품 계약과 합성 fixture가 명령에서 검증됨",
+          "actual": "실제 publish/다른 브라우저 적용/철회와 412 응답 도달, 오류 locator strict mode 실패",
+          "input": "합성 테스트 fixture 및 정적 source",
+          "classification": "FIXTURE",
+          "recovery": "관리자 작업 영역 내에서 412 경고를 선택",
+          "residualRisk": "최종 exact source의 전체 admission과 정식 게시 확인 필요",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:892-ui-probe-3"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_892_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ],
+      "issue": 892
+    },
+    {
+      "id": "F892-009",
+      "ledger": "docs/ISSUE_892_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        866,
+        889,
+        890,
+        891
+      ],
+      "domain": "fixed-ui-i18n",
+      "layer": "playwright",
+      "keywords": [
+        "i18n",
+        "Project Master",
+        "translation override"
+      ],
+      "cause": "textarea와 placeholder locator 중복",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/e2e/i18n.spec.ts",
+          "case": "#892 published text refresh preserves the native Gantt and open Markdown draft",
+          "historical": false
+        }
+      ],
+      "residualRisk": "최종 exact source의 전체 admission과 정식 게시 확인 필요",
+      "events": [
+        {
+          "id": "initial",
+          "at": null,
+          "timeNote": "2026-11-28 독립 진단 snapshot, 종료 시각 초 단위 미수집",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "111a897b0dd6e463d1d5e3ad1269351685938c68",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "고정 baseline 위 dirty 후보; 최종 source가 아님",
+          "environment": "로컬 격리 개발 checkout, 합성 입력",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Next16.4.6/Playwright1.63.0",
+          "command": [
+            "npx",
+            "playwright",
+            "test",
+            "--config",
+            "tests/config/playwright.config.ts",
+            "tests/e2e/i18n-overrides.spec.ts",
+            "tests/e2e/i18n.spec.ts",
+            "tests/e2e/schedule-views.spec.ts",
+            "--workers=1",
+            "--grep=#892",
+            "--output=/tmp/mastergantt-892-ui-probe-3"
+          ],
+          "exit": 1,
+          "exitNote": "실제 종료 상태",
+          "expected": "현재 제품 계약과 합성 fixture가 명령에서 검증됨",
+          "actual": "8.5초에 두 DOM 요소가 매칭되어 strict mode 실패",
+          "input": "합성 테스트 fixture 및 정적 source",
+          "classification": "FIXTURE",
+          "recovery": "편집 가능한 본문 요소로 한정",
+          "residualRisk": "최종 exact source의 전체 admission과 정식 게시 확인 필요",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:892-ui-probe-3"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_892_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ],
+      "issue": 892
+    },
+    {
+      "id": "F892-010",
+      "ledger": "docs/ISSUE_892_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        866,
+        889,
+        890,
+        891
+      ],
+      "domain": "fixed-ui-i18n",
+      "layer": "playwright",
+      "keywords": [
+        "i18n",
+        "Project Master",
+        "translation override"
+      ],
+      "cause": "412 응답 뒤 편집 영역 locator 불일치",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/e2e/i18n-overrides.spec.ts",
+          "case": "#892 관리자가 초안을 저장하고 게시·철회하며 동시 수정 시 입력을 보존한다",
+          "historical": false
+        }
+      ],
+      "residualRisk": "최종 exact source의 전체 admission과 정식 게시 확인 필요",
+      "events": [
+        {
+          "id": "probe4",
+          "at": null,
+          "timeNote": "2026-11-28 독립 진단 snapshot, 종료 시각 초 단위 미수집",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "111a897b0dd6e463d1d5e3ad1269351685938c68",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "고정 baseline 위 dirty 후보; 최종 source가 아님",
+          "environment": "로컬 격리 개발 checkout, 합성 입력",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Next16.4.6/Playwright1.63.0",
+          "command": [
+            "npx",
+            "playwright",
+            "test",
+            "--config",
+            "tests/config/playwright.config.ts",
+            "tests/e2e/i18n-overrides.spec.ts",
+            "tests/e2e/i18n.spec.ts",
+            "tests/e2e/schedule-views.spec.ts",
+            "--workers=1",
+            "--grep=#892",
+            "--output=/tmp/mastergantt-892-ui-probe-4"
+          ],
+          "exit": 1,
+          "exitNote": "실제 종료 상태",
+          "expected": "현재 제품 계약과 합성 fixture가 명령에서 검증됨",
+          "actual": "412 응답 후 보존된 입력이 snapshot에는 있으나 locator polling 5초 실패",
+          "input": "합성 테스트 fixture 및 정적 source",
+          "classification": "FIXTURE",
+          "recovery": "언어별 textarea 직접 locator로 교정",
+          "residualRisk": "최종 exact source의 전체 admission과 정식 게시 확인 필요",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:892-ui-probe-4"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_892_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ],
+      "issue": 892
+    },
+    {
+      "id": "F892-011",
+      "ledger": "docs/ISSUE_892_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        866,
+        889,
+        890,
+        891
+      ],
+      "domain": "fixed-ui-i18n",
+      "layer": "unit",
+      "keywords": [
+        "i18n",
+        "Project Master",
+        "translation override"
+      ],
+      "cause": "additive 0041 적용에 따른 기존 테스트 기대 schema 목록 변경",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/server/db/database.test.ts",
+          "case": "SQLite upgrade와 Project 별 cascade 격리",
+          "historical": false
+        }
+      ],
+      "residualRisk": "최종 exact source의 전체 admission과 정식 게시 확인 필요",
+      "events": [
+        {
+          "id": "impact01",
+          "at": "2026-11-28T05:41:29Z",
+          "timeNote": "2026-11-28 독립 진단 snapshot, 종료 시각 초 단위 미수집",
+          "stage": "UNIT",
+          "status": "FAIL",
+          "sourceSha": "111a897b0dd6e463d1d5e3ad1269351685938c68",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "고정 baseline 위 dirty 후보; 최종 source가 아님",
+          "environment": "로컬 격리 개발 checkout, 합성 입력",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Next16.4.6/Playwright1.63.0",
+          "command": [
+            "npx",
+            "vitest",
+            "run",
+            "--config",
+            "tests/config/vitest.config.ts",
+            "tests/server/i18n",
+            "tests/server/db",
+            "tests/server/calendars/country-calendar-integration.test.ts",
+            "tests/server/process-catalog",
+            "tests/server/logistics/logistics-targets-acceptance.test.ts",
+            "tests/server/logistics/task-target-bindings.test.ts",
+            "tests/server/resources/project-resource-memberships.test.ts",
+            "tests/server/projects/project-issues.test.ts",
+            "tests/server/migration-cli.test.ts",
+            "tests/server/security"
+          ],
+          "exit": 1,
+          "exitNote": "실제 종료 상태",
+          "expected": "현재 제품 계약과 합성 fixture가 명령에서 검증됨",
+          "actual": "19파일 197건 중 195 PASS/2 FAIL, 신규4 테이블 및 pending count",
+          "input": "합성 테스트 fixture 및 정적 source",
+          "classification": "FIXTURE",
+          "recovery": "기존 전체 schema 목록과 pending count 대조",
+          "residualRisk": "최종 exact source의 전체 admission과 정식 게시 확인 필요",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:892-backend-impact01"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_892_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "impact02",
+          "at": "2026-11-28T05:42:38Z",
+          "timeNote": "2026-11-28 독립 진단 snapshot, 종료 시각 초 단위 미수집",
+          "stage": "UNIT",
+          "status": "FAIL",
+          "sourceSha": "111a897b0dd6e463d1d5e3ad1269351685938c68",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "고정 baseline 위 dirty 후보; 최종 source가 아님",
+          "environment": "로컬 격리 개발 checkout, 합성 입력",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Next16.4.6/Playwright1.63.0",
+          "command": [
+            "npx",
+            "vitest",
+            "run",
+            "--config",
+            "tests/config/vitest.config.ts",
+            "tests/server/i18n",
+            "tests/server/db",
+            "tests/server/calendars/country-calendar-integration.test.ts",
+            "tests/server/process-catalog",
+            "tests/server/logistics/logistics-targets-acceptance.test.ts",
+            "tests/server/logistics/task-target-bindings.test.ts",
+            "tests/server/resources/project-resource-memberships.test.ts",
+            "tests/server/projects/project-issues.test.ts",
+            "tests/server/migration-cli.test.ts",
+            "tests/server/security"
+          ],
+          "exit": 1,
+          "exitNote": "실제 종료 상태",
+          "expected": "현재 제품 계약과 합성 fixture가 명령에서 검증됨",
+          "actual": "198건 중 196 PASS/2 FAIL, index 기대 누락 및 cascade 목록 과다 수정",
+          "input": "합성 테스트 fixture 및 정적 source",
+          "classification": "FIXTURE",
+          "recovery": "새 index 추가, 기존 Project cascade 기대 복원, 집중 198 PASS",
+          "residualRisk": "최종 exact source의 전체 admission과 정식 게시 확인 필요",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:892-backend-impact02"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_892_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ],
+      "issue": 892
+    },
+    {
+      "id": "F892-012",
+      "ledger": "docs/ISSUE_892_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        866,
+        889,
+        890,
+        891
+      ],
+      "domain": "fixed-ui-i18n",
+      "layer": "local_prep",
+      "keywords": [
+        "i18n",
+        "Project Master",
+        "translation override"
+      ],
+      "cause": "후보 fast 정적 통과 뒤 독립 QA 경합 교정이 필요해 실행 중단",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/e2e/i18n-overrides.spec.ts",
+          "case": "#892 관리자가 초안을 저장하고 게시·철회하며 동시 수정 시 입력을 보존한다",
+          "historical": false
+        }
+      ],
+      "residualRisk": "최종 exact source의 전체 admission과 정식 게시 확인 필요",
+      "events": [
+        {
+          "id": "initial",
+          "at": "2026-11-28T05:50:42.777Z",
+          "timeNote": "2026-11-28 독립 진단 snapshot, 종료 시각 초 단위 미수집",
+          "stage": "LOCAL_PREP",
+          "status": "BLOCKED",
+          "sourceSha": "717390cbaacb76f9cd4cf377a2490c50c0a654f4",
+          "fixSourceSha": null,
+          "sourceFingerprint": "39c4f64e2cf64f436a42b0780ab6cdb2306b1b05e7daa706b353b384f64429c8",
+          "sourceNote": "실제 선행 후보",
+          "environment": "adb04cfbe9046a988ac95c139220112f35650c2e2f43f7d2ea544e28e204628a",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Next16.4.6/Playwright1.63.0",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=fast",
+            "--base=111a897b0dd6e463d1d5e3ad1269351685938c68",
+            "--issue=892",
+            "--report-dir=.prepr-reports/892-candidate/fast"
+          ],
+          "exit": 1,
+          "exitNote": "실제 종료 상태",
+          "expected": "현재 제품 계약과 합성 fixture가 명령에서 검증됨",
+          "actual": "정적 7개 단계 PASS, Unit 중단, build 미실행",
+          "input": "합성 테스트 fixture 및 정적 source",
+          "classification": "REWORK",
+          "recovery": "명시 최신 조회 중 편집 잠금과 새 source에서 전체 검증",
+          "residualRisk": "최종 exact source의 전체 admission과 정식 게시 확인 필요",
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:892-candidate-fast"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_892_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ],
+      "issue": 892
+    },
+    {
+      "id": "F892-013",
+      "ledger": "docs/ISSUE_892_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        866,
+        889,
+        890,
+        891
+      ],
+      "domain": "fixed-ui-i18n",
+      "layer": "playwright",
+      "keywords": [
+        "i18n",
+        "Project Master",
+        "translation override"
+      ],
+      "cause": "Playwright 지연 GET의 continue 완료와 unroute 순서 경합",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/e2e/i18n-overrides.spec.ts",
+          "case": "#892 관리자가 초안을 저장하고 게시·철회하며 동시 수정 시 입력을 보존한다",
+          "historical": false
+        }
+      ],
+      "residualRisk": "최종 exact source의 전체 admission과 정식 게시 확인 필요",
+      "events": [
+        {
+          "id": "initial",
+          "at": null,
+          "timeNote": "2026-11-28 독립 진단 snapshot, 종료 시각 초 단위 미수집",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "111a897b0dd6e463d1d5e3ad1269351685938c68",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "고정 baseline 위 dirty 후보; 최종 source가 아님",
+          "environment": "로컬 격리 개발 checkout, 합성 입력",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Next16.4.6/Playwright1.63.0",
+          "command": [
+            "npx",
+            "playwright",
+            "test",
+            "--config",
+            "tests/config/playwright.config.ts",
+            "tests/e2e/i18n-overrides.spec.ts",
+            "--grep=관리자가 초안을",
+            "--output=/tmp/mastergantt-892-ui-probe-11"
+          ],
+          "exit": 1,
+          "exitNote": "실제 종료 상태",
+          "expected": "현재 제품 계약과 합성 fixture가 명령에서 검증됨",
+          "actual": "잠금 단언은 도달; route cleanup 'Route is already handled'",
+          "input": "합성 테스트 fixture 및 정적 source",
+          "classification": "FIXTURE",
+          "recovery": "계속된 GET 응답을 기다린 뒤 fixture 정리",
+          "residualRisk": "최종 exact source의 전체 admission과 정식 게시 확인 필요",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:892-ui-probe-11"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_892_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ],
+      "issue": 892
+    },
+    {
+      "id": "F892-014",
+      "ledger": "docs/ISSUE_892_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        866,
+        889,
+        890,
+        891
+      ],
+      "domain": "fixed-ui-i18n",
+      "layer": "unit",
+      "keywords": [
+        "i18n",
+        "Project Master",
+        "translation override"
+      ],
+      "cause": "신규 spec/route 인벤토리 누락 및 panel 경로 과도 매칭",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/scripts/e2e-shard-planner.test.ts",
+          "case": "covers all current specs exactly once after #767 eight-shard escalation",
+          "historical": false
+        },
+        {
+          "path": "tests/scripts/prepr-verifier.test.ts",
+          "case": "정확한 조회 panel·reveal 경로를 실제 원본·geometry·포커스 소비자에 HIGH로 연결한다",
+          "historical": false
+        },
+        {
+          "path": "tests/server/projects/edit-authorization-handlers.test.ts",
+          "case": "enumerates every explicit route/method and maps state-changing methods to a policy",
+          "historical": false
+        }
+      ],
+      "residualRisk": "최종 exact source의 전체 admission과 정식 게시 확인 필요",
+      "events": [
+        {
+          "id": "initial",
+          "at": "2026-11-28T05:55:09.652Z",
+          "timeNote": "2026-11-28 독립 진단 snapshot, 종료 시각 초 단위 미수집",
+          "stage": "UNIT",
+          "status": "FAIL",
+          "sourceSha": "48bf042971bdc0091d37f8351aa5db48db89e0c1",
+          "fixSourceSha": null,
+          "sourceFingerprint": "da89516e80a0beaf0ad8375b087f06f94cd4717df77b866465f3c395e95c3e9e",
+          "sourceNote": "실제 48bf 정확 후보, report source와 환경 불변",
+          "environment": "adb04cfbe9046a988ac95c139220112f35650c2e2f43f7d2ea544e28e204628a",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Next16.4.6/Playwright1.63.0",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=workflow",
+            "--base=111a897b0dd6e463d1d5e3ad1269351685938c68",
+            "--issue=892",
+            "--keyword=i18n",
+            "--keyword=SVAR",
+            "--report-dir=.prepr-reports/892-final-workflow01"
+          ],
+          "exit": 1,
+          "exitNote": "실제 종료 상태",
+          "expected": "현재 제품 계약과 합성 fixture가 명령에서 검증됨",
+          "actual": "Unit 4075 PASS/3 FAIL/3 pre-existing SKIP; 이후 build/targeted/docker/admit 미실행",
+          "input": "합성 테스트 fixture 및 정적 source",
+          "classification": "TOOLING",
+          "recovery": "현재 spec/route 인벤토리 추가 및 공용 런타임 map과 직접 panel map을 조정",
+          "residualRisk": "최종 exact source의 전체 admission과 정식 게시 확인 필요",
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:892-final-workflow01"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_892_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ],
+      "issue": 892
+    },
+    {
+      "id": "F892-015",
+      "ledger": "docs/ISSUE_892_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        866,
+        889,
+        890,
+        891
+      ],
+      "domain": "fixed-ui-i18n",
+      "layer": "unit",
+      "keywords": [
+        "i18n",
+        "Project Master",
+        "translation override"
+      ],
+      "cause": "역사 인벤토리 스냅샷을 현재 파일 수에 비교",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/scripts/e2e-shard-planner.test.ts",
+          "case": "covers all current specs exactly once after #767 eight-shard escalation",
+          "historical": false
+        }
+      ],
+      "residualRisk": "최종 exact source의 전체 admission과 정식 게시 확인 필요",
+      "events": [
+        {
+          "id": "initial",
+          "at": null,
+          "timeNote": "집중 검사의 종료 UTC 미수집",
+          "stage": "UNIT",
+          "status": "FAIL",
+          "sourceSha": "48bf042971bdc0091d37f8351aa5db48db89e0c1",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "48bf 위 인벤토리 교정 중 scoped 후보",
+          "environment": "로컬 격리 개발 checkout, 합성 입력",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Next16.4.6/Playwright1.63.0",
+          "command": [
+            "npx",
+            "vitest",
+            "run",
+            "--config",
+            "tests/config/vitest.config.ts",
+            "tests/scripts/e2e-shard-planner.test.ts",
+            "tests/scripts/prepr-verifier.test.ts",
+            "tests/server/projects/edit-authorization-handlers.test.ts"
+          ],
+          "exit": 1,
+          "exitNote": "실제 종료 상태",
+          "expected": "현재 제품 계약과 합성 fixture가 명령에서 검증됨",
+          "actual": "78 PASS/1 FAIL, 역사 파일 147 대 현재 148 비교",
+          "input": "합성 테스트 fixture 및 정적 source",
+          "classification": "TOOLING",
+          "recovery": "보존 기록 147과 현재 148 양쪽 정확 단언 및 집중 재실행 85 PASS",
+          "residualRisk": "최종 exact source의 전체 admission과 정식 게시 확인 필요",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:892-inventory-retest"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_892_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ],
+      "issue": 892
+    },
+    {
+      "id": "F892-016",
+      "ledger": "docs/ISSUE_892_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        866,
+        889,
+        890,
+        891
+      ],
+      "domain": "fixed-ui-i18n",
+      "layer": "playwright",
+      "keywords": [
+        "i18n",
+        "Project Master",
+        "translation override"
+      ],
+      "cause": "기존 격리 Chromium fixture setup 120초 timeout",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/e2e/project-task-delete-context.spec.ts",
+          "case": "Issue #816/#822 preserves native body moves, resize and progress dragging in 32px rows",
+          "historical": false
+        }
+      ],
+      "residualRisk": "최종 exact source의 전체 admission과 정식 게시 확인 필요",
+      "events": [
+        {
+          "id": "initial",
+          "at": "2026-11-28T06:50:28.669Z",
+          "timeNote": "2026-11-28 독립 진단 snapshot, 종료 시각 초 단위 미수집",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "2453b4aac718959966fe8eb8e1dcedefd617c090",
+          "fixSourceSha": null,
+          "sourceFingerprint": "c8dc57100121edafc000bb189b9a44b71fc79edd8636608e3a6b6579d65953ca",
+          "sourceNote": "실제 2453 후보의 전체 Chromium; browser snapshot audit PASS, source/env stable",
+          "environment": "adb04cfbe9046a988ac95c139220112f35650c2e2f43f7d2ea544e28e204628a",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Next16.4.6/Playwright1.63.0",
+          "command": [
+            "npm",
+            "run",
+            "test:e2e",
+            "--",
+            "--project=chromium",
+            "--workers=1",
+            "--retries=0",
+            "--reporter=list,json,html",
+            "tests/e2e/gantt-demo.spec.ts",
+            "tests/e2e/gantt-state-product-integration.spec.ts",
+            "tests/e2e/i18n-master-data.spec.ts",
+            "tests/e2e/i18n-overrides.spec.ts",
+            "tests/e2e/i18n.spec.ts",
+            "tests/e2e/issue-726-task-logistics.spec.ts",
+            "tests/e2e/milestone-dashboard-state.spec.ts",
+            "tests/e2e/milestone-visibility.spec.ts",
+            "tests/e2e/project-context-toolbar-responsive.spec.ts",
+            "tests/e2e/project-create-isolation.spec.ts",
+            "tests/e2e/project-edit-authorization.spec.ts",
+            "tests/e2e/project-gantt-fullscreen.spec.ts",
+            "tests/e2e/project-gantt-scale.spec.ts",
+            "tests/e2e/project-gantt-stability.spec.ts",
+            "tests/e2e/project-issues.spec.ts",
+            "tests/e2e/project-json-import.spec.ts",
+            "tests/e2e/project-multi-task-copy-paste.spec.ts",
+            "tests/e2e/project-notifications.spec.ts",
+            "tests/e2e/project-search-filter.spec.ts",
+            "tests/e2e/project-task-delete-context.spec.ts",
+            "tests/e2e/project-task-editor-persistence.spec.ts",
+            "tests/e2e/project-task-editor.spec.ts",
+            "tests/e2e/project-task-persistence.spec.ts",
+            "tests/e2e/projection-row-alignment.spec.ts",
+            "tests/e2e/resource-drill-api.spec.ts",
+            "tests/e2e/resource-drill-ui.spec.ts",
+            "tests/e2e/schedule-views.spec.ts",
+            "tests/e2e/task-editor-form-density.spec.ts",
+            "tests/e2e/viewport-coordinator.spec.ts"
+          ],
+          "exit": 1,
+          "exitNote": "실제 종료 상태",
+          "expected": "현재 제품 계약과 합성 fixture가 명령에서 검증됨",
+          "actual": "0ms body, fixture 약120.054s timeout. readiness·migration·warmup의 정확한 하위 원인은 증거 미수집. 전체 210 PASS/2 FAIL/0 SKIP.",
+          "input": "합성 테스트 fixture 및 정적 source",
+          "classification": "ENVIRONMENT",
+          "recovery": "동일 Git source 독립 32px 19.1초 PASS; 기존 timeout/설정 유지 및 전체 다시 실행",
+          "residualRisk": "최종 exact source의 전체 admission과 정식 게시 확인 필요",
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:892-final-workflow02-targeted"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_892_FAILURE_ANALYSIS.md"
+            },
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:892-816-probe01"
+            }
+          ]
+        }
+      ],
+      "issue": 892
+    },
+    {
+      "id": "F892-017",
+      "ledger": "docs/ISSUE_892_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        866,
+        889,
+        890,
+        891
+      ],
+      "domain": "fixed-ui-i18n",
+      "layer": "playwright",
+      "keywords": [
+        "i18n",
+        "Project Master",
+        "translation override"
+      ],
+      "cause": "390px 기존 메뉴가 실제 document 자동 스크롤 정착 중 사라짐",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/e2e/project-task-editor-persistence.spec.ts",
+          "case": "Issue #891 responsive headers and actions at 390px including low height",
+          "historical": false
+        }
+      ],
+      "residualRisk": "최종 exact source의 전체 admission과 정식 게시 확인 필요",
+      "events": [
+        {
+          "id": "initial",
+          "at": "2026-11-28T06:50:28.669Z",
+          "timeNote": "2026-11-28 독립 진단 snapshot, 종료 시각 초 단위 미수집",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "2453b4aac718959966fe8eb8e1dcedefd617c090",
+          "fixSourceSha": null,
+          "sourceFingerprint": "c8dc57100121edafc000bb189b9a44b71fc79edd8636608e3a6b6579d65953ca",
+          "sourceNote": "실제 2453 후보의 전체 Chromium; browser snapshot audit PASS, source/env stable",
+          "environment": "adb04cfbe9046a988ac95c139220112f35650c2e2f43f7d2ea544e28e204628a",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Next16.4.6/Playwright1.63.0",
+          "command": [
+            "npm",
+            "run",
+            "test:e2e",
+            "--",
+            "--project=chromium",
+            "--workers=1",
+            "--retries=0",
+            "--reporter=list,json,html",
+            "tests/e2e/gantt-demo.spec.ts",
+            "tests/e2e/gantt-state-product-integration.spec.ts",
+            "tests/e2e/i18n-master-data.spec.ts",
+            "tests/e2e/i18n-overrides.spec.ts",
+            "tests/e2e/i18n.spec.ts",
+            "tests/e2e/issue-726-task-logistics.spec.ts",
+            "tests/e2e/milestone-dashboard-state.spec.ts",
+            "tests/e2e/milestone-visibility.spec.ts",
+            "tests/e2e/project-context-toolbar-responsive.spec.ts",
+            "tests/e2e/project-create-isolation.spec.ts",
+            "tests/e2e/project-edit-authorization.spec.ts",
+            "tests/e2e/project-gantt-fullscreen.spec.ts",
+            "tests/e2e/project-gantt-scale.spec.ts",
+            "tests/e2e/project-gantt-stability.spec.ts",
+            "tests/e2e/project-issues.spec.ts",
+            "tests/e2e/project-json-import.spec.ts",
+            "tests/e2e/project-multi-task-copy-paste.spec.ts",
+            "tests/e2e/project-notifications.spec.ts",
+            "tests/e2e/project-search-filter.spec.ts",
+            "tests/e2e/project-task-delete-context.spec.ts",
+            "tests/e2e/project-task-editor-persistence.spec.ts",
+            "tests/e2e/project-task-editor.spec.ts",
+            "tests/e2e/project-task-persistence.spec.ts",
+            "tests/e2e/projection-row-alignment.spec.ts",
+            "tests/e2e/resource-drill-api.spec.ts",
+            "tests/e2e/resource-drill-ui.spec.ts",
+            "tests/e2e/schedule-views.spec.ts",
+            "tests/e2e/task-editor-form-density.spec.ts",
+            "tests/e2e/viewport-coordinator.spec.ts"
+          ],
+          "exit": 1,
+          "exitNote": "실제 종료 상태",
+          "expected": "현재 제품 계약과 합성 fixture가 명령에서 검증됨",
+          "actual": "먼저 visible 뒤 count0 5초, HTML scrollTop 1→73→52px. 정확 listener UNKNOWN. 전체 210 PASS/2 FAIL/0 SKIP.",
+          "input": "합성 테스트 fixture 및 정적 source",
+          "classification": "FIXTURE",
+          "recovery": "기존 공개 readiness 재사용 및 실제 대상 중앙 pre-scroll. 독립 원본 24.1초 PASS 및 보강 17.2초 PASS, 클릭 전후 52px 불변",
+          "residualRisk": "최종 exact source의 전체 admission과 정식 게시 확인 필요",
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:892-final-workflow02-targeted"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_892_FAILURE_ANALYSIS.md"
+            },
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:892-891-probe03"
+            }
+          ]
+        }
+      ],
+      "issue": 892
+    },
+    {
+      "id": "F892-018",
+      "ledger": "docs/ISSUE_892_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        866,
+        889,
+        890,
+        891
+      ],
+      "domain": "fixed-ui-i18n",
+      "layer": "local-validation",
+      "keywords": [
+        "i18n",
+        "Project Master",
+        "translation override"
+      ],
+      "cause": "기존 보존 HTML viewer의 생성 JS가 루트 lint 입력에 포함",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/scripts/prepr-verifier.test.ts",
+          "case": "preserves first command failure and withholds admission and subsequent required execution",
+          "historical": false
+        }
+      ],
+      "residualRisk": "최종 exact source의 전체 admission과 정식 게시 확인 필요",
+      "events": [
+        {
+          "id": "initial",
+          "at": "2026-11-28T06:52:48.792Z",
+          "timeNote": "2026-11-28 독립 진단 snapshot, 종료 시각 초 단위 미수집",
+          "stage": "STATIC",
+          "status": "FAIL",
+          "sourceSha": "9f7c620df02060b7817e24f855d0543c31aaf2df",
+          "fixSourceSha": null,
+          "sourceFingerprint": "b036af2ad0e9daecbf0b2ef27ed0f79b2f9663e96a849812a610a45571906bf6",
+          "sourceNote": "실제 9f7c 후보 fast; source/env stable",
+          "environment": "adb04cfbe9046a988ac95c139220112f35650c2e2f43f7d2ea544e28e204628a",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Next16.4.6/Playwright1.63.0",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=workflow",
+            "--base=111a897b0dd6e463d1d5e3ad1269351685938c68",
+            "--issue=892",
+            "--keyword=i18n",
+            "--keyword=SVAR",
+            "--report-dir=.prepr-reports/892-final-workflow03"
+          ],
+          "exit": 1,
+          "exitNote": "실제 종료 상태",
+          "expected": "현재 제품 계약과 합성 fixture가 명령에서 검증됨",
+          "actual": "lint exit 1. 오류 259개 전부 이전 HTML viewer 생성 JS, 후속 Unit/build/Chromium/Docker/admit 미실행",
+          "input": "합성 테스트 fixture 및 정적 source",
+          "classification": "ENVIRONMENT",
+          "recovery": "테스트 및 guard 변경 없이 생성 HTML viewer만 별도 로컬 폴더로 이동 보존",
+          "residualRisk": "최종 exact source의 전체 admission과 정식 게시 확인 필요",
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:892-final-workflow03-fast"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_892_FAILURE_ANALYSIS.md"
+            },
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:892-workflow02-playwright-report"
+            }
+          ]
+        }
+      ],
+      "issue": 892
+    },
+    {
+      "id": "F892-019",
+      "ledger": "docs/ISSUE_892_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        866,
+        889,
+        890,
+        891
+      ],
+      "domain": "fixed-ui-i18n",
+      "layer": "playwright",
+      "keywords": [
+        "i18n",
+        "Project Master",
+        "translation override"
+      ],
+      "cause": "#456 첫 PNG capture가 fonts 로드 뒤 반환되지 않음; 하위 Chromium 원인 UNKNOWN",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/e2e/task-editor-form-density.spec.ts",
+          "case": "#456 동일 유효 자료로 다섯 폭의 Task Resource Relation과 nested Baseline footer를 측정한다",
+          "historical": false
+        },
+        {
+          "path": "tests/e2e/task-editor-form-density.spec.ts",
+          "case": "#456 Milestone 동적 소속과 물류 탭의 조회 geometry를 다섯 폭에 기록한다",
+          "historical": false
+        },
+        {
+          "path": "tests/e2e/task-editor-form-density.spec.ts",
+          "case": "#456 비기본 WBS fullscreen scroll tree column scale selection은 Editor와 metadata 저장 후 유지된다",
+          "historical": false
+        }
+      ],
+      "residualRisk": "최종 exact source의 전체 admission과 정식 게시 확인 필요",
+      "events": [
+        {
+          "id": "initial",
+          "at": "2026-11-28T07:57:57.222Z",
+          "timeNote": "2026-11-28 독립 진단 snapshot, 종료 시각 초 단위 미수집",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "1e5367ba9e2cd95880dda3987af244b73c97d944",
+          "fixSourceSha": null,
+          "sourceFingerprint": "91424d7277dbc818c8eb502cfff84ac14d4d16235fd7768c7181e4f976cb675b",
+          "sourceNote": "실제 1e53 정확 영향 검사; source/env stable, snapshot audit PASS",
+          "environment": "adb04cfbe9046a988ac95c139220112f35650c2e2f43f7d2ea544e28e204628a",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Next16.4.6/Playwright1.63.0",
+          "command": [
+            "npm",
+            "run",
+            "test:e2e",
+            "--",
+            "--project=chromium",
+            "--workers=1",
+            "--retries=0",
+            "--reporter=list,json,html",
+            "tests/e2e/gantt-demo.spec.ts",
+            "tests/e2e/gantt-state-product-integration.spec.ts",
+            "tests/e2e/i18n-master-data.spec.ts",
+            "tests/e2e/i18n-overrides.spec.ts",
+            "tests/e2e/i18n.spec.ts",
+            "tests/e2e/issue-726-task-logistics.spec.ts",
+            "tests/e2e/milestone-dashboard-state.spec.ts",
+            "tests/e2e/milestone-visibility.spec.ts",
+            "tests/e2e/project-context-toolbar-responsive.spec.ts",
+            "tests/e2e/project-create-isolation.spec.ts",
+            "tests/e2e/project-edit-authorization.spec.ts",
+            "tests/e2e/project-gantt-fullscreen.spec.ts",
+            "tests/e2e/project-gantt-scale.spec.ts",
+            "tests/e2e/project-gantt-stability.spec.ts",
+            "tests/e2e/project-issues.spec.ts",
+            "tests/e2e/project-json-import.spec.ts",
+            "tests/e2e/project-multi-task-copy-paste.spec.ts",
+            "tests/e2e/project-notifications.spec.ts",
+            "tests/e2e/project-search-filter.spec.ts",
+            "tests/e2e/project-task-delete-context.spec.ts",
+            "tests/e2e/project-task-editor-persistence.spec.ts",
+            "tests/e2e/project-task-editor.spec.ts",
+            "tests/e2e/project-task-persistence.spec.ts",
+            "tests/e2e/projection-row-alignment.spec.ts",
+            "tests/e2e/resource-drill-api.spec.ts",
+            "tests/e2e/resource-drill-ui.spec.ts",
+            "tests/e2e/schedule-views.spec.ts",
+            "tests/e2e/task-editor-form-density.spec.ts",
+            "tests/e2e/viewport-coordinator.spec.ts"
+          ],
+          "exit": 1,
+          "exitNote": "실제 종료 상태",
+          "expected": "현재 제품 계약과 합성 fixture가 명령에서 검증됨",
+          "actual": "Chromium 209 PASS/3 FAIL/0 SKIP. 최초 screenshot 117s/88s/25s; fonts loaded 이후 timeout. F016/017과 신규 892 케이스는 PASS.",
+          "input": "합성 테스트 fixture 및 정적 source",
+          "classification": "TOOLING",
+          "recovery": "동일 소스 3개와 capture-only animations disabled 3개의 제한 비교 PASS. 기존 assertions와 timeout을 유지해 새 전체 source gate에서 확인.",
+          "residualRisk": "최종 exact source의 전체 admission과 정식 게시 확인 필요",
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:892-final-workflow04-targeted"
+            },
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:892-456-probe01"
+            },
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:892-456-probe02"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_892_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ],
+      "issue": 892
+    },
+    {
+      "id": "F892-020",
+      "primaryIssue": 892,
+      "ledger": "docs/ISSUE_892_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        921
+      ],
+      "domain": "fixed-ui-i18n",
+      "layer": "docker",
+      "keywords": [
+        "i18n",
+        "standalone",
+        "image policy",
+        "output file tracing"
+      ],
+      "cause": "Next.js standalone trace가 번역 후보 원본 JSON을 src 아래 포함하여 이미지 정책 위반",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/lib/i18n-overrides.test.ts",
+          "case": "matches static source, preserves merge precedence and explicitly checks reviewed collisions",
+          "historical": false
+        }
+      ],
+      "residualRisk": "새 정확 소스에서 Docker image policy와 i18n API/SQLite restart, 전체 admission 확인 필요",
+      "events": [
+        {
+          "id": "initial",
+          "at": "2026-11-28T08:11:54.139Z",
+          "stage": "DOCKER",
+          "status": "FAIL",
+          "sourceSha": "1b67838834b35647fec885b132e40f57409dde43",
+          "fixSourceSha": null,
+          "sourceFingerprint": "7f29ae4bf91ccd0645a7ed809755d9065997e28845b7986617e44b420bb8b57a",
+          "sourceNote": "정확 후보에서 실제 OCI build·import PASS, image policy FAIL",
+          "environment": "adb04cfbe9046a988ac95c139220112f35650c2e2f43f7d2ea544e28e204628a",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Next16.4.6/Playwright1.63.0",
+          "command": [
+            "sh",
+            "scripts/verify-image-policy.sh",
+            "mastergantt-prepr-04d50747-8cb:check"
+          ],
+          "exit": 1,
+          "exitNote": "실제 종료 상태",
+          "expected": "Standalone image의 /app에 src 트리가 없음",
+          "actual": "로컬로 재로드한 동일 이미지에서 /app/src/lib/i18n/unused-app-messages.json 확인",
+          "input": "실제 검증 빌드와 합성 fixture",
+          "classification": "PRODUCT",
+          "recovery": "직접 import 목록을 생성 TypeScript 모듈로 전환하고 inventory 자기 참조를 제외. 동일 값과 실제 Docker image policy를 판정.",
+          "residualRisk": "새 정확 소스에서 Docker image policy와 i18n API/SQLite restart, 전체 admission 확인 필요",
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "imageDigest": "sha256:8dc88475d5a55c5d36e1f675b644d5a1d56b1fc23586b17c297f9a21a750bf5c",
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:892-docker-image-policy-failure"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_892_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ],
+      "issue": 892
+    },
+    {
+      "id": "F892-021",
+      "primaryIssue": 892,
+      "ledger": "docs/ISSUE_892_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        924
+      ],
+      "domain": "fixed-ui-i18n",
+      "layer": "local_prep",
+      "keywords": [
+        "i18n",
+        "latest main",
+        "source drift"
+      ],
+      "cause": "검증 중 #924가 원격 main을 갱신해 고정 Git base와 브라우저 증거의 동적 기본 base가 다름",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/e2e/i18n-overrides.spec.ts",
+          "case": "#892 관리자가 초안을 저장하고 게시·철회하며 동시 수정 시 입력을 보존한다",
+          "historical": false
+        }
+      ],
+      "residualRisk": "동일 커밋·최신 main 기준 전체 local admission 필요",
+      "events": [
+        {
+          "id": "initial",
+          "at": "2026-11-28T08:43:32.958Z",
+          "stage": "LOCAL_PREP",
+          "status": "BLOCKED",
+          "sourceSha": "617cd33da0076f6e4b9b14c814800776ec0105c0",
+          "fixSourceSha": null,
+          "sourceFingerprint": "f791615faad921ea89ac15410774cdabb9fdc0a50fbd970ad9a47f96b0791e8c",
+          "sourceNote": "시작 검증 base 111a897b0dd6e463d1d5e3ad1269351685938c68, live main 18b8da1e96cf2e03f3120c2be105c1564ecaaf35",
+          "environment": "adb04cfbe9046a988ac95c139220112f35650c2e2f43f7d2ea544e28e204628a",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Next16.4.6/Playwright1.63.0",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=targeted",
+            "--base=111a897b0dd6e463d1d5e3ad1269351685938c68",
+            "--issue=892",
+            "--report-dir=.prepr-reports/892-final-evidence/targeted"
+          ],
+          "exit": 1,
+          "exitNote": "검증기 실제 종료 1, Chromium 중단 SIGTERM 보고와 Playwright SIGINT 결과 보존",
+          "expected": "최신 원격 main에 근거한 일치하는 source 및 브라우저 evidence baseline",
+          "actual": "영향 Unit 795 PASS, Chromium 56 PASS/1 중단/155 미실행. #892 관리자 증거가 검증 base 대신 업데이트된 origin/main을 가리켰음.",
+          "input": "실제 Git 조회와 합성 검증 fixture",
+          "classification": "ENVIRONMENT",
+          "recovery": "최신 main을 첫 부모로 로컬 구현을 통합하고 gate와 UI 증거에 같은 exact base를 고정해 재실행.",
+          "residualRisk": "동일 커밋·최신 main 기준 전체 local admission 필요",
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:892-pre-main-sync-targeted"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_892_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ],
+      "issue": 892
     }
   ]
 }

@@ -1,3 +1,10 @@
+## [0.149.0] — Issue #892
+
+- Project Master 관리에서 KO/EN/VI 고정 UI 문구를 검색하고 기본 문구·현재 값과 비교할 수 있다. 초안 검증, 미리보기, 게시, 철회와 이전 게시 revision 복원을 제공한다.
+- SQLite에 게시한 문구는 앱, 일정표와 Markdown 편집기의 표시 경로에 적용된다. 정적 사전은 초기 표시와 장애 시 기본값으로 사용한다. [다국어 관리](docs/I18N_OVERRIDES.md)
+
+---
+
 ## 개발 정책 — Issue #924 (2026-11-28)
 
 - 기본 LOCAL_ONLY와 선택 CHATGPT_HANDOFF를 지원한다. 인계 ref의 안전조건과 exact SHA 수신 절차는 [HANDOFF_WORKFLOW](docs/HANDOFF_WORKFLOW.md)를 따른다. #922 SINGLE 우선 및 기존 로컬 검증·일반 main Push·수동 게시/종료 기준을 유지한다. 제품 버전/이미지는 변경하지 않는다. 적용 증거는 [Work Packet](docs/exec-plans/active/ISSUE_924.md)에 연결한다.

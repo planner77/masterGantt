@@ -621,3 +621,7 @@ Never promote unknown API `error.message` to an internationalization key merely 
 ## Issue #922 — Next.js 16.4.6 보안 수정
 
 16.4.2 설치가 [공식 보안 권고](https://github.com/vercel/next.js/releases/tag/v16.4.5)의 영향 범위에 포함되어 Phase A의 production build와 admission이 차단됐다. npm audit의 안정판 수정안인 [16.4.6](https://github.com/vercel/next.js/releases/tag/v16.4.6)으로 `next`, `@next/env`, 8개 SWC 패키지를 고정한다. #762의 과거 잠금 승인 자료와 Core 캡처는 기존 상태로 보존한다. 현재 캡처 검증은 16.4.6의 전체 정확한 잠금 기록을 대조한 뒤 역사적 데이터와의 strict 비교를 수행한다. 재검증 방법과 원래 실패는 [Work Packet](exec-plans/active/ISSUE_922.md#f922-002-보안-패치-재작업) 및 [실패 원장](ISSUE_922_FAILURE_ANALYSIS.md#f922-002--nextjs-보안-경고로-공통-빌드와-admission-차단)에 있다.
+
+## Issue #892 — 고정 UI 번역 게시 권한
+
+Project Master 관리자 세션만 초안·이력과 번역 변경에 접근한다. 명령은 exact Origin, rate limit 및 strong `If-Match`를 요구하며 SQLite 트랜잭션에서 세션·revision·서명·내용을 다시 확인한다. 공용 경로는 현재 static manifest와 호환되는 게시 문자열만 제공한다. 초안, 관리자 정보, 감사와 도메인 원본은 공개 응답에서 제외한다. 단축키와 변수의 실제 동작은 고정하며 문구는 React text로 렌더한다. [관리 계약](I18N_OVERRIDES.md)

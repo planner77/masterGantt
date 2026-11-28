@@ -12,7 +12,7 @@ export function WorkspaceNavigation() {
   const projectActive = pathname === "/" || pathname.startsWith("/projects");
   const resourceActive = pathname.startsWith("/resources");
   const logisticsAdminActive = pathname.startsWith("/logistics-admin");
-  const projectMasterActive = pathname.startsWith("/project-master-admin") || pathname.startsWith("/country-calendar-admin");
+  const projectMasterActive = pathname.startsWith("/project-master-admin") || pathname.startsWith("/country-calendar-admin") || pathname.startsWith("/i18n-admin");
 
   return (
     <nav aria-label={t("주요 메뉴")}>

@@ -7,6 +7,7 @@ import { captureSyntheticUiEvidence } from "./helpers/ui-evidence";
 import { waitForGanttReadiness } from "./helpers/gantt-readiness";
 import { seedReorderProject, taskRow } from "./helpers/grid-task-reorder";
 import type { ProjectSnapshotResponse } from "../../src/contracts/projects";
+import { getOverrideEntry } from "../../src/lib/i18n/override-manifest";
 import type { ResourceCatalogResponse } from "../../src/contracts/resources";
 
 test.use({ ...isolatedApplicationOptions, isolatedProjectMasterAdminPassword: targetMasterPassword,
@@ -1330,4 +1331,62 @@ test("#899 plain Grid cell double-click restores its row with visible and hidden
   expect(writes).toEqual([]);
   expect((await f.snapshot()).data).toEqual(baseline.data);
   await info.attach("issue-899-plain-cell-focus", { body: JSON.stringify(receipts), contentType: "application/json" });
+});
+
+test("#892 actual published Grid captions apply in Day and Week across all schedule views", async ({ page, isolatedApplication, observeIsolatedApi }) => {
+  test.setTimeout(180_000);
+  const fixture = await seedScheduleViews(page, isolatedApplication, observeIsolatedApi);
+  await openWorkspaceView(page, "schedule");
+  const canonical = await fixture.snapshot();
+  const writes = observeProjectWrites(page, fixture.publicId);
+  const frame = page.locator(".project-gantt-frame");
+  await expect(frame).toHaveAttribute("data-project-gantt-api-instance", /.+/);
+  const instance = await frame.getAttribute("data-project-gantt-api-instance");
+  const id = "svar.gantt:시작";
+  const signature = getOverrideEntry(id)!.signature;
+  const values = { ko: "작업", en: "Fixture beginning", vi: "Ngày bắt đầu thử nghiệm" };
+  const send = async (command: object) => {
+    const state = await page.request.get("/api/i18n/admin");
+    expect(state.status()).toBe(200);
+    const revision = (await state.json()).data.revision;
+    const result = await page.request.post("/api/i18n/admin/commands", {
+      headers: { Origin: isolatedApplication, "If-Match": `"${revision}"` }, data: command,
+    });
+    expect(result.status(), await result.text()).toBe(200);
+  };
+  const refresh = () => page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  const header = (mode: "wbs" | "resource" | "equipment") => mode === "wbs"
+    ? frame.locator('[role="columnheader"][data-header-id=":projectStart"]')
+    : view(page, mode).locator('[role="columnheader"][data-column-id="projectStart"]');
+  await send({ action: "save", id, signature, values });
+  await expect(header("wbs")).toHaveText("시작");
+  await send({ action: "publish", id, signature, values, confirmed: true });
+  const independent = getOverrideEntry("svar.gantt:작업")!;
+  const independentValues = { ko: "합성 작업명" };
+  await send({ action: "save", id: independent.id, signature: independent.signature, values: independentValues });
+  await send({ action: "publish", id: independent.id, signature: independent.signature, values: independentValues, confirmed: true });
+  await refresh();
+  await expect(frame.locator('[role="columnheader"][data-header-id=":text"]')).toHaveText(independentValues.ko);
+
+  const scaleNames = { ko: ["일", "주"], en: ["Day", "Week"], vi: ["Ngày", "Tuần"] } as const;
+  for (const locale of ["ko", "vi", "en"] as const) {
+    await page.getByRole("combobox", { name: /^(표시 언어|Display language|Ngôn ngữ hiển thị)$/ }).first().selectOption(locale);
+    await expect(page.locator("html")).toHaveAttribute("lang", locale);
+    for (const scale of scaleNames[locale]) {
+      await frame.getByRole("button", { name: scale, exact: true }).click();
+      for (const mode of ["wbs", "resource", "equipment"] as const) {
+        await selector(page).selectOption(mode);
+        await expect(header(mode)).toHaveText(values[locale]);
+      }
+    }
+  }
+
+  await send({ action: "withdraw", id, signature });
+  await refresh();
+  await expect(header("equipment")).toHaveText("Start");
+  await selector(page).selectOption("wbs");
+  await expect(header("wbs")).toHaveText("Start");
+  await expect(frame).toHaveAttribute("data-project-gantt-api-instance", instance!);
+  expect(await fixture.snapshot()).toEqual(canonical);
+  expect(writes).toEqual([]);
 });

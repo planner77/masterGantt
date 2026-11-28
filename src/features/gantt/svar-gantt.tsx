@@ -5,7 +5,7 @@ import "@svar-ui/react-gantt/all.css";
 import { useEffect, useMemo, useRef } from "react";
 import { Locale } from "@svar-ui/react-core";
 import { useI18n } from "@/lib/i18n/provider";
-import { SVAR_LOCALES } from "./svar-locales";
+import { getSvarOverrideWords } from "./svar-override-words";
 
 import { createTaskUpdateGateway, type LocalTaskUpdateCommand } from "./command-gateway";
 import { domainDatesToSvarDates, localDateFromDateOnly } from "./date-adapter";
@@ -42,7 +42,8 @@ export function SvarGantt({
   previewUpdateRequest,
   onLocalCommand,
 }: SvarGanttProps) {
-  const { locale, t } = useI18n();
+  const { locale, overrides, t } = useI18n();
+  const ganttWords = getSvarOverrideWords(locale, overrides);
   const apiRef = useRef<IApi | null>(null);
   const handledPreviewRequests = useRef(new Set<number>());
   const onUpdateTask = useMemo(
@@ -62,7 +63,7 @@ export function SvarGantt({
 
   return (
     <Willow>
-      <Locale words={SVAR_LOCALES[locale]}>
+      <Locale words={ganttWords}>
       <div className="wx-theme gantt-widget" aria-label={t("SVAR Gantt 데모 일정")}>
         <Gantt
           tasks={fixtureTasks}

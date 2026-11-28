@@ -15,6 +15,7 @@ export default function ProjectMasterAdminPage() {
           <p><LocalizedText text="전 프로젝트 공통 기준정보" /></p>
         </div>
         <div className={styles.actions}>
+          <Link className={`secondary-button ${styles.catalogLink}`} href="/i18n-admin"><LocalizedText text="다국어 관리" /></Link>
           <Link className={`secondary-button ${styles.catalogLink}`} href="/country-calendar-admin"><LocalizedText text="국가 캘린더 관리" /></Link>
           <ContextHelp label="프로젝트 기준정보 관리 도움말"><LocalizedText text="사업부, 제품, 사업장/법인을 전 프로젝트 공통 기준정보로 관리합니다." /></ContextHelp>
         </div>

@@ -3,6 +3,7 @@
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { usePublisher } from "@mdxeditor/gurx";
 import { useI18n } from "@/lib/i18n/provider";
+import { overrideLookup } from "@/lib/i18n/override-runtime";
 import { translateMarkdownToolbar } from "./description-translations";
 import { EditorToolbarTooltips } from "./editor-toolbar-tooltips";
 import { DescriptionHistory, DescriptionLists, DescriptionInsertTable } from "./description-toolbar";
@@ -12,7 +13,7 @@ import {
   DiffSourceToggleWrapper, InsertCodeBlock, InsertThematicBreak,
   codeBlockPlugin, codeMirrorPlugin, diffSourcePlugin, headingsPlugin, useTranslation,
   linkDialogPlugin, linkPlugin, listsPlugin, markdownShortcutPlugin, quotePlugin,
-  tablePlugin, thematicBreakPlugin, toolbarPlugin, translation$,
+  tablePlugin, thematicBreakPlugin, toolbarPlugin, translation$, type Translation,
 } from "@mdxeditor/editor";
 import "@mdxeditor/editor/style.css";
 
@@ -35,19 +36,26 @@ function DescriptionBlockTypeSelect() {
   return <span ref={wrapper} className={styles.blockType}><BlockTypeSelect /></span>;
 }
 
+function useDescriptionTranslation(apple: boolean): Translation {
+  const { locale, overrides } = useI18n();
+  return useCallback((key, fallback, vars) => {
+    const override = overrideLookup(`mdx:${key}`, locale, overrides);
+    return translateMarkdownToolbar(locale, key, fallback, vars, apple, typeof override === "string" ? override : undefined);
+  }, [apple, locale, overrides]);
+}
+
 function DescriptionTranslationSync({ apple }: { apple: boolean }) {
-  const { locale } = useI18n();
+  const translation = useDescriptionTranslation(apple);
   const publish = usePublisher(translation$);
   useLayoutEffect(() => {
     // MDXEditor 4.3.3 applies translation on initialization but not on updates.
-    publish((key, fallback, vars) => translateMarkdownToolbar(locale, key, fallback, vars, apple));
-  }, [apple, locale, publish]);
+    publish(translation);
+  }, [publish, translation]);
   return null;
 }
 
 /** Loaded only in a client-only dynamic import. 'markdown' is an initial value, never a controlled value. */
 export function MdxClientEditor({ markdown, disabled, onChange, onError }: Props) {
-  const { locale } = useI18n();
   const [initialMarkdown] = useState(() => markdown);
   const last = useRef(markdown);
   const [overlay, setOverlay] = useState<HTMLElement | null>(null);
@@ -55,6 +63,7 @@ export function MdxClientEditor({ markdown, disabled, onChange, onError }: Props
     const platform = (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData?.platform;
     return platform ? /mac/i.test(platform) : /Mac|iPod|iPhone|iPad/.test(navigator.userAgent);
   });
+  const translation = useDescriptionTranslation(apple);
   const attachShell = useCallback((element: HTMLDivElement | null) => {
     if (!element) return;
     const host = document.createElement("div");
@@ -77,7 +86,7 @@ export function MdxClientEditor({ markdown, disabled, onChange, onError }: Props
     readOnly={disabled}
     suppressHtmlProcessing
     overlayContainer={overlay}
-    translation={(key, fallback, vars) => translateMarkdownToolbar(locale, key, fallback, vars, apple)}
+    translation={translation}
     onChange={(next, initialMarkdownNormalize) => {
       if (initialMarkdownNormalize || next === last.current) return;
       last.current = next;

@@ -228,6 +228,18 @@ describe("Issue #699 — risk/path/real test selection", () => {
       expect(() => selectImpact({ changed: [path], tests, risk: "MEDIUM" })).toThrow(/below path floor/);
     }
   });
+  it("#892 shared catalog selects the real admin, schedule and Markdown consumers", () => {
+    const changed = ["src/lib/i18n/override-manifest.ts", "src/lib/i18n/override-runtime.ts"];
+    const selection = selectImpact({ changed, tests, risk: "HIGH" });
+    expect(selection.state).toBe("READY");
+    expect(selection.selected.map(item => item.path)).toEqual(expect.arrayContaining([
+      "tests/e2e/i18n-overrides.spec.ts",
+      "tests/e2e/schedule-views.spec.ts",
+      "tests/e2e/project-task-editor-persistence.spec.ts",
+      "tests/lib/i18n-overrides.test.ts",
+      "tests/server/security/admin-session-isolation.test.ts",
+    ]));
+  });
   it("조회 panel 인접 미등록 모듈과 실제 reveal Unit·브라우저 소비자 누락은 BLOCKED한다", () => {
     for (const adjacent of [
       "src/features/gantt/schedule-view-panel-next.tsx",
