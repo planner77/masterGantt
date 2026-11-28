@@ -22659,10 +22659,10 @@
           "timeNote": "로컬 WIP/독립 검토의 원본 보존;완료 시각은 private 보고서 원본",
           "stage": "STATIC",
           "status": "FAIL",
-          "sourceSha": null,
+          "sourceSha": "e7967b6c8a027bd1d083f19b2dff7245e70bf48f",
           "fixSourceSha": null,
           "sourceFingerprint": null,
-          "sourceNote": "clean e7967b6c source; 정확 fullSHA는 해당 final01-fast 원본 report에 보존",
+          "sourceNote": "동일 clean source의 final01-fast 원본 report; SCOPED 실패 보존",
           "environment": "local-WIP",
           "environmentVersion": "Node22.14.0/npm11.10.0/better-sqlite3 13.0.3/SQLite3.53.4;runtime image 별도 결속",
           "command": [
