@@ -186,7 +186,8 @@ test("#917 공정 없이 설비 생성·재조회와 미지정 필터", async ({
       }
       expect(facts.owner.scrollWidth).toBeGreaterThanOrEqual(facts.owner.clientWidth);
       const actionCell = facts.cells.at(-1)!;
-      expect(facts.actions).toHaveLength(4);
+      // #925 removes the relation action; edit, responsibility roles and delete remain.
+      expect(facts.actions).toHaveLength(3);
       expect(facts.row.bottom - facts.row.top).toBeLessThanOrEqual(160);
       for (const [index, action] of facts.actions.entries()) {
         expect(action.whiteSpace).toBe("nowrap");

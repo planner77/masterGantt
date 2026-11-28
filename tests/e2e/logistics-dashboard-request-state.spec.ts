@@ -92,8 +92,9 @@ test("기준일 기본 응답은 추가 조회를 만들지 않고 조건 변경
   gate.resolve();
   await expect(view.getByRole("button", { name: "일정에서 전체 작업 보기" })).toBeVisible();
   expect(reads).toBe(2);
+  await expect(view.getByLabel("시스템 집계 범위")).toHaveCount(0);
   for (const change of [
-    () => view.getByLabel("시스템 집계 범위").selectOption("coordination"),
+    () => view.getByLabel("임박 기준 (일)").fill("7"),
     () => view.getByLabel("활성 마스터만 보기").check(),
   ]) {
     gate = deferred();

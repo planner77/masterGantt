@@ -91,3 +91,13 @@ final03-fast는 version/discovery/문서/원장/dependency/typecheck/lint PASS �
 ### F925-007 source 범위 보충
 
 76건 SCOPED 교정 검사는 HEAD4ffbf189 위의 dirty 소비자/매핑 변경에서 실행했다. event의 sourceSha는 당시 HEAD이며 exact bytes PASS나 admission을 뜻하지 않는다. 일부 준비 event에서 상속된 sourceNote의 원본 보고서 문구보다 각 event의 실제 command/actual/sourceScope 및 본 보충을 우선한다. 최초event/오류본문/Git교정이력은보존하고, 새 clean source에서는 필수 검사를 전부 실제 재실행한다. 최종서로다른source·fixture·환경의PASS를합치지 않는다.
+
+## F925-008 — 기존 Chromium 기대와 폐기 후 계약 불일치
+
+exact04(bb231d06)의 공통 전체4109PASS/0FAIL/기존opt-in3SKIP·buildPASS, targetedUnitPASS 뒤 Chromium은452PASS/4FAIL/기존before캡처1SKIP였다. source/environment stable이며 후속 docker/admit는 미실행이다. #719는 기존 #917 nullable 공정의 정상 dialog를 경고로 기대했고, #917 geometry는 삭제한 관계 action을 포함한4개를 기대했으며, request-state는 제거한 system aggregation selector를 조작했다. 공정 미지정 dialog·도움말 복귀, 유지 edit/roles/delete3개, 기존 horizon 입력 변경을 통한 정확4회조회·stale drilldown 잠금으로 교정한다. 기존 geometry/언어/데이터/키보드 단언을 유지한다.
+
+기존 #454 before 전용 baseline 캡처1건은 LOGISTICS_CAPTURE=before일 때만 실행하는 역사 비교다. 현행 after 5폭 검사는 실제 PASS이며 해당 기존 skip 조건은 변경하지 않는다. 최종 보고에서 통과 case와 이 미실행 캡처를 구분한다. 원본 Chromium 결과·trace·snapshot audit를 private 보고서에 보존한다.
+
+## F925-009 — 대량 Gantt geometry 검사 시간초과
+
+같은 exact04의 #551 1000Task+2000Milestone peer Timeline 왕복·splitter·fullscreen·1024px resize 검사는 마지막 identity probe에서 기존30초를 초과해 FAIL했다. trace에는 이전 동작들이 완료돼 있고 단계별 rendering/RAF·splitter 지연이 관측됐지만 원인을 제품 회귀 또는 환경으로 단정하지 않는다. 기존5초 coordinator readiness·각5frame·전체3000행·30초·retry0·모든 identity/scroll/geometry/쓰기0 단언을 유지해 분리 재현한다. timeout 증가/skip/fixture 축소로 통과시키지 않는다. 새 final source 전체 검증은 별도다.

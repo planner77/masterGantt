@@ -23405,6 +23405,167 @@
           }
         }
       ]
+    },
+    {
+      "id": "F925-008",
+      "issue": 925,
+      "ledger": "docs/ISSUE_925_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        719,
+        917,
+        454
+      ],
+      "domain": "logistics-retirement-browser-fixture",
+      "layer": "fixture",
+      "keywords": [
+        "Chromium",
+        "fixture",
+        "retirement",
+        "Gantt"
+      ],
+      "cause": "현행 nullable 공정·삭제 관계 action/집계 selector를 반영하지 않은 세 Chromium 기대",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/e2e/issue-719-contextual-help.spec.ts",
+          "case": "공정 미지정 dialog/도움말 복귀·유지 action3개·기존 horizon 변경의 stale gating으로 교정. geometry/fetch수/키보드/데이터 단언 유지",
+          "historical": false
+        },
+        {
+          "path": "tests/e2e/issue-726-logistics-master.spec.ts",
+          "case": "공정 미지정 dialog/도움말 복귀·유지 action3개·기존 horizon 변경의 stale gating으로 교정. geometry/fetch수/키보드/데이터 단언 유지",
+          "historical": false
+        },
+        {
+          "path": "tests/e2e/logistics-dashboard-request-state.spec.ts",
+          "case": "공정 미지정 dialog/도움말 복귀·유지 action3개·기존 horizon 변경의 stale gating으로 교정. geometry/fetch수/키보드/데이터 단언 유지",
+          "historical": false
+        }
+      ],
+      "residualRisk": "새finalsource전체검증필수; 원본FAIL보존",
+      "events": [
+        {
+          "id": "F925-008-exact04-browser-failure",
+          "at": null,
+          "timeNote": "925-exact04 원본 보고서에 실제 시작/종료 시각 보존",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "bb231d06c6411e81f6efbe238ed087ae6a05022a",
+          "fixSourceSha": null,
+          "sourceFingerprint": "c6f72627b9e5a5055a13ed5e1f4dc33b8c0fa1a11a919be1d28b243e7c26aa87",
+          "sourceNote": "clean exact bb231d06의 정식 workflow targeted 원본; final PASS/admission 아님",
+          "environment": "local-925-controlled-TMPDIR",
+          "environmentVersion": "Node22.14.0/npm11.10.0/better-sqlite3 13.0.3/SQLite3.53.4;runtime image 별도 결속",
+          "command": [
+            "env",
+            "TMPDIR=LOCAL:925-private-temp",
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=workflow",
+            "--issue=925",
+            "--base=3fc0918e85a4adf2034251043101e35c5828c05b",
+            "--report-dir=.prepr-reports/925-exact04"
+          ],
+          "exit": 1,
+          "exitNote": "실제 Chromium exit1; targeted BLOCKED, 후속 docker/admit NOT TESTED",
+          "expected": "현행 계약 및 Gantt 상태/기하 보존; 필수 전체 검사 통과",
+          "actual": "전체4109UnitPASS/0FAIL/기존opt-in3SKIP/buildPASS; targetedUnitPASS; Chromium452PASS/4FAIL/기존before캡처1SKIP. 현행 nullable 공정·삭제 관계 action/집계 selector를 반영하지 않은 세 Chromium 기대",
+          "input": "합성 fixture; 공개 운영 원문 없음",
+          "classification": "FIXTURE",
+          "recovery": "공정 미지정 dialog/도움말 복귀·유지 action3개·기존 horizon 변경의 stale gating으로 교정. geometry/fetch수/키보드/데이터 단언 유지",
+          "residualRisk": "새 final source 전체 workflow/admission 및 게시/복원 gate 필수",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:925-exact04-original"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_925_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F925-009",
+      "issue": 925,
+      "ledger": "docs/ISSUE_925_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        551,
+        664
+      ],
+      "domain": "gantt-large-geometry-timeout",
+      "layer": "browser-runtime",
+      "keywords": [
+        "Chromium",
+        "fixture",
+        "retirement",
+        "Gantt"
+      ],
+      "cause": "3000행 peer/fullscreen/resize 마지막 probe가 기존30초 예산을 초과",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/e2e/milestone-timeline-lane.spec.ts",
+          "case": "기존5초 readiness·각5frame·1000Task/2000Milestone·30초·retry0와 모든 기하/identity 단언을 유지해 분리 재현하고 원인 조사",
+          "historical": false
+        }
+      ],
+      "residualRisk": "새finalsource전체검증필수; 원본FAIL보존",
+      "events": [
+        {
+          "id": "F925-009-exact04-browser-failure",
+          "at": null,
+          "timeNote": "925-exact04 원본 보고서에 실제 시작/종료 시각 보존",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "bb231d06c6411e81f6efbe238ed087ae6a05022a",
+          "fixSourceSha": null,
+          "sourceFingerprint": "c6f72627b9e5a5055a13ed5e1f4dc33b8c0fa1a11a919be1d28b243e7c26aa87",
+          "sourceNote": "clean exact bb231d06의 정식 workflow targeted 원본; final PASS/admission 아님",
+          "environment": "local-925-controlled-TMPDIR",
+          "environmentVersion": "Node22.14.0/npm11.10.0/better-sqlite3 13.0.3/SQLite3.53.4;runtime image 별도 결속",
+          "command": [
+            "env",
+            "TMPDIR=LOCAL:925-private-temp",
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=workflow",
+            "--issue=925",
+            "--base=3fc0918e85a4adf2034251043101e35c5828c05b",
+            "--report-dir=.prepr-reports/925-exact04"
+          ],
+          "exit": 1,
+          "exitNote": "실제 Chromium exit1; targeted BLOCKED, 후속 docker/admit NOT TESTED",
+          "expected": "현행 계약 및 Gantt 상태/기하 보존; 필수 전체 검사 통과",
+          "actual": "전체4109UnitPASS/0FAIL/기존opt-in3SKIP/buildPASS; targetedUnitPASS; Chromium452PASS/4FAIL/기존before캡처1SKIP. 3000행 peer/fullscreen/resize 마지막 probe가 기존30초 예산을 초과",
+          "input": "합성 fixture; 공개 운영 원문 없음",
+          "classification": "UNKNOWN",
+          "recovery": "기존5초 readiness·각5frame·1000Task/2000Milestone·30초·retry0와 모든 기하/identity 단언을 유지해 분리 재현하고 원인 조사",
+          "residualRisk": "새 final source 전체 workflow/admission 및 게시/복원 gate 필수",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:925-exact04-original"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_925_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

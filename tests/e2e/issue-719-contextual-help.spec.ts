@@ -162,7 +162,7 @@ test("#719 touch 도움말 tap 열림·바깥 tap 닫힘 및 최소 hit area", a
   } finally { await context.close(); }
 });
 
-test("#719 공정 없는 설비 추가는 지속 경고를 표시하고 도움말로 숨기지 않는다", async ({ page }) => {
+test("#719/#917 공정 미지정 설비 dialog와 도움말 복귀를 보존한다", async ({ page }) => {
   test.skip(before, "after prerequisite regression");
   const state = await installStatefulProjectFixture(page); state.sessionEditable = true;
   await page.goto(`/projects/${publicId}`);
@@ -171,9 +171,18 @@ test("#719 공정 없는 설비 추가는 지속 경고를 표시하고 도움�
     .getByRole("tab", { name: "설비", exact: true })).toHaveAttribute("aria-selected", "true");
   await page.getByRole("button", { name: "+ 설비 추가", exact: true }).click();
   const warning = page.getByRole("alert").filter({ hasText: "설비를 등록하려면 먼저 공정을 최소 1개 이상 생성해야 합니다." });
-  await expect(warning).toBeVisible(); await expect(page.getByRole("dialog", { name: "설비 추가", exact: true })).toHaveCount(0);
+  await expect(warning).toHaveCount(0);
+  const dialog = page.getByRole("dialog", { name: "설비 추가", exact: true });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("combobox", { name: "주 관리 공정 (선택)" })).toHaveValue("");
+  await dialog.getByRole("button", { name: "취소", exact: true }).click();
   await page.getByRole("button", { name: "물류 구성 도움말", exact: true }).click();
-  await page.keyboard.press("Escape"); await expect(warning).toBeVisible();
+  await expect(page.getByRole("tooltip")).toBeVisible();
+  await page.keyboard.press("Escape"); await expect(page.getByRole("tooltip")).toBeHidden();
+  await expect(warning).toHaveCount(0);
+  await page.getByRole("button", { name: "+ 설비 추가", exact: true }).click();
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("combobox", { name: "주 관리 공정 (선택)" })).toHaveValue("");
 });
 
 test("#719 focus 유지 pointer leave와 profile modal 도움말 Escape는 초안을 보존한다", async ({ page }) => {

@@ -298,3 +298,7 @@ F892-021은 #924 반영에 따른 최신 main 및 증거 기준 이동이다. �
 #925 최종 공통 검사의 공유 임시 경로 Git 경계 차단과 전용 TMPDIR 환경 고정은 [F925-006](ISSUE_925_FAILURE_ANALYSIS.md)에 보존한다. 보안 검사를 완화하지 않는다.
 
 #925 간접 Chromium mode 기대와 fixture 전체 importer 매핑 보완은 [F925-007](ISSUE_925_FAILURE_ANALYSIS.md)에 보존한다. exact03 공통PASS와 중단된 browser partial을 새 source admission으로 승계하지 않는다.
+
+## #925 Chromium 전체 실행의 후속 실패
+
+현재 실제 실패193개. [F925-008/F925-009](ISSUE_925_FAILURE_ANALYSIS.md)는 clean bb231d06의452PASS/4FAIL/기존before캡처1SKIP를 보존한다. 현행 계약에 맞춘 기존3개 fixture 기대와 대량 Gantt30초 시간초과를 구분하고, 모든 필수 단언·기존 예산을 유지해 교정/분리재현 후 새 source 전체 workflow를 실행한다.

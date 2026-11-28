@@ -70,3 +70,5 @@ full 관련 Chromium 선정은 실제136개(89 Unit/Integration 직접·인접/4
 F925-007 추가 inventory로 #730/#737/#719와 Milestone HTTP fixture 실제11개 importer를 보강했다. API warm-up/mock·서비스 내부의 폐기 positive를 없애고 부재/거부·systemIds 생략=전체/명시선택·미연결 의미와 원시 Task/Assignment·공수 검산을 유지했다. 이전136개 선정은 당시 계획이며 최신 actual selection을 최종보고에 사용한다. 전용TMPDIR의 exact03 공통4108PASS/buildPASS·targetedUnitPASS/Chromium38partial은 역사 증거로 보존하고 새 finalsource 전체실행으로 대체한다.
 
 현재 실제 운영 readonly 재조회는 schema40·관계equipment/system1행/coordination0·System1·TaskSystemLinks2·unversionedTemplate1·integrityok/FK0였다. 기존암호화backup의복원사본에서 실제unversionedTemplate1개의정규화가폐기3필드만제거하고나머지입력을보존하며 프로젝트생성이성공함을 native서비스로검증했다. probe의모든쓰기는사본outertransaction에서rollback했고운영쓰기0이다. 원문자료는private에보존하며 finalcandidate의동일backup격리upgrade/이전digest복원검산은별도gate다.
+
+exact04의 최신 실제 선정은144파일(89Unit/55Chromium 전체파일), UNKNOWN0/missing0이다. 공통4109PASS/buildPASS·targetedUnitPASS 뒤 Chromium452PASS/4FAIL/기존before전용캡처1SKIP로BLOCKED였다. F925-008/009에 최초결과를보존하고 현행fixture교정과대량Gantt분리재현 뒤새finalsource전체workflow를요구한다. 기존skip/timeout/retry/단언은완화하지않는다.
