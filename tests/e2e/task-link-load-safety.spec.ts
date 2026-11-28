@@ -57,7 +57,7 @@ for (const failure of ["500", "network", "malformed", "wrong-task", "wrong-revis
     await save.evaluate((button: HTMLButtonElement) => { button.disabled = false; button.click(); });
     expect(mutations).toBe(0);
     await expect(dialog.getByText("등록된 설비가 없습니다.")).toHaveCount(0);
-    await page.screenshot({ path: `output/playwright/issue-263/task-links-error-${failure}.png` });
+    await page.screenshot({ path: test.info().outputPath(`issue-263/task-links-error-${failure}.png`) });
     fail = false;
     await dialog.getByRole("button", { name: "물류 연결 다시 시도" }).click();
     const selected = dialog.getByRole("checkbox", { name: /기존 연결 설비/ });
@@ -172,7 +172,7 @@ for (const width of [390, 768, 1024, 1440]) {
     await expect(dialog.getByRole("button", { name: "저장", exact: true })).toBeDisabled();
     await expect(dialog.getByRole("combobox").first()).toBeDisabled();
     expect(mutations).toBe(0);
-    await page.screenshot({ path: `output/playwright/issue-263/catalog-error-${width}.png` });
+    await page.screenshot({ path: test.info().outputPath(`issue-263/catalog-error-${width}.png`) });
     fail = false;
     await dialog.getByRole("button", { name: "리소스 목록 다시 시도" }).click();
     await expect(dialog.getByRole("button", { name: "저장", exact: true })).toBeEnabled();

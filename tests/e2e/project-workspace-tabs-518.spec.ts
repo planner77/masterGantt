@@ -72,7 +72,7 @@ test("#518 일정·Milestone 상위 탭, dialog origin, Gantt 측정/상태와 5
     await expect(milestone).toBeFocused();
     await page.getByRole("tablist", { name: "프로젝트 작업공간" }).getByRole("tab", { name: "기준정보", exact: true }).click();
     await expect(page.getByRole("tablist", { name: "기준정보 보기" }).getByRole("tab")).toHaveText(["공정&WorkArea", "설비", "물류 시스템", "리소스"]);
-    if (width === 1440) await page.screenshot({ path: "docs/evidence/issue-724/navigation-1440.png" });
+    if (width === 1440) await page.screenshot({ path: test.info().outputPath("issue-724/navigation-1440.png") });
     await openWorkspaceView(page, "milestones");
     await expect(milestone).toHaveAttribute("aria-selected", "true");
     // Keyboard focus must retain its 3px ring; re-entering the active
@@ -122,7 +122,7 @@ test("#518 일정·Milestone 상위 탭, dialog origin, Gantt 측정/상태와 5
     expect(geometry.documentWidth).toBeLessThanOrEqual(width);
     expect(geometry.selectedVisible && geometry.selectedFocused).toBe(true);
     expect(geometry.scrollHeight).toBe(geometry.ownerHeight);
-    if (width === 390) await page.screenshot({ path: "docs/evidence/issue-724/navigation-390.png" });
+    if (width === 390) await page.screenshot({ path: test.info().outputPath("issue-724/navigation-390.png") });
   }
 
   await schedule.click();
@@ -151,7 +151,7 @@ test("#724 exact screen·legacy URL·저장된 보기와 Resource 관리자 경�
     await catalogLink.focus();
     await expect(catalogLink).toBeFocused();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-    await page.screenshot({ path: `output/playwright/issue-724/resource-master-${width}.png` });
+    await page.screenshot({ path: test.info().outputPath(`issue-724/resource-master-${width}.png`) });
   }
   const frame = page.locator(".project-gantt-frame");
   await expect(frame).toHaveAttribute("data-project-gantt-api-instance", /.+/);

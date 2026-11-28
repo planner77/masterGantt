@@ -237,7 +237,7 @@ for (const kind of ["copy", "template"] as const) {
       await dialog.evaluate((element) => { element.scrollTop = 0; });
       await expect(heading).toBeInViewport();
       await expect(close).toBeInViewport();
-      await page.screenshot({ path: `output/playwright/issue-269/${kind}-401-${width}.png` });
+      await page.screenshot({ path: test.info().outputPath(`issue-269/${kind}-401-${width}.png`) });
       await page.keyboard.press("Escape");
       await expect(dialog).toHaveCount(0); await expect(trigger).toBeFocused();
       await expectSameGanttRoot(page, root);

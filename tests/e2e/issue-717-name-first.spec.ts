@@ -57,7 +57,7 @@ for (const width of [390, 768, 1024, 1440, 1920]) {
     await page.keyboard.press("Escape");
     await expect(dialog).toHaveCount(0);
     await expect(row.getByRole("button", { name: `${milestone.name} 관리`, exact: true })).toBeFocused();
-    const directory = "output/playwright/issue-717/after";
+    const directory = test.info().outputPath("issue-717/after");
     await mkdir(directory, { recursive: true });
     await panel.getByRole("region", { name: "Milestone 전체 상태 표 가로 스크롤", exact: true }).evaluate(el => { el.scrollLeft = 0; });
     await page.screenshot({ path: `${directory}/milestone-${width}.png`, fullPage: false });

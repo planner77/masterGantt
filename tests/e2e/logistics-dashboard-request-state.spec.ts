@@ -65,7 +65,7 @@ for (const failure of ["500", "network", "malformed", "invalid-date", "wrong-rev
     await view.getByRole("button", { name: "새로고침", exact: true }).click();
     await expect(view.getByRole("alert")).toBeVisible();
     await expect(view.getByRole("button", { name: "일정에서 전체 작업 보기" })).toHaveCount(0);
-    await page.screenshot({ path: `output/playwright/issue-267/error-${failure}.png` });
+    await page.screenshot({ path: test.info().outputPath(`issue-267/error-${failure}.png`) });
     fail = false;
     await view.getByRole("button", { name: "다시 시도", exact: true }).click();
     await expect(view.getByRole("button", { name: "일정에서 전체 작업 보기" })).toBeVisible();
@@ -222,7 +222,7 @@ for (const width of [390, 768, 1024, 1440, 1920]) {
     await expect(processes).toBeFocused();
     await expect(view.getByRole("tabpanel", { name: /^공정별 현황/ })).toContainText("매우긴공정명");
     expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
-    await page.screenshot({ path: `output/playwright/issue-267/long-data-${width}.png` });
+    await page.screenshot({ path: test.info().outputPath(`issue-267/long-data-${width}.png`) });
     await captureUi(page, testInfo, `logistics-long-${width}`);
     await view.getByRole("button", { name: "일정에서 전체 작업 보기" }).click();
     await expect(page.getByRole("tab", { name: "일정", exact: true })).toHaveAttribute("aria-selected", "true");
@@ -313,8 +313,8 @@ for (const width of [390, 768, 1024, 1440, 1920]) {
       expect(table.rowColumns.every(columns => columns === table.columns)).toBe(true);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-    await mkdir("output/playwright/issue-731", { recursive: true });
-    await page.screenshot({ path: `output/playwright/issue-731/diagnostic-${width}.png` });
+    await mkdir(test.info().outputPath("issue-731"), { recursive: true });
+    await page.screenshot({ path: test.info().outputPath(`issue-731/diagnostic-${width}.png`) });
     await testInfo.attach(`integrated-kpi-column-budget-${width}`, { body: JSON.stringify(geometry), contentType: "application/json" });
     await page.keyboard.press("Escape");
     await expect(allocation).toBeFocused();

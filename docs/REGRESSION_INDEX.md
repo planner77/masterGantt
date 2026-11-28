@@ -306,3 +306,7 @@ F892-021은 #924 반영에 따른 최신 main 및 증거 기준 이동이다. �
 ## #925 좁은 Grid 실제 포인터 실패 추가
 
 현재 실제 실패194개. [F925-010](ISSUE_925_FAILURE_ANALYSIS.md)은exact06의455PASS/1FAIL을보존한다. 저장한page좌표가Task아닌header를클릭한trace에따라동일교차영역의cell상대locator실제포인터를사용하고기존5폭·예산·전체단언을유지한다. 새source전체workflow는별도다.
+
+## #925 legacy 증거 출력 경계 차단
+
+현재 실제 실패195개. [F925-011](ISSUE_925_FAILURE_ANALYSIS.md)은Chromium456PASS뒤snapshot artifact변경으로BLOCKED된최초원본을보존한다. 현행#898출력규칙을8개기존producer에확장하며guard/ignore/단언은그대로다. 새source전체workflow와실제audit가필수다.

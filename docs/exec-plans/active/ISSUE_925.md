@@ -78,3 +78,5 @@ F925-008/009분리case4PASS(대량Gantt20.4초)는진단audit경로BLOCKED와분
 exact06(bd8c1e86)의전체4109PASS/buildPASS·targetedUnitPASS/Chromium455PASS/1FAIL/기존before1SKIP를F925-010에보존했다. #925matrix·이전수정3건·3000행Gantt21.5초는PASS였고추가실패는좁은Grid fixture의오래된page좌표클릭이다. cell상대실제포인터교정외제품Gantt/기존예산/단언은변경하지않고새source전체검증으로판단한다.
 
 F925-010의기존5폭/fullscreen1case는cell상대실제포인터교정후13.7초PASS, snapshot/dependency audit/sourceStablePASS였다(SCOPED). 새finalsource의전체workflow결과와정식게시·복원증거는Issue FINAL에exactSHA/보고checksum/digest로결속하며소급PASS나서로다른source결과합산을하지않는다.
+
+exact07(67721056)은전체4109PASS/buildPASS·targetedUnitPASS·Chromium456PASS/0FAIL/기존before1SKIP뒤legacy8producer의source경로PNG/JSON으로snapshot auditBLOCKED였다(F925-011). 기존출력정책에따라case별outputPath로출력만이관하고역사자료/제품입력/단언/guard를그대로유지한다. 제품검사성공과admission차단을구분하며새source전체workflow로판단한다.

@@ -119,3 +119,11 @@ clean bd8c1e86의정식exact06은공통4109PASS/0FAIL/기존opt-in3SKIP·buildPA
 ### F925-010 후속 — cell상대실제포인터 회복
 
 clean c897e053의기존#514 narrow1case는390/768/1024/1440/1920px·fullscreen·각두Task선택/날짜reveal·넓은폭pageintersection등원본단언을그대로13.7초에PASS했다. 기존snapshot/dependency audit와원본sourceStable도PASS였다. 진단은기존허용보고경로에서audit후자기snapshot을소스밖으로이동보존했다. SCOPED이며새finalsource전체workflow/admission을대신하지않는다.
+
+## F925-011 — legacy 화면/geometry 출력과 snapshot source guard
+
+clean67721056의exact07은공통4109PASS/buildPASS/targetedUnitPASS/Chromium456PASS/0FAIL/기존before캡처1SKIP였으나snapshot audit에서BLOCKED였다. 실제root source/environment와snapshotHead/index/제품입력은안정적이었다. 이전에선정한55파일의8개legacyproducer가untracked55개와tracked역사증거123개를생성/변경했다. next-env.d.ts/tsconfig.json의별도허용생성변경과혼동하지않는다. 원본audit/trace/파일manifest를보존하고테스트456PASS만으로admission을허용하지않는다.
+
+현행LOCAL_PREPR의#898출력경계를기존8producer에확장해새PNG/JSON을case별test.info().outputPath에생성하도록출력위치만이관한다. 역사자료·expected/input·화면/geometry단언·timeout/retry/skip·snapshot/의존성guard/ESLint ignore는변경하지않는다. 동일8파일을기존source/dependency검산으로SCOPED실행한뒤새finalsource에서필수전체workflow를다시실행한다.
+
+F925-011보존범위: 최초report/runnerJSON/log/audit의before/after파일SHA256을원본으로보존했다. 소스경로에쓴PNG/JSON자체는기존runner의실패snapshot정리시제거됐으며그원시파일bytes가모두남아있다고주장하지않는다. 새출력경로에서는기존artifact수집으로검산한다. 제품/의존성입력은위guard와별도검산한다.

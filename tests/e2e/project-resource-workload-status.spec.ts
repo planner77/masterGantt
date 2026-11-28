@@ -118,7 +118,7 @@ test("#525 개발 견적·단위·필터 keyboard 및 5폭 geometry와 Gantt 실
   expect(before.columns.length).toBeGreaterThan(0);
   expect(before.selection.length).toBeGreaterThan(0);
   await openWorkspaceView(page, "resources"); await ready(page); const root = panel(page); await selectResourceReportView(root, "estimate"); await root.getByRole("button", { name: "개발 견적", exact: true }).click(); await ready(page); await expect(root.getByRole("button", { name: "개인", exact: true })).toHaveAttribute("aria-pressed", "true"); await root.getByRole("button", { name: /^필터/ }).click(); await expect(root.getByLabel("Global Role", { exact: true })).toHaveValue("DEVELOPER"); await root.getByLabel("개발자 등급").selectOption("ADVANCED"); await ready(page); await root.getByLabel("개발자 등급").press("Escape"); await expect(root.getByRole("button", { name: /^필터/ })).toBeFocused(); await root.getByRole("button", { name: /^테스트 리소스$/ }).click(); await expect(root.getByText("Stable leaf", { exact: true })).toBeVisible();
-  const evidence = []; mkdirSync("output/playwright/issue-525", { recursive: true });
+  const evidence = []; mkdirSync(test.info().outputPath("issue-525"), { recursive: true });
   for (const width of [390, 768, 1024, 1440, 1920]) { await page.setViewportSize({ width, height: 900 }); const result = await root.evaluate((element) => {
     const tables = Array.from(element.querySelectorAll("table")).filter((table) => table.getBoundingClientRect().height > 0).map((table) => { const owner = table.closest(".resource-dashboard-table-scroll")!; const head = table.querySelector("thead tr")!; const row = table.querySelector("tbody tr")!; const heads = Array.from(head.children).map((cell) => cell.getBoundingClientRect()); const cells = Array.from(row.children).map((cell) => cell.getBoundingClientRect()); return { widths: heads.map((head) => head.width), detailed: table.classList.contains("resource-dashboard-detail-table"), columns: heads.length, aligned: heads.every((cell, i) => Math.abs(cell.x - cells[i].x) < 1 && Math.abs(cell.width - cells[i].width) < 1), nonoverlap: cells.every((a, i) => cells.slice(i + 1).every((b) => a.right <= b.left + 1)), contained: Array.from(table.querySelectorAll("tbody button")).filter(button => button.checkVisibility()).every((button) => { const b = button.getBoundingClientRect(), cell = button.closest("th,td")!.getBoundingClientRect(); return b.left >= cell.left && b.right <= cell.right && b.top >= cell.top && b.bottom <= cell.bottom; }), populatedRows: table.querySelectorAll("tbody strong").length, scrollWidth: owner.scrollWidth, clientWidth: owner.clientWidth }; });
     const controls = Array.from(element.querySelectorAll<HTMLButtonElement | HTMLInputElement | HTMLSelectElement>(".resource-dashboard-toolbar button, .resource-dashboard-filters button, .resource-dashboard-filters input, .resource-dashboard-filters select")).filter((control) => control.getBoundingClientRect().width > 0).map((control) => { const b = control.getBoundingClientRect(); return { x: b.x, right: b.right, y: b.y, bottom: b.bottom }; });
@@ -129,8 +129,8 @@ test("#525 개발 견적·단위·필터 keyboard 및 5폭 geometry와 Gantt 실
     await expect(disclosure).toBeFocused();
     const focus = await disclosure.evaluate((button) => { const b = button.getBoundingClientRect(), cell = button.closest("th")!.getBoundingClientRect(), owner = button.closest(".resource-dashboard-table-scroll")!.getBoundingClientRect(), style = getComputedStyle(button), ring = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset); return { nativeFocusVisible: button.matches(":focus-visible"), ring, contained: b.left - ring >= Math.max(cell.left, owner.left) - 1 && b.right + ring <= Math.min(cell.right, owner.right) + 1 && b.top - ring >= owner.top - 1 && b.bottom + ring <= owner.bottom + 1, viewport: b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= innerHeight }; });
     expect(focus.nativeFocusVisible && focus.contained && focus.viewport).toBe(true);
-    evidence.push({ width, ...result, focus }); await page.locator("#project-panel-resources").evaluate((element) => { element.scrollTop = 0; }); await page.screenshot({ path: `output/playwright/issue-525/dashboard-${width}.png`, fullPage: false }); }
-  writeFileSync("output/playwright/issue-525/geometry.json", JSON.stringify(evidence, null, 2)); await testInfo.attach("dashboard-geometry", { body: JSON.stringify(evidence), contentType: "application/json" });
+    evidence.push({ width, ...result, focus }); await page.locator("#project-panel-resources").evaluate((element) => { element.scrollTop = 0; }); await page.screenshot({ path: test.info().outputPath(`issue-525/dashboard-${width}.png`), fullPage: false }); }
+  writeFileSync(test.info().outputPath("issue-525/geometry.json"), JSON.stringify(evidence, null, 2)); await testInfo.attach("dashboard-geometry", { body: JSON.stringify(evidence), contentType: "application/json" });
   await page.setViewportSize({ width: 1440, height: 900 }); await page.getByRole("tab", { name: "일정", exact: true }).click(); await expectSameGanttRoot(page, identity); await expect.poll(viewport).toEqual(before); await expect(page.getByRole("button", { name: "주", exact: true })).toHaveAttribute("aria-pressed", "true");
   // #550 Main CI #2515.1: exact Core/DOM coordinates can already match while
   // #571 PEER_RETURN is still WAIT_GEOMETRY. Do not move the virtualized Grid
@@ -165,8 +165,8 @@ test("#525 기존 stage assignment drill은 legacy API와 기본 Dashboard 조�
   await page.getByRole("tab", { name: "일정", exact: true }).click();
   await page.evaluate(() => window.dispatchEvent(new Event("focus")));
   expect(calls).toBe(hiddenCalls);
-  mkdirSync("output/playwright/issue-525", { recursive: true });
-  for (const width of [390, 1440]) { await page.setViewportSize({ width, height: 900 }); await page.screenshot({ path: `output/playwright/issue-525/legacy-unavailable-${width}.png`, fullPage: false }); }
+  mkdirSync(test.info().outputPath("issue-525"), { recursive: true });
+  for (const width of [390, 1440]) { await page.setViewportSize({ width, height: 900 }); await page.screenshot({ path: test.info().outputPath(`issue-525/legacy-unavailable-${width}.png`), fullPage: false }); }
   const duplicates = await page.locator("[id]").evaluateAll((elements) => elements.map((element) => element.id).filter((id, i, list) => list.indexOf(id) !== i)); expect(duplicates).toEqual([]);
 });
 
@@ -206,7 +206,7 @@ test("#525 긴 한국어·영문·ID와 많은 Dashboard 그룹·개인·Task의
   await page.route(`**${projectPath}/resource-dashboard/details?*`, (route) => route.fulfill({ json: toResourcePublicV2({ data: longResourceDashboardDetailUiFixture(fixture, new URL(route.request().url()).searchParams) }) }));
   await open(page); await ready(page);
   const root = panel(page), evidence = [];
-  mkdirSync("output/playwright/issue-525/long-many", { recursive: true });
+  mkdirSync(test.info().outputPath("issue-525/long-many"), { recursive: true });
   for (const mode of ["group", "resource"] as const) {
     await root.getByRole("button", { name: mode === "group" ? "그룹" : "개인", exact: true }).click();
     if (mode === "group") await root.locator('[data-resource-row="group"]').first().getByRole("button").click();
@@ -258,9 +258,9 @@ test("#525 긴 한국어·영문·ID와 많은 Dashboard 그룹·개인·Task의
       evidence.push({ width, mode, filters: longResourceDashboardUiFixture(fixture, new URLSearchParams("mode=group&resourceActivity=all&groupActivity=all")).filters, fixture: LONG_DASHBOARD_COUNTS, ...result, focus });
       await page.locator("#project-panel-resources").evaluate((node) => { node.scrollTop = 0; });
       await root.locator(".resource-dashboard-table-scroll").evaluateAll((nodes) => { for (const node of nodes) { node.scrollTop = 0; node.scrollLeft = 0; } });
-      await page.screenshot({ path: `output/playwright/issue-525/long-many/${mode}-${width}.png`, fullPage: false });
+      await page.screenshot({ path: test.info().outputPath(`issue-525/long-many/${mode}-${width}.png`), fullPage: false });
     }
   }
-  writeFileSync("output/playwright/issue-525/long-many/geometry.json", JSON.stringify(evidence, null, 2));
+  writeFileSync(test.info().outputPath("issue-525/long-many/geometry.json"), JSON.stringify(evidence, null, 2));
   await testInfo.attach("long-many-dashboard-geometry", { body: JSON.stringify(evidence), contentType: "application/json" });
 });

@@ -109,7 +109,7 @@ for (const surface of surfaces) test(`#719 ${surface} 동일 fixture 5폭 설명
   const root = await openSurface(page, surface);
   // #807 default Resource is the compact report, not an eagerly fetched WBS.
   if (surface === "resource") expect(wbsQueries).toEqual([]);
-  const dir = `output/playwright/issue-719/${before ? "before" : "after"}`;
+  const dir = test.info().outputPath(`issue-719/${before ? "before" : "after"}`);
   await mkdir(dir, { recursive: true });
   for (const width of widths) {
     await page.setViewportSize({ width, height: 900 });
