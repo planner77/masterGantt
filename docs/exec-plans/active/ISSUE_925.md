@@ -60,3 +60,7 @@ UI_EVIDENCE_CONTRACT: 기존 captureSyntheticUiEvidence v2를 사용해 합성 f
 독립 QA 후속2회차는 이전 DB보강을 확인하고 AC4 동일0041 관계DB→0042→공통WBS 연결 검사를 요구해 FAIL을 유지했다. 기존 migration suite를 확장해 직접/Summary/archive/공유 Task4·Assignment4/4MD와 다른 ACS·설비-only 제외를 검증했다(13PASS, SCOPED). 최종 고정 source에서는 read-only QA 후속1회와 전체 controlled workflow로 확인한다. 외부 역할 동시최대1/누적2(후속 예정1), 모든 쓰기는 Manager만 수행한다.
 
 독립3회차는 immutable ca33aeca의 AC4 동일 upgrade DB→공통 WBS 보강 소스를 PASS로 검토했다. 초기 DB6실험/이전보강 확인/AC4 보강 검토의 범위와 두 최초 FAIL을 F925-004에 분리 보존한다. 최종 execution_mode=SINGLE+MINIMAL_INDEPENDENT_QA, qa_method=AGENT_LOCAL(범위한정), independent_qa=PASS(소스 DB·집계 검토만), 외부 read-only 동시최대1/누적3·native spawn0. 설정 요청sol/high와 실제 metadata 미제공을 구분한다. 최종 제품·게시 admission은 실제 같은 exact source 보고서로 판단한다.
+
+정식 workflow를 우선 시도했으나 다른 작업이 소유한3100 포트로 prepare 단계에서 차단됐다(F925-003). 이 환경에서 기존 실행기의 fast/docker는 독립 실행하고, 포트 해제 후 같은 final source/controlled Node launcher·base·fixture·환경으로 targeted/admit를 연결할 수 있다. LOCAL_PREPR의 기존 모드만 사용하고 포트 gate/서버 보존/선정/필수 검사를 완화하지 않는다. workflow의 미실행과 개별 실제 모드 결과는 구분 보고한다.
+
+full 관련 Chromium 선정은 실제136개(89 Unit/Integration 직접·인접/47 Chromium 전체파일)다. Task 물류/권한·저장·수정·복사/JSON·Issue·3언어 관리·기준정보4/대시보드6·Milestone/Gantt/View/viewport·Resource/Calendar 소비자를 포함한다. 새 #925 matrix는 edit/readonly×3언어×5폭을 수행한다. 비선정 독립 화면은 해당 producer/consumer 영향이 없는 기존 실행기 판정이며 전체 제품 Chromium을 실행했다고 주장하지 않는다. 최종 actual selection·case 수·환경·잔여 skip/미실행은 같은 source report/Issue FINAL에 기록한다.
