@@ -49,3 +49,25 @@ AC7: 최종 exact source 로컬 runner/admission·Docker·문서/원장·live ga
 ## F921-017 후속 최종 검증 위치
 
 96a9e38f의공통full/type/lint/build PASS 및엄격snapshot설치5hash동일을검산했다. 다만90Chromium중38PASS/2폭기대FAIL/1중단/49미실행으로전체BLOCKED이며Docker/게시후속은실행하지않았다. 기존#891의Task폭1120/모든높이검사를유지하고Issue폭736×1.5만갱신한다. 후속clean source는새worktree /home/planner/Dev/masterGantt-921-verified에npm ci후fast→targeted→Docker/6단계합성복구→admit를순차실행한다. 이전결과를새sourcePASS로승계하지않는다.
+
+
+## 2026-11-28 재개 / 최신 main 통합 / #897 검수 인계
+
+- Owner 요청: #921 분석·설계·구현·정식 GHCR 게시·조건부 수동 종료. 본문의 등록 전용 종료점은 후속 구현 요청/댓글로 대체됐다. 운영 배포는 요청되지 않았다. version=0.148.0, 고유 SHA 및 exact 0.148.0 / annotated v0.148.0 승인; rolling/latest는 승인 범위 밖이다.
+- 최신 baseline/main=53194713caf5a26dbc29327bdbd629db3eb95674. 이전 후보2b5b7c8f의 변경과 최신 Next16.4.6 보안 수정·#922 검증 도구를 새 local/issue-921-20261128 worktree에서 통합한다. 원 checkout/기존 후보와 원시 증거는 보존했다. package/lock은0.148.0과최신의존성을동시에유지하고, 회귀 인덱스는 main 원본순서 뒤 #921을 append한다. 기존 migration1..39 bytes 불변.
+- execution_mode=SINGLE; manager/implementation/docs=현재 Codex, spawn_count=0, maximum_live_children=0. 높은 결합도의 DB/인증/선택 초안/Task handoff를 단일 writer로 검토한다. 독립 QA 미실행(N/A); qa_method=OWNER_MANAGED_LOCAL. 실제 모델/effort는 세션이 노출한 범위만 기록하며 별도 모델 실행을 주장하지 않는다.
+- REUSE_DECISION=EXTEND 재확정: 기존 Issue dialog/credentials/CAS/read gate, LogisticsService의 effectiveEquipmentIds, Catalog repository, migration runner, #896 captureSyntheticUiEvidence와 기존 Playwright fixture를 재사용. TEST_LIFECYCLE_REVIEW=EXTEND/KEEP_UNIQUE. 기존 높이/Task 폭/설비 nullable/다국어/보안/복구 단언 유지. 별도 selector master/preview 체계/원격CI 없음.
+- 최신 installed Next16.4.6 route handler 문서와 async params 계약을 확인한다. SVAR Core2.7.3는 변하지 않으며 Issue는 app-owned form/DB다. UI 스킬의 keyboard/focus 권고를 기존 modal Tab trap과 summary/checkbox 실제 흐름에 적용한다.
+- 검증은 최신 source/lock/환경에서 workflow fast→targeted→docker→admit 순차 수행한다. 이전96 source의4022PASS와폭회귀실패는 새 source의 PASS로 승계하지 않는다. UNKNOWN/missing0 및 모든 필수 검사 성공 전 Push/게시/종료 금지. 원격 live Actions=false, actor Push=true, active deletion/non_fast_forward를 재개 시 조회했고 Push 직전 다시 조회한다.
+
+### UI_EVIDENCE_CONTRACT / #897 로컬 UAT 시범
+
+| AC/계약 | 기존 테스트와 실제 수집 | 판정/남은 범위 |
+| --- | --- | --- |
+| AC1 공통69rem·gutter·본문 overflow | issue-726-task-logistics.spec.ts의 #921 실제HTTP/SQLite 흐름: 5폭×ko/en/vi canonical v2 PNG/geometry/fixture/flow와 DESIGN 수치 연결 | 실제 실행 전 NOT TESTED. 등록/수정 공통·높이/MDX는 기존 project-issues와 task-editor-persistence 회귀 유지 |
+| AC2~4 유형code/개별UUID/Task effective 최초1회/수동draft | 같은 테스트의 직접+상속+legacy4UUID와유형2/개별4 혼합·locale 동일DOM·POST·동적추가·all→개별→none·PATCH | 수집flow는 그 시점까지 완료한 단계만 PASS; 최종 test 결과는 Playwright report 별도 대조 |
+| AC5~6 권한/무손실·복구 | 기존 server/HTTP/migration/backup/restore와Docker실행 | PNG가DB/보안성공을대체하지않음 |
+| #897 Owner 로컬 UAT | 같은 최종 source/digest의 localhost·분리합성SQLite와 manifest를 인계 | Owner 실제조작/결정은 NOT TESTED. 자동PASS나종료위임을UAT_ACCEPTED로변환하지않음. 실제수용/REWORK후FINAL판정 |
+
+- helper 원본의 dirty/workingDiffSha256와 runner snapshot audit를 함께 보존한다. Next 생성 metadata가 있는 dirty capture도 clean이라고 수정하지 않는다. 다른 source/fixture/image·이전수용/dirty/drift를승격하지않고최종인계에한계를명시한다. native125%는 viewport상당만확인하며실장치확대/AT/운영DB/offhost는미검증이다.
+- DOCUMENTATION_SYNC: 기존 #921 계약 문서·CHANGELOG 유지, 본Packet/UI_EVIDENCE/TEST_PLAN에#897인계추가. SECURITY/LOGGING/I18N/import/export/scheduling/CI_CD/DEPLOYMENT의이전N/A근거는변하지않는다. 실행후근거는Issue STATUS/FINAL에exactSHA와보고서digest로추가한다.

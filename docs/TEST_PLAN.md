@@ -87,3 +87,6 @@ Windows Excel/VBA/DRM, 실제 reverse proxy/TLS, off-host backup/restore·운영
 ## Issue #921 — 설비·유형 혼합과 native DB 회귀
 
 기존 project-issues 서버/E2E와 issue-726-task-logistics의 실제 HTTP/SQLite를 확장한다. UUID+Catalog code 혼합·dedup·동적 all/type0·inactive/삭제 guard·legacy POST/PATCH·read/private/origin/credential/CAS·Task 직접/상속/legacy 초기1회·오류/재조회/locale/Task draft 보존을 선정한다. 39→40/fresh/reapply/중간실패rollback/FK/기존checksum/backup복원·restart와 공통 full Unit/Integration/build/Docker/admit를 실행한다. #854/#869/#885/#891/#917의 고유 assertion을 보존한다. scripts/prepr-core.mjs에 새 selector/DTO/i18n/read endpoint 직접 소비자를 연결한다. [실제 결과](ISSUE_921_FAILURE_ANALYSIS.md)와 [Packet](exec-plans/active/ISSUE_921.md)은 계획/실행을 구분한다.
+
+
+#921의 #897 연계 검수는 기존 실제HTTP/SQLite Chromium 사례에서 #896 v2 helper를 재사용한다. 같은 source의5폭×3언어PNG/geometry/합성fixture/flow와 runner최종결과를대조하며Owner실제UAT는NOT TESTED/UAT_ACCEPTED/REWORK로분리한다. [Packet](exec-plans/active/ISSUE_921.md)의범위·출처/drift·미검증을보존하고자동PASS로사람의수용을대체하지않는다.

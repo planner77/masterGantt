@@ -648,6 +648,28 @@ describe("#921 equipment UUIDs and Catalog type rules", () => {
     expect(()=>f.db.prepare("DELETE FROM projects WHERE id=?").run(f.a.authorization.projectId)).not.toThrow();
   });
 
+  it("revalidates equipment and Catalog deletion after asynchronous credential work without partial Issue writes", async () => {
+    for (const boundary of ["equipment", "type"] as const) {
+      const f = await equipmentFixture();
+      const revision = f.a.revision();
+      const selected = boundary === "equipment" ? f.selection([f.e1.publicId]) : f.selection([], ["conveyor"]);
+      let credentialWorkReached = false;
+      const service = new ProjectIssueService(f.db, { clock, hashPassword: async password => {
+        credentialWorkReached = true;
+        // Actual SQLite source removal during the pre-transaction asynchronous gap.
+        if (boundary === "equipment") f.db.prepare("DELETE FROM project_equipment WHERE public_id=?").run(f.e1.publicId);
+        else f.db.prepare("DELETE FROM logistics_equipment_types WHERE code='conveyor'").run();
+        return issueHash(password);
+      } });
+      await expect(service.create(f.a.publicId, revision, parseProjectIssueInput(input(selected)), issuePassword)).rejects.toThrow();
+      expect(credentialWorkReached).toBe(true);
+      expect(f.a.revision()).toBe(revision);
+      for (const table of ["project_issues", "project_issue_equipment", "project_issue_equipment_types"])
+        expect(f.db.prepare(`SELECT COUNT(*) FROM ${table}`).pluck().get()).toBe(0);
+      expect(f.db.pragma("foreign_key_check")).toEqual([]);
+    }
+  });
+
   it("project read projection hides global usage and credentials; private/foreign Task reads stay gated", async () => {
     const f = await equipmentFixture();
     const options=(request:Request,p=f.a)=>handleProjectIssues(request,p.publicId,{service:f.service,projectService:f.projects,applicationBaseUrl:"http://localhost:3012",environment:"test"},undefined,false,true);

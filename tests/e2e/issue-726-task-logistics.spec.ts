@@ -7,6 +7,7 @@ import { openWorkspaceView } from "./helpers/workspace-navigation";
 import type { ProjectLogisticsDto } from "../../src/contracts/logistics";
 import { readBrowserTaskLogisticsLinks } from "./helpers/browser-task-logistics-links";
 import type { TaskProcessContextResponse } from "../../src/contracts/process-context";
+import { captureSyntheticUiEvidence } from "./helpers/ui-evidence";
 
 // Successful reads/writes use real HTTP and disposable SQLite. Intercepts below
 // only delay real requests or return explicit errors; they never invent a save.
@@ -570,7 +571,14 @@ test("#921 real Issue mixed Catalog types and equipment, canonical Task defaults
   await dialog.locator("#project-issue-title").fill("Issue #921 synthetic mixed draft");
   const titleHandle=await dialog.locator("#project-issue-title").elementHandle();
   const locales=page.getByRole("combobox",{name:/^(표시 언어|Display language|Ngôn ngữ hiển thị)$/}).first();
-  for(const locale of ["ko","en","vi"]) {
+  const evidenceFixture = {
+    equipment: originals.map(({ id, code, equipmentType, managementUnit, quantity, processId }) =>
+      ({ id, code, equipmentType, managementUnit, quantity, processId })),
+    initialEquipmentIds: canonical.effectiveEquipmentIds,
+    explicitEquipmentIds: [e("E1").id, e("E3").id, e("E4").id, e("E5").id],
+    equipmentTypeCodes: ["agv", "conveyor"],
+  };
+  for(const locale of ["ko","en","vi"] as const) {
     await locales.selectOption(locale);
     for(const width of [390,768,1024,1440,1920]) {
       await page.setViewportSize({width,height:1000});
@@ -584,6 +592,29 @@ test("#921 real Issue mixed Catalog types and equipment, canonical Task defaults
       expect(await titleHandle!.evaluate(element=>element===document.getElementById("project-issue-title"))).toBe(true);
       await expect(dialog.locator("#project-issue-title")).toHaveValue("Issue #921 synthetic mixed draft");
       await info.attach(`issue921-${locale}-${width}`,{body:JSON.stringify(geometry),contentType:"application/json"});
+      await captureSyntheticUiEvidence(page, info, {
+        issue: 921, acceptanceCriteria: ["AC01", "AC02", "AC03", "AC04"],
+        state: `issue-mixed-${locale}-${width}`, fixture: "issue921-real-task-logistics",
+        fixtureData: evidenceFixture, locale,
+        flow: { id: "task-effective-to-mixed-draft", outcome: "PASS", steps: [
+          "real HTTP/SQLite direct + inherited + legacy effective IDs deduplicated to four",
+          "Task handoff opens Issue with four explicit IDs and no automatic type",
+          "select AGV and empty conveyor type, remove E2 fleet, add E5",
+          "locale and viewport changes retain the same title node and manual draft",
+        ] },
+        checks: [
+          { ac: "AC01", designRef: "DESIGN.md#issue-921--issue-폭과-설비-선택", measurement: "dialog.width",
+            expected: Math.min(69*geometry.root,width-(width<=42*geometry.root?geometry.root:2*geometry.root)),
+            actual: geometry.width, tolerance: 1, outcome: "PASS" },
+          { ac: "AC01", designRef: "DESIGN.md#issue-921--issue-폭과-설비-선택", measurement: "body.horizontalOverflow",
+            expected: 0, actual: geometry.overflow, tolerance: 1, outcome: "PASS" },
+        ],
+        elements: [{name:"issueDialog",locator:dialog}, {name:"equipmentSelector",locator:selector}],
+        exclusions: [
+          {scope:"Owner-UAT",reason:"자동 Chromium 관찰이며 Owner의 실제 조작·수용은 별도"},
+          {scope:"native-125-percent",reason:"CSS viewport 상당 조건만 검사; OS·브라우저 native 확대는 미검증"},
+        ],
+      });
     }
   }
   await locales.selectOption("ko");await page.setViewportSize({width:1152,height:800}); // 1440px at125% equivalent CSS viewport

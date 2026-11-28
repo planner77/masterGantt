@@ -83,3 +83,8 @@ canonical Manifest·PNG·Geometry·Fixture와 로컬 보고를 같은 source/fix
 기존 #463/#818/#258/#880/#889의 일반 PNG/JSON도 Playwright testInfo.outputPath 아래에 수집한다. canonical ui-evidence sibling 이름과 checksum/실제 flow·geometry 수집은 기존 helper를 유지한다. committed output/playwright의 역사 자료를 새 실행으로 덮지 않는다. f4 최초160개 Chromium 개별 PASS는 tracked/untracked 산출물로 전체 source guard가 BLOCKED였으며 새 source에서 다시 검증한다.
 
 DECLARATION_ONLY 캡처는 실제 fixture payload 비교 baseline으로 쓰지 않는다. dirty capture의 원인을 Next 생성 파일만으로 추정하지 않고 실제 snapshot audit를 대조한다. 허용된 생성 metadata 외 source/output 변화가 있으면 전체 검증은 BLOCKED다. 새 소스 검증·관측 무결성과 실제 Owner UAT는 별도다. [F898-014](ISSUE_898_FAILURE_ANALYSIS.md).
+
+
+## Issue #921 / #897 로컬 UAT 인계
+
+기존 #726 실제 HTTP/분리 SQLite 흐름의 #921 사례에 5폭×ko/en/vi의 canonical v2 PNG·geometry·합성 fixture·완료 flow 수집을 추가한다. [추적표](exec-plans/active/ISSUE_921.md)의 AC1~4와 연결하며 실제 실행 결과는 최종 같은 source의 Playwright 보고로 확인한다. Manifest ownerReview=NOT TESTED와 실제 dirty 지문을 보존한다. snapshot 감사의 허용 Next 생성 출력도 clean capture로 바꾸지 않는다. #897의 Owner 실제 로컬 조작·수용은 별도 기록이며 자동 Chromium·무결성 PASS를 UAT_ACCEPTED로 승격하지 않는다.
