@@ -1,9 +1,9 @@
 import { SVAR_LOCALES } from "../../features/gantt/svar-locales";
 import { descriptionUi, markdownEnglishDefaults, markdownToolbarTranslations } from "../../features/markdown/description-translations";
 import { appCatalogs, type MessageCatalog } from "./app-catalog";
-import unusedAppMessages from "./unused-app-messages.json";
 import { SUPPORTED_LOCALES, type AppLocale } from "./locales";
 import type { OverrideManifestEntry, OverrideText } from "./override-contract";
+import { unusedAppMessages } from "./unused-app-messages";
 
 const unusedKeys = new Set(unusedAppMessages);
 const entries = new Map<string, OverrideManifestEntry>();

@@ -20524,6 +20524,75 @@
         }
       ],
       "issue": 892
+    },
+    {
+      "id": "F892-020",
+      "primaryIssue": 892,
+      "ledger": "docs/ISSUE_892_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        921
+      ],
+      "domain": "fixed-ui-i18n",
+      "layer": "docker",
+      "keywords": [
+        "i18n",
+        "standalone",
+        "image policy",
+        "output file tracing"
+      ],
+      "cause": "Next.js standalone trace가 번역 후보 원본 JSON을 src 아래 포함하여 이미지 정책 위반",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/lib/i18n-overrides.test.ts",
+          "case": "matches static source, preserves merge precedence and explicitly checks reviewed collisions",
+          "historical": false
+        }
+      ],
+      "residualRisk": "새 정확 소스에서 Docker image policy와 i18n API/SQLite restart, 전체 admission 확인 필요",
+      "events": [
+        {
+          "id": "initial",
+          "at": "2026-11-28T08:11:54.139Z",
+          "stage": "DOCKER",
+          "status": "FAIL",
+          "sourceSha": "1b67838834b35647fec885b132e40f57409dde43",
+          "fixSourceSha": null,
+          "sourceFingerprint": "7f29ae4bf91ccd0645a7ed809755d9065997e28845b7986617e44b420bb8b57a",
+          "sourceNote": "정확 후보에서 실제 OCI build·import PASS, image policy FAIL",
+          "environment": "adb04cfbe9046a988ac95c139220112f35650c2e2f43f7d2ea544e28e204628a",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Next16.4.6/Playwright1.63.0",
+          "command": [
+            "sh",
+            "scripts/verify-image-policy.sh",
+            "mastergantt-prepr-04d50747-8cb:check"
+          ],
+          "exit": 1,
+          "exitNote": "실제 종료 상태",
+          "expected": "Standalone image의 /app에 src 트리가 없음",
+          "actual": "로컬로 재로드한 동일 이미지에서 /app/src/lib/i18n/unused-app-messages.json 확인",
+          "input": "실제 검증 빌드와 합성 fixture",
+          "classification": "PRODUCT",
+          "recovery": "직접 import 목록을 생성 TypeScript 모듈로 전환하고 inventory 자기 참조를 제외. 동일 값과 실제 Docker image policy를 판정.",
+          "residualRisk": "새 정확 소스에서 Docker image policy와 i18n API/SQLite restart, 전체 admission 확인 필요",
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "imageDigest": "sha256:8dc88475d5a55c5d36e1f675b644d5a1d56b1fc23586b17c297f9a21a750bf5c",
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:892-docker-image-policy-failure"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_892_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ],
+      "issue": 892
     }
   ]
 }

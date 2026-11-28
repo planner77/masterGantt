@@ -8,7 +8,7 @@ import { displayName, messages, translate } from "../../src/lib/i18n";
 import { appCatalogCollisions, getOverrideEntry, overrideManifest } from "../../src/lib/i18n/override-manifest";
 import { decodeRuntimeOverrides, EMPTY_OVERRIDES, getRuntimeOverrides, startOverrideRefresh } from "../../src/lib/i18n/override-runtime";
 import { previewOverride, validateOverride } from "../../src/lib/i18n/override-validation";
-import unused from "../../src/lib/i18n/unused-app-messages.json";
+import { unusedAppMessages } from "../../src/lib/i18n/unused-app-messages";
 
 const greeting = getOverrideEntry("app:선택한 리소스: {name}")!;
 const date = getOverrideEntry("svar.gantt:시작")!;
@@ -30,7 +30,7 @@ describe("#892 fixed UI manifest", () => {
     ].sort());
     for (const [key, provenance] of appCatalogCollisions) expect(getOverrideEntry(`app:${key}`)?.namespace).toBe(provenance.at(-1));
     expect(getOverrideEntry("app:다국어 관리")?.baseline.en).toBe("Translation management");
-    expect(unusedAppMessageKeys(fileURLToPath(new URL("../../src", import.meta.url)))).toEqual(unused);
+    expect(unusedAppMessageKeys(fileURLToPath(new URL("../../src", import.meta.url)))).toEqual(unusedAppMessages);
     expect(getOverrideEntry('app:[role="tablist"][aria-label="프로젝트 작업공간"]')?.unused).toBe(true);
     expect(getOverrideEntry("svar.calendar:weekStart")).toBeUndefined();
   });

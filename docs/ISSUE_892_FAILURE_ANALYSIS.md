@@ -87,3 +87,7 @@ Node 22.14.0, npm 11.10.0에서 `npm run typecheck -- --pretty false` exit 2였�
 `1e5367ba9e2cd95880dda3987af244b73c97d944`의 동일 source 영향 실행 `06:58:45.114–07:57:57.222 UTC`은 Unit 795 PASS 뒤 Chromium 209 PASS/3 FAIL/0 SKIP, exit 1이었다. 이전 32px 준비와 #891 390px 메뉴 케이스 및 #892 신규 네 케이스는 이 실행에서 모두 PASS였다. 새 세 실패는 #456 첫 screenshot에서 글꼴 로드 완료 후 화면 캡처가 각각 약 117초, 88초, 25초 동안 반환되지 않은 경우다. 해당 호출 전 UI 경로에 도달했다. 원본 screenshot trace에는 캡처 시작 뒤 새 main-frame document 요청이 없어 캡처 지연의 하위 원인은 UNKNOWN이다. source/환경 stable과 browser snapshot audit PASS는 전체 Chromium 실패와 구분한다.
 
 같은 Git source의 독립 Chromium 3건은 33.7초에 PASS였고 캡처 옵션만 기존 UI 증거 방식인 `animations: "disabled"`로 일치시킨 독립 실행도 29.2초에 3건 PASS였다. 독립 환경에서 지연을 재현하지 못했으므로 원인 규명으로 해석하지 않는다. 캡처 때만 애니메이션을 안정화하고 다섯 폭의 실제 이미지·geometry와 상호작용 단언, 시간 제한을 유지한다. [Playwright screenshot API](https://playwright.dev/docs/api/class-page#page-screenshot)
+
+## F892-020 — Standalone Docker에 번역 후보 원본 파일 포함
+
+`1b67838834b35647fec885b132e40f57409dde43` Docker 검증은 OCI build·SBOM/provenance 검증과 로컬 image load를 통과했다. 08:11:54.139 UTC에 image policy가 exit 1로 끝났다. 같은 로드 산출물을 재검사하니 금지된 `/app/src` 아래 파일은 `lib/i18n/unused-app-messages.json` 하나였다. Next.js Standalone output tracing에서 import한 원본 JSON이 포함됐다. 목록은 동일한 값을 가진 생성 TypeScript 모듈로 바꾸고, 인벤토리 생성 시 자기 자신의 상수는 참조 후보에서 제외한다. 목록 재생성 단언과 이미지 정책을 유지한다. 이 실패의 로컬 OCI index는 `sha256:8dc88475d5a55c5d36e1f675b644d5a1d56b1fc23586b17c297f9a21a750bf5c`이며 GHCR에는 게시하지 않았다.

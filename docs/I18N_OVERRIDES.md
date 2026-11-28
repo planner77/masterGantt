@@ -16,7 +16,7 @@
 ## Source manifest와 런타임
 
 - App ID는 `app:<고정 source key>`입니다. 점진적 안정 ID는 기존 `issue.action.register` 같은 immutable key 명명법을 따릅니다. 현재 병합 순서는 신규 관리 문구 → Issue 설비 → 작업공간 표시 → 일정 View → Phase C → core → shell → domains → domain-errors이며 뒤에 있는 사전이 우선합니다. 기존 17개 겹침은 테스트에서 명시하며 새 충돌은 변경의 근거와 함께 검토합니다.
-- 미사용 후보는 UI 소스의 문자열 및 고정 동적 descriptor를 검사한 목록입니다. 런타임 도달성 증명은 아니며 후보의 등록 상태를 점검하는 데 사용합니다. UI 참조·사전 변경 뒤 `node --import tsx scripts/i18n-consumer-inventory.ts --write`로 갱신하며 테스트에서 결과를 대조합니다.
+- 미사용 후보는 UI 소스의 문자열 및 고정 동적 descriptor를 검사한 목록입니다. 런타임 도달성 증명은 아니며 후보의 등록 상태를 점검하는 데 사용합니다. UI 참조·사전 변경 뒤 `node --import tsx scripts/i18n-consumer-inventory.ts --write`로 생성 모듈을 갱신하며 테스트에서 결과를 대조합니다. 생성 목록은 컴파일된 모듈을 통해 읽으므로 Standalone 이미지에 원본 파일이 필요하지 않습니다.
 - SVAR Gantt·Core·Calendar의 지원 문자열과 설치 MDXEditor 4.3.3에서 제품이 사용하는 문구에 별도 ID가 있습니다. 사전의 승자 namespace, 한국어 source, 세 언어 기본값과 plural 분기, 등록 상태를 정확한 canonical JSON 서명으로 비교합니다. 서명이 다른 초안·게시본은 관리자 화면에서 검토 대상으로 표시합니다.
 - Next의 지원 배포 경로는 canonical origin의 루트입니다. HTTPS/reverse proxy는 기존 `APP_BASE_URL` 및 [HTTP 운영 계약](HTTP_OPERATION.md)에 따라 UI와 같은 origin의 `/api/i18n/runtime` 및 관리자 경로를 전달합니다. 변경 감지에는 ETag를 사용합니다.
 - SSR과 첫 hydration은 한국어 정적 사전을 사용합니다. hydration 후 세 언어의 게시본을 단일 응답으로 받아 원자적으로 교체합니다. 활성 탭은 15초마다 한 번 조회하며 최대5초의 요청 제한이 있습니다. 탭 포커스 또는 같은 탭에서 게시가 끝나면 추가 재검증합니다. 브라우저가 중지된 탭의 타이머는 재개 또는 포커스할 때 다시 확인합니다. 304는 현재 snapshot을 보존합니다. 네트워크/SQLite 오류는 정적 문구로 복귀합니다. 전체 DB 백업 복원으로 게시 revision이 감소하면 동일한 ETag의 연속 두 응답으로 확인한 뒤 반영합니다.

@@ -262,3 +262,5 @@ F892-016/017은 동일 source의 Chromium 210 PASS/2 FAIL에서 격리 초기화
 F892-018은 원본 Chromium HTML viewer를 보존한 경로가 다음 lint 입력에 포함된 환경 실패다. 259개 오류를 정제하고 해당 HTML 자료를 별도 보존했다.
 
 F892-019는 #456의 세 Chromium 화면 캡처 timeout과 같은 테스트의 독립 비교 결과다. 현재 제품 요구 검증은 [#892 Work Packet](exec-plans/active/ISSUE_892.md)을 따르며 호스트/브라우저 내부 지연 원인은 미확정이다.
+
+F892-020은 Standalone에 포함된 번역 후보 원본 JSON으로 인해 Docker 이미지 정책이 실패한 경우다. 생성 모듈, 사전 대조 테스트, 실제 Docker image policy를 [#892 원장](ISSUE_892_FAILURE_ANALYSIS.md#f892-020--standalone-docker에-번역-후보-원본-파일-포함)과 연결한다.
