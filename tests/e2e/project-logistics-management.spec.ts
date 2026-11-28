@@ -21,7 +21,7 @@ for (const editable of [false,true]) for (const locale of ["ko","en","vi"] as co
     page.on("request",r=>{if(/\/logistics\/(?:systems\/[^/]+\/children|equipment\/[^/]+\/systems)(?:\?|$)/.test(r.url()))requests.push(r.url());});
     await page.goto("/projects/"+publicId+"?screen=master.relations");
     await expect(page.locator("#panel-systems")).toBeVisible();
-    await page.evaluate(()=>{history.pushState({},"","?screen=schedule");dispatchEvent(new PopStateEvent("popstate"));});
+    await page.evaluate(()=>{history.pushState(history.state,"","?screen=schedule");dispatchEvent(new PopStateEvent("popstate"));});
     const identity=await rememberGanttRoot(page);
     await page.goBack();
     await expect(page.locator("#panel-systems")).toBeVisible();
@@ -50,7 +50,7 @@ for (const editable of [false,true]) for (const locale of ["ko","en","vi"] as co
         exclusions:[{scope:"Owner UAT/AT/real device",reason:"automated synthetic Chromium evidence only"}],
       });
     }
-    await page.evaluate(()=>{history.pushState({},"","?screen=schedule");dispatchEvent(new PopStateEvent("popstate"));});
+    await page.evaluate(()=>{history.pushState(history.state,"","?screen=schedule");dispatchEvent(new PopStateEvent("popstate"));});
     await expect(page.locator("#project-panel-schedule")).toBeVisible();
     await page.goBack();await expect(page.locator("#panel-systems")).toBeVisible();
     await expectSameGanttRoot(page,identity);expect(requests).toEqual([]);

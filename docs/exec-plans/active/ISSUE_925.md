@@ -58,3 +58,5 @@ DOCUMENTATION_SYNC: UPDATED — DESIGN, REQUIREMENTS, ARCHITECTURE, LOGISTICS_DO
 UI_EVIDENCE_CONTRACT: 기존 captureSyntheticUiEvidence v2를 사용해 합성 fixture edit/readonly×KO/EN/VI×5폭의 폐기 DOM/fetch0·4메뉴·URL/저장값·keyboard/history·동일 Gantt identity·문서 overflow를 기록한다. 기존 Chromium 회귀가 viewport/Task 수정/권한/Issue/번역을 검증한다. 자동 Chromium은 Owner UAT·보조기술·실제 기기 실증을 의미하지 않는다.
 
 독립 QA 후속2회차는 이전 DB보강을 확인하고 AC4 동일0041 관계DB→0042→공통WBS 연결 검사를 요구해 FAIL을 유지했다. 기존 migration suite를 확장해 직접/Summary/archive/공유 Task4·Assignment4/4MD와 다른 ACS·설비-only 제외를 검증했다(13PASS, SCOPED). 최종 고정 source에서는 read-only QA 후속1회와 전체 controlled workflow로 확인한다. 외부 역할 동시최대1/누적2(후속 예정1), 모든 쓰기는 Manager만 수행한다.
+
+독립3회차는 immutable ca33aeca의 AC4 동일 upgrade DB→공통 WBS 보강 소스를 PASS로 검토했다. 초기 DB6실험/이전보강 확인/AC4 보강 검토의 범위와 두 최초 FAIL을 F925-004에 분리 보존한다. 최종 execution_mode=SINGLE+MINIMAL_INDEPENDENT_QA, qa_method=AGENT_LOCAL(범위한정), independent_qa=PASS(소스 DB·집계 검토만), 외부 read-only 동시최대1/누적3·native spawn0. 설정 요청sol/high와 실제 metadata 미제공을 구분한다. 최종 제품·게시 admission은 실제 같은 exact source 보고서로 판단한다.

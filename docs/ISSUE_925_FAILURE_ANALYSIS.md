@@ -49,3 +49,15 @@ SCOPED #925 edit/readonly×3언어 최초6건은 숨겨진 Gantt에 toBeVisible�
 ### F925-003 후속 — browser history fixture
 
 두 번째 SCOPED browser는6FAIL/기존음성1PASS였다. 제품의 탭 전환은 replaceState이므로 실제 history entry를 생성하지 않은 뒤로가기가 이전 문서로 이탈했다. 테스트에서 명시 history.pushState+popstate로 일정 entry를 만든 후 실제 goBack을 사용하도록 수정했다. 제품 navigation/history 정책은 바꾸지 않았다.
+
+### F925-003 후속 — 정식 준비 포트/원장 metadata 차단
+
+925-exact01은 clean ca33aeca에서 UNKNOWN0/missing0/선정136이지만 별도 작업의 localhost3100 서버 점유로 prepare BLOCKED였다. 제품 검사는 미실행이며 browser03 역시 포트 점유로 미실행이다. 다른 작업의 서버/DB/process를 건드리지 않고 해제 후 재실행한다. 신규 원장 event stage CHROMIUM은 validator의 기존 PLAYWRIGHT로 바로잡았으며 관측/실패 본문은 보존했다.
+
+### F925-004 후속 — 독립 AC4 소스 검토 PASS（범위 한정）
+
+세 번째 read-only qa_docs 검토는 immutable ca33aeca84e90d08e9996077f236b683555b570f의 동일0041 관계DB→0042→공통 queryWbsView 경로와 정확 Task4/Assignment4/4MD·다른 ACS/설비-only 제외·모든 유지 행 비교를 PASS로 반환했다. 실제 제품 재실행/admission·GHCR·Owner UAT를 수행했다고 주장하지 않았다. 이전 두 FAIL은 보존한다. 외부 역할 동시최대1/누적3, native spawn0, gpt-6.2-sol/high 명시 요청이며 세부 실제 metadata 미제공이다. Manager만 코드를 작성했다.
+
+### F925-003 후속 — Next history state 보존
+
+공유 포트와 분리한3102의 SCOPED browser04에서 첫 matrix1건은 실제 뒤로가기 후 Gantt identity 변경으로 FAIL했다. 수동 history fixture가 Next가 소유한 history.state를 빈 객체로 교체해 router 전이를 유발했다. 제품의 replaceState(window.history.state)와 같은 기존 Next state를 보존한 pushState로 fixture를 교정하고 실제 goBack·동일 DOM assertion은 유지한다. 이 대체 포트 진단은 정식 실행기/admission을 대신하지 않는다.

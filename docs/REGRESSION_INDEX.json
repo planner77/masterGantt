@@ -22484,7 +22484,7 @@
           "id": "F925-003-browser-hidden-fixture",
           "at": null,
           "timeNote": "로컬 WIP/독립 검토의 원본 보존;완료 시각은 private 보고서 원본",
-          "stage": "CHROMIUM",
+          "stage": "PLAYWRIGHT",
           "status": "FAIL",
           "sourceSha": "3fc0918e85a4adf2034251043101e35c5828c05b",
           "fixSourceSha": null,
@@ -22528,7 +22528,7 @@
           "id": "F925-003-browser-history-fixture",
           "at": null,
           "timeNote": "로컬 WIP/독립 검토의 원본 보존;완료 시각은 private 보고서 원본",
-          "stage": "CHROMIUM",
+          "stage": "PLAYWRIGHT",
           "status": "FAIL",
           "sourceSha": "3fc0918e85a4adf2034251043101e35c5828c05b",
           "fixSourceSha": null,
@@ -22551,6 +22551,50 @@
           "input": "합성 fixture 또는 승인된 readonly 운영 snapshot;공개 원본 자료 없음",
           "classification": "TOOLING",
           "recovery": "테스트에서 명시 history.pushState+popstate로 실제 entry 생성; 제품 navigation 정책 유지",
+          "residualRisk": "final clean source 전체 검증/게시 gate 별도;운영 배포·파괴적 운영 migration 제외",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:925-private-evidence"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_925_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "F925-003-shared-port-blocked",
+          "at": null,
+          "timeNote": "로컬 WIP/독립 검토의 원본 보존;완료 시각은 private 보고서 원본",
+          "stage": "LOCAL_PREP",
+          "status": "BLOCKED",
+          "sourceSha": "ca33aeca84e90d08e9996077f236b683555b570f",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "baseline 위 dirty WIP 또는 unchanged recovery CLI;final exact admission 아님",
+          "environment": "local-WIP",
+          "environmentVersion": "Node22.14.0/npm11.10.0/better-sqlite3 13.0.3/SQLite3.53.4;runtime image 별도 결속",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=workflow",
+            "--issue=925",
+            "--base=3fc0918e85a4adf2034251043101e35c5828c05b",
+            "--report-dir=.prepr-reports/925-exact01"
+          ],
+          "exit": 1,
+          "exitNote": "실제 SCOPED 실행;final gate/게시/운영 미실행과 구분",
+          "expected": "같은 원본 ID/업무 자료 보존 및 필수 검사",
+          "actual": "SCOPED workflow prepare BLOCKED: 별도 작업의 기존 서버가 localhost3100 사용. 제품 검사는 미실행. browser03도 포트 점유로 미실행",
+          "input": "합성 fixture 또는 승인된 readonly 운영 snapshot;공개 원본 자료 없음",
+          "classification": "ENVIRONMENT",
+          "recovery": "다른 작업의 server/process/DB/worktree를 보존하고 포트 해제 후 새 final source로 재실행. 신규 원장 stage CHROMIUM을 기존 PLAYWRIGHT로 정정하고 최초 관측 본문 보존",
           "residualRisk": "final clean source 전체 검증/게시 gate 별도;운영 배포·파괴적 운영 migration 제외",
           "evidenceScope": "SCOPED",
           "synthetic": true,
@@ -22795,6 +22839,55 @@
           ],
           "verification": {
             "sourceSha": "3fc0918e85a4adf2034251043101e35c5828c05b",
+            "environment": "local-WIP",
+            "imageDigest": null,
+            "backupId": null
+          }
+        },
+        {
+          "id": "F925-004-independent-ac4-source-pass",
+          "at": null,
+          "timeNote": "로컬 WIP/독립 검토의 원본 보존;완료 시각은 private 보고서 원본",
+          "stage": "INTEGRATION",
+          "status": "PASS",
+          "sourceSha": "ca33aeca84e90d08e9996077f236b683555b570f",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "baseline 위 dirty WIP 또는 unchanged recovery CLI;final exact admission 아님",
+          "environment": "local-WIP",
+          "environmentVersion": "Node22.14.0/npm11.10.0/better-sqlite3 13.0.3/SQLite3.53.4;runtime image 별도 결속",
+          "command": [
+            "python3",
+            "scripts/codex-readonly-role.py",
+            "qa_docs",
+            "--effort",
+            "high"
+          ],
+          "exit": 0,
+          "exitNote": "실제 SCOPED 실행;final gate/게시/운영 미실행과 구분",
+          "expected": "같은 원본 ID/업무 자료 보존 및 필수 검사",
+          "actual": "독립3회차 read-only AC4 source review PASS: 동일0041 관계DB→0042→queryWbsView의 명시/Summary/archive/shared Task4/Assignment4/4MD와 무관한ACS/설비제외·유지행동등 검토. 테스트 재실행 없음",
+          "input": "합성 fixture 또는 승인된 readonly 운영 snapshot;공개 원본 자료 없음",
+          "classification": "TOOLING",
+          "recovery": "범위 한정 source 검토이며 final exact workflow/admission/게시 gate 별도",
+          "residualRisk": "final clean source 전체 검증/게시 gate 별도;운영 배포·파괴적 운영 migration 제외",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:925-private-evidence"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_925_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "verification": {
+            "sourceSha": "ca33aeca84e90d08e9996077f236b683555b570f",
             "environment": "local-WIP",
             "imageDigest": null,
             "backupId": null
