@@ -25861,6 +25861,72 @@
           "recovery": "원본 증거를 보존하고 기존 소스와 수정 후보에서 SC-05를 분리 관측"
         }
       ]
+    },
+    {
+      "id": "F931-010",
+      "issue": 931,
+      "ledger": "docs/ISSUE_931_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        892
+      ],
+      "domain": "i18n-override",
+      "layer": "catalog-inventory",
+      "keywords": [
+        "i18n",
+        "unused",
+        "identifier"
+      ],
+      "cause": "요청형 ID 구현으로 문구 소비자가 사라진 뒤 생성 인벤토리 갱신 누락",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/lib/i18n-overrides.test.ts",
+          "case": "matches static source, preserves merge precedence and explicitly checks reviewed collisions",
+          "historical": false
+        }
+      ],
+      "residualRisk": "동일 최종 source 공통 및 영향 검사 재실행 필요",
+      "events": [
+        {
+          "id": "f931-010-targeted",
+          "at": "2026-11-29T16:43:11.365Z",
+          "timeNote": "정제한 로컬 targeted 보고서 종료 시각",
+          "stage": "UNIT",
+          "status": "FAIL",
+          "sourceSha": "8da333221aa118aa941d539273eeb2909c70dad3",
+          "fixSourceSha": null,
+          "sourceFingerprint": "53462af94845bee2c0edcd56ef9a36dc15b59ed5bc53c6874bd70d95764f993a",
+          "sourceNote": "직접 출처 prepr",
+          "environment": "local-931",
+          "environmentVersion": "Node22.14.0/npm11.10.0",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=targeted",
+            "--base=ceba4e9deb0d829f51f9c568339b0ffd36af4066",
+            "--issue=931"
+          ],
+          "exit": 1,
+          "exitNote": "영향 Unit runner exit 1",
+          "expected": "현재 t() 호출과 고정 문구 인벤토리 일치",
+          "actual": "990 PASS, 1 FAIL: 기존 기본 구역 UUID 문구 사용처 부재",
+          "input": "미사용 UI 문구 합성 정적 검사",
+          "classification": "STALE_GENERATED_INVENTORY",
+          "recovery": "scripts/i18n-consumer-inventory.ts --write 및 12건 재검사",
+          "residualRisk": "동일 최종 source 공통 및 영향 검사 재실행 필요",
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_931_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

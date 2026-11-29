@@ -51,3 +51,7 @@
 격리 후보에서 외부 base URL로 직접 Chromium을 실행할 때 합성 서버를 미기동해 연결이 거부됐다. 서버를 시작한 뒤 재실행에서 구역 선택 버튼 JSX 구문 오류가 발견됐다. 구문 교정 이후 typecheck와 #931 실물 HTTP/Chromium 시나리오가 통과했다. 배치에서 설비를 등록할 때 해당 구역과 유형이 유지되고 주 관리 공정은 미지정으로 저장되는 것을 조회로 확인했다. LOCAL:931/guard-browser01·02·03.
 
 정제한 별도 측정으로 1.0.1과 후보 각 30개 언어·폭·입력 조합을 비교하고 노드 명령과 트리 밀도를 검토했다. 같은 source 적격성과 전체 영향 runner 결과는 최종 admit에서 판정한다. LOCAL:931/layout-comparison-reviewed.
+
+## F931-010 — 미사용 다국어 키 원장 동기화
+
+`8da333221aa118aa941d539273eeb2909c70dad3`의 targeted Unit에서 990 PASS와 1 FAIL을 관측했다. 기술 UUID를 기본 표시에서 제거하면서 기존 문구의 현재 소비자가 없어졌고, 미사용 키 목록을 생성하는 단계가 빠졌다. 기존 번역 원문과 게시 이력을 보존하고 인벤토리를 다시 생성했다. `tests/lib/i18n-overrides.test.ts` 및 `tests/lib/i18n-phase-c.test.ts` 분리 재검사는 12 PASS였다. 교정을 위해 이전 후보의 공통·Docker 검사를 중단했다. LOCAL:931/final-targeted·final-fast·final-docker·i18n-final.

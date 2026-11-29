@@ -26,6 +26,7 @@ export const unusedAppMessages: readonly string[] = [
   "규칙 상세",
   "근무일:",
   "기간 계획표",
+  "기존 기본 구역 (현재 분류 밖/확인 불가) · {value0}",
   "기존 전체 작업 (호환)",
   "기준정보 보조 도구",
   "날짜 표",
