@@ -224,6 +224,7 @@ test("#734 설비 원본 dirty 유지·정확 PATCH 저장·새 snapshot과 focu
   test.setTimeout(120_000);
   const f = await seed(page, origin, observeIsolatedApi);
   const first = nextReport(page); await openEquipment(page); const before = (await (await first).json()).data as WbsViewReportDto;
+  const confirmationBefore = Number(await root(page).getAttribute("data-report-confirmation-id"));
   const row = root(page).locator(`tr[data-dimension="equipment"][data-entity-id="${f.equipment.id}"]`), trigger = row.getByRole("button", { name: "원본", exact: true });
   await trigger.click(); const editor = page.getByRole("dialog", { name: "설비 수정", exact: true });
   await expect(editor.getByLabel("설비명", { exact: false })).toHaveValue(f.equipment.name);
@@ -253,7 +254,6 @@ test("#734 설비 원본 dirty 유지·정확 PATCH 저장·새 snapshot과 focu
   await editor.getByRole("button", { name: "저장", exact: true }).click();
   await expect(confirmation).toBeVisible();
   await expect(confirmation.getByRole("button", { name: "공유 사용처 확인 후 원본 저장", exact: true })).toBeEnabled();
-  const confirmationBefore = Number(await root(page).getAttribute("data-report-confirmation-id"));
   const [saved, refreshed] = await Promise.all([
     page.waitForResponse(response => response.request().method() === "PATCH" && new URL(response.url()).pathname === `/api/projects/${f.publicId}/logistics/equipment/${f.equipment.id}`, { timeout: 30_000 }),
     nextReport(page, { spec: before.spec, filters: before.filters, scope: before.sourceContext.scope }),
