@@ -63,3 +63,11 @@
 첫 분리 실행은 외부 서버 환경의 인증 fixture 차이로 401이었고, 별도 포트의 첫 기동은 의존성 symlink 때문에 Turbopack이 시작하지 못했다. 의존성을 별도 복제한 실행에서 경로 버튼의 구분자까지 접근 가능한 이름에 포함된 것을 확인하고 경로 이름 검사를 교정했다. 같은 격리 환경에서 #726의 두 경로와 기존 #917의 미지정 설비 시나리오가 각각 통과했다. LOCAL:931/focus-726·focus-726-isolated·focus-726-isolated-proper·focus-726-and-consumers.
 
 수정 후보로 전환하기 위해 이전 source에서 Chromium을 중단했다. 이전 실행은 56 PASS, 1 FAIL, 1 중단, 274 미실행이다. 실행하지 않은 본선 케이스는 분리 결과로 면제하지 않는다.
+
+## F931-012 — 보관 Chromium 산출물이 공통 린트에 포함됨
+
+`ab551e539e2097ea4c4ef7dea86f73c86d44e61c`에서 공통 lint는 이전 브라우저 실행의 trace viewer와 작업 트리에 남은 Next 생성 파일을 읽어 실패했다. 이전 산출물 디렉터리를 비공개 확인 경로에 옮기고, 공통 검사와 Chromium snapshot 검증을 순차 실행한다. 실제 제품 lint 규칙과 입증 기준은 유지한다. LOCAL:931/exact2-fast·verification-runs.
+
+## F931-013 — 이전 화면 복원 검사가 옛 탭 이름을 기대함
+
+WorkArea·오류 복구·정확한 대시보드 원본 이동 등을 포함한 분리 Chromium에서 37 PASS와 #785 1 FAIL을 관측했다. 기존 `master.targets` 입력은 통합 탭에 도착하고 전환을 알렸으나 테스트는 폐기된 탭과 URL을 찾았다. #518의 기준정보 탭 배열과 #724의 복원 기대값에도 이전 이름이 남아 있었다. 실제 `master.logistics` URL·저장 키·활성 탭 및 세 이전 입력을 검증하도록 수정했다. #785/#518/#724 분리 재실행은 4 PASS였다. 수정 전 마지막 본선은 27 PASS, 1 중단, 304 미실행이다. LOCAL:931/focus-931-dashboard·focus-aliases·exact2-targeted.

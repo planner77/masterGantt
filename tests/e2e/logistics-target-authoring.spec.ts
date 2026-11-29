@@ -70,12 +70,18 @@ test("#785 Summary subtree 출처를 자식의 직접 체크박스로 평탄화�
   const links=await readLinks(page,f);expect(links.directEquipmentLinks).toEqual([]);expect(links.effectiveEquipmentIds).toEqual([original.members[0].entityId]);expect(links.compatibilityLinks).toEqual([expect.objectContaining({sourceTaskId:f.parentTask.taskId,inherited:true,scope:"subtree",selection:"subset",coverage:125,readonly:true})]);
 });
 
-test("#785 이전 screen·저장 구성 복원은 현재 공정 화면으로 전환하고 요청을 되살리지 않음",async({page,isolatedApplication:origin,observeIsolatedApi})=>{
+test("#785 이전 screen·저장 구성 복원은 통합 공정·설비 화면으로 전환하고 요청을 되살리지 않음",async({page,isolatedApplication:origin,observeIsolatedApi})=>{
   const f=await createTargetProject(page,origin,observeIsolatedApi);await seedArchive(f);const requests:string[]=[];page.on("request",request=>{if(/\/logistics\/targets|\/target-bindings/.test(new URL(request.url()).pathname))requests.push(request.url());});
   await page.evaluate(id=>localStorage.setItem(`mastergantt:project:${id}:workspace`,JSON.stringify({activeScreen:"master.targets",master:"master.targets",dashboard:"dashboard.target"})),f.publicId);
-  await page.goto(`${origin}/projects/${f.publicId}?screen=master.targets`);await expect(page.getByRole("status").filter({hasText:"이전 조회 구성을 현재 보기로 전환했습니다"})).toBeVisible();await expect(page.getByRole("tab",{name:"공정&WorkArea",exact:true})).toBeVisible();await expect(page).toHaveURL(/screen=master.processes/);
+  await page.goto(`${origin}/projects/${f.publicId}?screen=master.targets`);
+  await expect(page.getByRole("status").filter({ hasText: "이전 조회 구성을 현재 보기로 전환했습니다" })).toBeVisible();
+  const masterTabs = page.getByRole("tablist", { name: "기준정보 보기", exact: true });
+  await expect(masterTabs.getByRole("tab", { name: "공정·설비 관리", exact: true })).toHaveAttribute("aria-selected", "true");
+  await expect.poll(() => new URL(page.url()).searchParams.get("screen")).toBe("master.logistics");
   await expect(page.getByRole("button",{name:"Target 관리",exact:true})).toHaveCount(0);expect(requests).toEqual([]);
-  const stored=await page.evaluate(id=>JSON.parse(localStorage.getItem(`mastergantt:project:${id}:workspace`)!),f.publicId);expect(JSON.stringify(stored)).not.toContain('"master.targets"');expect(JSON.stringify(stored)).not.toContain('"dashboard.target"');
+  const stored = await page.evaluate(id => JSON.parse(localStorage.getItem(`mastergantt:project:${id}:workspace`)!), f.publicId);
+  expect(stored).toMatchObject({ activeScreen: "master.logistics", master: "master.logistics" });
+  expect(JSON.stringify(stored)).not.toContain('"dashboard.target"');
 });
 
 test("#785 공유 실물 수정은 중립 영향 조회 후 1회 저장하고 기존 출처에 반영",async({page,isolatedApplication:origin,observeIsolatedApi})=>{

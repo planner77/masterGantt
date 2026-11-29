@@ -71,7 +71,7 @@ test("#518 일정·Milestone 상위 탭, dialog origin, Gantt 측정/상태와 5
     await page.keyboard.press("Escape");
     await expect(milestone).toBeFocused();
     await page.getByRole("tablist", { name: "프로젝트 작업공간" }).getByRole("tab", { name: "기준정보", exact: true }).click();
-    await expect(page.getByRole("tablist", { name: "기준정보 보기" }).getByRole("tab")).toHaveText(["공정&WorkArea", "설비", "물류 시스템", "리소스"]);
+    await expect(page.getByRole("tablist", { name: "기준정보 보기" }).getByRole("tab")).toHaveText(["공정·설비 관리", "물류 시스템", "리소스"]);
     if (width === 1440) await page.screenshot({ path: test.info().outputPath("issue-724/navigation-1440.png") });
     await openWorkspaceView(page, "milestones");
     await expect(milestone).toHaveAttribute("aria-selected", "true");
@@ -176,7 +176,9 @@ test("#724 auxiliary screen selection has one accessible secondary tab", async (
   await installStatefulProjectFixture(page);
   for (const [screen, section, fallback] of [
     ["dashboard.target", "대시보드", "공정&WorkArea"],
-    ["master.targets", "기준정보", "공정&WorkArea"],
+    ["master.targets", "기준정보", "공정·설비 관리"],
+    ["master.processes", "기준정보", "공정·설비 관리"],
+    ["master.equipment", "기준정보", "공정·설비 관리"],
     ["master.relations", "기준정보", "물류 시스템"],
   ] as const) {
     await page.goto(`/projects/${publicId}?screen=${screen}`);
