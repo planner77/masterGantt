@@ -779,7 +779,7 @@ test.describe("Issue #186 물류 구성 탭 및 관리 화면 (LG-03)", () => {
     await expect(editDialog).toHaveCount(0);
     await expect(discard).toHaveCount(0);
     await expect(editButton).toBeFocused();
-    await expect(editButton).toHaveText("입고 공정");
+    await expect(editButton).toHaveAccessibleName("입고 공정");
     expect(mutationCount).toBe(0);
   });
 

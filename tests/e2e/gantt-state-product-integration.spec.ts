@@ -17,6 +17,7 @@ for (const scenario of [
     const { api, snapshot } = await seedReorderProject(page, baseURL!);
     const task = snapshot.data.tasks.find((entry) => entry.name === "Task B")!;
     const frame = page.locator(".project-gantt-frame");
+    await expect(frame).toHaveAttribute("data-task-inline-editable", "true");
     const instance = await frame.getAttribute("data-project-gantt-instance");
     const apiInstance = await frame.getAttribute("data-project-gantt-api-instance");
     let patchCount = 0;

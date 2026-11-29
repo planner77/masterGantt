@@ -29,3 +29,11 @@
 동일 source의 다음 targeted Chromium 332건 중 9 PASS, SC-05 연결 단절 1 FAIL, 1 중단, 321 미실행. 실패는 Task B locator 미발견이었다. 이후 이전 화면 테스트를 통합 화면 조작으로 이관하는 재작업을 위해 해당 source의 실행을 중단했다. snapshot dependency bytes 불일치도 보고됐다. 두 결과 모두 현재 source의 전체 검증 근거가 아니다. LOCAL:931/targeted02.
 
 같은 이전 source에서 fast는 타입·lint·Unit/Integration 4,126 PASS와 기존 opt-in 3 SKIP·프로덕션 빌드 PASS였다. Docker는 exact source OCI build, image policy, readiness, API·SQLite restart·integrity/FK 검사를 통과했다. 이 이미지는 로컬 검증용이다.
+
+## F931-007 — 생성된 Playwright 보고서의 lint 진입
+
+`b9494ccba3e3c781abfc439187a0c20598da9a98`의 fast에서 보존된 이전 run의 HTML trace viewer JavaScript가 lint 탐색에 들어왔다. lint는 259 errors/2,815 warnings로 종료했다. 원본 run을 LOCAL:931/verification-runs로 이동하고 수집된 증거를 보존한다.
+
+## F931-006 후속 분리 실행
+
+기준 main에서 SC-05 연결 단절을 분리 실행해 1 PASS를 관측했다. `060e59536aa03c2a9fbd529d64bcae2d7366af62` 제품 source의 후속 분리 실행에서 #931 실물 HTTP/Chromium 시나리오는 1 PASS였고, SC-05에서 첫 인라인 입력 초점 미발견 1 FAIL을 관측했다. 기존 `renameInline`과 같은 `data-task-inline-editable` 조건을 해당 첫 클릭 전에 확인하도록 보완했다. 기존 실패의 두 관측을 같은 근본 원인으로 단정하지 않는다.
