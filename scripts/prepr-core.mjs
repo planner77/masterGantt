@@ -161,7 +161,7 @@ export function inventory(root) {
 const RULES = [
   {
     id: "issue-931-master-logistics", risk: "HIGH",
-    re: /^(?:db\/migrations\/0043_work_area_equipment_types\.sql|src\/(?:components\/identifier-details\.tsx|contracts\/process-catalog\.ts|features\/logistics\/(?:logistics-type-field\.tsx|project-(?:master-management\.(?:tsx|module\.css)|master-tree\.ts|workarea-management\.tsx))|lib\/i18n\/catalogs\/master-logistics\.ts))$/,
+    re: /^(?:db\/migrations\/0043_work_area_equipment_types\.sql|src\/(?:components\/identifier-details\.tsx|contracts\/process-catalog\.ts|features\/logistics\/(?:logistics-type-field\.tsx|project-(?:master-management\.(?:tsx|module\.css)|master-tree\.ts|workarea-management\.tsx|process-management\.tsx))|lib\/i18n\/catalogs\/master-logistics\.ts))$/,
     unitPaths: ["tests/server/db/database.test.ts", "tests/server/process-catalog/project-work-areas.test.ts", "tests/server/projects/edit-authorization-handlers.test.ts", "tests/server/templates/logistics-template-graph.test.ts", "tests/server/projects/project-copy-logistics.test.ts", "tests/features/project-workspace-navigation.test.ts", "tests/lib/i18n-phase-c.test.ts"],
     browser: ["issue-762-process-workareas", "issue-725-process-workareas", "issue-726-logistics-master", "issue-717-identity-persistence", "issue-717-name-first", "project-logistics-management", "logistics-dashboard-request-state", "logistics-target-authoring"],
     reason: "#931 통합 탐색과 구역별 설비 유형 배치의 직접 Chromium·SQLite/HTTP·권한·이관과 기존 공정/설비/대시보드 진입점",
