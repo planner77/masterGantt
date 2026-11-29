@@ -1,5 +1,5 @@
 import { expectRawIdentifier } from "./helpers/identifier-details";
-import { openWorkspaceView } from "./helpers/workspace-navigation";
+import { openWorkspaceView, runMasterAction } from "./helpers/workspace-navigation";
 import { expect, test, type Page } from "@playwright/test";
 import { deferred, installStatefulProjectFixture, publicId } from "../fixtures/stateful-project";
 import { chooseTaskInformation } from "./helpers/task-context-menu";
@@ -14,7 +14,7 @@ async function openTask(page: Page, name = "Stable leaf") {
   return dialog;
 }
 function logistics() {
-  return { processes: [], equipment: [{ id: "eq-1", processId: "proc-1", code: "EQ-01", name: "기존 연결 설비", equipmentType: "stocker", managementUnit: "unit", quantity: 1, manufacturer: "", model: "", description: "", active: true, resourceRoles: [{ resourceId: "res-1", resourceCode: "ENG-01", resourceName: "기존 담당자", role: "owner", isPrimary: true, active: true }], createdAt: "", updatedAt: "" }], systems: [], } as const;
+  return { processes: [], equipment: [{ id: "eq-1", processId: null, code: "EQ-01", name: "기존 연결 설비", equipmentType: "stocker", managementUnit: "unit", quantity: 1, manufacturer: "", model: "", description: "", active: true, resourceRoles: [{ resourceId: "res-1", resourceCode: "ENG-01", resourceName: "기존 담당자", role: "owner", isPrimary: true, active: true }], createdAt: "", updatedAt: "" }], systems: [], } as const;
 }
 function links(taskId: string, projectRevision: number): TaskLogisticsLinksResponse {
   return { data: { taskId, permission: "edit", links: { taskId, projectRevision, compatibilityLinks: [], directEquipmentLinks: [{ equipmentId: "eq-1", scope: "self" }], inheritedEquipmentLinks: [], effectiveEquipmentIds: ["eq-1"], directSystemLinks: [], inheritedSystemLinks: [], effectiveSystemIds: [] } satisfies TaskLogisticsLinksDto & Required<Pick<TaskLogisticsLinksDto, "projectRevision" | "compatibilityLinks">> } };
@@ -163,7 +163,7 @@ for (const width of [390, 768, 1024, 1440]) {
     await page.goto(`/projects/${publicId}`);
     await openWorkspaceView(page, "logistics");
     await openWorkspaceView(page, "equipment");
-    await page.getByRole("button", { name: "담당자", exact: true }).click();
+    await runMasterAction(page, "기존 연결 설비", "담당 리소스");
     const dialog = page.getByRole("dialog", { name: /설비 담당자 배정/ });
     await expect(dialog.getByRole("alert")).toContainText("불러오지 못했습니다");
     await expect(dialog.locator("strong").filter({ hasText: /^기존 담당자$/ })).toBeVisible();
@@ -231,14 +231,14 @@ test("재조회 실패 시 이전 catalog cache보다 canonical 담당자 이름
   await page.goto(`/projects/${publicId}`);
   await openWorkspaceView(page, "logistics");
   await openWorkspaceView(page, "equipment");
-  await page.getByRole("button", { name: "담당자", exact: true }).click();
+  await runMasterAction(page, "기존 연결 설비", "담당 리소스");
   let dialog = page.getByRole("dialog", { name: /설비 담당자 배정/ });
   await expect(dialog.locator("strong").filter({ hasText: /^이전 캐시 이름$/ })).toBeVisible();
   await expectRawIdentifier(dialog, "리소스 코드", "OLD-01");
   await expectRawIdentifier(dialog, "리소스 ID", "res-1");
   await page.keyboard.press("Escape");
   fail = true;
-  await page.getByRole("button", { name: "담당자", exact: true }).click();
+  await runMasterAction(page, "기존 연결 설비", "담당 리소스");
   dialog = page.getByRole("dialog", { name: /설비 담당자 배정/ });
   await expect(dialog.getByRole("alert")).toContainText("불러오지 못했습니다");
   await expect(dialog.locator("strong").filter({ hasText: /^기존 담당자$/ })).toBeVisible();
@@ -288,8 +288,10 @@ for (const kind of ["equipment", "system"] as const) {
     });
     await page.goto(`/projects/${publicId}`);
     await openWorkspaceView(page, kind === "equipment" ? "equipment" : "systems");
-    const trigger = page.getByRole("button", { name: kind === "equipment" ? "담당자" : "PI/개발자", exact: true });
-    await trigger.click();
+    const openRoles = () => kind === "equipment"
+      ? runMasterAction(page, "기존 연결 설비", "담당 리소스")
+      : page.getByRole("button", { name: "PI/개발자", exact: true }).click();
+    await openRoles();
     const dialog = page.getByRole("dialog", { name: kind === "equipment" ? /설비 담당자 배정/ : /시스템 PI/ });
     const second = dialog.locator('[data-role-resource-id="res-2"]');
     await expect(second.locator("strong")).toHaveText("동명 담당자 (CAT-2)");
@@ -310,7 +312,7 @@ for (const kind of ["equipment", "system"] as const) {
     await expect(dialog.getByRole("button", { name: "저장", exact: true })).toBeEnabled();
     await page.keyboard.press("Escape");
     failCatalog = true;
-    await trigger.click();
+    await openRoles();
     await expect(dialog.getByRole("alert")).toContainText("불러오지 못했습니다");
     for (const n of [1, 2]) {
       await expect(dialog.locator(`[data-role-resource-id="res-${n}"] strong`)).toHaveText(`동명 담당자 (CAN-${n})`);

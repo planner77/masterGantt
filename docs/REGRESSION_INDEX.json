@@ -25927,6 +25927,74 @@
           ]
         }
       ]
+    },
+    {
+      "id": "F931-015",
+      "issue": 931,
+      "ledger": "docs/ISSUE_931_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        263,
+        917
+      ],
+      "domain": "project-master-navigation",
+      "layer": "chromium",
+      "keywords": [
+        "chromium",
+        "equipment",
+        "resource-roles",
+        "master-logistics"
+      ],
+      "cause": "폐기된 설비 표의 담당자 버튼을 조회하며 합성 입력이 존재하지 않는 공정을 참조",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/e2e/task-link-load-safety.spec.ts",
+          "case": "담당자 후보 실패에서 canonical 이름과 재시도/저장 차단",
+          "historical": false
+        }
+      ],
+      "residualRisk": "교정 후보의 전체 영향 Chromium과 UI admission 재실행 필요",
+      "events": [
+        {
+          "id": "f931-015-targeted",
+          "at": "2026-11-29T19:43:22.371Z",
+          "timeNote": "전체 영향 targeted 종료 시각",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "6dd6d641ececc45fc33e454cd89c77538d5f14bc",
+          "fixSourceSha": null,
+          "sourceFingerprint": "493448f4fd4de8d43b7ca4d1a620e758f007fa90ce225903c21770594d7bdaf4",
+          "sourceNote": "exact source 및 브라우저 snapshot 지문",
+          "environment": "local-931",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Playwright1.63.0",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=targeted",
+            "--base=ceba4e9deb0d829f51f9c568339b0ffd36af4066",
+            "--issue=931",
+            "--report-dir=.prepr-reports/issue-931-6dd6d641-targeted"
+          ],
+          "exit": 1,
+          "expected": "통합 트리에서 담당 리소스 편집기를 열고 기존 배정 및 조회 오류 보호",
+          "actual": "Chromium 325 PASS, 6 FAIL, 1 SKIP. 이전 설비 표 버튼을 찾는 6건이 30초 후 실패.",
+          "input": "합성 Project 담당 리소스 및 조회 오류 fixture",
+          "classification": "STALE_UI_ENTRY_POINT",
+          "recovery": "지원되는 공정 미지정 설비와 통합 트리 메뉴를 사용하는 동일 사례를 분리 재실행",
+          "residualRisk": "교정 후보의 전체 영향 Chromium과 UI admission 재실행 필요",
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_931_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
