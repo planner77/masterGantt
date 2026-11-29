@@ -1216,7 +1216,7 @@ export function ProjectLogisticsManagement({
                                   open: true,
                                   entityKind: "system",
                                   id: sys.id,
-                                  name: displayName(sys, locale).trim() || t("이름 확인 필요"),
+                                  name: `${displayName(sys, locale).trim() || t("이름 확인 필요")} (${sys.code})`,
                                 });
                               }}
                             >

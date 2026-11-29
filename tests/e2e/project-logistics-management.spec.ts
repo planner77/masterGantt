@@ -896,8 +896,17 @@ test.describe("Issue #186 물류 구성 탭 및 관리 화면 (LG-03)", () => {
 
     await page.goto(`/projects/${publicId}`);
     await openWorkspaceView(page, "logistics");
-    await openWorkspaceView(page, "processes");
+    await openWorkspaceView(page, "systems");
+    const system = page.locator("#panel-systems").getByRole("row", { name: /통합 반송 조율 시스템/ });
+    await expect(system.getByText("MCS-01", { exact: true })).toHaveCount(0);
+    const systemDelete = system.getByRole("button", { name: "삭제", exact: true });
+    await systemDelete.click();
+    const systemConfirmation = page.getByRole("dialog", { name: "삭제 확인" });
+    await expect(systemConfirmation.getByText("통합 반송 조율 시스템 (MCS-01)", { exact: true })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(systemDelete).toBeFocused();
 
+    await openWorkspaceView(page, "processes");
     await runMasterAction(page, "입고 공정", "삭제");
     const confirm = page.getByRole("dialog", { name: "삭제 확인" });
     await confirm.getByRole("button", { name: "삭제", exact: true }).click();
