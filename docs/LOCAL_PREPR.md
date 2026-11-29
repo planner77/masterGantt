@@ -129,3 +129,32 @@ node scripts/prepr-evidence-review.mjs --mode=docs --base=<고정-main-sha> \
 ## #925 영향 Chromium의 기존 증거 출력
 
 선정된 기존 8개 화면·geometry 생산자는 새 PNG/JSON을 `test.info().outputPath`로 기록한다. 물류 요청/연결 오류·파생 dialog·이름 우선/도움말·Milestone Grid·리소스 현황·Workspace 화면이며, committed `output/playwright`와 `docs/evidence`의 역사 자료를 덮지 않는다. 이는 기존 #898 출력 경계 적용이며 source/의존성 guard, ignored 입력, snapshot 허용 생성물, 필수 검증 조건을 변경하지 않는다. [최초 차단과 범위 한정 회복](ISSUE_925_FAILURE_ANALYSIS.md).
+
+## UI 정책 admission (#927)
+
+모든 Issue는 source에 추적되는 `docs/ui-policy/ISSUE_<N>.json`으로 UI 해당성을 기록한다. 기본 SINGLE·로컬 검증 경로는 유지한다. `verify-prepr`는 각 실행 보고에 선언을 보존하고 `admit`는 현재 source의 선언을 다시 읽어 `validateUiPolicy`와 실제 선정/통과 runner 파일을 결합한다. publisher도 기존 `admit` 재호출을 거치므로 같은 차단을 적용한다. 누락/잘못된 Issue/schema/공백 이유, UI producer의 N_A, UI 결과 FAIL/BLOCKED/NOT TESTED/UNKNOWN, 누락된 audit/profile/evidence·미승인 예외는 publishAllowed=false다. 개별 fast/targeted PASS는 최종 정책 admission PASS가 아니다.
+
+UI 없는 예(실제 이유 작성):
+
+```json
+{"schemaVersion":1,"issue":927,"applicability":"N_A","reason":"제품 presentation 변경 없는 로컬 도구·정책 교정","result":"N_A"}
+```
+
+UI 변경은 다음 필드를 모두 작성한다. 이 선언도 추적 source이므로 수정 후 최종 clean commit에서 검증한다.
+
+```json
+{
+  "schemaVersion": 1, "issue": 1234, "applicability": "UI",
+  "reason": "변경 화면과 표시 계약", "result": "PASS", "reviewedBy": "실제 Manager 신원",
+  "idDisplayAudit": [{"screen":"P01","field":"projectId","defaultVisible":false,"onDemandAccess":"기존 메뉴의 식별 정보; keyboard/touch","result":"PASS"}],
+  "densityProfiles": [{"host":"프로젝트 목록","input":"fine","viewport":"1440x900","expected":"기존 host profile","actual":"실측값 및 상세 근거 참조","result":"PASS"}],
+  "evidence": [
+    {"ac":"AC1","clause":"UX-13","test":"tests/e2e/issue-717-name-first.spec.ts","artifact":".prepr-reports/실제-run/browser-source/test-results/실제-case/ui-evidence-state.json"},
+    {"ac":"AC3","clause":"UX-14","test":"tests/e2e/issue-717-name-first.spec.ts","artifact":".prepr-reports/실제-run/browser-source/test-results/실제-case/ui-evidence-state.json"}
+  ]
+}
+```
+
+기본 ID 노출 row는 `businessPurpose`, `minimumExposure`, `approval`(해당 Owner 결정의 repository Issue/comment URL)이 필수다. density row의 `exception:true`는 `exceptionReason`과 `approval`이 필수다. 승인 링크의 실제 내용/범위는 Manager가 검토한다. `evidence.test`는 실제 영향 selected와 같은 source의 성공 runner coverage 양쪽에 있어야 한다. 누락 소비자를 `--include`로 선정하고 전체 검증/게시 단계에서 같은 옵션을 유지한다.
+
+기계 검사는 선언 구조·테스트 실행과 `.prepr-reports` 내부 실제 manifest를 검사한다. 기존 #896 v2 validator를 재사용해 현재 source/base/test-merge SHA·Issue·test/helper bytes와 PNG/geometry/fixture 해시를 확인한다. flow PASS·DATA_CAPTURED·해당 AC·실패 측정0을 요구하고 누락/출처 drift/손상/symlink를 차단한다. manifest 경로는 사전 관측 후 선언에 고정하고 최종 commit에서 같은 테스트를 재실행해 만든다. 자동 무결성 검사는 화면 적합성·승인 진위를 판정하지 않는다. Manager가 #896 manifest/실제 파일·해시·source/fixture/환경·최종 runner 결과를 비교하고 시각적 적합성 및 누락 조합을 별도로 기록한다. #896 validator와 실제 Chromium/검토를 생략하는 면제가 아니다. UI producer 탐지는 components/features/app/i18n의 보수적인 경로 판단이며 다른 경로의 UI 영향은 Manager가 UI로 명시한다. 기존 제품의 감사 차이는 후속 범위와 구분하며 신규 변경의 FAIL을 숨기지 않는다.

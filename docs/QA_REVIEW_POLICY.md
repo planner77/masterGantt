@@ -34,3 +34,7 @@ owner_decision / residual_risks / decision_reason
 ```
 
 `qa_required`는 계획된 실제 검토의 필요성을 나타내며 원격 gate의 alias가 아니다. Reviewer 미실행·환경별 미검증·운영 미반영을 숨기지 않는다. Owner가 명시적으로 승인한 게시/배포/종료 범위만 실행한다.
+
+## UX-13/14 필수 검토 (#927)
+
+모든 Issue의 UI_POLICY_APPLICABILITY(UI 또는 N_A+이유)를 확인한다. UI이면 ID_DISPLAY_AUDIT의 화면/필드/기본 노출·요청 접근·예외 승인, DENSITY_PROFILE의 host/입력/viewport/expected/actual·예외, UI_POLICY_RESULT와 AC→조항→실제 test/evidence를 대조한다. [실제 admission](LOCAL_PREPR.md#ui-정책-admission-927)은 구조/선정/실행 근거를 차단하고 Manager는 #896의 실제 PNG/geometry/manifest·same source/fixture·승인 내용과 화면 적합성을 검토한다. 둘을 서로 대체하지 않는다. 미승인 예외·필수 미통과·누락은 main/게시/종료 BLOCKED다. SINGLE 기본·독립 reviewer 미필수는 유지한다.

@@ -78,3 +78,7 @@ SQLite Online Backup과 격리 복원·HTTP/권한/쓰기/export/restart 검증 
 ## Issue #892 — 고정 UI 번역 관리와 정식 게시
 
 [Work Packet](ISSUE_892.md)의 AC01–08 및 [관리 계약](../../I18N_OVERRIDES.md)을 적용한다. 기존 Project Master 인증, Phase C source, SVAR Locale 상태 복원과 MDX 번역 갱신을 재사용한다.
+
+## #927 — UI 정책과 actual local gate
+
+[Work Packet](ISSUE_927.md), [20화면 감사](../../UI_POLICY_AUDIT_927.md), [실패 원장](../../ISSUE_927_FAILURE_ANALYSIS.md). SINGLE/LOCAL_ONLY, HIGH. UX-13/14 규범/Agent·Manager 책임과 실제 admission을 확장하고 기존 #717·computed/geometry·실제 SQLite 및20화면 소비자를 검증한다. 제품 화면 변경은 후속 이슈로 구분하고 정식1.0.1/로컬 운영은 같은 source·OCI/digest·backup gate 뒤 수행한다. 실제 완료는 Issue FINAL에서 확인한다.

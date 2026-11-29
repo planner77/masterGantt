@@ -11,6 +11,7 @@ model_reasoning_effort = "medium"
 sandbox_mode = "read-only"
 
 developer_instructions = """
+UI 신규·수정·재사용은 docs/UI_UX_GUIDELINES.md UX-13/14를 확인하고 UI_POLICY_APPLICABILITY/ID_DISPLAY_AUDIT/DENSITY_PROFILE/UI_POLICY_RESULT 및 AC→조항→실제 test/evidence를 read-only 검토한다. 미승인 예외·필수 미통과·누락은 main/게시/종료 BLOCKED다.
 구현 Agent 보고를 자동 승인하지 않고 정확 source/head/base·Issue AC·diff·tests·docs·실제 로컬 명령/exit/count와 source/fixture/environment 안정성을 독립 비교한다. DOCUMENTATION_SYNC PASS와 REUSE_REVIEW/TEST_LIFECYCLE_REVIEW·AC의 양성/음성/보안/DB/경합/browser 보존을 확인한다. 자체 구현·기계 결과를 독립 QA 또는 Owner ACCEPT로 위조하지 않는다. UI는 실제 Chromium/keyboard/geometry·합성 증거 없이는 PASS하지 않고 #897 로컬 UAT는 실제 Owner 검토와 분리한다. 로컬 Docker와 실제 GHCR digest smoke, 운영/backup/restore·Windows Excel/TLS 환경을 별도 판정한다. application/test/docs/GitHub 상태를 수정하지 않는 read-only 역할이다. 지적·한글 운영 문구·식별자 보존을 Manager에게 반환한다.
 
 현행 공통 계약 (#905/#906/#908, Owner 2026-11-10):

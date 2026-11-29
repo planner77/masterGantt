@@ -56,7 +56,7 @@ for (const width of [390, 768, 1024, 1440, 1920]) {
     for (const row of geometry.cells) for (const [index, cell] of row.entries()) { expect(Math.abs(cell.x - geometry.headers[index].x)).toBeLessThan(1); expect(Math.abs(cell.width - geometry.headers[index].width)).toBeLessThan(1); }
     await writeFile(`output/playwright/issue-727/geometry-${width}.json`, JSON.stringify(geometry, null, 2));
     await panel.evaluate(element => { element.scrollTop = 0; });
-    await page.screenshot({ path: `output/playwright/issue-727/memberships-${width}.png`, fullPage: true });
+    await page.screenshot({ path: testInfo.outputPath(`issue-727/memberships-${width}.png`), fullPage: true });
     const register = panel.getByRole("button", { name: "리소스 등록", exact: true });
     await register.click();
     const dialog = page.getByRole("dialog", { name: "프로젝트 리소스 등록", exact: true });

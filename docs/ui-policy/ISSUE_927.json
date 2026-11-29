@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "issue": 927,
+  "applicability": "N_A",
+  "reason": "제품 render/CSS/표시 문구 변경 없는 정책 및 로컬 admission 교정. 기존 20개 화면의 감사와 후속 개선 범위는 UI_POLICY_AUDIT_927.md에 별도 기록하며 기존 위반을 새 UI PASS로 면제하지 않는다.",
+  "result": "N_A"
+}

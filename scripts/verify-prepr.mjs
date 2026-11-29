@@ -6,7 +6,7 @@ import { appendFileSync, closeSync, existsSync, lstatSync, mkdirSync, openSync, 
 import { cpus, platform, release } from "node:os";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { COMMON_CHECKS, diagnosticSubset, e2eSafety, environmentEvidence, evaluateAdmission, inferRisk, inventory, isPathWithin, reportChecksum, runnerCompletion, runnerCoverage, selectImpact, sourceEvidence, standardBuildEnvironment } from "./prepr-core.mjs";
+import { verifyUiPolicyEvidence, COMMON_CHECKS, diagnosticSubset, e2eSafety, environmentEvidence, evaluateAdmission, inferRisk, inventory, isPathWithin, reportChecksum, runnerCompletion, runnerCoverage, selectImpact, sourceEvidence, standardBuildEnvironment } from "./prepr-core.mjs";
 import { createBrowserSnapshot, removeBrowserSnapshot, snapshotRunnerRoot, validateSnapshotAudit, writeBrowserSnapshotAudit } from "./prepr-snapshot.mjs";
 import { buildLocalImage, validateLocalImageEvidence } from "./prepr-docker.mjs";
 import { runWorkflow } from "./prepr-workflow.mjs";
@@ -325,6 +325,11 @@ async function main() {
   try {
     reportDir = safeReportDir(opt.reportDir, workflow ? 0o700 : undefined);
     result.sourceStart = sourceEvidence(root, opt.base);
+    const policyPath = `docs/ui-policy/ISSUE_${opt.issue}.json`;
+    if (opt.issue && existsSync(resolve(root, policyPath))) {
+      result.uiPolicy = JSON.parse(readFileSync(resolve(root, policyPath), "utf8"));
+      result.uiPolicyPath = policyPath;
+    }
     result.versions = localVersions();
     result.environmentStart = environmentEvidence(root);
     const tests = inventory(root);
@@ -433,7 +438,8 @@ async function main() {
             if (report.browserSnapshot.status !== "PASS" || JSON.stringify(report.browserSnapshot.verification) !== JSON.stringify(verification)) throw new Error("BLOCKED: browser snapshot 생성 metadata 검증 결과가 다릅니다.");
           }
       }
-      result.admission = evaluateAdmission({ reports, source: result.sourceStart, environment: result.environmentStart, selection: result.selection, issue: opt.issue });
+      result.uiPolicyEvidence = verifyUiPolicyEvidence({ root, policy: result.uiPolicy, source: result.sourceStart });
+      result.admission = evaluateAdmission({ reports, source: result.sourceStart, environment: result.environmentStart, selection: result.selection, issue: opt.issue, uiPolicy: result.uiPolicy, uiPolicyEvidence: result.uiPolicyEvidence });
       if (result.admission.publishAllowed && result.admission.requirements.docker) {
         const receipt = reports.filter((report) => report.sourceStart?.fingerprint === result.sourceStart.fingerprint && report.mode === "docker").sort((a, b) => Date.parse(b.completedAt) - Date.parse(a.completedAt))[0];
         const proof = receipt?.dockerImage;

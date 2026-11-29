@@ -100,6 +100,11 @@
       "issue": 925,
       "primaryIssue": 925,
       "ledger": "docs/ISSUE_925_FAILURE_ANALYSIS.md"
+    },
+    {
+      "issue": 927,
+      "primaryIssue": 927,
+      "ledger": "docs/ISSUE_927_FAILURE_ANALYSIS.md"
     }
   ],
   "failures": [
@@ -24301,6 +24306,141 @@
             "imageDigest": null,
             "backupId": null
           }
+        }
+      ]
+    },
+    {
+      "id": "F927-001",
+      "issue": 927,
+      "ledger": "docs/ISSUE_927_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        717,
+        896,
+        908
+      ],
+      "domain": "ui-policy-admission",
+      "layer": "local-validation",
+      "keywords": [
+        "UX-13",
+        "UX-14",
+        "N_A",
+        "admission"
+      ],
+      "cause": "합성 문서 fixture의 새 정책 JSON을 HIGH/browser로 과도하게 매핑",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/scripts/prepr-verifier.test.ts",
+          "case": "#927 UX-13/14 fail-closed policy",
+          "historical": false
+        }
+      ],
+      "residualRisk": "최종 같은source 검증필수; 구조검사는화면적합성증명아님",
+      "events": [
+        {
+          "id": "F927-001-initial",
+          "at": "2026-11-29T12:50:39.102933+00:00",
+          "timeNote": "실제 개발중 집중실행; exact 실행아님",
+          "stage": "UNIT",
+          "status": "FAIL",
+          "sourceSha": "8d4c0b41ce8d8e42781b91d21801f96375c81abe",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "baseline 위 dirty 개발source; 미수집 SCOPED",
+          "environment": "local-927",
+          "environmentVersion": "Node22.14.0/npm11.10.0",
+          "command": [
+            "npm",
+            "test",
+            "--",
+            "tests/scripts/prepr-verifier.test.ts",
+            "--maxWorkers=2"
+          ],
+          "exit": 1,
+          "exitNote": "집중실행 실제exit1",
+          "expected": "선정/필수링크 정합",
+          "actual": "57 PASS/1 FAIL; 후속 집중70 PASS와3파일122 PASS는SCOPED",
+          "input": "합성fixture/정책문서",
+          "classification": "FIXTURE",
+          "recovery": "정책JSON과규범/실행기영향을분리",
+          "residualRisk": "최종exactsource검증필수",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_927_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F927-002",
+      "issue": 927,
+      "ledger": "docs/ISSUE_927_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        717,
+        896,
+        908
+      ],
+      "domain": "ui-policy-admission",
+      "layer": "local-validation",
+      "keywords": [
+        "UX-13",
+        "UX-14",
+        "N_A",
+        "admission"
+      ],
+      "cause": "문서동기화 중 감사 파일 미생성",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/scripts/prepr-verifier.test.ts",
+          "case": "#927 UX-13/14 fail-closed policy",
+          "historical": false
+        }
+      ],
+      "residualRisk": "최종 같은source 검증필수; 구조검사는화면적합성증명아님",
+      "events": [
+        {
+          "id": "F927-002-initial",
+          "at": "2026-11-29T12:50:39.103023+00:00",
+          "timeNote": "실제 개발중 집중실행; exact 실행아님",
+          "stage": "STATIC",
+          "status": "FAIL",
+          "sourceSha": "8d4c0b41ce8d8e42781b91d21801f96375c81abe",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "baseline 위 dirty 개발source; 미수집 SCOPED",
+          "environment": "local-927",
+          "environmentVersion": "Node22.14.0/npm11.10.0",
+          "command": [
+            "node",
+            "scripts/check-markdown-links.mjs"
+          ],
+          "exit": 1,
+          "exitNote": "집중실행 실제exit1",
+          "expected": "선정/필수링크 정합",
+          "actual": "감사 Markdown4개 참조누락; 파일생성후최종검사필요",
+          "input": "합성fixture/정책문서",
+          "classification": "DOCUMENTATION",
+          "recovery": "실제감사문서생성",
+          "residualRisk": "최종exactsource검증필수",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_927_FAILURE_ANALYSIS.md"
+            }
+          ]
         }
       ]
     }

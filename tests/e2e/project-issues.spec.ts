@@ -1,3 +1,4 @@
+import { captureUiPolicyObservation } from "./helpers/identifier-details";
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { installStatefulProjectFixture, projectPath, publicId } from "../fixtures/stateful-project";
@@ -581,6 +582,7 @@ test("#869 Issue list owns vertical scrolling and editor keeps title above the s
       expect(geometry.bodyXOverflow).toBeLessThanOrEqual(1);
       expect(geometry.documentOverflow, `${locale}/${width}`).toBeLessThanOrEqual(1);
       expect(geometry.escapedControls).toBe(0);
+      await captureUiPolicyObservation(editor, "I02", test.info());
       // Bound keyboard traversal by the live tab stops, including the MDX toolbar.
       // Record identities only: draft text and password values never enter diagnostics.
       await editor.locator("#project-issue-title").focus();

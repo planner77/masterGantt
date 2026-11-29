@@ -58,10 +58,10 @@ Issue/Task 공통 Markdown 편집기는 단순 재개방·모드 전환·다른 
 
 - 기준정보 표의 사용 건수는 현재 언어의 짧은 프로젝트 단위와 숫자를 가시 표시하고 전체 사용 관계 설명을 title로 유지한다. category header/tabs는 min-width:0과 기존 내부 가로 스크롤을 사용해 영어·베트남어390px에서 문서를 확장하지 않는다. 표 열/행의 기존 밀도 단언과 버튼 접근성은 보존한다.
 - 물류 유형의 목록 검색은 기존 `--catalog-control-height`를 적용해 fine 40px / coarse 44px을 유지한다. 번역 필드의 최소 44px을 축소하지 않으며 검색·추가·표·대화상자의 폭과 focus-visible을 함께 확인한다.
-- 프로젝트 생성·설정의 공유 선택기에서 표시명과 동명 판정은 같은 `displayName(item, locale)` 결과를 사용한다. 같은 표시명이면 `(code)`를 병기하고 `option value/key`는 원본 ID다. 해당 언어 미등록 시 정확한 원문으로 복귀하며 언어만 바꿔 선택·종속 후보·초안을 변경하지 않는다.
+- 프로젝트 생성·설정의 공유 선택기에서 표시명과 동명 판정은 같은 `displayName(item, locale)` 결과를 사용한다. 같은 표시명은 경로/공정/구역 등 업무 문맥으로 먼저 구별하고 기술 코드는 요청형 상세로 제공하며 `option value/key`는 원본 ID다. 해당 언어 미등록 시 정확한 원문으로 복귀하며 언어만 바꿔 선택·종속 후보·초안을 변경하지 않는다.
 - Project Master table name input and translation dialog icon share a single flex-nowrap row, with 40px fine / 44px coarse controls and row max 48px fine / 52px coarse. At viewport390px the existing horizontal table scroll owns overflow; shrink the input instead of wrapping, clipping, hiding or excluding the translation button from Tab order. Keyboard flow name -> translation dialog -> sort -> Save -> Deactivate, Escape restores trigger focus. Retain strict #457 populated table and #866 i18n-master-data E2E geometry assertions; see Work Packet B007.
 
-- 화면별 관리형 원본 name과 수동 ko/en/vi 표시명 입력을 분리한다. 번역 필드 공백/미설정은 원본 fallback이며, 목록·선택값 검색에는 번역과 canonical 원문을 병행하지만 편집/관계는 항상 ID/code를 사용한다. 동명이름 혼동 시 기술 ID는 보조 메타로 제공한다.
+- 화면별 관리형 원본 name과 수동 ko/en/vi 표시명 입력을 분리한다. 번역 필드 공백/미설정은 원본 fallback이며, 목록·선택값 검색에는 번역과 canonical 원문을 병행하지만 편집/관계는 항상 ID/code를 사용한다. 동명이름 혼동 시 기술 ID는 요청형 상세로 제공한다(UX-13).
 - 390/768/1024/1440/1920px, 영어 장문/베트남어 성조, 포커스 복원/Escape/키보드/44px touch target/모달 scroll-owner 등 Phase B E2E 대상으로 지정. 이 검증은 신규 원격 PR Head에서 아직 NOT TESTED. [Phase B](I18N_PHASE_B.md).
 
 ## Issue #869 — Issue scroll owner와 편집 폼의 시각적 구분 (2026-11-04)
@@ -298,6 +298,8 @@ selected는 `aria-selected` 등 의미와 색을 함께 사용한다. readonly/o
 | UX-10 | 반응형/접근성을 기본 검증한다. | keyboard/focus/Escape/복원/overflow를 실제 동작으로 확인했는가? |
 | UX-11 | UI 변경으로 domain 계약을 바꾸지 않는다. | revision/If-Match/session/Origin/API/canonical snapshot 계약을 유지하는가? |
 | UX-12 | 사용자의 작업 상태를 보존한다. | tab/modal 전환으로 scroll/tree/column/scale/selection/fullscreen을 불필요하게 초기화하지 않는가? |
+| UX-13 | 내부 식별자는 기본 비노출, 요청 시 정확 접근을 MUST 제공한다. | ID 감사·업무 코드 구별·예외 승인·keyboard/touch·원문 복사가 검증됐는가? |
+| UX-14 | 업무 공간 밀도와 동급 컨트롤 일관성을 MUST 지킨다. | host 프로파일·실측·정렬·버튼 폭·scroll owner·긴 번역을 검증했는가? |
 
 ## 설명·도움말·피드백 노출 기준 (Issue #715)
 
@@ -333,7 +335,7 @@ UI 기능 설계 전에 유사한 공식 데모가 있는지 확인하고 참조
 | --- | --- |
 | Gantt 기본 Grid/Chart | [Base demo](https://docs.svar.dev/react/gantt/samples/#/base/willow) |
 | Task Editor/입력 배치 | [Editor demo](https://docs.svar.dev/react/gantt/samples/#/editor/willow), [Editor guide](https://docs.svar.dev/react/gantt/guides/ui-layout/editor/) |
-| 우클릭/계층 명령 | [Context menu demo](https://docs.svar.dev/react/gantt/samples/#/context-menu/willow), [Context menu guide](https://docs.svar.dev/react/gantt/guides/configuration/configuring_context_menu) |
+| 우클릭/계층 명령 | [Context menu demo](https://docs.svar.dev/react/gantt/samples/#/context-menu/willow), [Context menu guide](https://docs.svar.dev/react/gantt/guides/ui-layout/context-menu/) |
 
 데모와 현재 설치 버전의 기능이 같다고 가정하지 않는다. Core/PRO 범위를 확인하고 PRO의 비공개 구현을 복제하지 않는다. 자체 scheduling/resource 기능은 독립 domain/API로 유지한다. 데모에 유사 사례가 없으면 해당 사실과 자체 설계 근거를 기록한다.
 
@@ -612,3 +614,45 @@ F4의 실제 관리자 inline 등록은 별도 세션을 확인한 후에만 활
 ## 다국어 관리 (#892)
 
 실제 UI의 이름과 원문을 우선하고 복사 가능한 기술 키를 식별에 사용한다. 상태는 색과 함께 텍스트로 식별하며 언어별 기본/현재 적용/편집/검증을 같은 그룹에 둔다. 표는 내부 스크롤에서 헤더를 유지하고, 상세는 좁은 화면에서 세로로 구성한다. 게시 전에 의미·표현을 확인하고 최신본 비교 또는 재인증 중에는 편집 초안을 보존한다. [관리 가이드](I18N_OVERRIDES.md)
+
+
+## UX-13 내부 식별자 기본 비노출
+
+신규·수정·재사용 UI는 다음 규칙을 MUST 준수한다. #717/Phase B 등 과거의 자동 동명 코드/ID 표시 문구보다 이 규범을 우선한다. 기존 제품의 차이를 새 예외 승인으로 간주하지 않는다.
+
+1. DB PK/UUID, canonical Project/Task/Resource/Equipment/System/Issue ID, revision/snapshot ID, 외부 시스템 기술 식별자는 기본 가시 텍스트·열·제목·행/트리·선택 후보/검색 결과·폼·KPI·차트·기본 tooltip에 반복 표시 MUST NOT. 이름 누락은 읽을 수 있는 미지정/확인 필요로 표시한다. 업무 번호·설비 코드·WBS 번호는 기술 ID와 구별하고 업무 목적이 있을 때만 표시한다.
+2. 기존 행/작업 메뉴의 식별 정보·ID 복사, 명시 도움말/팝업/접힌 상세, 사용자가 켠 숨김 열/요청형 tooltip을 우선한다. 별도 열·상시 행 버튼·빈 래퍼를 늘리지 않는다. hover-only/right-click-only 유일 경로와 option 내부 nested action은 MUST NOT. keyboard/touch·accessible name·적절한 Escape/focus 복귀·전체 원문/복사 실패의 선택 대안을 MUST 유지한다.
+3. 동명은 이름 경로·공정/구역·모델·날짜 등 업무 문맥으로 먼저 구별한다. 정확 연결/파괴적 확인은 요청형 상세의 원문으로 확인한다. 기본 inline 기술 ID는 아래 예외 표의 Owner 승인과 검증이 있을 때만 허용한다. 관리자 자동 예외는 없다. 명시 외부 매핑/진단/감사/안전 확인은 기존 계약을 보존하고 불명확한 충돌은 DECISION_REQUIRED로 중단한다.
+4. presentation 정책이다. 검색·선택·정확 복사·Deep link·React key·API/DB/DTO/JSON/Excel·권한/revision·원본 관계는 MUST 유지한다. secret/token은 요청형 UI에도 공개하지 않는다.
+
+## UX-14 업무 공간 밀도와 컨트롤 일관성
+
+업무 본문을 우선한다. 중복 제목/상시 안내/빈 래퍼/불필요 card·padding·min-height를 MUST NOT 추가한다. 짧은 관련 필드는 의미/읽기 순서대로 한 행에 묶고 설명/본문에 면적을 배분한다. 모든 field 100%/동일1fr·고정 폭 버튼·일률50:50 pane을 기본값으로 쓰지 않는다. 좁은 화면은 의미별 reflow하며 표/Gantt/목록 내부가 의도한 scroll을 소유한다. document overflow·중첩 scroll·잘림으로 문제를 감추지 않는다.
+
+spacing은 기존4/8/12/16/24/32px, label-control4–6px, 관련 control/toolbar group8–12px, section16–24px다. 부모가 gap/padding/정렬을 소유하고 button 외부 margin 기본0. 같은 host/역할/밀도 그룹의 button/input/select는 동일 높이·typography/line-height(native 예외)·padding/radius token 및 baseline을 MUST 사용한다. 긴 번역/오류는 자연 높이/wrap으로 보존하며 고정 height로 자르지 않는다.
+
+| host/역할 | fine / coarse 목표 | 현행 typography·padding·radius 근거 | 검증/예외 |
+| --- | --- | --- | --- |
+| 반복 조회 dashboard |36 / 최소44px | label13px; button/text input14px·20px line-height; KPI CSS padding6px 10px(input)/6px 14px(button), radius6px | #819/#824~827; native select line-height 예외; 같은 역할 동급 bbox top/bottom≤1 CSS px |
+| 관리자/기준정보 |40 / 최소44px | body/control14px·20px; resource admin input/select6px 8px·radius calc(var(--radius) - .125rem); tabs는font:inherit | 역할별padding 차이는 기존token/의미를 기록; 편집dialog는44px |
+| Gantt toolbar |34 / 최소44px | 기존system font·host semantic tokens 상속 | #889/#920; 행zoom34/32/30/28px 및 실제touch44px와 구별 |
+| Task Editor/명시 편집 Dialog |44 / 최소44px | 기존host primary body/control 약14px 및 semantic token 상속 | #869/#891/#923; 본문/긴오류 자연높이 |
+| #923 설비 선택 목록 행 |34 /44px | 기존selector typography/token 상속 | toolbar/행/편집hit-area를혼동하지않음 |
+| 기타 기존 host | 기존명시profile 상속 | 실제CSS와computed 값을Packet에 기록 | 임의새px기준·전역통일금지 |
+
+button 폭은 label+icon+gap+좌우padding에 맞춘 intrinsic width를 MUST 사용한다. icon-only는 해당profile의 일관된 정방형 목표·접근가능이름/도움말. 짧은 버튼의 불필요 min-width/100% 폭은 MUST NOT. 기존 승인된 grouped equal width는 보존한다. 짧고 명확한 동사·중앙정렬·일관된 icon gap, KO/EN/VI 원문·focus·오류·disabled/pending·primary/destructive 의미와 필수경고를 유지한다. 신규primitive/token은 부족근거와REUSE 승인 후에만 도입한다.
+
+### 예외와 검증 기록
+
+| 종류 | 필수 기록 | 승인/차단 |
+| --- | --- | --- |
+| 기본 기술 ID 표시 | 화면/필드/업무 목적/최소 노출/Owner 승인 링크/실제test | 미승인·누락은BLOCKED; 관리자·동명만으로자동승인불가 |
+| 기존host별 밀도 | 위표의host/역할/입력 및 source CSS/computed | 기존명시계약을유지; 새예외는업무사유/Owner승인/검증필수 |
+| 신규밀도/동급차이 예외 | 화면/expected/actual/업무사유/최소범위/Owner링크/test | 미승인·필수미통과는BLOCKED |
+| UI 없는 변경 | 모든Issue에서N_A+구체적이유 | UIproducer 변경을N_A로면제불가 |
+
+AC→UX-13/14→실제test/evidence를Work Packet에연결한다.5폭390/768/1024/1440/1920·긴KO/EN/VI·mouse/keyboard/coarse/touch·영향normal/empty/loading/error/readonly/edit/pending을위험기반선정하고미실행조합을명시한다. computed font/line-height/height/padding/radius, 동급control top/bottom≤1px, 중앙/긴텍스트/focus비잘림, intrinsic폭/scroll/document overflow를측정한다. #896의동일source/fixture/환경에서가시행·첫본문Y·toolbar/form높이·이름열usable폭before/after를기록한다. 임의절감률/오차완화는없다. 에뮬레이션을native125%/실기기/AT/Owner UAT PASS로쓰지않는다.
+
+[실제admission입력/검산](LOCAL_PREPR.md#ui-정책-admission-927), [20화면감사](UI_POLICY_AUDIT_927.md)를따른다. 문서존재/구조PASS는화면적합성증명이아니다. 기본SINGLE이며독립reviewer/PR/원격CI를새필수조건으로만들지않는다.
+
+공식ContextMenu guide/API는2026-11-29 새주소를조회했다([guide](https://docs.svar.dev/react/gantt/guides/ui-layout/context-menu/), [API](https://docs.svar.dev/react/gantt/api/contextmenu/)). 설치Core2.7.3; 이번Gantt구현변경없어새demo조작/버전호환실증N/A이며새구현시재확인한다.

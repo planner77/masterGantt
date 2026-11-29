@@ -1,3 +1,4 @@
+import { captureUiPolicyObservation } from "./helpers/identifier-details";
 import { captureSyntheticUiEvidence } from "./helpers/ui-evidence";
 import { openWorkspaceView } from "./helpers/workspace-navigation";
 import { expect, test, type Locator } from "@playwright/test";
@@ -37,6 +38,7 @@ for (const editable of [false,true]) for (const locale of ["ko","en","vi"] as co
       await expect(page.getByRole("dialog",{name:/^(하위 조율|제어 시스템 연결)/})).toHaveCount(0);
       await systems.focus();await page.keyboard.press("ArrowLeft");
       await expect(page.locator("#panel-equipment")).toBeVisible();
+      await captureUiPolicyObservation(page.locator("#panel-equipment"), "M02", info);
       await page.keyboard.press("ArrowRight");await expect(page.locator("#panel-systems")).toBeVisible();
       await expectSameGanttRoot(page,identity);
       const geometry=await page.evaluate(()=>({document:document.documentElement.scrollWidth,width:innerWidth}));

@@ -1,3 +1,7 @@
+## Issue #927 — 표시 정책 적용
+
+신규·수정·재사용은 [UX-13/14](UI_UX_GUIDELINES.md#ux-13-내부-식별자-기본-비노출)를 따른다. 동명은 업무 문맥 우선, 기술 ID는 요청형 원문 상세로 확인하며 기본 inline 예외는 Owner 승인/최소 범위/검증이 필요하다. 이 문서의 과거 ID 병기 표현은 자동 예외가 아니다. 원본 ID·검색·정확 선택/저장·삭제·권한/revision 및 명시44px 편집 계약을 보존한다. #927은 일정 자체 개편을 포함하지 않는다.
+
 ## Issue #925 — Task 연결 유지 (2026-11-28)
 
 Task/Summary 설비·물류 시스템 직접 연결, self/subtree, 직접/상속·Target archive 출처를 유지한다. 폐기는 설비↔시스템 제어와 시스템↔시스템 조율에만 적용하며 Task systemLinks는 제거하지 않는다. #921/#923 Issue 관련 설비·유형/UUID 선택·Markdown·도움말·#892 번역 관리를 유지한다.
@@ -77,7 +81,7 @@ Task/Summary의 공정 선택은 공정0..N이며 WorkArea0개인 공정도 선�
 
 ## Issue #717 — 이름 우선 식별 정보
 
-Task Editor·Milestone 소속·Target binding의 원문 ID는 접힌 식별 정보로 조회·복사한다. 관계 후보는 부모 이름·시작일, 필요 시 외부 ID로 동명을 구별하며 검색과 연결 body의 canonical ID는 유지한다. 상위 Task ID가 달라도 부모 표시명이 같으면 같은 표시 문맥으로 판정한다. Assignment의 이름 우선 표시와 Target provenance 원문 접근을 분리한다. readonly·dirty/stale·저장 단위·focus·revision 계약은 기존대로다.
+Task Editor·Milestone 소속·Target binding의 원문 ID는 접힌 식별 정보로 조회·복사한다. 관계 후보는 부모 이름·시작일, 필요 시 요청형 상세의 외부 ID 원문으로 동명을 확인하며 검색과 연결 body의 canonical ID는 유지한다. 상위 Task ID가 달라도 부모 표시명이 같으면 같은 표시 문맥으로 판정한다. Assignment의 이름 우선 표시와 Target provenance 원문 접근을 분리한다. readonly·dirty/stale·저장 단위·focus·revision 계약은 기존대로다.
 
 ## Issue #725 — 직접 공정·WorkArea API 인계 (#726 화면 비범위)
 
@@ -453,7 +457,7 @@ Target child의 dirty/pending를 기존 부모 Editor의 닫기·재조회·탐�
 
 Resource–Target projection의 행 key는 조회 경로용이며 저장 대상은 canonical `taskId`와 정확한 `assignmentId/resourceId`다. 여러 Target에 표시된 같은 통합 Task도 하나의 기존 Task Editor에서 편집한다. 작업 이름·일정·진척·상태·Target binding은 기존 탭과 저장 단위를 사용하며 Target 제목/구성은 물류 composer의 별도 명령이다. 가상 Group/Target 헤더·총계에는 작업 저장을 제공하지 않는다.
 
-Assignment 편집 명령은 개인 이름·배정 ID를 표시하고 Resource 편집 경로의 해당 배정으로 이동한다. 공동담당자를 암묵적으로 선택하거나 같은 Task의 모든 개인 allocation을 변경하지 않는다. 기존 server session/Origin/strong If-Match 및 scheduling validation을 그대로 사용한다.
+Assignment 편집 명령은 개인 이름을 표시하고 배정 ID는 요청형 상세로 제공하며 Resource 편집 경로의 해당 배정으로 이동한다. 공동담당자를 암묵적으로 선택하거나 같은 Task의 모든 개인 allocation을 변경하지 않는다. 기존 server session/Origin/strong If-Match 및 scheduling validation을 그대로 사용한다.
 
 exact 진입에서는 해당 개인만 표시하고 배정 대상 선택을 잠근다. 기간/allocation 저장은 기존 assignments PUT의 optional `editAssignmentId`와 단일 resource target으로 요청한다. generic 전체 교체를 호출해 다른 개인의 ID를 재생성하지 않는다. 선택 Assignment ID와 다른 개인/Group의 ID·날짜·allocation=null·비활성 원본은 보존된다. 같은 값이면 server no-op이며 최신 Project/catalog revision 및 오류 처리는 [API](API.md)를 따른다.
 

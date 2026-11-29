@@ -88,3 +88,9 @@ DECLARATION_ONLY 캡처는 실제 fixture payload 비교 baseline으로 쓰지 �
 ## Issue #921 / #897 로컬 UAT 인계
 
 기존 #726 실제 HTTP/분리 SQLite 흐름의 #921 사례에 5폭×ko/en/vi의 canonical v2 PNG·geometry·합성 fixture·완료 flow 수집을 추가한다. [추적표](exec-plans/active/ISSUE_921.md)의 AC1~4와 연결하며 실제 실행 결과는 최종 같은 source의 Playwright 보고로 확인한다. Manifest ownerReview=NOT TESTED와 실제 dirty 지문을 보존한다. snapshot 감사의 허용 Next 생성 출력도 clean capture로 바꾸지 않는다. #897의 Owner 실제 로컬 조작·수용은 별도 기록이며 자동 Chromium·무결성 PASS를 UAT_ACCEPTED로 승격하지 않는다.
+
+## UX-13/14 정책 증거 (#927)
+
+모든 Issue의 Packet/Result에 UI_POLICY_APPLICABILITY, ID_DISPLAY_AUDIT, DENSITY_PROFILE, UI_POLICY_RESULT 및 AC→UX 조항→실제 test/manifest를 연결한다. UI 없는 작업은 구체적인 N_A 이유를 기록한다. UI이면 기존 v2 합성 PNG/fixture/geometry/flow·최종 runner와 same source/fixture/환경을 검산한다. 첫 업무 본문Y·가시 행·toolbar/form높이·이름열 usable폭의 before/after, 동급control computed font/line-height/height/padding/radius·top/bottom≤1 CSS px, intrinsic폭·focus/긴번역·scroll owner/document overflow를 영향 범위에서 측정한다. 기존 host/입력 profile과 명시 예외를 보존하고 미승인 예외·필수 미통과·누락은 BLOCKED다.
+
+[admission](LOCAL_PREPR.md#ui-정책-admission-927)은 필수 구조/참조/실제 선정 테스트를 검사하며 화면 적합성은 Manager의 별도 판정이다. 정적 시안/역사 캡처/에뮬레이션을 최신 제품/실기기/AT/Owner UAT PASS로 쓰지 않는다. 제품 UI 미변경 시 before=after이며 감사의 개선 후보를 실제 개선 수치로 표시하지 않는다. [#927 감사/추적성](UI_POLICY_AUDIT_927.md).

@@ -1,3 +1,4 @@
+import { captureUiPolicyObservation } from "./helpers/identifier-details";
 import { toResourcePublicV2 } from "../../src/contracts/resource-public-v2";
 import { mkdir } from "node:fs/promises";
 import { openWorkspaceView } from "./helpers/workspace-navigation";
@@ -165,6 +166,7 @@ for (const width of [390, 768, 1024, 1440, 1920]) {
     await openWorkspaceView(page, "kpi");
     const view = page.getByTestId("logistics-dashboard-view");
     await expect(view.getByRole("tablist", { name: "물류 세부 현황" })).toBeVisible();
+      await captureUiPolicyObservation(view, "D01", testInfo);
     // #825: the workspace owns the width and context; the embedded KPI starts
     // with useful controls instead of another logistics heading.
     await expect(page.getByRole("heading", { name: "물류 구성", exact: true })).toHaveCount(0);

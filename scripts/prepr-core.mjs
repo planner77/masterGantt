@@ -415,6 +415,12 @@ const RULES = [
     reason: "Local tool parser, source provenance, failure and safety regression",
   },
 ];
+RULES.push({ id: "ui-policy", risk: "HIGH", re: /^(?:docs\/(?:UI_UX_GUIDELINES\.md$|UI_EVIDENCE\.md$)|scripts\/prepr-core\.(?:mjs|d\.mts)$)/,
+  unitPaths: ["tests/scripts/prepr-verifier.test.ts", "tests/scripts/prepr-evidence-review.test.ts", "tests/scripts/prepr-snapshot.test.ts", "tests/scripts/prepr-docker.test.ts", "tests/scripts/pr-batch-verifier.test.ts", "tests/scripts/local-publish.test.ts", "tests/scripts/registry-smoke.test.ts"],
+  browser: ["issue-717-name-first", "issue-717-identity-persistence"], reason: "UX-13/14 선언·admission·기존 이름 우선/정확 저장 회귀" });
+RULES.push({ id: "identifier-policy-observation", risk: "HIGH", re: /^tests\/e2e\/helpers\/identifier-details\.ts$/,
+  browser: ["issue-717-identity-persistence", "project-logistics-management", "logistics-dashboard-request-state", "project-issues"],
+  reason: "기존 ID 원문 helper와 M02/D01/I02 computed·geometry 감사 소비자" });
 const DOCUMENT_PATH = /^(?:\.github\/(?:ISSUE_TEMPLATE\/|pull_request_template\.md$)|docs\/|AGENTS\.md$|CHANGELOG\.md$|README\.md$|DESIGN\.md$)/;
 const INFRA_PATH = /^(?:scripts\/|\.github\/|deploy\/|package(?:-lock)?\.json$|\.gitignore$)/;
 
@@ -571,7 +577,75 @@ export function publicationRequirements(source, selection) {
   return { common: Object.keys(COMMON_CHECKS), tests: selection.selected.map((item) => item.path), docker: code };
 }
 
-export function evaluateAdmission({ reports, source, environment, selection, issue, now = Date.now() }) {
+// Reuse the existing #896 validator for real files, not self-reported artifact labels.
+export function verifyUiPolicyEvidence({ root, policy, source }) {
+  if (policy?.applicability !== "UI") return [];
+  const verified = [];
+  for (const row of Array.isArray(policy.evidence) ? policy.evidence : []) {
+    if (typeof row?.artifact !== "string" || !row.artifact.startsWith(".prepr-reports/") || row.artifact.split("/").includes("..")) throw new Error("BLOCKED: UI 증거는 현재 .prepr-reports 내부의 실제 v2 manifest여야 합니다.");
+    const file = resolve(root, row.artifact);
+    if (!isPathWithin(resolve(root, ".prepr-reports"), file)) throw new Error("BLOCKED: UI 증거 경로 이탈");
+    let current = root;
+    for (const part of relative(root, file).split(sep)) {
+      current = resolve(current, part);
+      if (lstatSync(current).isSymbolicLink()) throw new Error("BLOCKED: UI 증거 symlink 금지");
+    }
+    if (!lstatSync(file).isFile()) throw new Error("BLOCKED: UI manifest는 일반 파일이어야 합니다.");
+    const manifest = JSON.parse(readFileSync(file, "utf8"));
+    if (manifest.issue !== policy.issue || typeof row.test !== "string" || !/^tests\/e2e\/[^.].*\.spec\.ts$/.test(row.test) || row.test.split("/").includes("..") ||
+        manifest.provenance?.testSourceSha256 !== sha256(readFileSync(resolve(root, row.test))) ||
+        manifest.provenance?.helperSourceSha256 !== sha256(readFileSync(resolve(root, "tests/e2e/helpers/ui-evidence.ts")))) throw new Error("BLOCKED: UI manifest의 Issue/실제 test/helper source가 다릅니다.");
+    const script = "import sys,json;from pathlib import Path;sys.path.insert(0,str(Path.cwd()/'scripts'));import ui_evidence;print(json.dumps(ui_evidence.validate_manifest(Path(sys.argv[1]),require_v2=True,expected={'sourceSha':sys.argv[2],'baselineSha':sys.argv[3],'testMergeSha':sys.argv[2]})))";
+    const check = spawnSync("python3", ["-c", script, file, source.headSha, source.baseSha], { cwd: root, encoding: "utf8", timeout: 30000, maxBuffer: 1024 * 1024 });
+    if (check.status !== 0) throw new Error("BLOCKED: 기존 #896 v2 실제 UI 증거 검증 실패(누락/출처/해시/geometry)");
+    const result = JSON.parse(check.stdout);
+    if (result.flowOutcome !== "PASS" || result.failedMeasurementCount !== 0 || result.fixtureScope !== "DATA_CAPTURED" || !result.ac.includes(row.ac)) throw new Error("BLOCKED: UI flow/측정/합성 fixture/AC 검증 미통과");
+    verified.push({ artifact: row.artifact, test: row.test, sha256: result.manifestSha256, sourceHead: source.headSha });
+  }
+  return verified;
+}
+
+// UX-13/14: source-bound Manager declaration, not a visual oracle.
+export function validateUiPolicy({ policy, issue, changed, selected = [], covered = [], artifacts = [] }) {
+  const reasons = [];
+  const require = (condition, message) => { if (!condition) reasons.push(`UI 정책: ${message}`); };
+  const text = value => typeof value === "string" && value.trim().length > 0;
+  const rows = value => Array.isArray(value) && value.length > 0;
+  const approval = value => typeof value === "string" && /^https:\/\/github\.com\/planner77\/masterGantt\/issues\/[1-9][0-9]*(?:#issuecomment-[0-9]+)?$/.test(value);
+  const uiPaths = changed.filter(path => /^src\/(?:components\/|features\/|app\/|lib\/i18n\/)/.test(path));
+  require(policy?.schemaVersion === 1 && policy?.issue === issue, "해당 Issue의 schemaVersion=1 선언이 필요합니다.");
+  require(text(policy?.reason), "UI 해당성 이유가 필요합니다.");
+  if (policy?.applicability === "N_A") {
+    require(uiPaths.length === 0, "UI producer 변경은 N_A로 면제할 수 없습니다.");
+    require(policy.result === "N_A", "N_A 해당성과 결과가 일치해야 합니다.");
+  } else if (policy?.applicability === "UI") {
+    require(policy.result === "PASS" && text(policy.reviewedBy), "Manager 실제 검토 PASS와 신원이 필요합니다.");
+    require(rows(policy.idDisplayAudit), "화면/필드별 ID 노출 감사가 필요합니다.");
+    for (const entry of Array.isArray(policy.idDisplayAudit) ? policy.idDisplayAudit : []) {
+      const row = entry ?? {};
+      require(text(row.screen) && text(row.field) && text(row.onDemandAccess) && row.result === "PASS", "ID 감사의 화면/필드/요청 접근/PASS가 필요합니다.");
+      require(typeof row.defaultVisible === "boolean", "기본 노출 여부는 boolean이어야 합니다.");
+      if (row.defaultVisible) require(text(row.businessPurpose) && text(row.minimumExposure) && approval(row.approval), "기본 ID 노출 예외의 업무 목적/최소 범위/Owner 승인 링크가 필요합니다.");
+    }
+    require(rows(policy.densityProfiles), "host별 밀도 프로파일이 필요합니다.");
+    for (const entry of Array.isArray(policy.densityProfiles) ? policy.densityProfiles : []) {
+      const row = entry ?? {};
+      require(text(row.host) && text(row.input) && text(row.viewport) && text(row.expected) && text(row.actual) && row.result === "PASS", "밀도 host/입력/viewport/expected/actual/PASS가 필요합니다.");
+      if (row.exception) require(text(row.exceptionReason) && approval(row.approval), "밀도 예외의 업무 이유/Owner 승인 링크가 필요합니다.");
+    }
+    require(rows(policy.evidence), "AC→UX 조항→실행 테스트/증거가 필요합니다.");
+    for (const entry of Array.isArray(policy.evidence) ? policy.evidence : []) {
+      const row = entry ?? {};
+      require(text(row.ac) && ["UX-13", "UX-14"].includes(row.clause) && text(row.artifact), "AC/UX 조항/artifact 참조가 필요합니다.");
+      require(artifacts.some(item => item.artifact === row.artifact && item.test === row.test && /^[a-f0-9]{64}$/.test(item.sha256 ?? "")), "실제 v2 manifest 검증/해시 근거가 필요합니다.");
+      require(selected.includes(row.test) && covered.includes(row.test), "정책 증거 테스트는 실제 선정되고 같은 source에서 통과해야 합니다.");
+    }
+    require(["UX-13", "UX-14"].every(clause => (Array.isArray(policy.evidence) ? policy.evidence : []).some(row => row?.clause === clause)), "UX-13과 UX-14 양쪽 실행 근거가 필요합니다.");
+  } else require(false, "applicability는 UI 또는 N_A여야 합니다.");
+  return { status: reasons.length ? "BLOCKED" : "PASS", reasons, applicability: policy?.applicability ?? null, notice: "구조/실행 근거 검사이며 화면 적합성·Owner 수용은 별도입니다." };
+}
+
+export function evaluateAdmission({ reports, source, environment, selection, issue, uiPolicy, uiPolicyEvidence = [], now = Date.now() }) {
   const reasons = [];
   const require = (condition, reason) => { if (!condition) reasons.push(reason); };
   const requirement = publicationRequirements(source, selection);
@@ -625,8 +699,12 @@ export function evaluateAdmission({ reports, source, environment, selection, iss
     require(dockerSteps.some((step) => step.label === "Docker API/SQLite persistence" && step.command[0] === "node" && step.command[1] === "scripts/verify-registry-api-smoke.mjs" && /^http:\/\/127\.0\.0\.1:[0-9]+$/.test(step.command[2]) && step.command[3] === "mastergantt-w22-local"), "Docker API/SQLite 명령 근거가 다릅니다.");
     for (const label of ["Docker build", "Docker OCI evidence", "Docker runtime import", "Docker image policy", "Docker runtime start", "Docker readiness", "Docker API/SQLite persistence", "Docker SQLite integrity"]) require(steps.some((step) => step.label === label), `필수 Docker 검사가 없습니다: ${label}`);
   }
+  const ui = validateUiPolicy({ policy: uiPolicy, issue, changed: source.changed,
+    selected: selection.selected.map(item => item.path), artifacts: uiPolicyEvidence.filter(item => item.sourceHead === source.headSha),
+    covered: steps.flatMap(step => step.runner?.fileResults?.filter(file => file.passed > 0 && file.failed === 0 && step.coveredTests?.includes(file.path)).map(file => file.path) ?? []) });
+  reasons.push(...ui.reasons);
   require(candidates.length > 0, "현재 source에 연결된 로컬 실행 보고서가 없습니다.");
-  return { status: reasons.length ? "BLOCKED" : "PASS", publishAllowed: reasons.length === 0, requirements: requirement, reasons: [...new Set(reasons)], source, environment, reportCount: candidates.length, notice: "로컬 Owner 검토 보조이며 인증된 서버 Gate나 게시/배포 승인이 아닙니다." };
+  return { status: reasons.length ? "BLOCKED" : "PASS", publishAllowed: reasons.length === 0, requirements: requirement, uiPolicy: ui, reasons: [...new Set(reasons)], source, environment, reportCount: candidates.length, notice: "로컬 Owner 검토 보조이며 인증된 서버 Gate나 게시/배포 승인이 아닙니다." };
 }
 
 export function runnerCoverage(kind, payload, root) {

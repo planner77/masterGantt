@@ -322,3 +322,7 @@ F892-021은 #924 반영에 따른 최신 main 및 증거 기준 이동이다. �
 ## #925 390px Task Editor 메뉴 닫힘
 
 현재 실패 기록은 198개다. exact10의 단일 신규 실패, 문서 스크롤의 trace 관측 및 동일 390px 비교를 보존했다. [F925-014](ISSUE_925_FAILURE_ANALYSIS.md)
+
+## #927 UI 정책·admission
+
+[F927-001/002](ISSUE_927_FAILURE_ANALYSIS.md): UI/N_A 선언·동급profile·ID예외·실행coverage 차단, 합성문서과도mapping/동기화중링크실패. [20화면감사](UI_POLICY_AUDIT_927.md)·[Packet](exec-plans/active/ISSUE_927.md). 최종exactsource 재검증과실제제품적합성을구분한다.

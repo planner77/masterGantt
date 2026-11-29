@@ -40,7 +40,7 @@ export declare function standardBuildEnvironment(): Omit<NodeJS.ProcessEnv, "NEX
 export declare function publicationRequirements(source: ReturnType<typeof sourceEvidence>, selection: ReturnType<typeof selectImpact>): {common: string[]; tests: string[]; docker: boolean};
 export declare function evaluateAdmission(args: {
   reports: unknown[]; source: ReturnType<typeof sourceEvidence>; environment: ReturnType<typeof environmentEvidence>;
-  selection: ReturnType<typeof selectImpact>; issue?: number | null; now?: number;
+  selection: ReturnType<typeof selectImpact>; issue?: number | null; uiPolicy?: unknown; uiPolicyEvidence?: UiPolicyEvidence[]; now?: number;
 }): {status: "PASS" | "BLOCKED"; publishAllowed: boolean; reasons: string[]; reportCount: number; notice: string};
 export declare function runnerCoverage(kind: string, payload: unknown, root: string): Array<{path: string; passed: number; failed: number; skipped: number}>;
 export declare function runnerCompletion(files: ReturnType<typeof runnerCoverage>, expectedTests: string[], requiredTests?: string[], options?: {allowDependencyBenchmarkSkip?: boolean}): {
@@ -49,3 +49,8 @@ export declare function runnerCompletion(files: ReturnType<typeof runnerCoverage
   counts: {passed: number; failed: number; skipped: number};
 };
 export declare function approvedTestCommand(label: string, command: string[]): boolean;
+
+export declare function validateUiPolicy(args: {policy?: unknown; issue?: number | null; changed: string[]; selected?: string[]; covered?: string[]; artifacts?: UiPolicyEvidence[]}): {status: "PASS" | "BLOCKED"; reasons: string[]; applicability: string | null; notice: string};
+
+export interface UiPolicyEvidence {artifact: string; test: string; sha256: string; sourceHead: string}
+export declare function verifyUiPolicyEvidence(args: {root: string; policy?: unknown; source: Pick<ReturnType<typeof sourceEvidence>, "headSha" | "baseSha">}): UiPolicyEvidence[];

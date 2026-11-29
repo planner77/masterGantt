@@ -25,6 +25,9 @@ for (const width of [390, 768, 1024, 1440, 1920]) {
     const details = row.locator("details").first();
     await expect(details).not.toHaveAttribute("open", "");
     await expect(details.getByRole("button", { name: "작업 ID 복사", exact: true })).toBeHidden();
+    // UX-13: neither the visible name nor the closed row leaks technical identity.
+    expect(await row.innerText()).not.toContain(milestone.taskId);
+    expect(await row.innerText()).not.toContain(milestone.externalId);
     await details.locator("summary").focus();
     await page.keyboard.press("Enter");
     await expect(details).toHaveAttribute("open", "");
@@ -70,6 +73,8 @@ for (const width of [390, 768, 1024, 1440, 1920]) {
     await expect(processes.locator("tbody tr")).toHaveCount(1);
     const processRow = processes.locator("tbody tr").first();
     const processDetails = processRow.locator("details");
+    expect(await processRow.innerText()).not.toContain("process-canonical-2");
+    expect(await processRow.innerText()).not.toContain("PROCESS-LONG-EXTERNAL-IDENTIFIER-2");
     await processDetails.locator("summary").focus();
     await page.keyboard.press("Space");
     await expect(processDetails.getByLabel("공정 ID", { exact: true })).toHaveValue("process-canonical-2");
@@ -105,4 +110,24 @@ test.describe("#717 터치", () => {
     await expect(details.getByLabel("작업 ID", { exact: true })).toHaveValue(f.tasks[3].taskId);
     expect(f.patchRequests).toHaveLength(0);
   });
+});
+
+test("#927 이름 누락은 기술 ID로 대체하지 않고 요청 시 원문을 제공한다", async ({ page }) => {
+  const fixture = await installStatefulProjectFixture(page);
+  const milestone = fixture.tasks.find(task => task.type === "milestone")!;
+  milestone.name = "   ";
+  milestone.externalId = "SYNTHETIC-MISSING-NAME-927";
+  await page.route(`**${projectPath}/milestone-dashboard?*`, route => route.fulfill({ json: { data: dashboardFixture(fixture, new URL(route.request().url()).searchParams) } }));
+  await page.goto(`/projects/${publicId}`);
+  await openWorkspaceView(page, "milestones");
+  const row = page.locator(`tr[data-milestone-task-id="${milestone.taskId}"]`);
+  await expect(row.getByRole("button", { name: "이름 확인 필요", exact: true })).toBeVisible();
+  expect(await row.innerText()).not.toContain(milestone.taskId);
+  expect(await row.innerText()).not.toContain(milestone.externalId);
+  const details = row.locator("details").first();
+  await details.locator("summary").focus();
+  await page.keyboard.press("Enter");
+  await expect(details.getByLabel("작업 ID", { exact: true })).toHaveValue(milestone.taskId);
+  await expect(details.getByLabel("외부 ID", { exact: true })).toHaveValue(milestone.externalId);
+  expect(fixture.patchRequests).toHaveLength(0);
 });

@@ -1,3 +1,7 @@
+## Issue #927 — 표시 정책 적용
+
+신규·수정·재사용은 [UX-13/14](UI_UX_GUIDELINES.md#ux-13-내부-식별자-기본-비노출)를 따른다. 동명은 업무 문맥 우선, 기술 ID는 요청형 원문 상세로 확인하며 기본 inline 예외는 Owner 승인/최소 범위/검증이 필요하다. 이 문서의 과거 ID 병기 표현은 자동 예외가 아니다. 원본 ID·검색·정확 선택/저장·삭제·권한/revision 및 명시44px 편집 계약을 보존한다. #927은 일정 자체 개편을 포함하지 않는다.
+
 ## Issue #925 — 기준정보와 시스템 조회 (2026-11-28)
 
 네 기준정보 하위 메뉴·여섯 대시보드 관점을 유지한다. master.relations는 활성 screen/subview가 아니며 URL/저장값/뒤로가기 입력에서 master.systems로 정규화한다. master 비표시는 schedule로 복귀한다. 구 WBS 저장 spec의 systemView만 제거하고 유효 systemIds/필터·선택·펼침을 보존한다. live API의 폐기 mode는 정상 조회로 확대하지 않고 오류로 거부한다.

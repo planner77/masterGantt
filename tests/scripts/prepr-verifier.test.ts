@@ -7,8 +7,10 @@ import { resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { assertCapturedInstall } from "../fixtures/gantt-state-consistency/capture-install";
 import {
-  COMMON_CHECKS, environmentEvidence, evaluateAdmission, reportChecksum, runnerCompletion, runnerCoverage, diagnosticSubset, e2eSafety, inferRisk, inventory, isPathWithin, resolveBase, selectImpact, sourceEvidence, standardBuildEnvironment,
+  verifyUiPolicyEvidence, validateUiPolicy, COMMON_CHECKS, environmentEvidence, evaluateAdmission, reportChecksum, runnerCompletion, runnerCoverage, diagnosticSubset, e2eSafety, inferRisk, inventory, isPathWithin, resolveBase, selectImpact, sourceEvidence, standardBuildEnvironment,
 } from "../../scripts/prepr-core.mjs";
+
+const syntheticUiPolicy = { schemaVersion: 1, issue: 908, applicability: "N_A", reason: "합성 docs/admission fixture; no product UI change", result: "N_A" };
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const tests = inventory(root);
@@ -633,9 +635,17 @@ describe("Issue #908 — local-only publication admission", () => {
       selection, errors: [] as string[],
       steps: Object.entries(COMMON_CHECKS).map(([label, command]) => ({ label, command: label === "Unit" ? [...command, "--reporter=default", "--reporter=json", "--outputFile=/synthetic/.prepr-reports/run/vitest-results.json"] : command, status: "PASS", exitCode: 0, signal: null as null | string, caseCount: label === "Unit" ? 50 : null, coveredTests: [] as string[], logSha256: "b".repeat(64) })),
     });
-    const admit = (reports: unknown[] = [report], inputSource = source, inputEnvironment = environment, inputSelection = selection) => evaluateAdmission({ reports, source: inputSource, environment: inputEnvironment, selection: inputSelection, issue: 908, now: Date.parse("2026-01-02T00:00:00Z") });
+    const admit = (reports: unknown[] = [report], inputSource = source, inputEnvironment = environment, inputSelection = selection) => evaluateAdmission({ reports, source: inputSource, environment: inputEnvironment, selection: inputSelection, issue: 908, uiPolicy: syntheticUiPolicy, now: Date.parse("2026-01-02T00:00:00Z") });
     return { ...repo, source, environment, selection, report, seal, admit };
   }
+  it("blocks otherwise complete admission when UI policy is missing, failed or has a blank N_A reason", () => {
+    const { report, source, environment, selection } = setup();
+    for (const uiPolicy of [undefined, { ...syntheticUiPolicy, reason: " " }, { ...syntheticUiPolicy, result: "NOT TESTED" }]) {
+      const result = evaluateAdmission({ reports: [report], source, environment, selection, issue: 908, uiPolicy });
+      expect(result.publishAllowed).toBe(false);
+      expect(result.reasons.join(" ")).toContain("UI 정책");
+    }
+  });
   it("combines common completed commands for the exact clean source and environment", () => {
     const { admit } = setup();
     expect(admit()).toMatchObject({ status: "PASS", publishAllowed: true });
@@ -723,10 +733,10 @@ describe("Issue #908 — local-only publication admission", () => {
     for (const path of ["next.config.ts", "tsconfig.json", "postcss.config.mjs", "eslint.config.mjs", "unknown.build-input"]) {
       const selection = selectImpact({ changed: [path], tests, risk: "HIGH" });
       expect(selection.state).toBe("BLOCKED");
-      expect(evaluateAdmission({ reports: [report], source, environment, selection, issue: 908 }).publishAllowed).toBe(false);
+      expect(evaluateAdmission({ reports: [report], source, environment, selection, issue: 908, uiPolicy: syntheticUiPolicy }).publishAllowed).toBe(false);
     }
     const selection = selectImpact({ changed: ["scripts/verify-prepr.mjs"], tests, risk: "HIGH", excludes: ["tests/scripts/prepr-verifier.test.ts:synthetic exclusion"] });
-    expect(evaluateAdmission({ reports: [report], source, environment, selection, issue: 908 }).reasons.join(" ")).toContain("제외");
+    expect(evaluateAdmission({ reports: [report], source, environment, selection, issue: 908, uiPolicy: syntheticUiPolicy }).reasons.join(" ")).toContain("제외");
   });
   it("requires Docker runtime/API persistence for non-doc source and actual selected consumer coverage", () => {
     const { report, source, environment, seal } = setup();
@@ -734,7 +744,7 @@ describe("Issue #908 — local-only publication admission", () => {
     const selection = selectImpact({ changed: paths, tests, risk: "HIGH" });
     const changed = { ...source, changed: paths };
     const receipt = seal({ ...report, sourceStart: changed, sourceEnd: changed, selection });
-    const result = evaluateAdmission({ reports: [receipt], source: changed, environment, selection, issue: 908 });
+    const result = evaluateAdmission({ reports: [receipt], source: changed, environment, selection, issue: 908, uiPolicy: syntheticUiPolicy });
     expect(result.publishAllowed).toBe(false);
     expect(result.reasons.join(" ")).toContain("Docker API/SQLite persistence");
     expect(result.reasons.join(" ")).toContain("tests/scripts/prepr-verifier.test.ts");
@@ -760,9 +770,9 @@ describe("Issue #908 — local-only publication admission", () => {
       step("Docker SQLite integrity", ["docker", "exec", "mastergantt-w22-local", "node", "-e", "synthetic SQLite integrity probe"]),
     ];
     const receipt = seal({ ...report, mode: "docker", sourceStart: changed, sourceEnd: changed, selection, dockerImage: image, steps });
-    expect(evaluateAdmission({ reports: [fast, receipt], source: changed, environment, selection, issue: 908 }).publishAllowed).toBe(true);
+    expect(evaluateAdmission({ reports: [fast, receipt], source: changed, environment, selection, issue: 908, uiPolicy: syntheticUiPolicy }).publishAllowed).toBe(true);
     const wrongPortOwner = seal({ ...receipt, steps: steps.map((entry) => entry.label === "Docker API/SQLite persistence" ? { ...entry, command: ["node", "scripts/verify-registry-api-smoke.mjs", "http://0.0.0.0:32770", "mastergantt-w22-local"] } : entry) });
-    expect(evaluateAdmission({ reports: [fast, wrongPortOwner], source: changed, environment, selection, issue: 908 }).reasons.join(" ")).toContain("Docker API/SQLite");
+    expect(evaluateAdmission({ reports: [fast, wrongPortOwner], source: changed, environment, selection, issue: 908, uiPolicy: syntheticUiPolicy }).reasons.join(" ")).toContain("Docker API/SQLite");
   });
 
   it("derives coverage from actual per-file results and excludes skip-only/missing consumers", () => {
@@ -866,7 +876,9 @@ describe("Issue #908 — local-only publication admission", () => {
     mkdirSync(resolve(repo.dir, "tests")); writeFileSync(resolve(repo.dir, "tests/synthetic.test.ts"), "// synthetic receipt parsing fixture only\n");
     repo.git("add", "."); repo.git("commit", "-m", "local admission fixture");
     const base = repo.git("rev-parse", "HEAD");
-    mkdirSync(resolve(repo.dir, "docs")); writeFileSync(resolve(repo.dir, "docs/change.md"), "synthetic docs\n");
+    mkdirSync(resolve(repo.dir, "docs/ui-policy"), { recursive: true });
+    writeFileSync(resolve(repo.dir, "docs/ui-policy/ISSUE_908.json"), JSON.stringify(syntheticUiPolicy));
+    writeFileSync(resolve(repo.dir, "docs/change.md"), "synthetic docs\n");
     repo.git("add", "."); repo.git("commit", "-m", "synthetic scope");
     const source = sourceEvidence(repo.dir, base), environment = environmentEvidence(repo.dir);
     const selection = selectImpact({ changed: source.changed, tests: { unit: ["tests/synthetic.test.ts"], e2e: [] }, risk: "LOW", includes: ["tests/synthetic.test.ts"] });
@@ -963,5 +975,78 @@ describe("#922 existing prepr workflow orchestration", () => {
     expect(report.workflow.firstFailure.fingerprint).toMatch(/^[a-f0-9]{64}$/);
     expect(readFileSync(resolve(fixture.dir, report.workflow.firstFailure.excerptFile), "utf8")).toContain("synthetic version contract failure");
     expect(child.stdout).not.toContain("synthetic version contract failure");
+  });
+});
+
+
+describe("#927 UX-13/14 fail-closed policy", () => {
+  const testPath = "tests/e2e/issue-717-name-first.spec.ts";
+  const ui = () => ({ schemaVersion: 1, issue: 927, applicability: "UI", reason: "공통 ID 표시 변경", result: "PASS", reviewedBy: "Manager",
+    idDisplayAudit: [{ screen: "P01", field: "projectId", defaultVisible: false, onDemandAccess: "기존 메뉴 → 식별 정보; keyboard/touch", result: "PASS" }],
+    densityProfiles: [{ host: "project list", input: "fine", viewport: "1440x900", expected: "40px", actual: "40px", result: "PASS" }],
+    evidence: ["UX-13", "UX-14"].map(clause => ({ ac: "AC1", clause, test: testPath, artifact: "합성 geometry/manifest 참조" })) });
+  const check = (policy: unknown, changed = ["src/components/project-list.tsx"], covered = [testPath]) => validateUiPolicy({ policy, issue: 927, changed, selected: [testPath], covered, artifacts: [{artifact: "합성 geometry/manifest 참조", test: testPath, sha256: "a".repeat(64), sourceHead: "b".repeat(40)}] });
+  it("accepts explicit N_A for non-UI scope and refuses N_A for detected UI producers", () => {
+    const policy = { ...syntheticUiPolicy, issue: 927 };
+    expect(check(policy, ["scripts/verify-prepr.mjs"]).status).toBe("PASS");
+    for (const path of ["src/components/project-list.tsx", "src/features/resources/resource-admin.module.css", "src/app/globals.css", "src/lib/i18n/catalogs/domains.ts"]) expect(check(policy, [path]).status).toBe("BLOCKED");
+  });
+  it("accepts both clauses only with complete audit, profiles, reviewer and selected executed tests", () => {
+    expect(check(ui()).status).toBe("PASS");
+    expect(check(ui(), undefined, []).status).toBe("BLOCKED");
+    expect(validateUiPolicy({ policy: ui(), issue: 927, changed: [], selected: [], covered: [testPath] }).status).toBe("BLOCKED");
+  });
+  for (const status of ["FAIL", "BLOCKED", "NOT TESTED", "UNKNOWN", "", "N_A"]) it(`blocks UI result ${status}`, () => {
+    expect(check({ ...ui(), result: status }).status).toBe("BLOCKED");
+  });
+  it("refuses absent/partial/other-issue declarations and missing clauses", () => {
+    for (const policy of [undefined, {}, { ...ui(), issue: 926 }, { ...ui(), reason: " " }, { ...ui(), reviewedBy: "" }, { ...ui(), idDisplayAudit: [] }, { ...ui(), densityProfiles: [] }, { ...ui(), evidence: [] }, { ...ui(), evidence: ui().evidence.slice(0, 1) }]) expect(check(policy).status).toBe("BLOCKED");
+  });
+  it("blocks unapproved visible technical IDs and density exceptions; accepts scoped Owner approval", () => {
+    const policy = ui(); const audit = policy.idDisplayAudit[0];
+    audit.defaultVisible = true;
+    expect(check(policy).status).toBe("BLOCKED");
+    const approved = { ...policy, idDisplayAudit: [{ ...audit, businessPurpose: "명시적 외부 매핑 확인", minimumExposure: "확인 단계의 한 필드", approval: "https://github.com/planner77/masterGantt/issues/927" }] };
+    expect(check(approved).status).toBe("PASS");
+    expect(check({ ...approved, idDisplayAudit: [{ ...approved.idDisplayAudit[0], approval: "https://example.invalid/approval" }] }).status).toBe("BLOCKED");
+    const profile = { ...policy.densityProfiles[0], exception: true };
+    expect(check({ ...approved, densityProfiles: [profile] }).status).toBe("BLOCKED");
+    expect(check({ ...approved, densityProfiles: [{ ...profile, exceptionReason: "기존 편집 dialog", approval: "https://github.com/planner77/masterGantt/issues/927" }] }).status).toBe("PASS");
+  });
+  it("reuses #896 v2 real file validation and rejects tampering, source drift and symlinks", () => {
+    const folder = mkdtempSync(resolve(root, ".prepr-reports/927-proof-fixture-")); created.push(folder);
+    const make = [
+      "import importlib.util,sys,json,shutil,hashlib",
+      "from pathlib import Path",
+      "spec=importlib.util.spec_from_file_location('existing',Path('tests/python/test_ui_evidence.py'));m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)",
+      "case=m.UiEvidenceV2Tests();case.setUp()",
+      "case.source.update(issue=927,sourceSha='a'*40,testMergeSha='a'*40)",
+      "case.source['provenance']['testSourceSha256']=hashlib.sha256(Path(sys.argv[2]).read_bytes()).hexdigest()",
+      "case.source['provenance']['helperSourceSha256']=hashlib.sha256(Path('tests/e2e/helpers/ui-evidence.ts').read_bytes()).hexdigest()",
+      "case.write();shutil.copytree(case.root,sys.argv[1],dirs_exist_ok=True);case.doCleanups()",
+    ].join("\n");
+    const generated = spawnSync("python3", ["-c", make, folder, testPath], { cwd: root, encoding: "utf8" });
+    expect(generated.status, generated.stderr).toBe(0);
+    const artifact = ".prepr-reports/" + folder.split("/").at(-1) + "/ui-evidence-view.json";
+    const policy = { ...ui(), evidence: [{ ...ui().evidence[0], ac: "AC01", artifact }] };
+    const source = { headSha: "a".repeat(40), baseSha: "b".repeat(40) };
+    const verify = () => verifyUiPolicyEvidence({ root, policy, source });
+    expect(verify()).toEqual([{ artifact, test: testPath, sha256: createHash("sha256").update(readFileSync(resolve(root, artifact))).digest("hex"), sourceHead: source.headSha }]);
+    expect(() => verifyUiPolicyEvidence({root, policy, source: {...source, headSha: "f".repeat(40)}})).toThrow(/#896/);
+    const png = resolve(folder, "ui-evidence-view.png"); const original = readFileSync(png);
+    writeFileSync(png, "tampered fixture"); expect(verify).toThrow(/#896/);
+    writeFileSync(png, original);
+    const alias = resolve(folder, "link.json"); symlinkSync(resolve(folder, "ui-evidence-view.json"), alias);
+    expect(() => verifyUiPolicyEvidence({root, policy: {...policy, evidence: [{...policy.evidence[0], artifact: artifact.replace("ui-evidence-view.json", "link.json")}]}, source})).toThrow(/symlink/);
+  });
+  it("blocks fake artifact labels even with successful selected runner coverage", () => {
+    expect(validateUiPolicy({ policy: ui(), issue: 927, changed: [], selected: [testPath], covered: [testPath] }).status).toBe("BLOCKED");
+    for (const artifact of [".prepr-reports/927-missing/ui-evidence-view.json", "../outside.json", "/tmp/arbitrary.json"]) expect(() => verifyUiPolicyEvidence({root, policy: {...ui(), evidence: [{...ui().evidence[0], artifact}]}, source: {headSha: "a".repeat(40), baseSha: "b".repeat(40)}})).toThrow();
+  });
+  it("refuses absent per-row results and artifact references", () => {
+    const policy = ui();
+    expect(check({ ...policy, idDisplayAudit: [{ ...policy.idDisplayAudit[0], result: "NOT TESTED" }] }).status).toBe("BLOCKED");
+    expect(check({ ...policy, densityProfiles: [{ ...policy.densityProfiles[0], actual: "" }] }).status).toBe("BLOCKED");
+    expect(check({ ...policy, evidence: [{ ...policy.evidence[0], artifact: "" }, policy.evidence[1]] }).status).toBe("BLOCKED");
   });
 });

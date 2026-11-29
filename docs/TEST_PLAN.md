@@ -110,3 +110,7 @@ Windows Excel/VBA/DRM, 실제 reverse proxy/TLS, off-host backup/restore·운영
 ## Issue #892 — 고정 UI 번역 Override
 
 App/MDX/SVAR manifest와 기존 충돌 우선순위, source drift·검증·ETag/오류 및 소비자 인스턴스 보존을 검사한다. 실제 HTTP/SQLite 관리 흐름과 strong revision/세션 격리, 0041 upgrade/rollback/restart·격리 backup restore를 추가한다. 기존 #866, #889, #890, #891의 locale·Project/Task·조회 View·원본 검사와 Phase B owner별 표시명 사례를 실행한다. [AC 및 실행 범위](exec-plans/active/ISSUE_892.md)
+
+## Issue #927 — UI 정책과 로컬 admission
+
+[Packet](exec-plans/active/ISSUE_927.md)의 AC1~9를 [UX-13/14](UI_UX_GUIDELINES.md#ux-13-내부-식별자-기본-비노출)와 연결한다. 기존 prepr-verifier 양성/음성에 UI/N_A 이유·UI producer·ID 미승인 예외·밀도 프로파일·결과 누락/FAIL/BLOCKED/NOT TESTED·실제 selected/통과 coverage를 확장한다. #717 name-first/실제 HTTP·SQLite 동명 선택·저장·삭제·readonly/원문 복사/실패 대안·touch를 유지하고 기본 가시 ID 부재를 보강한다. 기존 dashboard/admin/form/i18n 5폭·긴 번역·keyboard/scroll/bbox 회귀와 #896 v2를 재사용한다. 20화면 감사는 제품 개편 PASS와 구분한다. 정책/공통 admission 영향이므로 HIGH 및 fast/targeted/docker/admit를 실제 같은 최종 source에서 수행한다. native125%/실기기/AT/Owner UAT는 해당 환경 실행 전 NOT TESTED다.

@@ -39,6 +39,12 @@ TEST_LIFECYCLE_REVIEW
 - changed_contract / existing_search_paths_cases_fixtures / lifecycle_decision
 - direct_adjacent_negative_consumers / ac_test_coverage
 - selected / excluded_with_reasons / unknown / missing / residual_risks
+UI_POLICY
+- UI_POLICY_APPLICABILITY: UI | N_A + reason
+- ID_DISPLAY_AUDIT: screen / field / default_visible / on_demand_access / approval
+- DENSITY_PROFILE: host / input / viewport / expected / actual / exception
+- UI_POLICY_RESULT: PASS | FAIL | BLOCKED | NOT TESTED | N_A(reason)
+- ac_clause_test_evidence / reviewed_by / untested_combinations
 VALIDATION
 - required_local_commands / expected_environment / source_stability
 - reports / actual_exit_counts / artifacts / admission
@@ -74,6 +80,9 @@ ISSUE RESULT
 - baseline_sha_checked / source_head / source_fingerprint / environment
 - risk_level_checked / qa_method / reviewer_identity / independent_qa
 - manager_decision / owner_decision
+UI_POLICY
+- UI_POLICY_APPLICABILITY / ID_DISPLAY_AUDIT / DENSITY_PROFILE / UI_POLICY_RESULT
+- ac_clause_test_evidence / exceptions_approved / untested_combinations
 WORK
 - findings / changes / files_changed / commit_or_head
 - tests_executed / actual_commands_exit_counts / selected_excluded
@@ -103,3 +112,8 @@ infra는 승인된 local build/main fast-forward Push/GHCR digest smoke·복구 
 재작업은 기존 Issue/branch를 사용하고 최초 FAIL과 새 source를 연결한다. source/fixture/환경 변화 뒤 관련 테스트·admission·문서/QA를 재검증한다. 필수 미통과 상태는 BLOCKED이며 미게시/미배포와 구분한다.
 
 역할 지침의 일반 `Push/Publish/Close 차단`은 최종 main·게시·종료 gate다. 선택적 미검증 handoff ref 보관에만 HANDOFF_WORKFLOW의 좁은 예외를 적용하며 역할 지침을 제품 검증 면제로 해석하지 않는다.
+
+
+## UI 정책 책임 (#927)
+
+모든 Issue의 Manager는 UI 해당성/UI_POLICY_RESULT와 [admission 선언](LOCAL_PREPR.md#ui-정책-admission-927)을 확정한다. frontend는 실제 화면/필드 ID 감사·host별 density·computed/geometry/keyboard/touch 및 AC→UX→실제test/evidence를 작성한다. 실제 위임한 ui_ux는 설계와 구현을 read-only 비교하고 qa_docs는 정확 source/diff/실행근거·예외누락을 독립 검토한다. 기본 SINGLE 및 OWNER_MANAGED_LOCAL을 유지하며 위임 미실행을 독립PASS로 쓰지 않는다. 결과누락/미승인예외/필수FAIL·BLOCKED·NOT TESTED는 main/게시/종료를 차단한다.
