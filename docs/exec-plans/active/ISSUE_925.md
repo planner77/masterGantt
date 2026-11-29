@@ -84,3 +84,7 @@ exact07(67721056)은전체4109PASS/buildPASS·targetedUnitPASS·Chromium456PASS/
 legacy출력8producer의전체112case는교정후PASS이고snapshot/dependency audit/sourceStablePASS였다(SCOPED). 새source의동일launcher·base·전용TMPDIR 전체workflow에서판단한다. 최종실제검사/보고checksum·mainSHA/정식digest·복원·미배포범위는Issue FINAL에결속한다.
 
 exact08의 공통 검증은 4,109 PASS와 빌드 PASS였다. Chromium은 캡처 실패 4건을 포함한 부분 실행 이후 호스트 재시작으로 중단됐다. 같은 소스에서 캡처를 포함한 동일 4건과 snapshot audit가 분리 실행에서 통과했다. 기존 조건으로 최종 전체 검증을 재개한다. [F925-012](../../ISSUE_925_FAILURE_ANALYSIS.md)
+
+exact10은 4,110 공통 검사와 영향 Unit 1,237건이 통과했다. Chromium에서 기존 화면 캡처 4건은 통과했고, 390px Editor 메뉴가 문서 스크롤 후 닫혀 1건이 실패했다. 준비 스크롤의 최소 교정과 분리 비교를 원장에 남기고 새 최종 소스를 전체 검증한다. [F925-014](../../ISSUE_925_FAILURE_ANALYSIS.md)
+
+폐기 화면 inventory 재확인에서 사용되지 않는 E2E Workspace 탐색 helper의 관계 분기를 제거했다. 기존 53개 import 소비자에는 해당 분기 호출이 없었다. 기존 기준정보·대시보드 탐색 경로는 동일하며 영향 검사는 #925의 기존 Workspace 및 물류 선택에 포함한다.

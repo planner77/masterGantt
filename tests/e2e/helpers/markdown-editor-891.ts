@@ -66,7 +66,10 @@ export async function openMarkdownTask891(page: Page, task: MarkdownFixture891["
     const response = await page.request.get(`/api${new URL(page.url()).pathname}`);
     expect(response.status()).toBe(200);
     const snapshot = await response.json() as ProjectSnapshotResponse;
-    await row.evaluate(element => element.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" }));
+    // Avoid scrolling the document when the target already fits. Centering a
+    // visible row can leave the document scrolled, so native scroll anchoring
+    // moves it when selection changes the resource toolbar above the Grid.
+    await row.evaluate(element => element.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" }));
     const ready = await waitForGanttReadiness(frame, {
       operation: "observe", api: await frame.getAttribute("data-project-gantt-api-instance"),
       revision: snapshot.data.project.revision, scale: "day", scope: null, query: "",

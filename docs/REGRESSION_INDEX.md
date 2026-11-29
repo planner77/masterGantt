@@ -318,3 +318,7 @@ F892-021은 #924 반영에 따른 최신 main 및 증거 기준 이동이다. �
 ## #925 대용량 JSON 원장 Git 읽기
 
 현재 실패 기록은 197개다. JSON 인덱스가 커지면서 발생한 `ENOBUFS`를 기록하고, 기존 Markdown 읽기와 상한을 통일했다. [F925-013](ISSUE_925_FAILURE_ANALYSIS.md)
+
+## #925 390px Task Editor 메뉴 닫힘
+
+현재 실패 기록은 198개다. exact10의 단일 신규 실패, 문서 스크롤의 trace 관측 및 동일 390px 비교를 보존했다. [F925-014](ISSUE_925_FAILURE_ANALYSIS.md)
