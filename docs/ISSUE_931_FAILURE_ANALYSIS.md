@@ -37,3 +37,11 @@
 ## F931-006 후속 분리 실행
 
 기준 main에서 SC-05 연결 단절을 분리 실행해 1 PASS를 관측했다. `060e59536aa03c2a9fbd529d64bcae2d7366af62` 제품 source의 후속 분리 실행에서 #931 실물 HTTP/Chromium 시나리오는 1 PASS였고, SC-05에서 첫 인라인 입력 초점 미발견 1 FAIL을 관측했다. 기존 `renameInline`과 같은 `data-task-inline-editable` 조건을 해당 첫 클릭 전에 확인하도록 보완했다. 기존 실패의 두 관측을 같은 근본 원인으로 단정하지 않는다.
+
+## F931-008 — 좁은 화면의 이전 WorkArea 테스트 조작
+
+`68498c64db0511c20719a5b5384065adc66020f3`에서 격리 Chromium 집중 4건 중 SC-05 연결 단절, #762 Task·설비 저장/412, #931 통합 검증은 통과했다. 기존 #762 구역 CRUD는 모바일 상세 전환 뒤 숨겨진 트리를 조회하여 실패했다. 좁은 폭에서는 탐색으로 돌아간 뒤 트리의 overflow를 측정하도록 바꿨고, 해당 `#762` 케이스의 분리 재실행은 1 PASS였다. LOCAL:931/focus-exact 및 LOCAL:931/narrow-recheck.
+
+## 합성 v42 백업·복원
+
+로컬 운영과 같은 1.0.1 이미지에서 새 합성 프로젝트로 SQLite Online Backup을 생성했다. 1.0.1과 이전 1.1.0 검증 이미지에 각각 격리 복원했다. 42/43 schema ledger, integrity/FK, 설비 원본 UUID·수량·null 주 관리 공정·구역 연결, 43의 `amr` 배치 backfill을 확인했다. 첫 fixture 생성은 400이었고, 기존 registry smoke의 유효 입력을 사용해 통과했다. 실운영 DB 및 볼륨 입력은 범위 밖이었다. LOCAL:931/compatible-restore01·02.

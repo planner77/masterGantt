@@ -75,6 +75,8 @@ test("#762 분류·catalog·Target 없이 공정과 0..N 구역 CRUD·소비자�
     await page.setViewportSize({width,height:1000});
     const geometry=await page.evaluate(()=>({viewport:document.documentElement.clientWidth,document:document.documentElement.scrollWidth}));
     expect(geometry.document).toBeLessThanOrEqual(geometry.viewport+1);
+    const back = page.getByRole("button", { name: "탐색으로 돌아가기", exact: true });
+    if (await back.isVisible()) await back.click();
     const treeWidth = await tree.evaluate(element => ({ scroll: element.scrollWidth, client: element.clientWidth }));
     expect(treeWidth.scroll).toBeLessThanOrEqual(treeWidth.client + 1);
     await info.attach(`issue-762-${width}px`, { body: await page.screenshot(), contentType: "image/png" });
