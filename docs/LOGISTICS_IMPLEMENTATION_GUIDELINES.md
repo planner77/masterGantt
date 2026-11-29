@@ -110,3 +110,6 @@ Issue 기록은 PLAN/STATUS/EXCEPTION/DECISION_REQUIRED/RESUME/FINAL의 기존 �
 5. catalog 조회 실패는 빈 목록으로 처리하지 않으며 저장을 차단하고 명시적 재시도를 제공한다.
 6. 변경 시 migration/API/UI/보안/회귀 테스트와 관련 문서를 같은 PR에서 동기화한다.
 
+## Issue #931 공정·설비 관리 인계
+
+구역 유형의 추가·제거는 Project Origin, edit session, If-Match와 같은 쓰기 transaction을 사용한다. 설비 생성·편집·구역 연결을 기존 설비 원본 명령에 위임한다. 워크스페이스 탐색 상태와 배치는 [Work Packet](exec-plans/active/ISSUE_931.md)을 따른다.

@@ -685,3 +685,7 @@ Project Issue의 none/selected/all 및 UUID/code 규칙은 별도 Issue 관계 �
 ## Issue #892 — UI 표시 snapshot
 
 Source manifest는 App·SVAR·MDX 고정 문자열의 현재 서명을 정의한다. SQLite 관리 revision과 공개 게시 revision은 전역 번역 영역 소유다. 첫 렌더링은 정적 사전을 사용하고 클라이언트는 단일 읽기 전용 snapshot을 조건부 갱신한다. SVAR와 Markdown은 같은 인스턴스의 표시 갱신 경로에서 번역을 소비하며 canonical 쓰기에 참여하지 않는다. [상세 계약](I18N_OVERRIDES.md)
+
+## Issue #931 기준정보 탐색과 원본
+
+Project Logistics 호스트가 기존 편집기와 정규화된 탭을 소유한다. 통합 탐색은 canonical Project Logistics와 같은 revision의 ProcessContext를 결합한다. WorkArea 유형 배치를 별도 관계로 저장하며 기존 설비/Task/Issue canonical writer와 복사·템플릿 경로를 사용한다.

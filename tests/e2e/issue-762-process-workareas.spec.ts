@@ -1,3 +1,4 @@
+import { captureSyntheticUiEvidence } from "./helpers/ui-evidence";
 import { openWbsViewControls } from "./helpers/wbs-controls";
 import { readLegacyFixtureCounts } from "./fixtures/legacy-logistics-seed";
 import { expect, isolatedApplicationOptions, test } from "./fixtures/isolated-application";
@@ -210,4 +211,124 @@ test("#762 direct 구역 Task·설비 소비자 저장 및 412/pending 초안 �
   await expect(dialog.getByRole("button",{name:"저장",exact:true})).toBeDisabled();
   await page.unroute(pattern);
   expect((await snapshot()).logistics!.equipment[0].quantity).toBe(10);
+});
+
+test("#931 통합 탐색 · 빈 유형 · 교차 구역 Fleet · 실제 HTTP 저장", async ({ page, isolatedApplication: origin }, info) => {
+  test.setTimeout(180_000);
+  const headers = { Origin: origin };
+  const created = await page.request.post(`${origin}/api/projects`, {
+    headers, data: { name: "통합 기준정보 예제", description: "", ownerName: "E2E", editPassword: "EditPwd1234!" },
+  });
+  expect(created.status()).toBe(201);
+  const initial = (await created.json() as CreateProjectResponse).data.project;
+  const projectPath = `/api/projects/${initial.publicId}`;
+  const base = `${origin}${projectPath}/logistics`;
+  const context = async () => {
+    const response = await page.request.get(`${base}/process-context`);
+    expect(response.status()).toBe(200);
+    return (await response.json() as ProcessContextResponse).data;
+  };
+  let revision = initial.revision;
+  async function add(suffix: string, data: Record<string, unknown>) {
+    const response = await page.request.post(`${base}${suffix}`, {
+      headers: { ...headers, "If-Match": `"${revision}"` }, data,
+    });
+    expect(response.status()).toBe(201);
+    const { data: result } = await response.json() as { data: { project: { revision: number }; operation: { targetPublicId: string } } };
+    revision = result.project.revision;
+    return result.operation.targetPublicId;
+  }
+  const parent = await add("/processes", { name: "전극 공정" });
+  const child = await add("/processes", { name: "코팅 공정", parentProcessId: parent });
+  const areaA = await add(`/processes/${child}/work-areas`, { name: "코팅 A구역" });
+  const areaB = await add(`/processes/${parent}/work-areas`, { name: "코팅 B구역" });
+  const processContext = await context();
+  const equipmentId = await add("/equipment", {
+    code: "SYNTH-FLEET", name: "원자재 이송 Fleet", processId: null, equipmentType: "amr",
+    managementUnit: "fleet", quantity: 10, model: "SYN-MODEL",
+    workAreaLinks: [{ processId: child, workAreaId: areaA }, { processId: parent, workAreaId: areaB }],
+    processCatalogRevision: processContext.processCatalogRevision,
+  });
+  const requests: string[] = [];
+  page.on("request", request => {
+    if (["POST", "PATCH", "PUT", "DELETE"].includes(request.method()) && request.url().startsWith(`${origin}${projectPath}`)) requests.push(request.method());
+  });
+  await page.goto(`${origin}/projects/${initial.publicId}?screen=master.equipment`);
+  const tablist = page.getByRole("tablist", { name: "기준정보 보기" });
+  await expect(tablist.getByRole("tab")).toHaveCount(3);
+  await expect(tablist.getByRole("tab", { name: "공정·설비 관리" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator("#panel-processes,#panel-equipment")).toHaveCount(0);
+  const tree = page.getByRole("tree");
+  const root = tree.getByRole("treeitem", { name: "프로젝트 전체", exact: true });
+  await expect(root).toBeVisible();
+  await expect(page.locator("dd").filter({ hasText: /^10$/ })).toHaveCount(1);
+  await info.attach("931-overview", { body: await page.screenshot(), contentType: "image/png" });
+  await page.getByRole("button", { name: "모두 펼치기" }).click();
+  await expect(tree.getByRole("treeitem", { name: "원자재 이송 Fleet", exact: true })).toHaveCount(3);
+  const area = tree.getByRole("treeitem", { name: "코팅 A구역", exact: true });
+  await area.click();
+  await expect(page.getByRole("heading", { name: "코팅 A구역", exact: true })).toBeVisible();
+  await info.attach("931-area", { body: await page.screenshot(), contentType: "image/png" });
+  await area.focus();
+  await area.press("Shift+F10");
+  const menu = page.getByRole("menu", { name: "항목 작업", exact: true });
+  await expect(menu.getByRole("menuitem", { name: "설비 유형 추가" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(area).toBeFocused();
+  const process = tree.getByRole("treeitem", { name: "코팅 공정", exact: true });
+  await process.click({ button: "right" });
+  await expect(menu.getByRole("menuitem", { name: "하위 공정 추가" })).toBeVisible();
+  await info.attach("931-process-menu", { body: await page.screenshot(), contentType: "image/png" });
+  await page.keyboard.press("Escape");
+  const search = page.getByRole("searchbox", { name: "이름, 코드 또는 ID 검색" });
+  await search.fill(equipmentId);
+  await expect(tree.getByRole("treeitem", { name: "원자재 이송 Fleet" })).toHaveCount(3);
+  await expect(tree.getByText(equipmentId, { exact: true })).toHaveCount(0);
+  await tree.getByRole("treeitem", { name: "원자재 이송 Fleet" }).first().click();
+  await expect(page.getByRole("heading", { name: "원자재 이송 Fleet" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "코팅 공정 / 코팅 A구역" })).toBeVisible();
+  const equipmentHeading = page.getByRole("heading", { name: "원자재 이송 Fleet" });
+  const selectedEquipment = tree.getByRole("treeitem", { name: "원자재 이송 Fleet", selected: true });
+  await selectedEquipment.press("Shift+F10");
+  await menu.getByRole("menuitem", { name: "식별 정보" }).click();
+  const identity = page.getByRole("dialog", { name: "원자재 이송 Fleet", exact: true });
+  await expect(identity.getByLabel("ID", { exact: true })).toHaveValue(equipmentId);
+  await page.keyboard.press("Escape");
+  await expect(selectedEquipment).toBeFocused();
+  await captureSyntheticUiEvidence(page, info, {
+    issue: 931, acceptanceCriteria: ["AC03", "AC05", "AC07"], state: "equipment-id-and-density",
+    fixture: "issue-931-cross-area-fleet", fixtureData: { areas: 2, aliases: 3, distinctEquipment: 1, quantity: 10 }, locale: "ko",
+    flow: { id: "equipment-identity", steps: ["reveal canonical aliases", "open requested identifiers with keyboard", "restore focus"], outcome: "PASS" },
+    checks: [{ ac: "AC07", designRef: "DESIGN.md", measurement: "tree item CSS height", expected: 34,
+      actual: (await selectedEquipment.boundingBox())!.height, tolerance: 1, outcome: "PASS" }],
+    elements: [{ name: "equipment", locator: equipmentHeading }, { name: "selected-treeitem", locator: selectedEquipment }],
+  });
+  await search.clear();
+  expect(requests).toEqual([]);
+  await area.click({ button: "right" });
+  await menu.getByRole("menuitem", { name: "설비 유형 추가" }).click();
+  const dialog = page.getByRole("dialog", { name: "설비 유형 추가" });
+  await dialog.getByRole("combobox", { name: "설비 유형" }).selectOption("stocker");
+  await info.attach("931-type-picker", { body: await page.screenshot(), contentType: "image/png" });
+  await dialog.getByRole("button", { name: "확인", exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  expect((await context()).projectWorkAreas?.find(item => item.id === areaA)?.equipmentTypes?.map(type => type.code)).toContain("stocker");
+  expect(requests).toEqual(["POST"]);
+  await page.reload();
+  await expect(tree.getByRole("treeitem", { name: "코팅 A구역" })).toBeVisible();
+  for (const width of [390, 768, 1024, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    const documentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(documentWidth).toBeLessThanOrEqual(width + 1);
+    const rect = await tree.boundingBox();
+    expect(rect?.width).toBeGreaterThan(0);
+    await captureSyntheticUiEvidence(page, info, {
+      issue: 931, acceptanceCriteria: ["AC07"], state: `tree-${width}`,
+      fixture: "issue-931-cross-area-fleet", fixtureData: { areas: 2, aliases: 3, width }, locale: "ko",
+      flow: { id: "navigation-geometry", steps: ["reload selection and expansion", "resize the viewport", "measure document and tree"], outcome: "PASS" },
+      checks: [{ ac: "AC07", designRef: "DESIGN.md", measurement: "document overflow", expected: 0,
+        actual: Math.max(0, documentWidth - width), tolerance: 1, outcome: "PASS" }],
+      elements: [{ name: "tree", locator: tree }],
+    });
+  }
 });

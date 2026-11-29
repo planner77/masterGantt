@@ -656,3 +656,7 @@ AC→UX-13/14→실제test/evidence를Work Packet에연결한다.5폭390/768/102
 [실제admission입력/검산](LOCAL_PREPR.md#ui-정책-admission-927), [20화면감사](UI_POLICY_AUDIT_927.md)를따른다. 문서존재/구조PASS는화면적합성증명이아니다. 기본SINGLE이며독립reviewer/PR/원격CI를새필수조건으로만들지않는다.
 
 공식ContextMenu guide/API는2026-11-29 새주소를조회했다([guide](https://docs.svar.dev/react/gantt/guides/ui-layout/context-menu/), [API](https://docs.svar.dev/react/gantt/api/contextmenu/)). 설치Core2.7.3; 이번Gantt구현변경없어새demo조작/버전호환실증N/A이며새구현시재확인한다.
+
+## Issue #931 통합 화면
+
+트리와 상세는 명칭과 공정 경로로 항목을 구분한다. 기존 ID/코드 검색을 지원하며 ID와 기술 코드는 항목 명령에서 명시적으로 조회한다. 상위 선택과 무관하게 메뉴가 열린 노드가 명령 대상이다. 34px 마우스 행, 44px 터치 행과 등록 Dialog 조작을 적용하며 화면 적합성은 [UI 정책 기록](ui-policy/ISSUE_931.json)을 따른다.

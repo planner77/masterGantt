@@ -86,3 +86,7 @@ C004 이후 Full #3526.1의 직접 Unit3실패는 승인 메시지 사전의 상
 ## Issue #892 — 고정 UI 번역의 관리자 게시
 
 고정 KO/EN/VI 사전을 source manifest로 사용하면서 전역 관리자가 검증한 문구는 UI 표시 단계에 한해 적용한다. [다국어 관리/런타임](I18N_OVERRIDES.md), [API](API.md), [DB schema](DB_SCHEMA.md)와 [검증 범위](exec-plans/active/ISSUE_892.md)를 따른다. 기준정보 표시명은 [Phase B](I18N_PHASE_B.md)의 owner별 저장·복제 계약을 계속 사용한다.
+
+## Issue #931 공정·설비 관리 문구
+
+통합 탭, 항목 메뉴, 요약과 탐색 제어 문구는 `master-logistics` 카탈로그와 기존 공통 키를 사용한다. [UI 설계](PROJECT_UX.md#issue-931-공정설비-관리).

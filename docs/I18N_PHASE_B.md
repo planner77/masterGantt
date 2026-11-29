@@ -85,3 +85,7 @@ Full #3519.1에는 물류 검색 입력 coarse 20px과 취소된 shard7의 프�
 [Phase C 설계](I18N_PHASE_C.md)는 이 문서의 owner별 저장·권한·fallback·생략/명시 삭제 계약을 유지하면서 전체 화면 고정 문구와 날짜·숫자 표시를 연결한다. Equipment/System 및 legacy Process dialog는 원본 name과 수동 ko/en/vi 초안을 분리하고 변경 없는 translations 필드를 생략한다. Project Master의 `TranslationDraftSnapshot`, 물류 유형의 시작 revision 고정·412 stale 잠금, B007/B008의 이름+번역 버튼 밀도·검색 높이 보완은 재적용 과정에서도 유지한다.
 
 Phase B의 “Phase C 예정/후속”은 당시 검증 범위를 설명하는 역사 기록이다. 현재 Phase C 소스 반영만으로 Phase A+B의 원격 성공을 새 Head에 재사용하거나 전체 #866 완료로 승격하지 않는다. HIGH / OWNER_MANAGED / qa_required=true를 유지하며 새 Head의 원격 quality/e2e/docker와 최종 수동 UX는 NOT TESTED다. 독립 인간 QA·Owner ACCEPT·정식 릴리스 승인은 별도다.
+
+## Issue #931 통합 탐색의 표시명
+
+공정, WorkArea, 설비 유형, 설비는 해당 원본의 ko/en/vi 관리형 표시명과 원문 fallback을 사용한다. locale 변경으로 노드의 경로 키를 재생성하지 않는다.

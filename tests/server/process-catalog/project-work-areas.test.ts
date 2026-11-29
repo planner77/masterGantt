@@ -16,7 +16,8 @@ import { ScheduleRepository } from "../../../src/server/repositories/schedule-re
 import { ResourceDashboardService } from "../../../src/server/resources/resource-dashboard-service-core";
 import { handleReplaceTaskProcessContext } from "../../../src/server/process-catalog/process-catalog-handlers-core";
 import { LogisticsKpiService } from "../../../src/server/logistics/logistics-kpi-service-core";
-import { handleMutateWorkArea } from "../../../src/server/logistics/logistics-handlers-core";
+import { handleMutateWorkArea, handleMutateWorkAreaEquipmentType } from "../../../src/server/logistics/logistics-handlers-core";
+import { restoreProjectWorkAreas, snapshotProjectWorkAreas } from "../../../src/server/logistics/project-context-transfer-core";
 import { createSessionToken, sessionExpiry } from "../../../src/server/security/session-core";
 import { editSessionCookieName } from "../../../src/server/security/cookie-core";
 import { wbsDashboardViewsFixture } from "../../fixtures/wbs-dashboard-views";
@@ -188,7 +189,7 @@ describe("#762 direct project-owned WorkAreas",()=>{
     const dir=mkdtempSync(join(tmpdir(),"issue-762-legacy-0030-"));dirs.push(dir);
     const legacyMigrations=join(dir,"migrations");mkdirSync(legacyMigrations);
     for(const file of readdirSync(migrationsDirectory).filter(file=>/^[0-9]{4}_.*[.]sql$/.test(file)&&Number(file.slice(0,4))<=30))copyFileSync(join(migrationsDirectory,file),join(legacyMigrations,file));
-    f.database.exec("DROP TRIGGER projects_project_work_area_delete; DROP TRIGGER task_process_links_project_area_scope_guard; DROP TABLE task_project_work_area_links; DROP TABLE equipment_project_work_areas; DROP TABLE project_work_areas; DELETE FROM schema_migrations WHERE version>=30");
+    f.database.exec("DROP TRIGGER work_area_equipment_types_type_update; DROP TABLE work_area_equipment_types; DROP TRIGGER projects_project_work_area_delete; DROP TRIGGER task_process_links_project_area_scope_guard; DROP TABLE task_project_work_area_links; DROP TABLE equipment_project_work_areas; DROP TABLE project_work_areas; DELETE FROM schema_migrations WHERE version>=30");
     const result=runMigrations(f.database,legacyMigrations);expect(result.applied).toEqual(["0030_project_work_areas.sql"]);
     expect(tables.map(table=>f.database.prepare(`SELECT * FROM ${table} ORDER BY rowid`).all())).toEqual(before);expect(f.database.pragma("foreign_key_check")).toEqual([]);
   });
@@ -199,5 +200,90 @@ describe("#762 direct project-owned WorkAreas",()=>{
     f.database.exec("CREATE TABLE project_work_areas(id INTEGER PRIMARY KEY)");
     expect(()=>runMigrations(f.database,migrationsDirectory)).toThrow("Database migration failed");
     expect(f.database.prepare("SELECT MAX(version) FROM schema_migrations").pluck().get()).toBe(29);expect(f.database.prepare("SELECT 1 FROM sqlite_schema WHERE name='equipment_project_work_areas'").get()).toBeUndefined();
+  });
+});
+
+describe("#931 persisted WorkArea type placement", () => {
+  it("preserves empty placements and uses current project permission and revision", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "issue-931-placements-"));
+    dirs.push(dir);
+    const filename = join(dir, "project.sqlite3");
+    const f = setup(filename);
+    const process = f.process("Coating");
+    const area = f.area(process.id);
+    const secondArea = f.area(process.id, "Distal");
+    const startRevision = f.revision();
+    const write = (action: "create" | "delete", code: string, headers: Record<string, string> = {}) =>
+      handleMutateWorkAreaEquipmentType(f.request({ code }, headers), f.project.publicId, area.id, action, f.dependencies);
+    expect((await write("create", "amr", { Cookie: "" })).status).toBe(401);
+    expect((await write("create", "missing-type")).status).toBe(422);
+    expect((await write("create", "amr")).status).toBe(201);
+    expect((await write("create", "agv", { "If-Match": `"${startRevision}"` })).status).toBe(412);
+    expect((await write("create", "amr")).status).toBe(409);
+    expect(f.revision()).toBe(startRevision + 1);
+    const internalProcess = f.db.prepare("SELECT id FROM project_processes WHERE public_id=?").pluck().get(process.id) as number;
+    const snapshots = snapshotProjectWorkAreas(f.db, f.project.id);
+    const snapshot = snapshots.find(item => item.workAreaId === area.id)!;
+    expect(snapshot.equipmentTypes).toEqual(["amr"]);
+    const copy = f.db.transaction(() => restoreProjectWorkAreas(f.db, f.project.id, [{ ...snapshot, code: "COPY" }],
+      new Map([[process.code, { id: internalProcess, publicId: process.id }]]), now.toISOString()))();
+    expect(f.areas.list(f.project.id).find(row => row.id === copy.get(area.id))?.equipmentTypes?.map(type => type.code)).toEqual(["amr"]);
+    const result = f.logistics.createEquipment(f.auth, f.revision(), {
+      processId: null, code: "FLEET", name: "Coating fleet", equipmentType: "amr", managementUnit: "fleet", quantity: 10,
+      processCatalogRevision: f.contexts.revision(),
+      workAreaLinks: [{ processId: process.id, workAreaId: area.id }, { processId: process.id, workAreaId: secondArea.id }],
+    });
+    const equipment = result.data.logistics.equipment[0];
+    expect(equipment).toMatchObject({ quantity: 10, processId: null });
+    expect((await write("delete", "amr")).status).toBe(409);
+    expect(f.areas.list(f.project.id).find(row => row.id === secondArea.id)?.equipmentTypes?.map(type => type.code)).toEqual(["amr"]);
+    f.logistics.updateEquipment(f.auth, f.revision(), equipment.id, {
+      workAreaLinks: [{ processId: process.id, workAreaId: secondArea.id }], processCatalogRevision: f.contexts.revision(),
+    });
+    expect((await write("delete", "amr")).status).toBe(200);
+    expect(f.logistics.getLogisticsDto(f.project.id).equipment).toMatchObject([{ id: equipment.id, quantity: 10 }]);
+    f.db.close();
+    const reopened = openDatabase({ filename, migrationsDirectory });
+    databases.push(reopened.database);
+    expect(reopened.migrations.applied).toEqual([]);
+    expect(new ProjectWorkAreaRepository(reopened.database).list(f.project.id).find(row => row.id === secondArea.id)?.equipmentTypes?.[0].code).toBe("amr");
+    expect(reopened.database.pragma("foreign_key_check")).toEqual([]);
+  });
+
+  it("backfills only real WorkAreas without changing the equipment and surviving references", async () => {
+    const f = setup();
+    const process = f.process("Process");
+    const area = f.area(process.id);
+    f.logistics.createEquipment(f.auth, f.revision(), {
+      code: "ONE", name: "Equipment", equipmentType: "amr", managementUnit: "unit",
+      processCatalogRevision: f.contexts.revision(), workAreaLinks: [{ processId: process.id, workAreaId: area.id }],
+    });
+    const dir = mkdtempSync(join(tmpdir(), "issue-931-upgrade-"));
+    dirs.push(dir);
+    const filename = join(dir, "before.sqlite");
+    await f.db.backup(filename);
+    const { database } = openDatabase({ filename, migrationsDirectory });
+    databases.push(database);
+    database.exec(`
+      DROP TRIGGER work_area_equipment_types_type_update;
+      DROP TRIGGER work_area_equipment_types_link_insert;
+      DROP TABLE work_area_equipment_types;
+      DELETE FROM schema_migrations WHERE version=43;
+    `);
+    const before = new LogisticsService(database).getLogisticsDto(f.project.id);
+    const migrationName = "0043_work_area_equipment_types.sql";
+    const broken = join(dir, "broken");
+    mkdirSync(broken);
+    for (const name of readdirSync(migrationsDirectory)) copyFileSync(join(migrationsDirectory, name), join(broken, name));
+    const { appendFileSync } = await import("node:fs");
+    appendFileSync(join(broken, migrationName), "\nINSERT INTO synthetic_missing_table VALUES (1);");
+    expect(() => runMigrations(database, broken)).toThrow();
+    expect(database.prepare("SELECT MAX(version) FROM schema_migrations").pluck().get()).toBe(42);
+    expect(database.prepare("SELECT 1 FROM sqlite_schema WHERE name='work_area_equipment_types'").get()).toBeUndefined();
+    expect(runMigrations(database, migrationsDirectory).applied).toEqual([migrationName]);
+    expect(new LogisticsService(database).getLogisticsDto(f.project.id)).toEqual(before);
+    expect(new ProjectWorkAreaRepository(database).list(f.project.id)[0].equipmentTypes?.map(type => type.code)).toEqual(["amr"]);
+    expect(database.pragma("foreign_key_check")).toEqual([]);
+    expect(runMigrations(database, migrationsDirectory).applied).toEqual([]);
   });
 });

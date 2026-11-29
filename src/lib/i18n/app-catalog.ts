@@ -1,3 +1,4 @@
+import { masterLogisticsMessages } from "./catalogs/master-logistics";
 import { i18nAdminMessages } from "./catalogs/i18n-admin";
 import { issueEquipmentMessages } from "./catalogs/issue-equipment";
 import { scheduleViewMessages } from "./catalogs/schedule-views";
@@ -18,6 +19,7 @@ export type MessageEntry = Readonly<{
 }>;
 export type MessageCatalog = Readonly<Record<string, MessageEntry>>;
 export const appCatalogs = [
+  ["master-logistics", masterLogisticsMessages],
   ["i18n-admin", i18nAdminMessages],
   ["issue-equipment", issueEquipmentMessages],
   ["workspace-visibility", workspaceVisibilityMessages],
@@ -31,4 +33,4 @@ export const appCatalogs = [
 
 export const messages: MessageCatalog = Object.assign(Object.create(null), ...appCatalogs.map(([, catalog]) => catalog));
 
-export type MessageKey = keyof typeof i18nAdminMessages | keyof typeof issueEquipmentMessages | keyof typeof workspaceVisibilityMessages | keyof typeof scheduleViewMessages | keyof typeof coreMessages | keyof typeof shellMessages | keyof typeof domainsMessages | keyof typeof domainErrorsMessages | keyof typeof phaseCMessages;
+export type MessageKey = keyof typeof masterLogisticsMessages | keyof typeof i18nAdminMessages | keyof typeof issueEquipmentMessages | keyof typeof workspaceVisibilityMessages | keyof typeof scheduleViewMessages | keyof typeof coreMessages | keyof typeof shellMessages | keyof typeof domainsMessages | keyof typeof domainErrorsMessages | keyof typeof phaseCMessages;

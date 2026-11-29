@@ -23,9 +23,23 @@ export class ProjectWorkAreaRepository {
     if (local.length > PROJECT_WORK_AREA_LIMITS.local || legacy.length > PROJECT_WORK_AREA_LIMITS.legacyAliases) throw new PublicApiError(422,"PROCESS_CATALOG_LIMIT_EXCEEDED","프로젝트 WorkArea 조회 한도를 초과했습니다.");
     const localFields = displayNameTranslationFieldMap(this.db,"project_work_areas",local.map(row => (row as {translationOwnerId:number}).translationOwnerId));
     const sharedFields = displayNameTranslationFieldMap(this.db,"work_areas",legacy.map(row => (row as {translationOwnerId:number}).translationOwnerId));
+    const types = new Map<number, NonNullable<ProjectWorkAreaDto["equipmentTypes"]>>();
+    const placements = this.db.prepare(`
+      SELECT placement.work_area_id areaId, type.code, type.name, type.active
+      FROM work_area_equipment_types placement
+      JOIN logistics_equipment_types type ON type.code = placement.equipment_type
+      WHERE placement.project_id = ?
+      ORDER BY type.sort_order, type.name, type.code
+    `).all(projectId) as Array<{ areaId: number; code: string; name: string; active: number }>;
+    const typeFields = displayNameTranslationFieldMap(this.db, "logistics_equipment_types", [...new Set(placements.map(row => row.code))]);
+    for (const { areaId, code, name, active } of placements) {
+      const entries = types.get(areaId) ?? [];
+      entries.push({ code, name, active: active === 1, ...typeFields.get(code) });
+      types.set(areaId, entries);
+    }
     return [...local,...legacy].map(raw => { const row=raw as Omit<ProjectWorkAreaDto,"active"|"editable"> & {active:number;editable:number;sharedOwnerCount?:number;classificationValid?:number;translationOwnerId:number};
       const {sharedOwnerCount,classificationValid,translationOwnerId,...dto}=row;
-      return {...dto,...(row.source==="legacy"?sharedFields:localFields).get(String(translationOwnerId)),active:row.active===1,editable:row.editable===1,...(row.source==="legacy"?{diagnostics:[...(sharedOwnerCount!>1?["shared" as const]:[]),...(!row.active?["inactive" as const]:[]),...(classificationValid===0?["classification_mismatch" as const]:[])]}:{})}; });
+      return {...dto,...(row.source==="legacy"?sharedFields:localFields).get(String(translationOwnerId)),active:row.active===1,editable:row.editable===1,...(row.source==="legacy"?{diagnostics:[...(sharedOwnerCount!>1?["shared" as const]:[]),...(!row.active?["inactive" as const]:[]),...(classificationValid===0?["classification_mismatch" as const]:[])]}:{equipmentTypes:types.get(translationOwnerId)??[]})}; });
   }
   usage(projectId: number, id: number): number {
     return this.db.prepare(`SELECT ${usage} FROM project_work_areas w WHERE w.project_id=? AND w.id=?`).pluck().get(projectId,id) as number;

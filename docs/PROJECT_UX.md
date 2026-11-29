@@ -1889,3 +1889,7 @@ PR864 REWORK3의 관리자 제목 배치는 [390px](evidence/issue342/rework3/ma
 설비 목록의 공정 필터는 주 관리 공정 기준이다. `전체 공정`은 미지정도 포함하고 `공정 미지정`은 null 원본만, 특정 공정은 해당 주 관리 공정만 조회한다. WorkArea 소유 공정 필터로 재해석하지 않으며 공유 시스템 공정 필터에는 설비 전용 미지정 옵션을 적용하지 않는다. 여러 WorkArea는 주 관리 공정 선택과 독립적으로 기존 소유권 검증을 따른다.
 
 공유 이름 우선·ko/en/vi·readonly·pending/stale/dirty·취소/확인·강한 revision·focus/Escape 규칙을 유지한다. 관련5폭 실제 Chromium/합성 PNG·geometry와 미검증 수동 UX는 [Work Packet](exec-plans/active/ISSUE_917.md)에 연결한다.
+
+## Issue #931 공정·설비 관리
+
+기준정보의 순서는 공정·설비 관리, 물류 시스템, 리소스다. `master.logistics`에서 프로젝트 전체 → 공정과 하위 공정 → WorkArea → 설비 유형 → 설비를 조회한다. 기존 `master.processes`, `master.equipment`, `master.targets`는 통합 목적지의 호환 키다. 일정 복귀와 대시보드 원본 이동은 기존 Workspace가 담당한다. #720 매뉴얼에서 `master.logistics`를 [공정·WorkArea 관리](TARGET_RESOURCE_USER_GUIDE.md#공정workarea-관리)에 연결한다.

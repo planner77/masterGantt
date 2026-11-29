@@ -503,3 +503,7 @@ Resource report/detail/drill의 R2 Target 확장은 WBS JSON/CSV·Copy/Template 
 일정 JSON1.0/1.1은 설비 원본 그래프를 표현하지 않는다. 미지정 설비가 있으면 JSON 출력은 `409 EQUIPMENT_PROCESS_EXPORT_UNSUPPORTED`, 일반 일정 Excel은 `422 EXPORT_UNSUPPORTED`로 명시 거부한다. 기존 공정/번역/Markdown/Target loss guard가 먼저 적용될 수 있다. 명시 Logistics 포함 또는 Resource opt-in Excel은 기존 보고서 경로를 유지하며 Logistics 설비 보고서는 `공정 미지정`으로 표시하며 Resource 보고서는 기존 지원 열 계약을 따른다. 보고서 표시 문자열은 DTO null을 빈 문자열로 저장하는 계약이 아니며 이 Excel은 전체 설비 그래프를 재가져오는 backup 형식이 아니다.
 
 웹 Import는 기존 strict 일정 schema를 유지하고 새 Equipment 임의 필드를 수용하지 않는다. 지원하지 않는 전체 그래프 교환을 성공으로 가장하지 않으며 안전한 원본 이관은 Copy/Template 또는 호환 DB backup/restore를 사용한다. [AC5와 실제 회귀](exec-plans/active/ISSUE_917.md).
+
+## Issue #931 WorkArea 유형 배치의 이관
+
+프로젝트 복사와 물류 그래프의 템플릿에서 WorkArea 원본에 선택적 `equipmentTypes` 배열을 담는다. 새 프로젝트의 WorkArea ID를 발급하고 글로벌 유형 code를 참조한다. 일반 Project JSON/Excel 일정 이관은 기존 범위 경계를 적용한다.

@@ -197,13 +197,14 @@ describe("Issue #925 migration 0042", () => {
   }
   it.each(["none", "multiple", "shared-inactive-legacy"])("preserves every surviving row, ID, UUID, field, FK/index/trigger across 41→42, backup/reopen/re-run: %s", async mode => {
     const dir = directory(), oldDir = migrations(join(dir, "through41"), 41), filename = join(dir, "upgrade.sqlite3");
+    const testedMigrationDir = migrations(join(dir, "through42"), 42);
     const db = open(filename, oldDir), f = oldFixture(db, mode), before = survivingRows(db);
     const beforeFull = snapshot(db), beforeSchema = db.prepare("SELECT type,name,tbl_name,sql FROM sqlite_schema ORDER BY name").all();
     expect(db.pragma("foreign_keys", {simple:true})).toBe(1);
     const objects = db.prepare("SELECT type,name,tbl_name,sql FROM sqlite_schema WHERE type IN ('index','trigger') AND tbl_name NOT IN ('project_equipment_systems','project_system_links') ORDER BY type,name").all();
     const ledger = db.prepare("SELECT * FROM schema_migrations ORDER BY version").all();
     await db.backup(join(dir, "consistent-before.sqlite3"));
-    expect(runMigrations(db, migrationDir).applied).toEqual(["0042_retire_control_coordination.sql"]);
+    expect(runMigrations(db, testedMigrationDir).applied).toEqual(["0042_retire_control_coordination.sql"]);
     expect(survivingRows(db)).toEqual(before);
     expect(db.prepare("SELECT type,name,tbl_name,sql FROM sqlite_schema WHERE type IN ('index','trigger') AND tbl_name NOT IN ('project_equipment_systems','project_system_links') ORDER BY type,name").all()).toEqual(objects);
     expect(db.prepare("SELECT * FROM schema_migrations WHERE version<=41 ORDER BY version").all()).toEqual(ledger);
@@ -213,8 +214,8 @@ describe("Issue #925 migration 0042", () => {
     // The surviving 0026 guard still protects a project-common system archive.
     expect(() => db.prepare("UPDATE project_logistics_systems SET scope='processes' WHERE id=?").run(f.systems[0])).toThrow();
     db.close();
-    const reopened = open(filename); expect(survivingRows(reopened)).toEqual(before); expect(runMigrations(reopened, migrationDir).applied).toEqual([]);
-    const fresh = open(":memory:");
+    const reopened = open(filename, testedMigrationDir); expect(survivingRows(reopened)).toEqual(before); expect(runMigrations(reopened, testedMigrationDir).applied).toEqual([]);
+    const fresh = open(":memory:", testedMigrationDir);
     const schema = (d: Database.Database) => d.prepare("SELECT type,name,tbl_name,sql FROM sqlite_schema WHERE name NOT LIKE 'sqlite_%' ORDER BY type,name").all();
     expect(schema(reopened)).toEqual(schema(fresh));
     const restored = open(join(dir, "consistent-before.sqlite3"), oldDir);
@@ -223,7 +224,7 @@ describe("Issue #925 migration 0042", () => {
     expect(restored.prepare("SELECT type,name,tbl_name,sql FROM sqlite_schema ORDER BY name").all()).toEqual(beforeSchema);
     expect(restored.prepare("SELECT * FROM schema_migrations ORDER BY version").all()).toEqual(ledger);
     expect(survivingRows(restored)).toEqual(before); expect(restored.pragma("foreign_key_check")).toEqual([]);
-    expect(runMigrations(restored, migrationDir).applied).toEqual(["0042_retire_control_coordination.sql"]); expect(survivingRows(restored)).toEqual(before);
+    expect(runMigrations(restored, testedMigrationDir).applied).toEqual(["0042_retire_control_coordination.sql"]); expect(survivingRows(restored)).toEqual(before);
   });
   it("#925 migrated MCS→ACS→equipment DB selects only valid direct/Summary/archive Tasks and deduplicates shared Assignment", () => {
     const dir=directory(), oldDir=migrations(join(dir,"through41-aggregate"),41), db=open(join(dir,"aggregate.sqlite3"),oldDir);
@@ -247,7 +248,8 @@ describe("Issue #925 migration 0042", () => {
     for(const code of ["ARCHIVE","SHARED"]) bindings.replace(f.project.id,tasks.get(code)!.id,[{id:randomUUID(),taskId:tasks.get(code)!.publicId,targetId:archive,scope:"self",selection:"whole",memberIds:[]}],stamp);
     const expected=["DIRECT","INHERITED","ARCHIVE","SHARED"];
     const before=survivingRows(db);
-    expect(runMigrations(db,migrationDir).applied).toEqual(["0042_retire_control_coordination.sql"]);
+    const testedMigrationDir = migrations(join(dir, "through42"), 42);
+    expect(runMigrations(db,testedMigrationDir).applied).toEqual(["0042_retire_control_coordination.sql"]);
     expect(survivingRows(db)).toEqual(before);
     const system=f.repo.findSystemById(f.project.id,f.systems[0])!;
     const service=new ResourceDashboardService(db,{clock:()=>new Date(stamp),mdPerMmEnvironment:"20"});
@@ -268,7 +270,7 @@ describe("Issue #925 migration 0042", () => {
     expect(() => runMigrations(db,badDir)).toThrow(/rolled back/);
     expect(snapshot(db)).toEqual(before); expect(db.prepare("SELECT * FROM sqlite_schema ORDER BY name").all()).toEqual(schema); expect(db.prepare("SELECT * FROM schema_migrations ORDER BY version").all()).toEqual(ledger);
     expect(db.pragma("foreign_keys",{simple:true})).toBe(1); expect(db.pragma("foreign_key_check")).toEqual([]); db.close();
-    const reopened = open(filename,oldDir); expect(snapshot(reopened)).toEqual(before); expect(runMigrations(reopened,migrationDir).applied).toEqual(["0042_retire_control_coordination.sql"]);
+    const reopened = open(filename,oldDir); expect(snapshot(reopened)).toEqual(before); expect(runMigrations(reopened,migrations(join(dir,"through42"),42)).applied).toEqual(["0042_retire_control_coordination.sql"]);
     const checksumFile=join(badDir,"0042_retire_control_coordination.sql"); writeFileSync(checksumFile,sql+"\n-- checksum drift\n");
     expect(() => runMigrations(reopened,badDir)).toThrow(/Checksum mismatch/);
     expect(reopened.pragma("integrity_check",{simple:true})).toBe("ok");

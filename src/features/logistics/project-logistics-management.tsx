@@ -28,7 +28,9 @@ import type {
   UpdateProcessRequest,
 } from "@/contracts/logistics";
 import type { ProcessContextResponse } from "@/contracts/process-catalog";
-import { ProjectWorkareaManagement } from "./project-workarea-management";
+import { ProjectMasterManagement, type MasterAction } from "./project-master-management";
+import type { MasterNode } from "./project-master-tree";
+import { ProjectWorkareaManagement, type WorkareaCommand } from "./project-workarea-management";
 import { projectWorkareaOptions, validProjectWorkareas } from "./project-workarea-options";
 import { LogisticsTypeField } from "./logistics-type-field";
 import { taskContextLabels } from "./task-context-label";
@@ -107,7 +109,10 @@ export interface ProjectLogisticsManagementProps {
   onUnauthorized: () => void;
 }
 
-export type SubTab = "dashboard" | "unified" | "processes" | "equipment" | "systems";
+const emptyEquipmentTypes: LogisticsActiveTypeCatalogResponse["data"]["equipmentTypes"] = [];
+const emptyAreas: NonNullable<ProcessContextResponse["data"]["projectWorkAreas"]> = [];
+
+export type SubTab = "dashboard" | "unified" | "management" | "processes" | "equipment" | "systems";
 type FocusableMasterKind = "process" | "equipment" | "system";
 
 export function ProjectLogisticsManagement({
@@ -126,9 +131,28 @@ export function ProjectLogisticsManagement({
   const { t, locale, formatNumber } = useI18n();
   const [workareaContext,setWorkareaContext] = useState<ProcessContextResponse["data"]|null>(null);
   const [selectedProcessId, setSelectedProcessId] = useState<string | null>(null);
+  const [areaCommand, setAreaCommand] = useState<WorkareaCommand | null>(null);
+  const [areaStatus, setAreaStatus] = useState<"loading" | "error" | "ready">("loading");
+  const retryAreas = useRef<() => void>(() => {});
+  const reportAreaStatus = useCallback((state: typeof areaStatus, retry: () => void) => {
+    setAreaStatus(state);
+    retryAreas.current = retry;
+  }, []);
+  const [masterDrill, setMasterDrill] = useState<Parameters<typeof ProjectMasterManagement>[0]["drill"]>(null);
+  const drillNumber = useRef(0);
   const [workareaLocked,setWorkareaLocked] = useState(false);
   const [localSubTab, setLocalSubTab] = useState<SubTab>("dashboard");
   const activeSubTab = subview ?? localSubTab;
+  const handledAreaDrill = useRef<number | null>(null);
+  useEffect(() => {
+    if (!workAreaOpenRequest || handledAreaDrill.current === workAreaOpenRequest.sequence) return;
+    handledAreaDrill.current = workAreaOpenRequest.sequence;
+    const frame = requestAnimationFrame(() => setMasterDrill({
+      kind: "workArea", id: workAreaOpenRequest.id, token: ++drillNumber.current,
+    }));
+    return () => cancelAnimationFrame(frame);
+  }, [workAreaOpenRequest]);
+  const unifiedMaster = activeSubTab === "management";
   const embeddedDashboard = hideSubviewNavigation && (activeSubTab === "dashboard" || activeSubTab === "unified");
   const embeddedMaster = hideSubviewNavigation && !embeddedDashboard;
   function setActiveSubTab(view: SubTab) { setLocalSubTab(view); onSubviewChange?.(view); }
@@ -158,7 +182,10 @@ export function ProjectLogisticsManagement({
       setSelectedProcessId(processId);
       pendingMasterFocus.current = { kind: "process", id: processId, revision };
       setKpiOrigin({ trigger, revision, kind: "process", id: processId });
-      setActiveSubTab("processes");
+      if (hideSubviewNavigation) {
+        setMasterDrill({ kind: "workArea", id, processId, token: ++drillNumber.current });
+        setActiveSubTab("management");
+      } else setActiveSubTab("processes");
       return;
     }
     const candidates = kind === "process" ? logistics.processes : kind === "equipment" ? logistics.equipment : kind === "system" ? logistics.systems : null;
@@ -166,7 +193,10 @@ export function ProjectLogisticsManagement({
     setKpiOrigin({ trigger, revision, kind, id });
     const view = kind === "process" ? "processes" : kind === "equipment" ? "equipment" : "systems";
     pendingMasterFocus.current = { kind: kind as FocusableMasterKind, id, revision };
-    setActiveSubTab(view);
+    if (hideSubviewNavigation && (kind === "process" || kind === "equipment")) {
+      setMasterDrill({ kind, id, token: ++drillNumber.current });
+      setActiveSubTab("management");
+    } else setActiveSubTab(view);
   }
 
   const [searchQuery, setSearchQuery] = useLogisticsViewState(activeSubTab, "");
@@ -226,14 +256,20 @@ export function ProjectLogisticsManagement({
     open: boolean;
     mode: "create" | "edit";
     target?: ProcessDto;
+    parent?: ProcessDto;
   }>({ open: false, mode: "create" });
 
   const [equipmentModal, setEquipmentModal] = useState<{
     open: boolean;
     mode: "create" | "edit";
     target?: EquipmentDto;
+    seed?: EquipmentSeed;
   }>({ open: false, mode: "create" });
 
+  const [placement, setPlacement] = useState<{
+    action: "addType" | "deleteType" | "linkEquipment" | "unlinkEquipment";
+    node: MasterNode; revision: number; trigger: HTMLElement; value: string;
+  } | null>(null);
   const [equipmentRolesModal, setEquipmentRolesModal] = useState<{
     open: boolean;
     equipment?: EquipmentDto;
@@ -513,7 +549,7 @@ export function ProjectLogisticsManagement({
     }
   };
 
-      const wbsEntityTrigger = useRef<HTMLElement | null>(null);
+  const wbsEntityTrigger = useRef<HTMLElement | null>(null);
   const handledWbsRequest = useRef<number | null>(null);
   const wbsCrossRequest = useRef(false);
   const wbsModalObservedOpen = useRef(false);
@@ -528,7 +564,9 @@ export function ProjectLogisticsManagement({
     if (!wbsEntityOpenRequest || handledWbsRequest.current === wbsEntityOpenRequest.sequence || busy || !editable || isSubmitting) return;
     handledWbsRequest.current = wbsEntityOpenRequest.sequence;
     wbsCrossRequest.current = true;
-    openWbsEntity(wbsEntityOpenRequest.dimension,wbsEntityOpenRequest.id,wbsEntityOpenRequest.trigger);
+    const { dimension, id } = wbsEntityOpenRequest;
+    if (dimension === "process" || dimension === "equipment") setMasterDrill({ kind: dimension, id, token: ++drillNumber.current });
+    openWbsEntity(dimension, id, wbsEntityOpenRequest.trigger);
   }, [wbsEntityOpenRequest,busy,editable,isSubmitting,openWbsEntity]);
   useEffect(() => {
     if (processModal.open || equipmentModal.open || systemModal.open) {if(wbsEntityTrigger.current)wbsModalObservedOpen.current=true; return;}
@@ -538,6 +576,82 @@ export function ProjectLogisticsManagement({
     if (wbsCrossRequest.current) {wbsCrossRequest.current=false;onWbsEntityRequestHandled?.();}
     else requestAnimationFrame(() => {if (isVisibleFocusTarget(trigger)) trigger.focus({preventScroll:true});});
   }, [processModal.open,equipmentModal.open,systemModal.open,onWbsEntityRequestHandled]);
+  function handleMasterAction(action: MasterAction, node: MasterNode, trigger: HTMLElement) {
+    if (!editable || busy || isSubmitting || workareaLocked) return;
+    setErrorMessage(null);
+    const area = node.area ?? node.parent?.area ?? node.parent?.parent?.area;
+    const process = node.process ?? logistics.processes.find(item => item.id === area?.processId) ??
+      (node.kind === "unassignedArea" ? node.parent?.process : node.parent?.parent?.process);
+    switch (action) {
+      case "addProcess":
+        wbsEntityTrigger.current = trigger;
+        setProcessModal({ open: true, mode: "create", parent: node.process });
+        break;
+      case "editProcess":
+      case "editEquipment":
+        if (node.process) openWbsEntity("process", node.process.id, trigger);
+        if (node.equipment) openWbsEntity("equipment", node.equipment.id, trigger);
+        break;
+      case "deleteProcess":
+      case "deleteEquipment": {
+        const subject = node.process ?? node.equipment;
+        if (subject) setDeleteConfirmModal({ open: true, entityKind: node.process ? "process" : "equipment", id: subject.id, name: node.label });
+        break;
+      }
+      case "addArea":
+      case "editArea":
+      case "deleteArea":
+        if (process) {
+          setSelectedProcessId(process.id);
+          setAreaCommand({ action, area, trigger });
+        }
+        break;
+      case "addEquipment":
+        wbsEntityTrigger.current = trigger;
+        setEquipmentModal({ open: true, mode: "create", seed: {
+          processId: process?.id, type: node.type?.code,
+          workAreaLinks: area ? [{ processId: area.processId, workAreaId: area.id }] : [],
+          path: [process && displayName(process, locale), area && displayName(area, locale), node.type && displayName(node.type, locale)].filter(Boolean).join(" / "),
+        } });
+        break;
+      case "roles":
+        if (node.equipment) {
+          setEquipmentRolesModal({ open: true, equipment: node.equipment, revision });
+          void fetchResourceCatalog();
+        }
+        break;
+      case "addType":
+      case "deleteType":
+      case "linkEquipment":
+      case "unlinkEquipment":
+        setPlacement({ action, node, revision, trigger, value: node.type?.code ?? "" });
+        break;
+    }
+  }
+
+  async function savePlacement(event: FormEvent) {
+    event.preventDefault();
+    if (!placement || !editable || busy || isSubmitting || placement.revision !== revision) return;
+    const { action, node, value } = placement;
+    const area = node.area ?? node.parent?.area ?? node.parent?.parent?.area;
+    if (!area) return;
+    const base = `/api/projects/${encodeURIComponent(publicId)}/logistics`;
+    if (action === "addType" || action === "deleteType") {
+      const endpoint = `${base}/work-areas/${encodeURIComponent(area.id)}/equipment-types`;
+      if (value && await executeMutation(endpoint, action === "addType" ? "POST" : "DELETE", { code: value })) setPlacement(null);
+      return;
+    }
+    const equipment = action === "unlinkEquipment" ? node.equipment : logistics.equipment.find(item => item.id === value);
+    if (!equipment) return;
+    const existing = equipment.workAreaLinks ?? [];
+    const workAreaLinks = action === "unlinkEquipment"
+      ? existing.filter(link => link.processId !== area.processId || link.workAreaId !== area.id)
+      : [...existing, { processId: area.processId, workAreaId: area.id }];
+    const processCatalogRevision = workareaContext?.processCatalogRevision;
+    if (workareaContext?.projectRevision !== revision || processCatalogRevision === undefined) return;
+    if (await executeMutation(`${base}/equipment/${encodeURIComponent(equipment.id)}`, "PATCH", { workAreaLinks, processCatalogRevision })) setPlacement(null);
+  }
+
   return (
     <div className={`${styles.logisticsContainer}${embeddedDashboard ? ` ${styles.embeddedDashboard}` : embeddedMaster ? ` ${styles.embeddedMaster}` : ""}`}>
       {!embeddedDashboard && !embeddedMaster ? <div className={styles.headerSection}>
@@ -619,7 +733,7 @@ export function ProjectLogisticsManagement({
       {activeSubTab === "processes" ? <h2>{t("공정 & 작업 구역 관리")}</h2> : null}
       {/* Toolbar (Filters & Actions) - Only for management subtabs */}
       {embeddedMaster && !editable ? <p className={styles.readonlyNotice}>{t("조회 전용 모드입니다. 편집을 수행하려면 작업공간 상단의 '편집 잠금 해제'를 진행해 주세요.")}</p> : null}
-      {activeSubTab !== "dashboard" && activeSubTab !== "unified" ? (
+      {!unifiedMaster && activeSubTab !== "dashboard" && activeSubTab !== "unified" ? (
         <div className={styles.toolbar} role="toolbar" aria-label={t("물류 필터 및 도구")}>
           <div className={styles.filtersGroup}>
             <label className={styles.masterSearch}><span>{t("검색")}</span><input
@@ -712,6 +826,26 @@ export function ProjectLogisticsManagement({
 
       {kpiOrigin && activeSubTab !== "dashboard" ? <button type="button" className={styles.subTabButton} onClick={returnToKpi}>{t("KPI로 돌아가기")}</button> : null}
 
+      {unifiedMaster ? <ContextHelp label={t("물류 구성 도움말")}>
+        <p>{t("물류 공정은 물리적/운영 단위의 물류 흐름이며 Gantt WBS와 독립적으로 관리됩니다.")}</p>
+      </ContextHelp> : null}
+      {hideSubviewNavigation ? <ProjectMasterManagement publicId={publicId} active={active && unifiedMaster} editable={editable}
+        busy={busy || isSubmitting || workareaLocked || !!placement} logistics={logistics}
+        catalog={typeCatalog?.equipmentTypes ?? emptyEquipmentTypes}
+        catalogReady={typeCatalogState === "ready"}
+        areas={workareaContext?.projectWorkAreas ?? emptyAreas}
+        drill={masterDrill}
+        contextReady={areaStatus === "ready" && workareaContext?.projectRevision === revision}
+        contextError={areaStatus === "error"} onRetry={() => retryAreas.current()}
+        onAction={handleMasterAction} /> : null}
+      {unifiedMaster && workAreaOpenRequest && !editable ? <button type="button" className="secondary-button" onClick={onWbsEntityRequestHandled}>{t("원래 계층 조회로 돌아가기")}</button> : null}
+      {hideSubviewNavigation ? <ProjectWorkareaManagement headless publicId={publicId} revision={revision}
+        editable={editable} active={active && unifiedMaster} busy={busy || isSubmitting}
+        process={logistics.processes.find(process => process.id === selectedProcessId)}
+        onMutated={onLogisticsMutated} onUnauthorized={onUnauthorized} onRequireRefresh={onRequireRefresh}
+        onInteractionLocked={setWorkareaLocked} onContextLoaded={setWorkareaContext} onSelectProcess={setSelectedProcessId}
+        onLegacyRequest={onLegacyWorkAreaRequest} openRequest={workAreaOpenRequest} onRequestHandled={onWbsEntityRequestHandled}
+        command={areaCommand} onCommandHandled={() => setAreaCommand(null)} onContextStatus={reportAreaStatus} /> : null}
       {/* Sub-panel 0: Dashboard */}
       <div
         id="panel-dashboard"
@@ -738,6 +872,7 @@ export function ProjectLogisticsManagement({
  />
       </div>
 
+      {!hideSubviewNavigation ? <>
       {/* Sub-panel 1: Processes */}
       <div
         id="panel-processes"
@@ -952,6 +1087,7 @@ export function ProjectLogisticsManagement({
         </div>
       </div>
 
+      </> : null}
       {/* Sub-panel 3: Systems */}
       <div
         id="panel-systems"
@@ -1102,6 +1238,38 @@ export function ProjectLogisticsManagement({
 
 
 
+      {placement ? <WorkspaceDialog title={t({
+        addType: "설비 유형 추가", deleteType: "유형 배치 제거",
+        linkEquipment: "기존 설비 연결", unlinkEquipment: "이 구역 연결 해제",
+      }[placement.action])} busy={isSubmitting} restoreFocusRef={{ current: placement.trigger }}
+        onClose={() => { if (!isSubmitting) setPlacement(null); }}>
+        <form className={`${styles.dialogForm} ${styles.masterPlacement}`} onSubmit={savePlacement}>
+          <p>{[placement.node.parent?.label, placement.node.label].filter(Boolean).join(" / ")}</p>
+          {placement.action === "addType" ? <label className={styles.fieldLabel}>{t("설비 유형")}
+            <select className={styles.fieldSelect} value={placement.value} required
+              onChange={event => setPlacement({ ...placement, value: event.target.value })}>
+              <option value="">{t("선택")}</option>
+              {typeCatalog?.equipmentTypes.filter(type => !placement.node.children.some(node => node.type?.code === type.code)).map(type =>
+                <option key={type.code} value={type.code}>{displayName(type, locale)}</option>)}
+            </select></label> : null}
+          {placement.action === "linkEquipment" ? <label className={styles.fieldLabel}>{t("설비")}
+            <select className={styles.fieldSelect} value={placement.value} required
+              onChange={event => setPlacement({ ...placement, value: event.target.value })}>
+              <option value="">{t("선택")}</option>
+              {logistics.equipment.filter(equipment => equipment.active && equipment.equipmentType === placement.node.type?.code &&
+                !placement.node.children.some(node => node.equipment?.id === equipment.id)).map(equipment =>
+                  <option key={equipment.id} value={equipment.id}>{logisticsName(equipment, logistics.processes, locale)}</option>)}
+            </select></label> : null}
+          {placement.action === "unlinkEquipment" ? <p>{t("연결 해제는 설비 원본이나 수량을 삭제하지 않습니다.")}</p> : null}
+          {placement.revision !== revision ? <p role="alert">{t("기준 정보가 변경되었습니다. 취소 후 사용처를 다시 확인하세요.")}</p> : null}
+          {errorMessage ? <p role="alert">{errorMessage}</p> : null}
+          <div className={styles.dialogActions}>
+            <button className="secondary-button" type="button" disabled={isSubmitting} onClick={() => setPlacement(null)}>{t("취소")}</button>
+            <button className="primary-button" type="submit" disabled={!editable || busy || isSubmitting || revision !== placement.revision ||
+              ((placement.action === "addType" || placement.action === "linkEquipment") && !placement.value)}>{t("확인")}</button>
+          </div>
+        </form>
+      </WorkspaceDialog> : null}
       {/* --- DIALOGS --- */}
 
       {/* 1. Process Create/Edit Dialog */}
@@ -1109,6 +1277,8 @@ export function ProjectLogisticsManagement({
         <ProcessDialog
           mode={processModal.mode}
           process={processModal.target}
+          parent={processModal.parent}
+          manageIdentity={unifiedMaster}
           allProcesses={logistics.processes}
           busy={isSubmitting || busy}
           revision={revision} editable={editable} errorMessage={errorMessage}
@@ -1134,6 +1304,8 @@ export function ProjectLogisticsManagement({
         <EquipmentDialog
           mode={equipmentModal.mode}
           equipment={equipmentModal.target}
+          seed={equipmentModal.seed}
+          manageIdentity={unifiedMaster}
           allProcesses={logistics.processes}
           publicId={publicId}
           revision={revision}
@@ -1329,6 +1501,8 @@ export function ProjectLogisticsManagement({
 function ProcessDialog({
   mode,
   process,
+  parent,
+  manageIdentity,
   allProcesses,
   busy: pending,
   revision, editable, errorMessage,
@@ -1337,6 +1511,8 @@ function ProcessDialog({
 }: {
   mode: "create" | "edit";
   process?: ProcessDto;
+  parent?: ProcessDto;
+  manageIdentity?: boolean;
   allProcesses: ProcessDto[];
   busy: boolean;
   revision: number; editable:boolean; errorMessage:string|null;
@@ -1347,7 +1523,7 @@ function ProcessDialog({
   const [code, setCode] = useState(process?.code ?? "");
   const [name, setName] = useState(process?.name ?? "");
   const [translations, setTranslations] = useState<DisplayNameTranslations>({...process?.translations});
-  const [parentProcessId, setParentProcessId] = useState<string>(process?.parentProcessId ?? "");
+  const [parentProcessId, setParentProcessId] = useState<string>(process?.parentProcessId ?? parent?.id ?? "");
   const [sortOrder, setSortOrder] = useState<number>(process?.sortOrder ?? 0);
   const [active, setActive] = useState<boolean>(process ? process.active : true);
   const [uncertain,setUncertain] = useState(false);
@@ -1360,9 +1536,9 @@ function ProcessDialog({
   const nameInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    const target = mode === "create" ? nameInputRef.current : codeInputRef.current;
+    const target = mode === "create" || manageIdentity ? nameInputRef.current : codeInputRef.current;
     target?.focus({ preventScroll: true });
-  }, [mode]);
+  }, [mode, manageIdentity]);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -1388,9 +1564,24 @@ function ProcessDialog({
       onClose={requestClose}
     >
       <form className={styles.dialogForm} onSubmit={handleSubmit}>
+        {parent ? <p>{displayName(parent, locale)}</p> : null}
         <div className={styles.formGrid}>
           <TranslationFields value={translations} onChange={setTranslations} disabled={busy} />
-          {mode === "edit" ? (
+          {mode === "edit" && manageIdentity ? <details className={styles.formFieldFull}>
+            <summary>{t("식별 정보")}</summary>
+            <label className={styles.fieldLabel}>
+              {t("공정 코드 *")}<input
+                ref={codeInputRef}
+                className={styles.fieldInput}
+                required
+                disabled={busy}
+                placeholder={t("예: PROC-01")}
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+              />
+            </label>
+          </details> : null}
+          {mode === "edit" && !manageIdentity ? (
             <label className={styles.fieldLabel}>
               {t("공정 코드 *")}<input
                 ref={codeInputRef}
@@ -1469,9 +1660,15 @@ function ProcessDialog({
   );
 }
 
+type EquipmentSeed = {
+  processId?: string; type?: string; path: string;
+  workAreaLinks: NonNullable<EquipmentDto["workAreaLinks"]>;
+};
 function EquipmentDialog({
   mode,
   equipment,
+  seed,
+  manageIdentity,
   allProcesses,
   typeOptions,
   catalogState,
@@ -1483,6 +1680,8 @@ function EquipmentDialog({
 }: {
   mode: "create" | "edit";
   equipment?: EquipmentDto;
+  seed?: EquipmentSeed;
+  manageIdentity?: boolean;
   allProcesses: ProcessDto[];
   typeOptions: { code: string; name: string }[];
   catalogState: "loading" | "ready" | "error";
@@ -1497,11 +1696,11 @@ function EquipmentDialog({
   onSubmit: (data: CreateEquipmentRequest | UpdateEquipmentRequest) => Promise<void>;
 }) {
   const { t, locale, formatNumber } = useI18n();
-  const [processId, setProcessId] = useState(equipment?.processId ?? "");
+  const [processId, setProcessId] = useState(equipment?.processId ?? seed?.processId ?? "");
   const [code, setCode] = useState(equipment?.code ?? "");
   const [name, setName] = useState(equipment?.name ?? "");
   const [translations, setTranslations] = useState<DisplayNameTranslations>({...equipment?.translations});
-  const [equipmentType, setEquipmentType] = useState<EquipmentType>(equipment?.equipmentType ?? typeOptions[0]?.code ?? "");
+  const [equipmentType, setEquipmentType] = useState<EquipmentType>(equipment?.equipmentType ?? seed?.type ?? typeOptions[0]?.code ?? "");
   const [managementUnit, setManagementUnit] = useState<ManagementUnit>(equipment?.managementUnit ?? "unit");
   const [quantity, setQuantity] = useState(equipment?.quantity ?? 1);
   const [manufacturer, setManufacturer] = useState(equipment?.manufacturer ?? "");
@@ -1510,7 +1709,7 @@ function EquipmentDialog({
   const [active, setActive] = useState(equipment ? equipment.active : true);
 
   const [draftRevision] = useState(revision);
-  const [workAreaLinks, setWorkAreaLinks] = useState<Array<{ processId: string; workAreaId: string }>>(equipment?.workAreaLinks ?? []);
+  const [workAreaLinks, setWorkAreaLinks] = useState<Array<{ processId: string; workAreaId: string }>>(equipment?.workAreaLinks ?? seed?.workAreaLinks ?? []);
   const linkKey = (link: { processId: string; workAreaId: string }) => `${link.processId}:${link.workAreaId}`;
   const selectedLinkKeys = workAreaLinks.map(linkKey);
   const [context, setContext] = useState<ProcessContextResponse["data"] | null>(null);
@@ -1571,6 +1770,7 @@ function EquipmentDialog({
       onEscape={() => discardPrompt ? setDiscardPrompt(false) : requestClose()}
     >
       <form className={`${styles.dialogForm} ${styles.equipmentForm}`} onSubmit={handleSubmit}>
+        {seed?.path ? <p>{seed.path}</p> : null}
         {errorMessage ? <p role="alert">{errorMessage}</p> : null}
         {stale ? <p role="alert">{t("프로젝트 정보가 변경되었습니다. 초안을 보존하고 있습니다. 취소 후 다시 열어 최신 정보를 확인해 주세요.")}</p> : !editable ? <p role="alert">{t("편집 권한을 확인해 주세요. 입력한 초안은 유지됩니다.")}</p> : null}
         {discardPrompt ? <div role="alert" className={styles.errorBanner}><p>{t("저장하지 않은 설비 변경을 폐기할까요?")}</p><button className="secondary-button" type="button" autoFocus disabled={pending} onClick={() => setDiscardPrompt(false)}>{t("계속 편집")}</button><button className="secondary-button" type="button" disabled={pending} onClick={onClose}>{t("변경 폐기")}</button></div> : null}
@@ -1602,15 +1802,15 @@ function EquipmentDialog({
               <div className={styles.workAreaOptions}>
                 {workAreaOptions.filter(area => area.active || selectedLinkKeys.includes(linkKey(area))).map(area => <label key={linkKey(area)} className={styles.workAreaOption}>
                   <input type="checkbox" checked={selectedLinkKeys.includes(linkKey(area))} disabled={busy || (!area.active && !selectedLinkKeys.includes(linkKey(area)))} onChange={event => setWorkAreaLinks(links => event.target.checked ? [...links.filter(link => link.workAreaId !== area.workAreaId), { processId: area.processId, workAreaId: area.workAreaId }] : links.filter(link => linkKey(link) !== linkKey(area)))} />
-                  <span>{displayName(area, locale)} — {area.owner} · {area.code}{area.active ? "" : t(" (비활성)")}</span>
+                  <span>{displayName(area, locale)} — {area.owner} {manageIdentity ? "" : `· ${area.code}`}{area.active ? "" : t(" (비활성)")}</span>
                 </label>)}
-                {workAreaLinks.filter(link => !workAreaOptions.some(area => linkKey(area) === linkKey(link))).map(link => <label key={linkKey(link)} className={styles.workAreaOption}><input type="checkbox" checked disabled={busy} onChange={() => setWorkAreaLinks(links => links.filter(value => linkKey(value) !== linkKey(link)))} /><span>{t("확인할 수 없는 WorkArea ·")}{" "}{link.workAreaId} · {link.processId}</span></label>)}
+                {workAreaLinks.filter(link => !workAreaOptions.some(area => linkKey(area) === linkKey(link))).map(link => <label key={linkKey(link)} className={styles.workAreaOption}><input type="checkbox" checked disabled={busy} onChange={() => setWorkAreaLinks(links => links.filter(value => linkKey(value) !== linkKey(link)))} /><span>{t("확인할 수 없는 WorkArea ·")} {manageIdentity ? "" : `${link.workAreaId} · ${link.processId}`}</span></label>)}
               </div>
               {!workAreaOptions.length && !workAreaLinks.length ? <p>{t("등록된 WorkArea가 없습니다. 미연결 상태로 저장할 수 있습니다.")}</p> : null}
             </> : null}
           </fieldset>
           <button type="button" className="secondary-button" disabled={busy || contextState === "loading"} onClick={() => { setContextState("loading"); setRetry(value => value + 1); }}>{t("WorkArea 목록 다시 조회")}</button>
-          <LogisticsTypeField kind="설비" value={equipmentType} existingValue={equipment?.equipmentType} options={typeOptions} state={catalogState} busy={busy} onChange={setEquipmentType} onRetry={onRetryTypes} />
+          <LogisticsTypeField kind="설비" value={equipmentType} existingValue={equipment?.equipmentType} options={typeOptions} state={catalogState} busy={busy || !!seed?.type} onChange={setEquipmentType} onRetry={onRetryTypes} />
           <label className={styles.fieldLabel}>
             {t("설비 코드 *")}<input
               className={styles.fieldInput}

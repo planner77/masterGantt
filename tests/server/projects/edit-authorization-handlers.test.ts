@@ -542,6 +542,8 @@ describe("route security inventory", () => {
       "POST /api/projects/{publicId}/logistics/processes/{processId}/work-areas",
       "PATCH /api/projects/{publicId}/logistics/work-areas/{workAreaId}",
       "DELETE /api/projects/{publicId}/logistics/work-areas/{workAreaId}",
+      "POST /api/projects/{publicId}/logistics/work-areas/{workAreaId}/equipment-types",
+      "DELETE /api/projects/{publicId}/logistics/work-areas/{workAreaId}/equipment-types",
       "POST /api/projects/{publicId}/logistics/processes",
       "PATCH /api/projects/{publicId}/logistics/processes/{processId}",
       "DELETE /api/projects/{publicId}/logistics/processes/{processId}",

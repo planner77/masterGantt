@@ -329,7 +329,7 @@ function ProjectWorkspace({ publicId, projectUrl = null, ownerName, issueDefault
   const logisticsScreen = activeView === "logistics" ? activeScreen : lastLogisticsScreen;
   const [lastUnifiedScreen, setLastUnifiedScreen] = useState<WorkspaceScreen>("dashboard.process");
   if (["dashboard.process", "dashboard.equipment", "dashboard.system"].includes(activeScreen) && lastUnifiedScreen !== activeScreen) setLastUnifiedScreen(activeScreen);
-  const lastSectionScreens = useRef<Record<"dashboard" | "master", WorkspaceScreen>>({ dashboard: "dashboard.kpi", master: "master.processes" });
+  const lastSectionScreens = useRef<Record<"dashboard" | "master", WorkspaceScreen>>({ dashboard: "dashboard.kpi", master: "master.logistics" });
   // Direct drill/view navigation also changes the active screen; preserve that screen for parent-tab return.
   useEffect(() => {
     if (activeSection === "dashboard" || activeSection === "master") lastSectionScreens.current[activeSection] = activeScreen;
@@ -554,7 +554,7 @@ function ProjectWorkspace({ publicId, projectUrl = null, ownerName, issueDefault
     const master = normalizeWorkspaceScreen(saved.master);
     lastSectionScreens.current = {
       dashboard: dashboard && workspaceSection(dashboard) === "dashboard" ? dashboard : "dashboard.kpi",
-      master: master && workspaceSection(master) === "master" ? master : "master.processes",
+      master: master && workspaceSection(master) === "master" ? master : "master.logistics",
     };
     const screenFromUrl = () => {
       const params = new URL(window.location.href).searchParams;
@@ -2608,14 +2608,14 @@ function ProjectWorkspace({ publicId, projectUrl = null, ownerName, issueDefault
     if (dimension === "resource" || dimension === "workArea") {
       wbsEntityOrigin.current = captureNavigation(trigger);
       setWbsEntityRequest({ dimension, id, sequence: ++navigationSequence.current, trigger });
-      setActiveScreen(dimension === "resource" ? "master.resources" : "master.processes");
+      setActiveScreen(dimension === "resource" ? "master.resources" : "master.logistics");
       return;
     }
     if (dimension === "equipment" || dimension === "system" || dimension === "process") {
       if (!editing) { notify("info", "기준정보를 편집하려면 먼저 편집 잠금을 해제해 주세요.", "기준정보 원본"); return; }
       wbsEntityOrigin.current = captureNavigation(trigger);
       setWbsEntityRequest({ dimension, id, sequence: ++navigationSequence.current, trigger });
-      setActiveScreen("dashboard.process");
+      setActiveScreen(dimension === "system" ? "dashboard.process" : "master.logistics");
     }
   }
   function finishWbsEntityRequest() {
@@ -3383,8 +3383,8 @@ function ProjectWorkspace({ publicId, projectUrl = null, ownerName, issueDefault
     {(["dashboard", "master"] as const).map(section => <div key={section} id={`project-navigation-${section}`} role="tabpanel" aria-labelledby={`project-tab-${section}`} hidden={activeSection !== section}>
       <div className="project-workspace-tabs project-primary-tabs project-secondary-tabs" role="tablist" aria-label={section === "dashboard" ? t("대시보드 보기") : t("기준정보 보기")}>
         {(section === "dashboard" ? DASHBOARD_SCREENS : MASTER_SCREENS).map(({ key, label }) => <button key={key}
-          ref={node => { if (node) screenTabReferences.current.set(key, node); else screenTabReferences.current.delete(key); if (key === "dashboard.milestones") milestoneTabReference.current = node; if (key === "dashboard.resources") resourceTabReference.current = node; if (key === "master.processes") logisticsTabReference.current = node; }}
-          id={key === "dashboard.milestones" ? "project-tab-milestones" : key === "dashboard.resources" ? "project-tab-resources" : key === "master.processes" ? "project-tab-logistics" : `project-tab-${key}`}
+          ref={node => { if (node) screenTabReferences.current.set(key, node); else screenTabReferences.current.delete(key); if (key === "dashboard.milestones") milestoneTabReference.current = node; if (key === "dashboard.resources") resourceTabReference.current = node; if (key === "master.logistics") logisticsTabReference.current = node; }}
+          id={key === "dashboard.milestones" ? "project-tab-milestones" : key === "dashboard.resources" ? "project-tab-resources" : key === "master.logistics" ? "project-tab-logistics" : `project-tab-${key}`}
           role="tab" type="button" aria-controls={workspaceView(key) === "milestones" ? "project-panel-milestones" : workspaceView(key) === "resources" ? "project-panel-resources" : workspaceView(key) === "resource-master" ? "project-panel-resource-master" : "project-panel-logistics"}
           aria-selected={activeScreen === key} tabIndex={activeScreen === key ? 0 : -1}
           disabled={taskIssueRestoring || taskIssueCreateRequest !== null}
@@ -3853,11 +3853,11 @@ function ProjectWorkspace({ publicId, projectUrl = null, ownerName, issueDefault
       <section
         id="project-panel-logistics"
         role="tabpanel"
-        aria-labelledby={activeScreen === "master.processes" ? "project-tab-logistics" : `project-tab-${activeScreen}`}
+        aria-labelledby={activeScreen === "master.logistics" ? "project-tab-logistics" : `project-tab-${activeScreen}`}
         hidden={activeView !== "logistics"}
         className="project-workspace-panel project-logistics-panel"
       >
-        <ProjectProcessManagement active={activeScreen === "master.processes"}
+        <ProjectProcessManagement active={activeScreen === "master.logistics"}
           wbsWorkAreaOpenRequest={wbsEntityRequest?.dimension === "workArea" && legacyWorkAreaSequence === wbsEntityRequest.sequence ? wbsEntityRequest : null}
           onWbsWorkAreaRequestHandled={finishWbsEntityRequest}
           onNotice={message => notify("success", message, "공정 기준정보")}
@@ -3878,7 +3878,8 @@ function ProjectWorkspace({ publicId, projectUrl = null, ownerName, issueDefault
           onSubviewFocusUnavailable={() => workspaceFocusFallback(lastUnifiedScreen)?.focus({ preventScroll: true })}
           onSubviewChange={view => {
             if (view === "dashboard") selectScreen("dashboard.kpi", false);
-            else if (view === "processes" || view === "equipment" || view === "systems") selectScreen(`master.${view}`, false);
+            else if (view === "processes" || view === "equipment" || view === "management") selectScreen("master.logistics", false);
+            else if (view === "systems") selectScreen("master.systems", false);
             else if (view === "unified") selectScreen(lastUnifiedScreen, false);
           }}
           perspective={lastUnifiedScreen === "dashboard.equipment" ? "equipment" : lastUnifiedScreen === "dashboard.system" ? "system" : "process"}

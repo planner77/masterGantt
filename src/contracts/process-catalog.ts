@@ -39,6 +39,7 @@ export interface ProjectWorkAreaDto extends ProcessCatalogItemDto {
   occurrenceId: string | null;
   source: "project" | "legacy";
   editable: boolean;
+  equipmentTypes?: Array<{ code: string; name: string; active: boolean; translations?: DisplayNameTranslations }>;
   /** Shared aliases never imply a new single Project owner. */
   diagnostics?: Array<"shared" | "inactive" | "classification_mismatch">;
 }

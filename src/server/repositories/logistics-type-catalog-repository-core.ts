@@ -26,7 +26,11 @@ function table(kind: LogisticsTypeKind): "logistics_equipment_types" | "logistic
 
 function usageSql(kind: LogisticsTypeKind): string {
   return kind === "equipment"
-    ? "(SELECT COUNT(*) FROM project_equipment e WHERE e.equipment_type = t.code)"
+    ? `((SELECT COUNT(*) FROM project_equipment e WHERE e.equipment_type = t.code) +
+       (SELECT COUNT(*) FROM work_area_equipment_types a WHERE a.equipment_type = t.code
+        AND NOT EXISTS (SELECT 1 FROM equipment_project_work_areas l
+          JOIN project_equipment e ON e.project_id = l.project_id AND e.id = l.equipment_id
+          WHERE l.project_id = a.project_id AND l.work_area_id = a.work_area_id AND e.equipment_type = a.equipment_type)))`
     : "(SELECT COUNT(*) FROM project_logistics_systems s WHERE s.system_type = t.code)";
 }
 

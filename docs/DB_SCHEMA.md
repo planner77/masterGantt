@@ -858,3 +858,7 @@ Project가 계산하는 authority는 기존 `work_calendar_rules/work_calendar_d
 각 변경은 IMMEDIATE transaction 안에서 Project Master session·catalog CAS·manifest signature·문구 검증을 다시 확인한다. publish의 실제 saved draft와 요청 값이 다르면409, stale CAS는412로 전체 rollback한다. withdraw/restore는 저장된 다른 draft를 보존한다. 공개 runtime는 저장된 published_value도 매번 현재 signature/locale/검증 계약에 대조하고 부적합 항목은 static fallback한다. DB schema CHECK는 ko/en/vi·길이·JSON history 형식을 제한하며 문구와 manifest의 권위 있는 검증은 service에서 수행한다.
 
 합성 v40→v41 upgrade, 원본 checksum 보존, migration 실패 DDL/ledger rollback, 실제 SQLite online backup·격리 reopen·restart·integrity/FK 검사는 `tests/server/i18n/i18n-overrides.test.ts`에 있다. migration은 forward-only이며 운영 복원은 호환 DB snapshot과 release digest 쌍을 사용한다. 로컬 합성 복원 결과를 운영 복원 결과로 확장하지 않는다.
+
+## Issue #931 migration 0043
+
+`work_area_equipment_types(project_id, process_id, work_area_id, equipment_type)`는 실제 구역의 복합 owner FK 및 글로벌 설비 유형 FK를 사용한다. PK는 프로젝트·구역·유형이다. 기존 직접 연결을 DISTINCT로 backfill하며 신규 구역 링크와 유형 변경은 같은 트랜잭션에서 필요한 배치를 만든다. 사용 중인 유형 배치 제거는 거부한다. 기존 migration checksum은 보존한다.

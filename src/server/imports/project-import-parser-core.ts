@@ -77,7 +77,7 @@ export function parseProjectImportBytes(bytes: Uint8Array): unknown {
 function assertNoUnsupportedTargetBindings(value: unknown): void {
   if (value === null || typeof value !== "object") return;
   for (const [key, child] of Object.entries(value)) {
-    if (["projectWorkAreas", "project_work_areas", "equipmentProjectWorkAreas", "equipment_project_work_areas", "taskProjectWorkAreaLinks", "task_project_work_area_links", "equipmentWorkAreas", "equipment_work_areas", "workAreaIds", "work_area_ids", "taskProcessContexts", "taskContexts", "task_contexts", "task_process_contexts", "taskProcessLinks", "task_process_links", "taskWorkAreaLinks", "task_work_area_links", "processLinks", "process_links", "workAreaLinks", "work_area_links"].includes(key)) {
+    if (["workAreaEquipmentTypes", "work_area_equipment_types", "projectWorkAreas", "project_work_areas", "equipmentProjectWorkAreas", "equipment_project_work_areas", "taskProjectWorkAreaLinks", "task_project_work_area_links", "equipmentWorkAreas", "equipment_work_areas", "workAreaIds", "work_area_ids", "taskProcessContexts", "taskContexts", "task_contexts", "task_process_contexts", "taskProcessLinks", "task_process_links", "taskWorkAreaLinks", "task_work_area_links", "processLinks", "process_links", "workAreaLinks", "work_area_links"].includes(key)) {
       throw new PublicApiError(400, "PROCESS_CONTEXT_IMPORT_UNSUPPORTED", "일정 JSON은 프로젝트 소속 WorkArea·설비 WorkArea와 Task 공정·WorkArea 문맥을 지원하지 않습니다. Project Copy 또는 지원 Template를 사용하세요.");
     }
     if (key === "resourceMemberships" || key === "resource_memberships" || key === "projectResourceMemberships" || key === "project_resource_memberships") {

@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "issue": 931,
+  "applicability": "UI",
+  "reason": "기준정보 메뉴와 공정·WorkArea·설비 트리, 상세, 노드 메뉴 및 등록 dialog의 이름 표시와 밀도에 영향",
+  "result": "NOT TESTED"
+}

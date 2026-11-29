@@ -342,3 +342,7 @@ F892-021은 #924 반영에 따른 최신 main 및 증거 기준 이동이다. �
 #927 F927-009: 후속 문서 생성기 verification 누락의 구조 FAIL/교정을 [원장](ISSUE_927_FAILURE_ANALYSIS.md)에 보존했다.
 
 F927-009의 실제 SCOPED 구조 재검증 PASS를 append했으며 최종 문서 commit의 공통/admission은 Issue FINAL에서 별도 결속한다.
+
+## Issue #931 통합 기준정보
+
+[F931-001](ISSUE_931_FAILURE_ANALYSIS.md#f931-001--0043-및-통합-화면-소비자-검증-실패)은 0043 원장·schema, 라우트·번역·화면 정규화 재검증에 연결한다. [F931-002](ISSUE_931_FAILURE_ANALYSIS.md#f931-002--최초-github-조회-실패)에 최초 Issue 조회 실패와 REST 재시도를 보존한다.

@@ -2035,3 +2035,7 @@ GET /api/projects/{publicId}/issues/equipment-options[?taskId=<UUID>]는 동일 
 성공은 `{data:{revision,publishedRevision,issues}}`와 새 catalog ETag다. save는 catalog revision만, publish/withdraw/restore는 catalog 및 published revision을 각각1증가시킨다. validate는 locale별 오류와 감사 event를 기록하고 revision을 유지한다. stale412, 저장 초안 불일치409, 입력/문구 검증422, 미인증401, Origin403, body413 오류는 성공 응답으로 처리하지 않는다. 실패 transaction은 전체 rollback하며 Project/Task/Issue/Resource/Calendar revision을 변경하지 않는다. publish 시 의미 확인은 관리자 책임이며 정적 검증 결과와 별도로 확인한다.
 
 locale별 `draftSignatures`/`publishedSignatures`는 저장된 각 값의 소스 정합성을 별도로 제공한다. 손상된 JSON은 관리자 조회에서 원문 bytes를 text로 제공하고 `validationIssues`로 표시하여 수정/철회할 수 있다. 공개 runtime에서는 부적합 값을 제외한다. validate가 거부한 문구는 audit after 값으로 저장하지 않는다. admin GET은 별도 session별 분당300회 bounded limiter를 적용한다. orphan의 withdraw는 저장된 source/published signature와 현재 catalog CAS가 일치할 때 허용한다.
+
+## Issue #931 WorkArea의 설비 유형
+
+`GET /api/projects/{publicId}/logistics/process-context`의 직접 구역에 `equipmentTypes`를 추가한다. 각 항목은 글로벌 유형 code, name, active와 선택 번역을 담는다. `POST` 및 `DELETE /api/projects/{publicId}/logistics/work-areas/{workAreaId}/equipment-types`의 JSON 본문은 `{"code":"amr"}` 형식이다. Project edit session, Origin, `If-Match`가 필요하다. 추가는 201, 제거는 200과 변경 snapshot을 반환한다. 중복 또는 연결된 설비가 있으면 409, stale revision이면 412, 비활성 신규 배치면 422를 반환한다.

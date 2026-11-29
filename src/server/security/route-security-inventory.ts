@@ -174,6 +174,8 @@ export const ROUTE_SECURITY_INVENTORY = Object.freeze([
   { template: "/api/projects/{publicId}/logistics/processes/{processId}/work-areas", method: "POST", policy: "origin-session-if-match", mutatesState: true },
   { template: "/api/projects/{publicId}/logistics/work-areas/{workAreaId}", method: "PATCH", policy: "origin-session-if-match", mutatesState: true },
   { template: "/api/projects/{publicId}/logistics/work-areas/{workAreaId}", method: "DELETE", policy: "origin-session-if-match", mutatesState: true },
+  { template: "/api/projects/{publicId}/logistics/work-areas/{workAreaId}/equipment-types", method: "POST", policy: "origin-session-if-match", mutatesState: true },
+  { template: "/api/projects/{publicId}/logistics/work-areas/{workAreaId}/equipment-types", method: "DELETE", policy: "origin-session-if-match", mutatesState: true },
   { template: "/api/projects/{publicId}/logistics/processes", method: "POST", policy: "origin-session-if-match", mutatesState: true },
   { template: "/api/projects/{publicId}/logistics/processes/{processId}", method: "PATCH", policy: "origin-session-if-match", mutatesState: true },
   { template: "/api/projects/{publicId}/logistics/processes/{processId}", method: "DELETE", policy: "origin-session-if-match", mutatesState: true },

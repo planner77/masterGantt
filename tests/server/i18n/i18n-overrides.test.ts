@@ -240,14 +240,14 @@ describe("Issue #892 additive migration and SQLite persistence", () => {
   it("upgrades a v40 database without touching original checksums and preserves published state through backup, restore and restart", async () => {
     const directory = temporary();
     const previous = join(directory, "migrations");
-    cpSync(migrations, previous, { recursive: true, filter: (source) => !/00(?:41|42)_/.test(source) });
+    cpSync(migrations, previous, { recursive: true, filter: (source) => !/00(?:41|42|43)_/.test(source) });
     const filename = join(directory, "catalog.sqlite");
     const database = openDatabase({ filename, migrationsDirectory: previous }).database;
     databases.push(database);
     const ledger = database.prepare("SELECT version,name,checksum FROM schema_migrations ORDER BY version").all();
     runMigrations(database, migrations);
     expect(database.prepare("SELECT version,name,checksum FROM schema_migrations WHERE version<=40 ORDER BY version").all()).toEqual(ledger);
-    expect(database.prepare("SELECT max(version) FROM schema_migrations").pluck().get()).toBe(42);
+    expect(database.prepare("SELECT max(version) FROM schema_migrations").pluck().get()).toBe(43);
     const service = new I18nService(database, { authorizeAdmin: () => ({ id: 1, expiresAt: "2099-01-01T00:00:00.000Z" }) });
     const values = { en: "Save changes" };
     service.command("synthetic", 1, { action: "save", id: entry.id, signature: entry.signature, values });
@@ -270,7 +270,7 @@ describe("Issue #892 additive migration and SQLite persistence", () => {
   it("rolls back all v41 DDL and ledger updates when the migration fails", () => {
     const directory = temporary();
     const previous = join(directory, "previous");
-    cpSync(migrations, previous, { recursive: true, filter: (source) => !/00(?:41|42)_/.test(source) });
+    cpSync(migrations, previous, { recursive: true, filter: (source) => !/00(?:41|42|43)_/.test(source) });
     const database = openDatabase({ filename: ":memory:", migrationsDirectory: previous }).database;
     databases.push(database);
     const broken = join(directory, "broken");

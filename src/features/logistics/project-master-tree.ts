@@ -1,0 +1,137 @@
+import type { EquipmentDto, ProcessDto, ProjectLogisticsDto } from "@/contracts/logistics";
+import type { ProjectWorkAreaDto } from "@/contracts/process-catalog";
+import { displayName } from "@/lib/i18n";
+import type { AppLocale } from "@/lib/i18n/locales";
+
+type EquipmentType = NonNullable<ProjectWorkAreaDto["equipmentTypes"]>[number];
+type Kind = "root" | "process" | "area" | "unassignedProcess" | "unassignedArea" | "type" | "equipment";
+export interface MasterNode {
+  key: string;
+  kind: Kind;
+  label: string;
+  search: string;
+  parent: MasterNode | null;
+  children: MasterNode[];
+  process?: ProcessDto;
+  area?: ProjectWorkAreaDto;
+  type?: EquipmentType;
+  typeCode?: string;
+  equipment?: EquipmentDto;
+  inactive?: boolean;
+}
+
+const path = (parent: MasterNode, kind: Kind, id = "") => `${parent.key}/${kind}:${encodeURIComponent(id)}`;
+
+export function buildMasterTree(
+  logistics: ProjectLogisticsDto, areas: readonly ProjectWorkAreaDto[], catalog: readonly EquipmentType[],
+  locale: AppLocale, labels: { root: string; unassignedProcess: string; unassignedArea: string; unavailableType: string },
+) {
+  const root: MasterNode = { key: "root", kind: "root", label: labels.root, search: labels.root, parent: null, children: [] };
+  const nodes = new Map([[root.key, root]]);
+  const byProcessId = new Map(logistics.processes.map(process => [process.id, process]));
+  const processes = new Map<string, MasterNode>();
+  const areaPaths = new Map<string, MasterNode>();
+  const equipmentPaths = new Map<string, MasterNode[]>();
+  const types = new Map(catalog.map(type => [type.code, type]));
+  for (const area of areas) for (const type of area.equipmentTypes ?? []) types.set(type.code, type);
+  let invalid = false;
+
+  function append(parent: MasterNode, kind: Kind, label: string, id?: string, search = label) {
+    const node: MasterNode = { key: path(parent, kind, id), kind, label, search, parent, children: [] };
+    parent.children.push(node);
+    nodes.set(node.key, node);
+    return node;
+  }
+
+  const orderedProcesses = [...logistics.processes].sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name, locale));
+  const visiting = new Set<string>();
+  function processNode(process: ProcessDto): MasterNode | undefined {
+    const existing = processes.get(process.id);
+    if (existing) return existing;
+    if (visiting.has(process.id)) { invalid = true; return undefined; }
+    visiting.add(process.id);
+    const parentProcess = process.parentProcessId ? byProcessId.get(process.parentProcessId) : undefined;
+    const parent = !process.parentProcessId ? root : parentProcess && processNode(parentProcess);
+    visiting.delete(process.id);
+    if (!parent) { invalid = true; return undefined; }
+    const label = displayName(process, locale);
+    const node = append(parent, "process", label, process.id, `${label} ${process.name} ${process.code} ${process.id}`);
+    node.process = process;
+    node.inactive = !process.active;
+    processes.set(process.id, node);
+    return node;
+  }
+  for (const process of orderedProcesses) processNode(process);
+
+  function typeNode(parent: MasterNode, code: string) {
+    const key = path(parent, "type", code);
+    const existing = nodes.get(key);
+    if (existing) return existing;
+    const type = types.get(code);
+    const label = type ? displayName(type, locale) : labels.unavailableType;
+    const node = append(parent, "type", label, code, `${label} ${type?.name ?? ""} ${code}`);
+    node.type = type;
+    node.typeCode = code;
+    node.inactive = !!type && !type.active;
+    return node;
+  }
+  for (const area of areas) {
+    const parent = processes.get(area.processId);
+    if (!parent) { invalid = true; continue; }
+    const label = displayName(area, locale);
+    const node = append(parent, "area", label, area.id, `${label} ${area.name} ${area.code} ${area.id}`);
+    node.area = area;
+    node.inactive = !area.active || parent.inactive;
+    areaPaths.set(JSON.stringify([area.processId, area.id]), node);
+    for (const type of area.equipmentTypes ?? []) typeNode(node, type.code);
+  }
+
+  function appendEquipment(parent: MasterNode, equipment: EquipmentDto) {
+    const type = typeNode(parent, equipment.equipmentType);
+    const label = displayName(equipment, locale);
+    const node = append(type, "equipment", label, equipment.id, `${label} ${equipment.name} ${equipment.code} ${equipment.id} ${equipment.model}`);
+    node.equipment = equipment;
+    node.inactive = !equipment.active;
+    const paths = equipmentPaths.get(equipment.id) ?? [];
+    paths.push(node);
+    equipmentPaths.set(equipment.id, paths);
+  }
+
+  const noProcess = append(root, "unassignedProcess", labels.unassignedProcess);
+  for (const process of processes.values()) append(process, "unassignedArea", labels.unassignedArea);
+  for (const equipment of logistics.equipment) {
+    const links = equipment.workAreaLinks ?? logistics.equipmentWorkAreas?.filter(link => link.equipmentId === equipment.id) ?? [];
+    for (const link of links) {
+      const area = areaPaths.get(JSON.stringify([link.processId, link.workAreaId]));
+      if (area) appendEquipment(area, equipment);
+      else invalid = true;
+    }
+    if (equipment.processId === null) appendEquipment(noProcess, equipment);
+    else if (!links.length) {
+      const process = processes.get(equipment.processId);
+      const noArea = process && nodes.get(path(process, "unassignedArea"));
+      if (noArea) appendEquipment(noArea, equipment);
+      else invalid = true;
+    }
+  }
+
+  return { root, nodes, processes, areaPaths, equipmentPaths, invalid };
+}
+
+export function masterNodeScope(node: MasterNode) {
+  const equipment = new Map<string, MasterNode>();
+  const types = new Map<string, MasterNode>();
+  const areas = new Map<string, MasterNode>();
+  let processes = 0;
+  const pending = [node];
+  while (pending.length) {
+    const current = pending.pop()!;
+    if (current.equipment && !equipment.has(current.equipment.id)) equipment.set(current.equipment.id, current);
+    if (current.typeCode && !types.has(current.typeCode)) types.set(current.typeCode, current);
+    if (current.area) areas.set(current.area.id, current);
+    if (current !== node && current.process) processes += 1;
+    for (let index = current.children.length - 1; index >= 0; index--) pending.push(current.children[index]);
+  }
+  const quantity = [...equipment.values()].reduce((sum, item) => sum + item.equipment!.quantity, 0);
+  return { processes, equipment: [...equipment.values()], types: [...types.values()], areas: [...areas.values()], quantity };
+}

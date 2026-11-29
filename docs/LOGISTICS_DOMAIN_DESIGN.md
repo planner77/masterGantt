@@ -303,3 +303,7 @@ POST 생략/null은 미지정, PATCH 생략은 보존/null은 해제이며 빈 �
 ## Issue #921 — Project Issue 관계 projection
 
 Issue는 기존 Project Equipment UUID와 글로벌 Equipment Type code를 선택 규칙으로 참조하는 별도 업무 원장이다. fleet는 수량 관리 속성으로 설비군이 아니다. 유형은 현재 Project의 equipmentType과 조인하며 타 Project UUID는 노출하지 않는다. none/all/유형 선택은 물류 원본을 생성·변경하지 않는다. 선택된 명시 설비의 hard-delete는 기존 EQUIPMENT_IN_USE 경계로409, soft-delete는 이름·code와 연결을 보존한다. 글로벌 유형은 현행 admin 비활성화/불변code 정책을 유지하며 FK가 참조 중SQL삭제도 방어한다.
+
+## Issue #931 작업 구역의 설비 유형 배치
+
+`work_area_equipment_types`는 실제 프로젝트 WorkArea와 글로벌 유형의 관계다. 기존 설비 연결과 동기화되며 마지막 설비 연결 해제 뒤에도 빈 유형을 유지할 수 있다. 가상 미지정 그룹과 legacy 구역은 조회에서 파생한다. 설비 원본, 주 관리 공정, 물리 수량과 각 WorkArea 연결의 책임을 보존한다. 한 범위에서 공유 설비는 한 번 집계한다.

@@ -1,3 +1,9 @@
+## [1.1.0] — Issue #931 후보
+
+- 공정·WorkArea·설비 유형·설비를 프로젝트 기준정보의 한 탐색 화면에서 관리한다.
+- 0043은 작업 구역의 설비 유형 배치를 저장하고 기존 직접 연결에서 유형을 채운다.
+- [Work Packet](docs/exec-plans/active/ISSUE_931.md)에서 검증과 게시 단계를 추적한다.
+
 ## [1.0.0] — Issue #925 (2026-11-28)
 
 - 설비 제어 매핑·시스템 조율 DAG·관계 전용 layer와 UI/API/roll-up을 폐기한다. 유형·scope·역할·Task/Summary 직접/상속·Target archive·일정/공수는 유지한다.

@@ -10,10 +10,11 @@ export interface IdentifierDetailsProps {
   label?: string;
   identifiers: readonly { label: string; value: string }[];
   children?: ReactNode;
+  initiallyOpen?: boolean;
 }
 
 /** Keep raw identity available without making it the navigation label. */
-export function IdentifierDetails({ label = "식별 정보", identifiers, children }: IdentifierDetailsProps) {
+export function IdentifierDetails({ label = "식별 정보", identifiers, children, initiallyOpen }: IdentifierDetailsProps) {
   const { t } = useI18n();
   const scope = JSON.stringify(identifiers);
   const [feedback, setFeedback] = useState<{ scope: string; message: string; name?: string } | null>(null);
@@ -27,7 +28,7 @@ export function IdentifierDetails({ label = "식별 정보", identifiers, childr
       setFeedback({ scope, message: "복사할 수 없습니다. 원문 필드를 선택해 직접 복사해 주세요." });
     }
   }
-  return <details className={styles.root}>
+  return <details ref={element => { if (element && initiallyOpen) element.open = true; }} className={styles.root}>
     <summary>{t(label)}</summary>
     <div className={styles.content}>
       {children}

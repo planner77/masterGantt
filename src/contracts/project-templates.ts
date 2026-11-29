@@ -145,6 +145,7 @@ export interface TemplateMembershipSnapshotItem {
 
 /** Project-owned WorkAreas use source UUIDs as snapshot-local keys, then receive new IDs. */
 export interface TemplateProjectWorkAreaSnapshotItem {
+  equipmentTypes?: string[];
   translations?: DisplayNameTranslations;
   workAreaId: string;
   processCode: string;

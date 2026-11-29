@@ -549,3 +549,7 @@
 .masterSearch { display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; font-size: 13px; }
 .masterSearch > span { flex: 0 0 auto; }
 .masterSearch .searchInput { min-width: 0; width: 200px; max-width: 100%; }
+
+.masterPlacement :is(button, select) {
+  min-height: 44px;
+}

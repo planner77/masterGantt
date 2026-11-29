@@ -1,3 +1,7 @@
+## Issue #931 공정·설비 관리
+
+[Work Packet](ISSUE_931.md)에서 기존 편집기, 실제 작업 구역 유형 배치, 통합 탐색과 기존 경로, 검증·게시·운영 gate를 추적한다.
+
 ## 현재 실행: Issue #925 관계 폐기 (2026-11-28)
 
 Owner의 구현·일반 main Push·정식 GHCR·gate 충족 후 수동 종료 위임으로 LOCAL_ONLY를 진행한다. 운영 배포·운영 DB migration/rolling 변경은 제외한다. 아래 다른 Issue의 과거 상태는 이번 작업의 완료 증거가 아니다.

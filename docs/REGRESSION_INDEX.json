@@ -105,6 +105,11 @@
       "issue": 927,
       "primaryIssue": 927,
       "ledger": "docs/ISSUE_927_FAILURE_ANALYSIS.md"
+    },
+    {
+      "issue": 931,
+      "primaryIssue": 931,
+      "ledger": "docs/ISSUE_931_FAILURE_ANALYSIS.md"
     }
   ],
   "failures": [
@@ -25661,6 +25666,69 @@
             "imageDigest": null,
             "backupId": null
           }
+        }
+      ]
+    },
+    {
+      "id": "F931-001",
+      "issue": 931,
+      "ledger": "docs/ISSUE_931_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        762,
+        927
+      ],
+      "domain": "schema-and-navigation",
+      "layer": "sqlite-unit",
+      "keywords": [
+        "schema-and-navigation",
+        "sqlite-unit"
+      ],
+      "cause": "기존 fixture의 schema 버전·route·screenKey 기대값이 신규 배치/통합과 불일치",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/server/process-catalog/project-work-areas.test.ts",
+          "case": "#931 persisted WorkArea type placement",
+          "historical": false
+        }
+      ],
+      "residualRisk": "최종 clean source에서 전체 Gate 재검증 필요",
+      "events": [
+        {
+          "sourceSha": "ceba4e9deb0d829f51f9c568339b0ffd36af4066",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "기준 main 및 검증 당시 미커밋 tree. exact source 지문 미수집.",
+          "environment": "local-931",
+          "environmentVersion": "Node22.14.0/npm11.10.0",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "residualRisk": "최종 clean source에서 전체 Gate 재검증 필요",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_931_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "id": "f931-001-initial",
+          "at": null,
+          "timeNote": "초기 명령의 정확 시각 미수집",
+          "stage": "UNIT",
+          "status": "FAIL",
+          "command": [
+            "npm",
+            "run",
+            "test"
+          ],
+          "exit": 1,
+          "expected": "0043 및 통합 기준정보의 현재 계약에 맞는 전체 Unit/Integration",
+          "actual": "4091 PASS, 33 FAIL, 3 SKIP",
+          "input": "Issue #931 baseline 및 합성 fixture",
+          "classification": "SQLITE_UNIT",
+          "recovery": "구형 fixture를 의도한 migration에 고정하고 최신 schema·라우트·번역 테스트를 동기화"
         }
       ]
     }

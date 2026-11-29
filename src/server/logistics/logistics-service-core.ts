@@ -1,3 +1,4 @@
+import { PublicApiError } from "../http/api-error-core";
 import { displayNameTranslationFieldMap, parseDisplayNameTranslations, writeDisplayNameTranslations } from "../repositories/display-name-translations-repository-core";
 import { loadTaskLogisticsCompatibility, LogisticsCompatibilityError } from "./task-logistics-compatibility-core";
 import { ProjectWorkAreaRepository } from "../repositories/project-work-area-repository-core";
@@ -375,6 +376,44 @@ export class LogisticsService {
       repo.list(projectId); // overflow rolls back the mutation, never returns a truncated graph
       if(!this.projectRepo.advanceRevision(projectId,expectedRevision,nowText)) throw new RevisionMismatchError();
       return this.buildMutationResponse(projectId,{kind:"logisticsMutation",entity:"workArea",action,targetPublicId});
+    }).immediate();
+  }
+
+  mutateWorkAreaEquipmentType(authorization: AuthorizedEditSession, expectedRevision: number,
+    workAreaId: string, code: string, action: "create" | "delete"): LogisticsMutationResponse {
+    const now = this.clock();
+    return this.database.transaction(() => {
+      this.verifyEditAccess(authorization, expectedRevision, now);
+      const projectId = authorization.projectId;
+      const areas = new ProjectWorkAreaRepository(this.database);
+      const area = areas.find(projectId, workAreaId);
+      if (!area) throw new LogisticsEntityNotFoundError("WorkArea", workAreaId);
+      const linked = this.database.prepare(`
+        SELECT 1 FROM equipment_project_work_areas l
+        JOIN project_equipment e ON e.project_id = l.project_id AND e.id = l.equipment_id
+        WHERE l.project_id = ? AND l.work_area_id = ? AND e.equipment_type = ? LIMIT 1
+      `);
+      if (action === "create") {
+        const activeOwner = this.database.prepare("SELECT active FROM project_processes WHERE project_id = ? AND id = ?").pluck().get(projectId, area.process_id);
+        if (!area.active || activeOwner !== 1 || !this.typeCatalogRepo.find("equipment", code)?.active) {
+          throw new PublicApiError(422, "WORK_AREA_EQUIPMENT_TYPE_INACTIVE", "활성 공정, 작업 구역 및 설비 유형을 선택해 주세요.");
+        }
+        const added = this.database.prepare(`
+          INSERT INTO work_area_equipment_types(project_id, process_id, work_area_id, equipment_type)
+          VALUES (?, ?, ?, ?) ON CONFLICT(project_id, work_area_id, equipment_type) DO NOTHING
+        `).run(projectId, area.process_id, area.id, code);
+        if (!added.changes) throw new PublicApiError(409, "WORK_AREA_EQUIPMENT_TYPE_EXISTS", "이미 배치한 설비 유형입니다.");
+      } else {
+        if (linked.get(projectId, area.id, code)) {
+          throw new PublicApiError(409, "WORK_AREA_EQUIPMENT_TYPE_IN_USE", "이 구역에 연결된 설비를 먼저 해제해 주세요.");
+        }
+        const removed = this.database.prepare(`
+          DELETE FROM work_area_equipment_types WHERE project_id = ? AND work_area_id = ? AND equipment_type = ?
+        `).run(projectId, area.id, code);
+        if (!removed.changes) throw new PublicApiError(404, "WORK_AREA_EQUIPMENT_TYPE_NOT_FOUND", "구역의 설비 유형 배치를 찾을 수 없습니다.");
+      }
+      if (!this.projectRepo.advanceRevision(projectId, expectedRevision, now.toISOString())) throw new RevisionMismatchError();
+      return this.buildMutationResponse(projectId, { kind: "logisticsMutation", entity: "workAreaEquipmentType", action, targetPublicId: workAreaId });
     }).immediate();
   }
 

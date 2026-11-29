@@ -19,7 +19,16 @@ function validateTransfer<T>(validate: () => T): T {
 /** All owned areas cross projects, even when no Task or Equipment references them. */
 export function snapshotProjectWorkAreas(db: Database.Database, projectId: number): TemplateProjectWorkAreaSnapshotItem[] {
   const rows = db.prepare("SELECT w.public_id workAreaId,p.code processCode,w.code,w.name,w.active,w.sort_order sortOrder FROM project_work_areas w JOIN project_processes p ON p.project_id=w.project_id AND p.id=w.process_id WHERE w.project_id=? ORDER BY p.code,w.sort_order,w.code,w.public_id").all(projectId) as Array<Omit<TemplateProjectWorkAreaSnapshotItem,"active"> & {active:number}>;
-  return rows.map(row=>({...row,...displayNameTranslationFields(db,"project_work_areas",db.prepare("SELECT id FROM project_work_areas WHERE project_id=? AND public_id=?").pluck().get(projectId,row.workAreaId) as number),active:row.active===1}));
+  const findAreaId = db.prepare("SELECT id FROM project_work_areas WHERE project_id=? AND public_id=?").pluck();
+  const listTypes = db.prepare("SELECT equipment_type FROM work_area_equipment_types WHERE project_id=? AND work_area_id=? ORDER BY equipment_type").pluck();
+  return rows.map(row => {
+    const areaId = findAreaId.get(projectId, row.workAreaId) as number;
+    const equipmentTypes = listTypes.all(projectId, areaId) as string[];
+    return {
+      ...row, ...displayNameTranslationFields(db, "project_work_areas", areaId), active: row.active === 1,
+      ...(equipmentTypes.length ? { equipmentTypes } : {}),
+    };
+  });
 }
 
 /** Caller owns the transaction. Source UUIDs are keys, never restored as live identities. */
@@ -29,8 +38,10 @@ export function restoreProjectWorkAreas(db: Database.Database, projectId: number
   if (!Array.isArray(rows)) invalid();
   const remap = new Map<string,string>(), seenCodes = new Set<string>();
   const insert = db.prepare("INSERT INTO project_work_areas(public_id,project_id,process_id,code,name,active,sort_order,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)");
+  const insertType = db.prepare("INSERT INTO work_area_equipment_types(project_id,process_id,work_area_id,equipment_type) VALUES(?,?,?,?)");
+  const findType = db.prepare("SELECT 1 FROM logistics_equipment_types WHERE code=?");
   for (const row of rows) {
-    if (!row || typeof row!=="object" || Object.keys(row).some(key=>!["workAreaId","processCode","code","name","active","sortOrder","translations"].includes(key)) ||
+    if (!row || typeof row!=="object" || Object.keys(row).some(key=>!["workAreaId","processCode","code","name","active","sortOrder","translations","equipmentTypes"].includes(key)) ||
       typeof row.workAreaId!=="string" || !isCanonicalUuidV4(row.workAreaId) || remap.has(row.workAreaId) ||
       typeof row.processCode!=="string" || typeof row.code!=="string" || row.code.length<1 || row.code.length>64 ||
       typeof row.name!=="string" || row.name.length<1 || row.name.length>200 || typeof row.active!=="boolean" ||
@@ -41,6 +52,12 @@ export function restoreProjectWorkAreas(db: Database.Database, projectId: number
     const publicId = randomUUID();
     const inserted = insert.run(publicId,projectId,process.id,row.code,row.name,row.active?1:0,row.sortOrder,now,now);
     writeDisplayNameTranslations(db,"project_work_areas",Number(inserted.lastInsertRowid),parseDisplayNameTranslations(row.translations,invalid));
+    if (row.equipmentTypes !== undefined) {
+      const codes = row.equipmentTypes;
+      if (!Array.isArray(codes) || new Set(codes).size !== codes.length ||
+          codes.some(code => typeof code !== "string" || !findType.get(code))) invalid();
+      for (const code of codes) insertType.run(projectId, process.id, inserted.lastInsertRowid, code);
+    }
     remap.set(row.workAreaId,publicId);
   }
   // Reuse the reader limits for both local identities and legacy mapping aliases.

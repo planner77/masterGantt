@@ -355,7 +355,7 @@ export interface LogisticsMutationResponse {
       kind: "logisticsMutation";
       entity:
         | "process"
-        | "workArea"
+        | "workArea" | "workAreaEquipmentType"
         | "equipment"
         | "system"
         | "systemProcesses"

@@ -37,6 +37,7 @@
 | 요구사항·일정/업무 구조 변경 | [REQUIREMENTS](docs/REQUIREMENTS.md), [ARCHITECTURE](docs/ARCHITECTURE.md), [PLAN](docs/exec-plans/active/PLAN.md) |
 | UI·Gantt·메뉴/모달·키보드·반응형 | [DESIGN](DESIGN.md), [UI_UX_GUIDELINES](docs/UI_UX_GUIDELINES.md), 해당 화면 설계, [GANTT_ADAPTER_ADR](docs/GANTT_ADAPTER_ADR.md). 설치된 SVAR Core·공식 문서와 호환성 확인 |
 | API·DB·인증/권한·로그 | [API](docs/API.md), [DB_SCHEMA](docs/DB_SCHEMA.md), [SECURITY](docs/SECURITY.md), [LOGGING](docs/LOGGING.md) |
+| 프로젝트 공정·WorkArea·설비 통합 관리 | [PROJECT_UX](docs/PROJECT_UX.md#issue-931-공정설비-관리), [LOGISTICS_DOMAIN_DESIGN](docs/LOGISTICS_DOMAIN_DESIGN.md), [사용자 가이드](docs/TARGET_RESOURCE_USER_GUIDE.md#공정workarea-관리) |
 | 일정 계산·Calendar·Dependency | [SCHEDULING_ENGINE](docs/SCHEDULING_ENGINE.md), [COUNTRY_CALENDAR_DATA](docs/COUNTRY_CALENDAR_DATA.md) |
 | Excel/JSON·VBA·Import/Export | [IMPORT_SCHEMA](docs/IMPORT_SCHEMA.md), [IMPORT_EXPORT](docs/IMPORT_EXPORT.md), [VBA_EXPORT](docs/VBA_EXPORT.md). DRM 우회 금지 |
 | 다국어·표시명 변경 | [I18N_PHASE_A](docs/I18N_PHASE_A.md), [I18N_PHASE_B](docs/I18N_PHASE_B.md), [I18N_PHASE_C](docs/I18N_PHASE_C.md), [DESIGN](DESIGN.md) |

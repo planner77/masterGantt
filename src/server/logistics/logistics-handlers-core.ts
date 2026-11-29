@@ -765,3 +765,26 @@ export async function handleMutateWorkArea(request: Request, publicId: string, i
     return action==="delete"?deleteMutationResponse(result):mutationResponse(result,action==="create"?201:200);
   } catch(error) {return mapError(error,requestId);}
 }
+
+export async function handleMutateWorkAreaEquipmentType(request: Request, publicId: string, workAreaId: string,
+  action: "create" | "delete", dependencies: LogisticsHandlerDependencies): Promise<Response> {
+  const requestId = (dependencies.requestId ?? randomUUID)();
+  try {
+    if (!isCanonicalUuidV4(publicId) || !isCanonicalUuidV4(workAreaId)) {
+      throw new PublicApiError(404, "LOGISTICS_NOT_FOUND", "작업 구역을 찾을 수 없습니다.");
+    }
+    const url = appUrl(dependencies);
+    requireOrigin(request, url);
+    const authorization = requireAuthorizedSession(request, publicId, dependencies, url);
+    const expected = parseRequiredIfMatch(request);
+    const body = await readBoundedJson(request);
+    if (!body || typeof body !== "object" || Object.keys(body).length !== 1 ||
+        !("code" in body) || typeof body.code !== "string" || !body.code.trim() || body.code.length > 64) {
+      throw new PublicApiError(400, "INVALID_REQUEST", "설비 유형을 선택해 주세요.");
+    }
+    const result = resolve(dependencies.logisticsService).mutateWorkAreaEquipmentType(authorization, expected, workAreaId, body.code, action);
+    return mutationResponse(result, action === "create" ? 201 : 200);
+  } catch (error) {
+    return mapError(error, requestId);
+  }
+}
