@@ -2,6 +2,47 @@
   "schemaVersion": 1,
   "issue": 931,
   "applicability": "UI",
-  "reason": "기준정보 메뉴와 공정·WorkArea·설비 트리, 상세, 노드 메뉴 및 등록 dialog의 이름 표시와 밀도에 영향",
-  "result": "NOT TESTED"
+  "reason": "프로젝트 기준정보의 세 탭과 공정·WorkArea·설비 트리, 상세, 노드 메뉴 및 등록 대화상자",
+  "result": "PASS",
+  "reviewedBy": "Codex Manager",
+  "idDisplayAudit": [
+    {
+      "screen": "통합 트리·상세",
+      "field": "공정·구역·설비 UUID와 기술 코드",
+      "defaultVisible": false,
+      "onDemandAccess": "정확한 노드를 선택해 Shift+F10 또는 항목 메뉴의 식별 정보에서 확인·복사",
+      "result": "PASS"
+    },
+    {
+      "screen": "등록·편집과 기존 공정 연결",
+      "field": "구역·공정 내부 식별자와 비활성 유형 코드",
+      "defaultVisible": false,
+      "onDemandAccess": "접힌 식별 정보 또는 해당 트리 원본의 항목 메뉴에서 접근. 설비 등록은 기존 업무용 설비 코드를 입력받음",
+      "result": "PASS"
+    }
+  ],
+  "densityProfiles": [
+    {
+      "host": "통합 트리와 펼침·접힘 버튼",
+      "input": "Chromium fine/coarse, ko/en/vi",
+      "viewport": "390/768/1024/1440/1920px",
+      "expected": "트리 34px/44px, 동급 버튼 40px/44px와 top/bottom 차 1px 이하, 문서 overflow 0",
+      "actual": "30개 조합에서 트리 34px/44px, 버튼 40px/44px와 top/bottom 차 0px, overflow 0px. 한국어 390px touch에서 항목 메뉴를 열었음",
+      "result": "PASS"
+    }
+  ],
+  "evidence": [
+    {
+      "ac": "AC07",
+      "clause": "UX-13",
+      "test": "tests/e2e/issue-762-process-workareas.spec.ts",
+      "artifact": ".prepr-reports/issue-931-evidence/ui-evidence-equipment-id-and-density.json"
+    },
+    {
+      "ac": "AC07",
+      "clause": "UX-14",
+      "test": "tests/e2e/issue-762-process-workareas.spec.ts",
+      "artifact": ".prepr-reports/issue-931-evidence/ui-evidence-touch-en-390.json"
+    }
+  ]
 }

@@ -20,3 +20,9 @@
 - 신규 SQLite/HTTP 경계는 `tests/server/process-catalog/project-work-areas.test.ts`에 추가했다. 이전 migration의 스키마 검사와 일반 최신 스키마 검사 경계를 유지한다.
 - `tests/e2e/issue-762-process-workareas.spec.ts`에 #931 합성 Chrome 시나리오를 추가했다. 기존 regression과 동일 source의 전체 검증은 로컬 Gate 결과를 따른다.
 - [실패 원장](../../ISSUE_931_FAILURE_ANALYSIS.md), [UI 정책 검토](../../ui-policy/ISSUE_931.json), [사용자 가이드](../../TARGET_RESOURCE_USER_GUIDE.md#공정workarea-관리).
+
+## 화면 검토
+
+운영과 동일한 1.0.1 이미지와 1.1.0 후보에 각각 같은 합성 공정·구역·Fleet 입력으로 비교했다. Chromium 153에서 390/768/1024/1440/1920px × ko/en/vi × fine/coarse 각 30장과 치수를 LOCAL:931/layout-comparison-reviewed에 보존한다. 이후 트리 행은 마우스 34px, 터치 44px, 펼치기·접기 버튼은 각각 40px/44px로 측정됐다. 동급 버튼의 상·하단 차와 document overflow는 0px였다. 1440px 한국어 첫 행 Y는 이전 설비 표 약 388px, 이후 트리 약 480px였다. 탐색 입력이 첫 행 위에 배치되며 트리의 행 간격은 이전 설비 표보다 작다. 한국어 390px 터치에서 노드 메뉴를 열었다.
+
+UI reviewer의 검토와 exact source admission을 구분한다. `ui-policy/ISSUE_931.json`이 지정한 v2 manifest는 동일 최종 source의 `verify:prepr` 실행 산출물에서 복사해 검산한다. 물리 장치, 보조 기술 및 Owner UAT는 별도다. 관련 공용 표준·연결은 기존 명시적 연결에서 관리한다.

@@ -45,3 +45,9 @@
 ## 합성 v42 백업·복원
 
 로컬 운영과 같은 1.0.1 이미지에서 새 합성 프로젝트로 SQLite Online Backup을 생성했다. 1.0.1과 이전 1.1.0 검증 이미지에 각각 격리 복원했다. 42/43 schema ledger, integrity/FK, 설비 원본 UUID·수량·null 주 관리 공정·구역 연결, 43의 `amr` 배치 backfill을 확인했다. 첫 fixture 생성은 400이었고, 기존 registry smoke의 유효 입력을 사용해 통과했다. 실운영 DB 및 볼륨 입력은 범위 밖이었다. LOCAL:931/compatible-restore01·02.
+
+## F931-009 — 후보 보호 조건의 초기 실행 실패
+
+격리 후보에서 외부 base URL로 직접 Chromium을 실행할 때 합성 서버를 미기동해 연결이 거부됐다. 서버를 시작한 뒤 재실행에서 구역 선택 버튼 JSX 구문 오류가 발견됐다. 구문 교정 이후 typecheck와 #931 실물 HTTP/Chromium 시나리오가 통과했다. 배치에서 설비를 등록할 때 해당 구역과 유형이 유지되고 주 관리 공정은 미지정으로 저장되는 것을 조회로 확인했다. LOCAL:931/guard-browser01·02·03.
+
+정제한 별도 측정으로 1.0.1과 후보 각 30개 언어·폭·입력 조합을 비교하고 노드 명령과 트리 밀도를 검토했다. 같은 source 적격성과 전체 영향 runner 결과는 최종 admit에서 판정한다. LOCAL:931/layout-comparison-reviewed.
