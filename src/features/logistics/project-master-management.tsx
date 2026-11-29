@@ -370,7 +370,7 @@ export function ProjectMasterManagement({ publicId, active, editable, busy, logi
       {subject ? <button type="button" role="menuitem" tabIndex={-1} onClick={() => {
         setIdentifiers({
           name: menuNode.label, trigger: menu.trigger,
-          values: [...("id" in subject ? [{ label: "ID", value: subject.id }] : []), { label: "코드", value: subject.code }],
+          values: [...("id" in subject && typeof subject.id === "string" ? [{ label: "ID", value: subject.id }] : []), { label: "코드", value: subject.code }],
         });
         setMenu(null);
       }}>{t("식별 정보")}</button> : null}

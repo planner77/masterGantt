@@ -15,3 +15,7 @@
 ## F931-003 — 원장 검증에 수동 외부 장애 연결
 
 로컬 원장 validator 첫 확장 검산에서 exit 1을 관측했다. F931-002는 저장소에서 재현하는 테스트가 없는 외부 CLI 장애이므로 실제 REST 재시도와 함께 이 원장에 보존한다. 기계 인덱스에서는 저장소 회귀 테스트가 있는 항목을 연결한다.
+
+## F931-004 — 첫 exact fast 정적 검사
+
+`891f9b0fa5ae36f9ce94d1f51362825bbb3f9975`에서 `node scripts/verify-prepr.mjs --mode=fast --base=ceba4e9deb0d829f51f9c568339b0ffd36af4066 --issue=931` 실행 중 typecheck exit 2가 발생했다. 유형 객체에는 ID 필드가 없으며 TypeScript의 구조적 narrowing은 존재 여부만 확인한 값을 unknown으로 유지했다. 식별 정보 대화상자에 문자열 ID만 전달하도록 교정했다. 원본 보고서는 LOCAL:931/fast01이다.
