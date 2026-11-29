@@ -45,7 +45,7 @@ async function captureGeometry(page: Page, info: TestInfo, surface: string) {
     expect(table.owner.x).toBeGreaterThanOrEqual(0); expect(table.owner.right).toBeLessThanOrEqual(width + 1);
     expect(table.owner.scrollWidth).toBeGreaterThanOrEqual(table.owner.clientWidth);
     expect(table.rect.width).toBeLessThanOrEqual(table.owner.scrollWidth + 1);
-    expect(table.headers.length).toBe(5); expect(table.rows[0].cells.length).toBe(5);
+    expect(table.headers.length).toBe(4); expect(table.rows[0].cells.length).toBe(4);
     for (const control of facts.controls.filter(control => control.tag === "INPUT" || control.tag === "SELECT")) assertIdentifiableInput(control);
     assertSiblingControls(facts.controls.filter(control => ["국가", "연도", "새로고침", "로그아웃"].includes(control.label ?? "")));
     assertSiblingControls(facts.controls.filter(control => ["자료 상태", "출처 버전", "출처 URL", "출처 정보 저장"].includes(control.label ?? "")));

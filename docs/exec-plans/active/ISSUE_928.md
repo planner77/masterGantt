@@ -34,3 +34,5 @@ DOCUMENTATION_SYNC. #927의 수치와 화면 표는 해당 기준 source의 이�
 ## 영향 검사 선정
 
 초기 계획에서 행 작업, 물류 이름 표시, 물류 유형 및 프로젝트 기준정보 코드, 통합 대시보드의 producer 8개를 UNKNOWN으로 보고했다. 실제 소비자 매핑을 기존 `scripts/prepr-core.mjs`에 등록해 다시 계획했다. 현재 계획은 37 Chromium 파일과 35 Unit/Integration 파일, UNKNOWN 0, 누락 0이다. 계획 자체는 NOT TESTED다. [회귀 인덱스](../../REGRESSION_INDEX.md).
+
+[실패와 재검증 원장](../../ISSUE_928_FAILURE_ANALYSIS.md)에 선행 집중 검사 산출물 차단과 날짜 표 단언을 기록한다.

@@ -23,12 +23,18 @@ export function SystemDashboard({ logistics, systemTypeLabels, ...props }: Omit<
 function SystemControls({ spec, onApply, disabled, logistics, systemTypeLabels }: { spec: WbsViewSpec; onApply: (spec: WbsViewSpec) => void; disabled: boolean; logistics: ProjectLogisticsDto; systemTypeLabels: ReadonlyMap<string, string> }) {
   const {t, locale } = useI18n();
   const [filters, setFilters] = useState<SystemAttributeFilters>({});
+  const typeCodes = [...new Set(logistics.systems.map(row => row.systemType))];
+  const unknownTypeCodes = typeCodes.filter(code => !systemTypeLabels.get(code));
   const options = (role: "pi" | "developer") => [...new Map(logistics.systems.flatMap(system => system.resourceRoles.filter(row => row.role === role && row.active).map(row => [row.resourceId, row] as const))).values()];
   return <fieldset className={systemStyles.filters} disabled={disabled}><legend>{t("시스템 조회 범위")}</legend><div className={styles.controls}>
     <span>{t("시스템 선택:")}{" "}{spec.systemIds === undefined ? t("전체") : t("{value0}식", {value0: spec.systemIds.length})}</span>
     <button type="button" onClick={() => { setFilters({}); const next = { ...spec }; delete next.systemIds; onApply(next); }}>{t("시스템 필터 초기화")}</button>
     </div><details><summary>{t("시스템 속성 필터")}</summary><div className={styles.controls}>
-    <label>{t("시스템 유형")}<select value={filters.type ?? ""} onChange={event => setFilters({ ...filters, type: event.target.value })}><option value="">{t("전체")}</option>{[...new Set(logistics.systems.map(row => row.systemType))].map(type => <option key={type} value={type}>{systemTypeLabels.get(type) || t("유형 확인 필요")}</option>)}</select></label>
+    <label>{t("시스템 유형")}<select value={filters.type ?? ""} onChange={event => setFilters({ ...filters, type: event.target.value })}><option value="">{t("전체")}</option>{typeCodes.map(code => {
+      const name = systemTypeLabels.get(code);
+      const fallback = t("유형 확인 필요");
+      return <option key={code} value={code}>{name || (unknownTypeCodes.length > 1 ? `${fallback} (#${unknownTypeCodes.indexOf(code) + 1})` : fallback)}</option>;
+    })}</select></label>
     <label>{t("시스템 공정 범위")}<select value={filters.scope ?? ""} onChange={event => setFilters({ ...filters, scope: event.target.value })}><option value="">{t("전체")}</option><option value="project">{t("프로젝트 공통")}</option><option value="processes">{t("명시 공정")}</option></select></label>
     <label>{t("시스템 공정")}<select value={filters.process ?? ""} onChange={event => setFilters({ ...filters, process: event.target.value })}><option value="">{t("전체")}</option>{logistics.processes.map(row => <option key={row.id} value={row.id}>{displayName(row,locale)}</option>)}</select></label>
     {(["pi", "developer"] as const).map(role => <label key={role}>{role === "pi" ? t("시스템 PI") : t("시스템 개발자")}<select value={filters[role] ?? ""} onChange={event => setFilters({ ...filters, [role]: event.target.value })}><option value="">{t("전체")}</option><option value="missing">{t("미설정")}</option>{options(role).map(row => <option key={row.resourceId} value={row.resourceId}>{row.resourceName}</option>)}</select></label>)}

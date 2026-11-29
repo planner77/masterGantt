@@ -110,6 +110,11 @@
       "issue": 931,
       "primaryIssue": 931,
       "ledger": "docs/ISSUE_931_FAILURE_ANALYSIS.md"
+    },
+    {
+      "issue": 928,
+      "primaryIssue": 928,
+      "ledger": "docs/ISSUE_928_FAILURE_ANALYSIS.md"
     }
   ],
   "failures": [
@@ -25991,6 +25996,215 @@
             {
               "kind": "DOCUMENT",
               "reference": "docs/ISSUE_931_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F928-001",
+      "issue": 928,
+      "ledger": "docs/ISSUE_928_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        927,
+        931
+      ],
+      "domain": "identifier-presentation",
+      "layer": "local",
+      "keywords": [
+        "UX-13",
+        "UX-14",
+        "identifier",
+        "Chromium"
+      ],
+      "cause": "직접 브라우저 집중 검사가 원본 worktree에 격리 생성물을 남김",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/scripts/prepr-snapshot.test.ts",
+          "case": "브라우저 분리 및 snapshot 선행 검사",
+          "historical": false
+        }
+      ],
+      "residualRisk": "교정한 정확 source에서 영향 Chromium과 admission 필요",
+      "events": [
+        {
+          "id": "f928-001-local",
+          "at": "2026-11-29T23:12:25.042Z",
+          "timeNote": "원본 로컬 보고 또는 trace 종료 시각",
+          "stage": "LOCAL_PREP",
+          "status": "BLOCKED",
+          "sourceSha": "80da336d693bcaaadbf7ddaf9dfd5bba7ec5bd50",
+          "fixSourceSha": null,
+          "sourceFingerprint": "3803b2fcde0cb9e73e211595ca890bc027b955d9c3ac462c7aab03251ecfe725",
+          "sourceNote": "고정 baseline의 exact source",
+          "environment": "local-928",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Playwright1.63.0",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=targeted",
+            "--base=d4ed55b4d6527d1fb705a68000c1252d944936d2",
+            "--issue=928",
+            "--report-dir=.prepr-reports/928-r01/targeted"
+          ],
+          "exit": 1,
+          "expected": "기존 실행 자원 없이 새 snapshot에 진입",
+          "actual": "영향 Unit 541 PASS, 기존 합성 SQLite/WAL/SHM 및 .next-e2e 때문에 Chromium NOT TESTED",
+          "input": "합성 직접 브라우저 결과",
+          "classification": "ENVIRONMENT_RESIDUE",
+          "recovery": "직접 검사의 출력만 비공개 보존 경로로 옮기고 같은 source의 영향 검사 실행",
+          "residualRisk": "교정한 정확 source에서 영향 Chromium과 admission 필요",
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_928_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F928-002",
+      "issue": 928,
+      "ledger": "docs/ISSUE_928_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        927,
+        931
+      ],
+      "domain": "identifier-presentation",
+      "layer": "chromium",
+      "keywords": [
+        "UX-13",
+        "UX-14",
+        "identifier",
+        "Chromium"
+      ],
+      "cause": "기존 geometry helper의 5열 기준과 4열 현재 구조 불일치",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/e2e/country-calendar-admin.spec.ts",
+          "case": "실제 SQLite 관리자 JSON/CSV 전체 교체·metadata·날짜 rename/delete와 Project Preview Save를 검증한다",
+          "historical": false
+        }
+      ],
+      "residualRisk": "교정한 정확 source에서 영향 Chromium과 admission 필요",
+      "events": [
+        {
+          "id": "f928-002-chromium",
+          "at": "2026-11-29T23:15:21.416Z",
+          "timeNote": "원본 로컬 보고 또는 trace 종료 시각",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "80da336d693bcaaadbf7ddaf9dfd5bba7ec5bd50",
+          "fixSourceSha": null,
+          "sourceFingerprint": "3803b2fcde0cb9e73e211595ca890bc027b955d9c3ac462c7aab03251ecfe725",
+          "sourceNote": "고정 baseline의 exact source",
+          "environment": "local-928",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Playwright1.63.0",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=targeted",
+            "--base=d4ed55b4d6527d1fb705a68000c1252d944936d2",
+            "--issue=928",
+            "--report-dir=.prepr-reports/928-r02/targeted"
+          ],
+          "exit": 1,
+          "expected": "4열로 나눈 기본 목록과 날짜 수정에서 출처 키 접근",
+          "actual": "출처 키 조회 단언을 통과하고 열 5개 기대에서 실제 4개로 전체 시나리오 FAIL",
+          "input": "합성 미국 2031년 CSV 자료",
+          "classification": "STALE_UI_ASSERTION",
+          "recovery": "새 4열 계약으로 단언 교정 및 기존 scroll과 focus 유지",
+          "residualRisk": "교정한 정확 source에서 영향 Chromium과 admission 필요",
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_928_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F928-003",
+      "issue": 928,
+      "ledger": "docs/ISSUE_928_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        927,
+        931
+      ],
+      "domain": "identifier-presentation",
+      "layer": "unit",
+      "keywords": [
+        "UX-13",
+        "UX-14",
+        "identifier",
+        "Chromium"
+      ],
+      "cause": "기본 행에서 접근하던 과거 Milestone 전체 원문 단언이 요청 경로 변경과 불일치",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/features/milestones/milestone-name-first.test.ts",
+          "case": "기본 렌더에서 이름·업무 맥락과 원인 조회를 유지하며 전체 원문은 요청 시 접근",
+          "historical": false
+        },
+        {
+          "path": "tests/e2e/issue-717-name-first.spec.ts",
+          "case": "동명 Milestone의 원인 조회 및 기존 관리에서 정확한 원문과 복사",
+          "historical": false
+        }
+      ],
+      "residualRisk": "교정한 정확 source에서 영향 Chromium과 admission 필요",
+      "events": [
+        {
+          "id": "f928-003-unit",
+          "at": "2026-11-29T23:18:27.594Z",
+          "timeNote": "원본 로컬 보고 또는 trace 종료 시각",
+          "stage": "UNIT",
+          "status": "FAIL",
+          "sourceSha": "80da336d693bcaaadbf7ddaf9dfd5bba7ec5bd50",
+          "fixSourceSha": null,
+          "sourceFingerprint": "3803b2fcde0cb9e73e211595ca890bc027b955d9c3ac462c7aab03251ecfe725",
+          "sourceNote": "고정 baseline의 exact source",
+          "environment": "local-928",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Playwright1.63.0",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=fast",
+            "--base=d4ed55b4d6527d1fb705a68000c1252d944936d2",
+            "--issue=928",
+            "--report-dir=.prepr-reports/928-r01/fast"
+          ],
+          "exit": 1,
+          "expected": "업무명과 원인 조회를 기본으로 표시하고 요청에서만 전체 원문 제공",
+          "actual": "전체 Unit 4125 PASS, 하나 FAIL, 기존 benchmark 3 SKIP. 첫 렌더의 닫힌 원문 2개 기대가 실패",
+          "input": "동명 두 Milestone의 합성 fixture",
+          "classification": "STALE_UI_ASSERTION",
+          "recovery": "첫 렌더의 비노출 단언과 기존 원인·관리 Chromium의 요청형 원문 검증을 연결",
+          "residualRisk": "교정한 정확 source에서 영향 Chromium과 admission 필요",
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_928_FAILURE_ANALYSIS.md"
             }
           ]
         }

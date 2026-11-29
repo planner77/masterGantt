@@ -7,7 +7,7 @@ import { ProjectMilestoneStageTable } from "../../../src/features/milestones/pro
 import { milestoneTimelineFixture } from "../../fixtures/milestone-timeline";
 
 describe("Milestone name-first identity", () => {
-  it("keeps duplicate names with status/date context and full canonical IDs in closed disclosure", () => {
+  it("keeps duplicate names and status/date context while deferring identifiers to the requested detail", () => {
     const tasks = milestoneTimelineFixture().tasks.filter((task) => ["M1", "M2"].includes(task.taskId)).map((task, index) => ({
       ...task,
       taskId: `00000000-0000-4000-8000-00000000000${index}`,
@@ -29,11 +29,11 @@ describe("Milestone name-first identity", () => {
     for (const task of tasks) {
       expect(visibleText).not.toContain(task.externalId);
       expect(visibleText).not.toContain(task.taskId);
-      expect(markup).toContain(task.externalId);
-      expect(markup).toContain(task.taskId);
+      expect(markup).not.toContain(task.externalId);
+      expect(markup).toContain(`data-milestone-task-id="${task.taskId}"`);
     }
-    expect(markup.match(/<details\b/g)).toHaveLength(2);
-    expect(markup).not.toMatch(/<details[^>]*\sopen(?:=|\s|>)/);
+    expect(markup).not.toMatch(/<details\b/);
+    expect(markup.match(/aria-controls="[^"]+-causes"/g)).toHaveLength(2);
     expect(JSON.stringify({ tasks, rows })).toBe(before);
     const missingName = renderToStaticMarkup(createElement(ProjectMilestoneStageTable, { tasks, rows: rows.map(row => ({ ...row, name: "" })), enabled: true, onOpenTask: () => {} }));
     expect(missingName).toContain(">이름 확인 필요</button>");

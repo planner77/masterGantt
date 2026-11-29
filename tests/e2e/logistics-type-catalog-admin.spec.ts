@@ -155,6 +155,7 @@ test("Issue #330: logistics admin filters status client-side and keeps controls 
       expect(Math.abs(metrics[0].bottom - metrics[1].bottom)).toBeLessThanOrEqual(1);
     }
     if (width === 390 || width === 1440) {
+      await row.scrollIntoViewIfNeeded();
       await captureSyntheticUiEvidence(page, info, {
         issue: 928, acceptanceCriteria: ["AC01", "AC02", "AC03", "AC04"], state: `types-${width}`,
         fixture: "logistics-catalog-types-admin", fixtureData: catalog, locale: "ko",
