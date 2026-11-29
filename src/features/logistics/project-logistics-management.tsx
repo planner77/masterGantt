@@ -826,9 +826,6 @@ export function ProjectLogisticsManagement({
 
       {kpiOrigin && activeSubTab !== "dashboard" ? <button type="button" className={styles.subTabButton} onClick={returnToKpi}>{t("KPI로 돌아가기")}</button> : null}
 
-      {unifiedMaster ? <ContextHelp label={t("물류 구성 도움말")}>
-        <p>{t("물류 공정은 물리적/운영 단위의 물류 흐름이며 Gantt WBS와 독립적으로 관리됩니다.")}</p>
-      </ContextHelp> : null}
       {hideSubviewNavigation && active && unifiedMaster ? <ProjectMasterManagement publicId={publicId} active editable={editable}
         busy={busy || isSubmitting || workareaLocked || !!placement} logistics={logistics}
         catalog={typeCatalog?.equipmentTypes ?? emptyEquipmentTypes}

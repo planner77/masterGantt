@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
+import { ContextHelp } from "@/components/ui/context-help";
 import { WorkspaceDialog } from "@/components/workspace-dialog";
 import { IdentifierDetails } from "@/components/identifier-details";
 import type { LogisticsActiveTypeCatalogResponse, ProjectLogisticsDto } from "@/contracts/logistics";
@@ -278,8 +279,13 @@ export function ProjectMasterManagement({ publicId, active, editable, busy, logi
   return <div className={styles.workspace} hidden={!active} data-detail={detail} style={{ "--tree-width": `${width}px` } as React.CSSProperties}>
     <aside className={styles.navigation} id={navigationId} aria-label={t("공정·설비 탐색")}>
       <div className={styles.tools}>
-        <input type="search" aria-label={t("이름, 코드 또는 ID 검색")} placeholder={t("이름, 코드 또는 ID 검색")} value={query} onChange={event => setQuery(event.target.value)} />
-        <div className={styles.toolButtons}>
+        <div className={styles.searchTools}>
+          <input type="search" aria-label={t("이름, 코드 또는 ID 검색")} placeholder={t("이름, 코드 또는 ID 검색")} value={query} onChange={event => setQuery(event.target.value)} />
+          <ContextHelp label={t("물류 구성 도움말")}>
+            <p>{t("물류 공정은 물리적/운영 단위의 물류 흐름이며 Gantt WBS와 독립적으로 관리됩니다.")}</p>
+          </ContextHelp>
+        </div>
+        <div className={styles.filters}>
           <select aria-label={t("공정 필터")} value={processFilter} onChange={event => setProcessFilter(event.target.value)}>
             <option value="all">{t("전체 공정")}</option>
             <option value="unassigned">{t("공정 미지정")}</option>
@@ -331,10 +337,10 @@ export function ProjectMasterManagement({ publicId, active, editable, busy, logi
       }} />
     <section className={styles.detail} id={detailId} aria-labelledby={`${detailId}-heading`}>
       <button type="button" className={`secondary-button ${styles.back}`} onClick={() => { setDetail(false); focusNode(selected.key); }}>{t("탐색으로 돌아가기")}</button>
-      <nav aria-label={t("선택 경로")} className={styles.breadcrumb}>
+      {selected.parent ? <nav aria-label={t("선택 경로")} className={styles.breadcrumb}>
         {ancestry(selected).map(node => node === selected ? <span key={node.key} aria-current="location">{node.label}</span> :
           <button type="button" key={node.key} onClick={() => choose(node, true)}>{node.label}</button>)}
-      </nav>
+      </nav> : null}
       <div className={styles.heading}>
         <h2 ref={heading} tabIndex={-1} id={`${detailId}-heading`}>{selected.label}</h2>
         <button type="button" className="secondary-button" aria-haspopup="menu" aria-expanded={menuNode === selected}

@@ -99,6 +99,7 @@
   .rowMenu { opacity: 1; }
 }
 
-.toolButtons select { max-width: 100%; }
-.toolButtons label { display: inline-flex; align-items: center; gap: .3rem; min-height: 40px; }
-@media (pointer: coarse) { .toolButtons label { min-height: 44px; } }
+.searchTools, .filters { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .5rem; }
+.filters select { width: 100%; }
+.filters label { display: inline-flex; align-items: center; gap: .3rem; min-height: 40px; max-width: 10rem; }
+@media (pointer: coarse) { .filters label { min-height: 44px; } }
