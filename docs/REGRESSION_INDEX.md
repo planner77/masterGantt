@@ -328,3 +328,7 @@ F892-021은 #924 반영에 따른 최신 main 및 증거 기준 이동이다. �
 [F927-001/002](ISSUE_927_FAILURE_ANALYSIS.md): UI/N_A 선언·동급profile·ID예외·실행coverage 차단, 합성문서과도mapping/동기화중링크실패. [20화면감사](UI_POLICY_AUDIT_927.md)·[Packet](exec-plans/active/ISSUE_927.md). 최종exactsource 재검증과실제제품적합성을구분한다.
 
 [F927-003](ISSUE_927_FAILURE_ANALYSIS.md#f927-003--감사-측정의-첫-열이름-열-구분-교정과-자체-실행-중단): 실제 설비명 열(index2)과 첫 공정 열 분리, 자체 중단/미실행 보존 및 최종 재검증.
+
+[F927-004/005](ISSUE_927_FAILURE_ANALYSIS.md): own trace viewer의 lint 입력 혼입/명시 중단과 기존 #734 상세 POST 단발 pending. 원본 FAIL·미실행·진단 한계를 보존하고 같은 최종 source의 전체 회귀로 재검증한다.
+
+[F927-006](ISSUE_927_FAILURE_ANALYSIS.md): 리소스 등록 geometry/mkdir의 legacy source 출력을 testInfo.outputPath로 이관. 기존 sourceguard BLOCKED/최초 원본을 보존한다.

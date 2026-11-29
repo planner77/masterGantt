@@ -41,3 +41,7 @@ HANDOFF: 모든필수gate완료뒤일반Push→게시→backup/배포→정제FI
 구현/문서 동기화: AGENTS, DESIGN, Guide, Packet/Result, QA, TEST_PLAN, UI_EVIDENCE, LOCAL_PREPR, PROJECT_UX, TASK_EDITOR, frontend/ui_ux/qa_docs 역할 지침, audit, CHANGELOG, active PLAN, 실패 원장/Regression Index UPDATED. API/DB/권한/ImportExport/Scheduling/Calendar 원본 및 runtime 제품 UI N/A(계약 변경 없음). 운영 절차는 CI_CD/DEPLOYMENT 기존 exact OCI/digest/backup 수동 흐름 재사용. 릴리스/로컬 운영의 실제 결과는 #927 FINAL에 게시한다. 원본HTML/PNG 미제공과 미실행 상태 조합은 감사 문서에 구분했다.
 
 exact01 자체 중단과 측정 교정은 F927-003에 보존했다. 후속 제품 범위는 #928(ID/행 명령), #929(밀도/버튼/배치)로 등록. 새 최종 source의 전체 재실행 전에는 admission/게시/운영/종료를 진행하지 않는다.
+
+exact02 own HTML 입력 혼입과 exact03 #734 단발 details POST pending은 F927-004/005에 보존했다. 분리3사례와 최소HTTP320회에서는 재현되지 않아 추정 제품/fixture 수정을 하지 않았다. 기존 assertions/시간/retry0/선정 전체를 유지하고, 원장 기록을 포함한 새 최종 source에서 전체 공통/영향/Docker/admit를 다시 실행한다. 이전 부분 PASS와 최종 admission은 별개다.
+
+exact03의 최종 결과는168PASS/1FAIL/기존before-capture1SKIP, source/environment 불변이나 snapshot legacy geometry JSON5개 untracked로 BLOCKED다(F927-006). JSON/mkdir도 own testInfo.outputPath로 교정하고 단언/fixture/timeout/retry0/선정은 유지한다. 단발상세POST의 후속 #930은 필수 실패 면제가 아니다. 모든 gate를 새 최종 source에서 다시 실행한다.

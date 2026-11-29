@@ -47,14 +47,14 @@ for (const width of [390, 768, 1024, 1440, 1920]) {
     const scroll = panel.getByRole("region", { name: /가로 스크롤/ });
     await scroll.focus();
     await expect(scroll).toBeFocused();
-    await mkdir("output/playwright/issue-727", { recursive: true });
+    await mkdir(testInfo.outputPath("issue-727"), { recursive: true });
     const geometry = await panel.getByRole("table").evaluate(table => {
       const headers = [...table.querySelectorAll("th")].map(cell => cell.getBoundingClientRect().toJSON());
       const cells = [...table.querySelectorAll("tbody tr")].map(row => [...row.querySelectorAll("td")].map(cell => cell.getBoundingClientRect().toJSON()));
       return { headers, cells, documentWidth: document.documentElement.scrollWidth, viewport: innerWidth };
     });
     for (const row of geometry.cells) for (const [index, cell] of row.entries()) { expect(Math.abs(cell.x - geometry.headers[index].x)).toBeLessThan(1); expect(Math.abs(cell.width - geometry.headers[index].width)).toBeLessThan(1); }
-    await writeFile(`output/playwright/issue-727/geometry-${width}.json`, JSON.stringify(geometry, null, 2));
+    await writeFile(testInfo.outputPath(`issue-727/geometry-${width}.json`), JSON.stringify(geometry, null, 2));
     await panel.evaluate(element => { element.scrollTop = 0; });
     await page.screenshot({ path: testInfo.outputPath(`issue-727/memberships-${width}.png`), fullPage: true });
     const register = panel.getByRole("button", { name: "리소스 등록", exact: true });
