@@ -1799,7 +1799,7 @@ function EquipmentDialog({
             {contextState === "loading" ? <p role="status">{t("WorkArea 목록을 불러오는 중…")}</p> : null}
             {contextState === "error" ? <p role="alert">{t("WorkArea 목록을 확인할 수 없어 저장할 수 없습니다. 초안은 유지됩니다.")}</p> : null}
             {contextState === "ready" ? <>
-              <button type="button" className="secondary-button" disabled={busy || workAreaLinks.length <= requiredLinkKeys.length} onClick={() => setWorkAreaLinks(links => links.filter(link => requiredLinkKeys.includes(linkKey(link))))>{t("전체 연결 해제")}</button>
+              <button type="button" className="secondary-button" disabled={busy || workAreaLinks.length <= requiredLinkKeys.length} onClick={() => setWorkAreaLinks(links => links.filter(link => requiredLinkKeys.includes(linkKey(link))))}>{t("전체 연결 해제")}</button>
               <div className={styles.workAreaOptions}>
                 {workAreaOptions.filter(area => area.active || selectedLinkKeys.includes(linkKey(area))).map(area => <label key={linkKey(area)} className={styles.workAreaOption}>
                   <input type="checkbox" checked={selectedLinkKeys.includes(linkKey(area))} disabled={busy || requiredLinkKeys.includes(linkKey(area)) || (!area.active && !selectedLinkKeys.includes(linkKey(area)))} onChange={event => setWorkAreaLinks(links => event.target.checked ? [...links.filter(link => link.workAreaId !== area.workAreaId), { processId: area.processId, workAreaId: area.workAreaId }] : links.filter(link => linkKey(link) !== linkKey(area)))} />
