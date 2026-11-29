@@ -149,8 +149,8 @@ UI 변경은 다음 필드를 모두 작성한다. 이 선언도 추적 source�
   "idDisplayAudit": [{"screen":"P01","field":"projectId","defaultVisible":false,"onDemandAccess":"기존 메뉴의 식별 정보; keyboard/touch","result":"PASS"}],
   "densityProfiles": [{"host":"프로젝트 목록","input":"fine","viewport":"1440x900","expected":"기존 host profile","actual":"실측값 및 상세 근거 참조","result":"PASS"}],
   "evidence": [
-    {"ac":"AC1","clause":"UX-13","test":"tests/e2e/issue-717-name-first.spec.ts","artifact":".prepr-reports/실제-run/browser-source/test-results/실제-case/ui-evidence-state.json"},
-    {"ac":"AC3","clause":"UX-14","test":"tests/e2e/issue-717-name-first.spec.ts","artifact":".prepr-reports/실제-run/browser-source/test-results/실제-case/ui-evidence-state.json"}
+    {"ac":"AC01","clause":"UX-13","test":"tests/e2e/issue-717-name-first.spec.ts","artifact":".prepr-reports/실제-run/test-results/실제-case/ui-evidence-state.json"},
+    {"ac":"AC03","clause":"UX-14","test":"tests/e2e/issue-717-name-first.spec.ts","artifact":".prepr-reports/실제-run/test-results/실제-case/ui-evidence-state.json"}
   ]
 }
 ```

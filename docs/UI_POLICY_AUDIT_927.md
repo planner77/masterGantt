@@ -29,12 +29,12 @@
 
 ## 후속 계획과 승인 범위
 
-중복 OPEN Issue를 다시 검색한 뒤 소수의 후속 Issue로 묶는다. 제안1은 공통 기존 ID 접근/행 명령과 관리자 기술 ID(A01~A05, M01~M04, D02~D06)의 UX-13; 제안2는 P01~P03/I01~I02/D01 및 공통 프로파일의 UX-14다. 서로 겹치는 공통 파일은 한 writer가 소유하고 후속마다 REUSE/TEST_LIFECYCLE 및 화면 ID/기존 테스트를 연결한다. 제안이 모든 화면 개편을 승인하는 것은 아니다. 기존 메뉴 우선, 명령이 없는 화면만 접근성/공간 검토 후 최소 진입점을 설계한다. 정식 제품 구현은 후속 Issue의 합의한 범위·exact source 검증 뒤 진행한다.
+2026-11-29 OPEN 목록을 재조회해 중복 없음(기존 #720은 매뉴얼)을 확인하고 두 후속을 등록했다. [후속 #928](https://github.com/planner77/masterGantt/issues/928)은 공통 기존 ID 접근/행 명령과 관리자 기술 ID(A01~A05, M01~M04, D02~D06)의 UX-13; [후속 #929](https://github.com/planner77/masterGantt/issues/929)는 P01~P03/I01~I02/D01 및 공통 프로파일의 UX-14를 우선하고 나머지 화면을 실제 감사로 선정한다. 서로 겹치는 공통 파일은 한 writer가 소유하고 후속마다 REUSE/TEST_LIFECYCLE 및 화면 ID/기존 테스트를 연결한다. 제안이 모든 화면 개편을 승인하는 것은 아니다. 기존 메뉴 우선, 명령이 없는 화면만 접근성/공간 검토 후 최소 진입점을 설계한다. 정식 제품 구현은 후속 Issue의 합의한 범위·exact source 검증 뒤 진행한다.
 
 M02의 이름 첫 열, D01의 intrinsic CTA·scope 보존, I02의 인접 조회/본문 면적, 공통 ID 메뉴의 전체 원문/복사 실패 대안은 Issue E3의 비교 기준이다. 기존 업무·접근성 계약과 충돌하면 차이/이유를 기록하고 Owner 결정을 따른다. WBS/Resource/설비 일정 View와 일정 전용 Task Editor 자체 개편은 제외한다. 공통 변경이 일정을 건드리는 후속은 기존 same-instance/canonical/scroll/density 회귀를 검증한다.
 
 ## 증거·미검증 경계
 
-M02/D01/I02는 기존 테스트에서 computed font/line-height/height/padding/radius/margin·입력 profile·control bbox·첫 본문Y·가시행·toolbar/form·첫 열 폭·document overflow를 합성 JSON attachment로 관측한다. 이 값은 baseline 관측이며 무조건 동급 profile/첫 열이 업무 이름이라는 판정이 아니다. 제품 코드 불변이므로 before=after이며 임의 개선률을 만들지 않는다. 같은 역할의 top/bottom≤1px·긴 텍스트/focus/내부 scroll은 해당 기존 geometry assertion과 함께 검토한다. 변경 후 개선 수치는 후속 구현의 필수 근거다.
+M02/D01/I02는 기존 테스트에서 computed font/line-height/height/padding/radius/margin·입력 profile·control bbox·첫 본문Y·가시행·toolbar/form·실제 이름 열의 전체/usable 폭·별도 첫 열 폭·document overflow를 합성 JSON attachment로 관측한다. 이 값은 baseline 관측이며 무조건 동급 profile/첫 열이 업무 이름이라는 판정이 아니다. M02는 현행 세 번째 열(index2)을 명시해 설비명 열의 padding 제외 usable 폭을 측정하고 첫 열 공정과 구분한다. I02는 테이블 이름 열이 없어 null을 기록한다. 제품 코드 불변이므로 before=after이며 임의 개선률을 만들지 않는다. 같은 역할의 top/bottom≤1px·긴 텍스트/focus/내부 scroll은 해당 기존 geometry assertion과 함께 검토한다. 변경 후 개선 수치는 후속 구현의 필수 근거다.
 
 원본 `masterGantt_UIUX_927_before_after.html`과 대표 PNG4개는 이 환경에 제공되지 않아 미보존이다. 원본 hash·설계 내용은 Issue E4에 있고 재현물을 원본으로 만들지 않는다. 코드/브라우저 감사는 원본 시안 검증이 아니다. 이번 상태/화면·언어·입력 조합의 실제 실행은 최종 로컬 보고서/FINAL을 따르며 미실행 조합·실기기/AT/Owner UAT는 NOT TESTED다. 이것을 후속 제품 적합PASS로 승계하지 않는다.

@@ -166,7 +166,6 @@ for (const width of [390, 768, 1024, 1440, 1920]) {
     await openWorkspaceView(page, "kpi");
     const view = page.getByTestId("logistics-dashboard-view");
     await expect(view.getByRole("tablist", { name: "물류 세부 현황" })).toBeVisible();
-      await captureUiPolicyObservation(view, "D01", testInfo);
     // #825: the workspace owns the width and context; the embedded KPI starts
     // with useful controls instead of another logistics heading.
     await expect(page.getByRole("heading", { name: "물류 구성", exact: true })).toHaveCount(0);
@@ -223,6 +222,7 @@ for (const width of [390, 768, 1024, 1440, 1920]) {
     await page.keyboard.press("Home");
     await expect(processes).toBeFocused();
     await expect(view.getByRole("tabpanel", { name: /^공정별 현황/ })).toContainText("매우긴공정명");
+    await captureUiPolicyObservation(view, "D01", testInfo, 0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
     await page.screenshot({ path: test.info().outputPath(`issue-267/long-data-${width}.png`) });
     await captureUi(page, testInfo, `logistics-long-${width}`);

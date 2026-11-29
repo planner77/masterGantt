@@ -39,3 +39,5 @@ HANDOFF: 모든필수gate완료뒤일반Push→게시→backup/배포→정제FI
 실제 prepr-core import 소비자8파일을 조사해 도구 mapping에 prepr/docker/snapshot/evidence/local-publish/pr-batch/registry/codex 회귀를 포함했다. 20화면 감사의 기존 create/list/settings/issues·6dashboard·물류/Resource 관리·4전역 admin·i18n 사례는 수동 include로 추가하고 같은 launcher/옵션을 최종 admission과 publisher에도 유지한다. 기존UI source 불변을 git diff로 확인하며 #717 missing-name/가시ID·keyboard/touch/실제HTTP·SQLite와 M02/D01/I02 computed attachment를 확장한다. 현행 #896 Python validator 자체를 호출하는 실제 합성파일 양성/해시손상/출처drift/symlink 음성은72건 집중PASS에 포함되며 최종source 검사 전 SCOPED다.
 
 구현/문서 동기화: AGENTS, DESIGN, Guide, Packet/Result, QA, TEST_PLAN, UI_EVIDENCE, LOCAL_PREPR, PROJECT_UX, TASK_EDITOR, frontend/ui_ux/qa_docs 역할 지침, audit, CHANGELOG, active PLAN, 실패 원장/Regression Index UPDATED. API/DB/권한/ImportExport/Scheduling/Calendar 원본 및 runtime 제품 UI N/A(계약 변경 없음). 운영 절차는 CI_CD/DEPLOYMENT 기존 exact OCI/digest/backup 수동 흐름 재사용. 릴리스/로컬 운영의 실제 결과는 #927 FINAL에 게시한다. 원본HTML/PNG 미제공과 미실행 상태 조합은 감사 문서에 구분했다.
+
+exact01 자체 중단과 측정 교정은 F927-003에 보존했다. 후속 제품 범위는 #928(ID/행 명령), #929(밀도/버튼/배치)로 등록. 새 최종 source의 전체 재실행 전에는 admission/게시/운영/종료를 진행하지 않는다.
