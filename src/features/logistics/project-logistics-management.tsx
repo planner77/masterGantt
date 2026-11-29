@@ -1712,6 +1712,7 @@ function EquipmentDialog({
   const [workAreaLinks, setWorkAreaLinks] = useState<Array<{ processId: string; workAreaId: string }>>(equipment?.workAreaLinks ?? seed?.workAreaLinks ?? []);
   const linkKey = (link: { processId: string; workAreaId: string }) => `${link.processId}:${link.workAreaId}`;
   const selectedLinkKeys = workAreaLinks.map(linkKey);
+  const requiredLinkKeys = seed?.workAreaLinks.map(linkKey) ?? [];
   const [context, setContext] = useState<ProcessContextResponse["data"] | null>(null);
   const [contextState, setContextState] = useState<"loading" | "ready" | "error">("loading");
   const [retry, setRetry] = useState(0);
@@ -1798,10 +1799,10 @@ function EquipmentDialog({
             {contextState === "loading" ? <p role="status">{t("WorkArea 목록을 불러오는 중…")}</p> : null}
             {contextState === "error" ? <p role="alert">{t("WorkArea 목록을 확인할 수 없어 저장할 수 없습니다. 초안은 유지됩니다.")}</p> : null}
             {contextState === "ready" ? <>
-              <button type="button" className="secondary-button" disabled={busy || !workAreaLinks.length} onClick={() => setWorkAreaLinks([])}>{t("전체 연결 해제")}</button>
+              <button type="button" className="secondary-button" disabled={busy || workAreaLinks.length <= requiredLinkKeys.length} onClick={() => setWorkAreaLinks(links => links.filter(link => requiredLinkKeys.includes(linkKey(link))))>{t("전체 연결 해제")}</button>
               <div className={styles.workAreaOptions}>
                 {workAreaOptions.filter(area => area.active || selectedLinkKeys.includes(linkKey(area))).map(area => <label key={linkKey(area)} className={styles.workAreaOption}>
-                  <input type="checkbox" checked={selectedLinkKeys.includes(linkKey(area))} disabled={busy || (!area.active && !selectedLinkKeys.includes(linkKey(area)))} onChange={event => setWorkAreaLinks(links => event.target.checked ? [...links.filter(link => link.workAreaId !== area.workAreaId), { processId: area.processId, workAreaId: area.workAreaId }] : links.filter(link => linkKey(link) !== linkKey(area)))} />
+                  <input type="checkbox" checked={selectedLinkKeys.includes(linkKey(area))} disabled={busy || requiredLinkKeys.includes(linkKey(area)) || (!area.active && !selectedLinkKeys.includes(linkKey(area)))} onChange={event => setWorkAreaLinks(links => event.target.checked ? [...links.filter(link => link.workAreaId !== area.workAreaId), { processId: area.processId, workAreaId: area.workAreaId }] : links.filter(link => linkKey(link) !== linkKey(area)))} />
                   <span>{displayName(area, locale)} — {area.owner} {manageIdentity ? "" : `· ${area.code}`}{area.active ? "" : t(" (비활성)")}</span>
                 </label>)}
                 {workAreaLinks.filter(link => !workAreaOptions.some(area => linkKey(area) === linkKey(link))).map(link => <label key={linkKey(link)} className={styles.workAreaOption}><input type="checkbox" checked disabled={busy} onChange={() => setWorkAreaLinks(links => links.filter(value => linkKey(value) !== linkKey(link)))} /><span>{t("확인할 수 없는 WorkArea ·")} {manageIdentity ? "" : `${link.workAreaId} · ${link.processId}`}</span></label>)}
@@ -1810,7 +1811,7 @@ function EquipmentDialog({
             </> : null}
           </fieldset>
           <button type="button" className="secondary-button" disabled={busy || contextState === "loading"} onClick={() => { setContextState("loading"); setRetry(value => value + 1); }}>{t("WorkArea 목록 다시 조회")}</button>
-          <LogisticsTypeField kind="설비" value={equipmentType} existingValue={equipment?.equipmentType} options={typeOptions} state={catalogState} busy={busy || !!seed?.type} onChange={setEquipmentType} onRetry={onRetryTypes} />
+          <LogisticsTypeField kind="설비" value={equipmentType} existingValue={equipment?.equipmentType} options={typeOptions} state={catalogState} busy={busy} lockSelection={!!seed?.type} onChange={setEquipmentType} onRetry={onRetryTypes} />
           <label className={styles.fieldLabel}>
             {t("설비 코드 *")}<input
               className={styles.fieldInput}

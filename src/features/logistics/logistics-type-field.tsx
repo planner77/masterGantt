@@ -7,13 +7,14 @@ import styles from "./project-logistics-management.module.css";
 type CatalogState = "loading" | "ready" | "error";
 
 /** Project instance types are selected here; creating common types requires separate admin authority. */
-export function LogisticsTypeField({ kind, value, existingValue, options, state, busy, onChange, onRetry }: {
+export function LogisticsTypeField({ kind, value, existingValue, options, state, busy, lockSelection = false, onChange, onRetry }: {
   kind: "설비" | "시스템";
   value: string;
   existingValue?: string;
   options: { code: string; name: string }[];
   state: CatalogState;
   busy: boolean;
+  lockSelection?: boolean;
   onChange: (value: string) => void;
   onRetry: () => void;
 }) {
@@ -21,7 +22,7 @@ export function LogisticsTypeField({ kind, value, existingValue, options, state,
   const id = useId();
   const preserved = existingValue && !options.some(option => option.code === existingValue);
   return <div className={styles.typeField}>
-    <label className={styles.fieldLabel} htmlFor={id}>{t(kind)} {t("유형 *")}<select id={id} className={styles.fieldSelect} required value={value} disabled={busy || state !== "ready"} aria-describedby={`${id}-status`} onChange={event => onChange(event.target.value)}>
+    <label className={styles.fieldLabel} htmlFor={id}>{t(kind)} {t("유형 *")}<select id={id} className={styles.fieldSelect} required value={value} disabled={busy || lockSelection || state !== "ready"} aria-describedby={`${id}-status`} onChange={event => onChange(event.target.value)}>
         <option value="">{t("유형 선택")}</option>
         {preserved ? <option value={existingValue}>{existingValue} {t("(비활성 기존 유형)")}</option> : null}
         {options.map(option => <option key={option.code} value={option.code}>{displayName(option, locale)}</option>)}

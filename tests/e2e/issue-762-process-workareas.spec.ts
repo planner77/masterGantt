@@ -215,7 +215,7 @@ test("#762 direct 구역 Task·설비 소비자 저장 및 412/pending 초안 �
   expect((await snapshot()).logistics!.equipment[0].quantity).toBe(10);
 });
 
-test("#931 통합 탐색 · 빈 유형 · 교차 구역 Fleet · 실제 HTTP 저장", async ({ page, isolatedApplication: origin }, info) => {
+test("#931 통합 탐색 · 빈 유형 · 교차 구역 Fleet · 실제 HTTP 저장", async ({ page, browser, isolatedApplication: origin }, info) => {
   test.setTimeout(180_000);
   const headers = { Origin: origin };
   const created = await page.request.post(`${origin}/api/projects`, {
@@ -333,4 +333,51 @@ test("#931 통합 탐색 · 빈 유형 · 교차 구역 Fleet · 실제 HTTP 저
       elements: [{ name: "tree", locator: tree }],
     });
   }
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await runMasterAction(page, /Stocker/, "설비 추가");
+  const equipmentEditor = page.getByRole("dialog", { name: "설비 추가", exact: true });
+  const parentLink = equipmentEditor.getByRole("checkbox", { name: /코팅 A구역/ });
+  await expect(parentLink).toBeChecked();
+  await expect(parentLink).toBeDisabled();
+  const seededType = equipmentEditor.getByRole("combobox", { name: /설비 유형/ });
+  await expect(seededType).toHaveValue("stocker");
+  await expect(seededType).toBeDisabled();
+  await equipmentEditor.getByRole("combobox", { name: "주 관리 공정 (선택)" }).selectOption("");
+  await equipmentEditor.getByRole("textbox", { name: /설비 코드/ }).fill("SYN-STOCKER");
+  await equipmentEditor.getByRole("textbox", { name: /설비명/ }).fill("코팅 보관 설비");
+  await equipmentEditor.getByRole("button", { name: "저장", exact: true }).click();
+  await expect(equipmentEditor).toHaveCount(0);
+  const projectRead = await page.request.get(`${origin}${projectPath}`);
+  expect(projectRead.status()).toBe(200);
+  const saved = (await projectRead.json() as ProjectSnapshotResponse).data.logistics?.equipment.find(item => item.code === "SYN-STOCKER");
+  expect(saved).toMatchObject({ processId: null, equipmentType: "stocker", quantity: 1,
+    workAreaLinks: [{ processId: child, workAreaId: areaA }] });
+
+  const touch = await browser.newContext({ hasTouch: true, viewport: { width: 390, height: 900 } });
+  try {
+    const touchPage = await touch.newPage();
+    await touchPage.goto(`${origin}/projects/${initial.publicId}?screen=master.logistics`);
+    for (const locale of ["ko", "en", "vi"] as const) {
+      await touchPage.locator(".header-locale-selector select").selectOption(locale);
+      await expect(touchPage.locator("html")).toHaveAttribute("lang", locale);
+      for (const width of [390, 768, 1024, 1440, 1920]) {
+        await touchPage.setViewportSize({ width, height: 900 });
+        const node = touchPage.getByRole("treeitem").first();
+        const bounds = await node.boundingBox();
+        expect(bounds?.height).toBeGreaterThanOrEqual(44);
+        expect(await touchPage.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width + 1);
+        await captureSyntheticUiEvidence(touchPage, info, {
+          issue: 931, acceptanceCriteria: ["AC07"], state: `touch-${locale}-${width}`,
+          fixture: "issue-931-cross-area-fleet", fixtureData: { areas: 2, distinctEquipment: 2, width, locale, pointer: "coarse" }, locale,
+          flow: { id: "touch-geometry", steps: ["open a read-only touch context", "switch locale", "measure tree controls"], outcome: "PASS" },
+          checks: [{ ac: "AC07", designRef: "DESIGN.md", measurement: "touch tree item height", expected: 44,
+            actual: bounds!.height, tolerance: 1, outcome: "PASS" }],
+          elements: [{ name: "root-treeitem", locator: node }],
+        });
+      }
+    }
+  } finally {
+    await touch.close();
+  }
+
 });
