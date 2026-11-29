@@ -19,3 +19,13 @@
 ## F931-004 — 첫 exact fast 정적 검사
 
 `891f9b0fa5ae36f9ce94d1f51362825bbb3f9975`에서 `node scripts/verify-prepr.mjs --mode=fast --base=ceba4e9deb0d829f51f9c568339b0ffd36af4066 --issue=931` 실행 중 typecheck exit 2가 발생했다. 유형 객체에는 ID 필드가 없으며 TypeScript의 구조적 narrowing은 존재 여부만 확인한 값을 unknown으로 유지했다. 식별 정보 대화상자에 문자열 ID만 전달하도록 교정했다. 원본 보고서는 LOCAL:931/fast01이다.
+
+## F931-005 — 브라우저 사전 산출물 차단
+
+`1b48ddb83063e2824381ca557ce33cb8dd6942e3`의 첫 targeted에서 영향 Unit/Integration 991건을 통과했다. 초기 직접 Chromium 실행의 SQLite·Next·브라우저 출력이 작업 폴더에 있어 browser snapshot 진입이 BLOCKED였다. 합성 DB 및 산출물을 LOCAL:931/initial-browser-artifacts로 옮기고 같은 source로 재시도했다.
+
+## F931-006 — 영향 Gantt 회귀 실패와 중단
+
+동일 source의 다음 targeted Chromium 332건 중 9 PASS, SC-05 연결 단절 1 FAIL, 1 중단, 321 미실행. 실패는 Task B locator 미발견이었다. 이후 이전 화면 테스트를 통합 화면 조작으로 이관하는 재작업을 위해 해당 source의 실행을 중단했다. snapshot dependency bytes 불일치도 보고됐다. 두 결과 모두 현재 source의 전체 검증 근거가 아니다. LOCAL:931/targeted02.
+
+같은 이전 source에서 fast는 타입·lint·Unit/Integration 4,126 PASS와 기존 opt-in 3 SKIP·프로덕션 빌드 PASS였다. Docker는 exact source OCI build, image policy, readiness, API·SQLite restart·integrity/FK 검사를 통과했다. 이 이미지는 로컬 검증용이다.

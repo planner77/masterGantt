@@ -25731,6 +25731,136 @@
           "recovery": "구형 fixture를 의도한 migration에 고정하고 최신 schema·라우트·번역 테스트를 동기화"
         }
       ]
+    },
+    {
+      "id": "F931-005",
+      "issue": 931,
+      "ledger": "docs/ISSUE_931_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        927
+      ],
+      "domain": "prepr-browser-snapshot",
+      "layer": "chromium",
+      "keywords": [
+        "chromium",
+        "prepr-browser-snapshot"
+      ],
+      "cause": "초기 직접 브라우저 실행 출력이 기존 경로를 점유",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/scripts/prepr-verifier.test.ts",
+          "case": "existing E2E resources",
+          "historical": false
+        }
+      ],
+      "residualRisk": "동일 최신 소스의 전체 영향 Chromium과 UI admission 필요",
+      "events": [
+        {
+          "sourceSha": "1b48ddb83063e2824381ca557ce33cb8dd6942e3",
+          "fixSourceSha": null,
+          "sourceFingerprint": "0bf5d89f5b5101e9314d34c1268475cc4d7e1b89cf28d570868b68f6509af22f",
+          "sourceNote": "exact 후보 1b48ddb8의 local prepr",
+          "environment": "local-931",
+          "environmentVersion": "Node22.14.0/npm11.10.0",
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "residualRisk": "동일 최신 소스의 전체 영향 Chromium과 UI admission 필요",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_931_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "id": "f931-005-initial",
+          "at": null,
+          "timeNote": "기록된 실제 prepr report의 시각 참조",
+          "stage": "PLAYWRIGHT",
+          "status": "BLOCKED",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=targeted",
+            "--base=ceba4e9deb0d829f51f9c568339b0ffd36af4066",
+            "--issue=931"
+          ],
+          "exit": null,
+          "exitNote": "개별 Chromium 명령의 exit 불가 또는 실행 전 차단",
+          "expected": "동일 source 영향 consumer와 source 안정성 통과",
+          "actual": "영향 Unit 991 PASS 이후 browser snapshot 진입 차단",
+          "input": "격리 합성 Project fixture",
+          "classification": "LOCAL_BROWSER_RUN",
+          "recovery": "합성 테스트 산출물을 개발 워크트리 밖에 보관하고 재실행"
+        }
+      ]
+    },
+    {
+      "id": "F931-006",
+      "issue": 931,
+      "ledger": "docs/ISSUE_931_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        927
+      ],
+      "domain": "gantt-recovery",
+      "layer": "chromium",
+      "keywords": [
+        "chromium",
+        "gantt-recovery"
+      ],
+      "cause": "Task B 표시 이전에 Gantt 준비 locator를 관측하지 못함. 원인 미확정",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/e2e/gantt-state-product-integration.spec.ts",
+          "case": "SC-05 서버 commit 뒤 연결 단절",
+          "historical": false
+        }
+      ],
+      "residualRisk": "동일 최신 소스의 전체 영향 Chromium과 UI admission 필요",
+      "events": [
+        {
+          "sourceSha": "1b48ddb83063e2824381ca557ce33cb8dd6942e3",
+          "fixSourceSha": null,
+          "sourceFingerprint": "0bf5d89f5b5101e9314d34c1268475cc4d7e1b89cf28d570868b68f6509af22f",
+          "sourceNote": "exact 후보 1b48ddb8의 local prepr",
+          "environment": "local-931",
+          "environmentVersion": "Node22.14.0/npm11.10.0",
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "residualRisk": "동일 최신 소스의 전체 영향 Chromium과 UI admission 필요",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_931_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "id": "f931-006-initial",
+          "at": null,
+          "timeNote": "기록된 실제 prepr report의 시각 참조",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=targeted",
+            "--base=ceba4e9deb0d829f51f9c568339b0ffd36af4066",
+            "--issue=931"
+          ],
+          "exit": null,
+          "exitNote": "개별 Chromium 명령의 exit 불가 또는 실행 전 차단",
+          "expected": "동일 source 영향 consumer와 source 안정성 통과",
+          "actual": "Chromium 9 PASS, 1 FAIL, 1 중단, 321 미실행과 설치 의존성 bytes 불일치",
+          "input": "격리 합성 Project fixture",
+          "classification": "LOCAL_BROWSER_RUN",
+          "recovery": "원본 증거를 보존하고 기존 소스와 수정 후보에서 SC-05를 분리 관측"
+        }
+      ]
     }
   ]
 }
