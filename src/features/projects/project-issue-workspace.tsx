@@ -1,5 +1,7 @@
 "use client";
 
+import { IdentifierDetails } from "@/components/identifier-details";
+
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import type { ProjectTaskDto } from "@/contracts/projects";
 import type {
@@ -442,7 +444,7 @@ export function ProjectIssueWorkspace({
         <tbody>
           {data?.issues.map(issue => <tr key={issue.issueId}>
             <td><button className={styles.titleButton} type="button" disabled={createLocked}
-              onClick={event => openEditor(issue, event.currentTarget)}>{issue.title}</button></td>
+              onClick={event => openEditor(issue, event.currentTarget)}>{issue.title.trim() || t("이름 확인 필요")}</button></td>
             <td>{t(issueStatusLabel[issue.status])}</td>
             <td>{issue.assigneeName || t("미지정")}</td>
             <td>{formatLocaleDateOnly(issue.occurredOn, formatLocale)}</td>
@@ -479,6 +481,7 @@ export function ProjectIssueWorkspace({
             value={form.title} onChange={event => updateForm({ title: event.target.value })} disabled={locked} />
         </div>
         <div className={styles.editorBody} data-editor-body="issue" data-testid="project-issue-editor-body">
+        {editingIssue ? <IdentifierDetails key={editingIssue.issueId} identifiers={[{ label: "Issue ID", value: editingIssue.issueId }]} /> : null}
         <div className={styles.threeColumns}>
           <div className={styles.field}><label htmlFor="project-issue-created">{t("등록일")}</label>
             <input id="project-issue-created" type="date" readOnly

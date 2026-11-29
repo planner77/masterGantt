@@ -255,6 +255,7 @@ export function ProjectResourceDashboard({
     const key = resourceSummaryRowIdentity(data!, queryKey, parent, kind, row.id);
     const open = expanded.has(key);
     const s = row.summary;
+    const name = (kind === "group" ? displayName(row, locale) : row.name).trim() || t("이름 확인 필요");
     return (
       <tbody
         key={key}
@@ -276,11 +277,9 @@ export function ProjectResourceDashboard({
             >
               <span aria-hidden="true">{open ? "▾" : "▸"}</span>
               <span>
-                {(kind === "group" ? displayName(row, locale) : row.name)}
-
+                {name}
               </span>
             </button>
-            {row.id ? <IdentifierDetails label={t("{value0} 식별 정보", {value0: (kind === "group" ? displayName(row, locale) : row.name)})} identifiers={[{label: "ID", value: row.id}, ...(row.code ? [{label: "코드", value: row.code}] : [])]} /> : null}
             {!row.active && row.id ? <small>{t("비활성 · 기존 할당")}</small> : null}
             {kind === "resource" ? (
               <small>
@@ -324,6 +323,7 @@ export function ProjectResourceDashboard({
         {open ? (
           <tr id={`resource-row-${key}`}>
             <td colSpan={10} className="resource-dashboard-expanded">
+              {row.id ? <IdentifierDetails label={t("{value0} 식별 정보", {value0: name})} identifiers={[{label: "ID", value: row.id}, ...(row.code ? [{label: "코드", value: row.code}] : [])]} /> : null}
               {kind === "group" && row.resourceIds.length ? (
                 <div
                   className="resource-dashboard-table-scroll"

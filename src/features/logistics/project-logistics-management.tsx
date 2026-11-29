@@ -864,7 +864,7 @@ export function ProjectLogisticsManagement({
       <div id="panel-unified" role="tabpanel" aria-labelledby={hideSubviewNavigation ? undefined : "subtab-unified"} hidden={activeSubTab !== "unified"}>
         <ProjectLogisticsUnified perspective={perspective} onPerspectiveChange={onPerspectiveChange} publicId={publicId} revision={revision}
           active={active && activeSubTab === "unified"} busy={busy || isSubmitting} editable={editable}
-          logistics={logistics} onWbsSchedule={onWbsSchedule} onWbsOpenEntity={onWbsOpenEntity ?? ((dimension,id,trigger) => { if (["equipment","system","process"].includes(dimension)) openWbsEntity(dimension,id,trigger); })} onOpenTask={onLogisticsTaskOpen} onOpenAssignment={onOpenAssignment}
+          logistics={logistics} systemTypeLabels={systemTypeLabels} onWbsSchedule={onWbsSchedule} onWbsOpenEntity={onWbsOpenEntity ?? ((dimension,id,trigger) => { if (["equipment","system","process"].includes(dimension)) openWbsEntity(dimension,id,trigger); })} onOpenTask={onLogisticsTaskOpen} onOpenAssignment={onOpenAssignment}
           onOpenMilestone={taskId => onStageOpen?.(taskId)} onResourceSchedule={onResourceSchedule}
  />
       </div>
@@ -1003,7 +1003,7 @@ export function ProjectLogisticsManagement({
                       <td><strong>{displayName(eq, locale).trim() || t("이름 확인 필요")}</strong><IdentifierDetails identifiers={[{ label: "설비 코드", value: eq.code }, { label: "설비 ID", value: eq.id }]} /></td>
                       <td>
                         <span className={`${styles.badge} ${styles.badgeNeutral}`}>
-                          {equipmentTypeLabels.get(eq.equipmentType) ?? eq.equipmentType}
+                          {equipmentTypeLabels.get(eq.equipmentType) || t("유형 확인 필요")}
                         </span>
                       </td>
                       <td>
@@ -1120,10 +1120,10 @@ export function ProjectLogisticsManagement({
 
                   return (
                     <tr key={sys.id} id={`logistics-master-system-${sys.id}`} tabIndex={-1} className={!sys.active ? styles.inactiveRow : undefined}>
-                      <td><strong>{displayName(sys, locale).trim() || t("이름 확인 필요")}</strong><IdentifierDetails identifiers={[{ label: "시스템 코드", value: sys.code }, { label: "시스템 ID", value: sys.id }]} /></td>
+                      <td><strong>{displayName(sys, locale).trim() || t("이름 확인 필요")}</strong><IdentifierDetails identifiers={[{ label: "시스템 코드", value: sys.code }, { label: "시스템 ID", value: sys.id }, { label: "시스템 유형 코드", value: sys.systemType }]} /></td>
                       <td>
                         <span className={`${styles.badge} ${styles.badgeNeutral}`}>
-                          {systemTypeLabels.get(sys.systemType) ?? sys.systemType}
+                          {systemTypeLabels.get(sys.systemType) || t("유형 확인 필요")}
                         </span>
                       </td>
 
@@ -1216,7 +1216,7 @@ export function ProjectLogisticsManagement({
                                   open: true,
                                   entityKind: "system",
                                   id: sys.id,
-                                  name: `${displayName(sys, locale)} (${sys.code})`,
+                                  name: displayName(sys, locale).trim() || t("이름 확인 필요"),
                                 });
                               }}
                             >
@@ -1255,7 +1255,7 @@ export function ProjectLogisticsManagement({
               <option value="">{t("선택")}</option>
               {logistics.equipment.filter(equipment => equipment.active && equipment.equipmentType === placement.node.type?.code &&
                 !placement.node.children.some(node => node.equipment?.id === equipment.id)).map(equipment =>
-                  <option key={equipment.id} value={equipment.id}>{logisticsName(equipment, logistics.processes, locale)}</option>)}
+                  <option key={equipment.id} value={equipment.id}>{logisticsName(equipment, logistics.equipment, locale)}</option>)}
             </select></label> : null}
           {placement.action === "unlinkEquipment" ? <p>{t("연결 해제는 설비 원본이나 수량을 삭제하지 않습니다.")}</p> : null}
           {placement.revision !== revision ? <p role="alert">{t("기준 정보가 변경되었습니다. 취소 후 사용처를 다시 확인하세요.")}</p> : null}
@@ -2282,7 +2282,7 @@ function SystemDialog({
               onChange={(e) => setName(e.target.value)}
             />
           </label>
-          <LogisticsTypeField kind="시스템" value={systemType} existingValue={system?.systemType} options={typeOptions} state={catalogState} busy={busy} onChange={setSystemType} onRetry={onRetryTypes} />
+          <LogisticsTypeField maskInactiveCode kind="시스템" value={systemType} existingValue={system?.systemType} options={typeOptions} state={catalogState} busy={busy} onChange={setSystemType} onRetry={onRetryTypes} />
 
           <label className={styles.fieldLabel}>
             {t("적용 범위 (Scope) *")}<select
@@ -2302,7 +2302,7 @@ function SystemDialog({
             <div className={styles.workAreaOptions}>
               {allProcesses.filter(process => process.active || processIds.includes(process.id)).map(process => <label key={process.id} className={styles.workAreaOption}>
                 <input type="checkbox" checked={processIds.includes(process.id)} onChange={event => setProcessIds(ids => event.target.checked ? [...ids, process.id] : ids.filter(id => id !== process.id))} />
-                <span>{process.code} — {displayName(process, locale)}{process.active ? "" : t(" (비활성 기존 공정)")}</span>
+                <span>{logisticsName(process, allProcesses, locale)}{process.active ? "" : t(" (비활성 기존 공정)")}</span>
               </label>)}
             </div>
             {needsProcesses && allProcesses.length > 0 ? <p className={styles.workAreaHint}>{t("복수 공정 한정 범위로 저장하려면 담당 공정을 1개 이상 선택해 주세요.")}</p> : null}

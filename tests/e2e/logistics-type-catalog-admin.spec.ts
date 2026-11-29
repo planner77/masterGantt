@@ -1,3 +1,4 @@
+import { captureSyntheticUiEvidence } from "./helpers/ui-evidence";
 import { expect, test } from "@playwright/test";
 
 const catalog = {
@@ -60,7 +61,7 @@ test("Issue #280: logistics admin clears password drafts and reports unconfirmed
 });
 
 
-test("Issue #330: logistics admin filters status client-side and keeps controls non-overlapping", async ({ page }) => {
+test("Issue #330: logistics admin filters status client-side and keeps controls non-overlapping", async ({ page }, info) => {
   let catalogReads = 0;
   let mutations = 0;
   await page.route("**/api/logistics-catalog/admin-sessions", async (route) => {
@@ -100,7 +101,26 @@ test("Issue #330: logistics admin filters status client-side and keeps controls 
   expect(catalogReads).toBe(1);
   expect(mutations).toBe(0);
 
-  for (const width of [390, 768, 1024, 1440]) {
+  await page.getByRole("button", { name: "설비 유형", exact: true }).click();
+  await filters.getByRole("button", { name: "전체", exact: true }).click();
+  const search = page.getByLabel("이름 또는 코드 검색");
+  await search.fill("legacy");
+  const row = page.getByRole("row", { name: /Legacy Stocker/ });
+  const edit = row.getByRole("button", { name: "이름 수정", exact: true });
+  await expect(row).toBeVisible();
+  await expect(row.getByText("legacy", { exact: true })).toHaveCount(0);
+  await edit.press("Enter");
+  const identityDialog = page.getByRole("dialog", { name: "유형 이름 수정" });
+  const summary = identityDialog.locator("details > summary").filter({ hasText: "식별 정보" });
+  const identifier = identityDialog.getByLabel("코드", { exact: true });
+  await expect(identifier).toBeHidden();
+  await summary.press("Enter");
+  await expect(identifier).toHaveValue("legacy");
+  await page.keyboard.press("Escape");
+  await expect(edit).toBeFocused();
+  await search.clear();
+
+  for (const width of [390, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     await filters.getByRole("button", { name: "전체", exact: true }).click();
     const controls = [
@@ -117,7 +137,57 @@ test("Issue #330: logistics admin filters status client-side and keeps controls 
         expect(a && b ? !(a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y) : false).toBe(true);
       }
     }
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBe(0);
+    const rowActions = row.getByRole("button");
+    const metrics = await rowActions.evaluateAll(buttons => buttons.map(button => {
+      const bounds = button.getBoundingClientRect();
+      const style = getComputedStyle(button);
+      return { top: bounds.top, bottom: bounds.bottom, height: bounds.height, width: bounds.width,
+        group: [style.fontFamily, style.fontSize, style.lineHeight, style.padding, style.borderRadius] };
+    }));
+    expect(metrics).toHaveLength(2);
+    expect(metrics[0].group).toEqual(metrics[1].group);
+    expect(metrics[0].height).toBe(40);
+    expect(metrics[1].height).toBe(40);
+    if (metrics[0].width + metrics[1].width <= 198) {
+      expect(Math.abs(metrics[0].top - metrics[1].top)).toBeLessThanOrEqual(1);
+      expect(Math.abs(metrics[0].bottom - metrics[1].bottom)).toBeLessThanOrEqual(1);
+    }
+    if (width === 390 || width === 1440) {
+      await captureSyntheticUiEvidence(page, info, {
+        issue: 928, acceptanceCriteria: ["AC01", "AC02", "AC03", "AC04"], state: `types-${width}`,
+        fixture: "logistics-catalog-types-admin", fixtureData: catalog, locale: "ko",
+        flow: { id: "type-code-on-demand", steps: ["search by stable code", "confirm the table omits it", "read the code in the edit dialog", "restore focus"], outcome: "PASS" },
+        checks: [
+          { ac: "AC04", designRef: "docs/UI_UX_GUIDELINES.md", measurement: "row action CSS height", expected: 40, actual: metrics[0].height, outcome: "PASS" },
+          { ac: "AC04", designRef: "docs/UI_UX_GUIDELINES.md", measurement: "document overflow", expected: 0, actual: overflow, outcome: "PASS" },
+        ],
+        elements: [{ name: "type-row", locator: row }, { name: "row-edit", locator: edit }],
+      });
+    }
+  }
+  for (const locale of ["en", "vi"] as const) {
+    await page.setViewportSize({ width: 390, height: 900 });
+    await page.locator("header select").selectOption(locale);
+    await expect(page.locator("html")).toHaveAttribute("lang", locale);
+    await expect(row).toBeVisible();
+    await expect(row.getByText("legacy", { exact: true })).toHaveCount(0);
+    const [rename] = await row.getByRole("button").all();
+    await rename.click();
+    const localizedDialog = page.getByRole("dialog");
+    await localizedDialog.locator("details > summary").press("Enter");
+    const code = localizedDialog.locator("textarea[readonly]");
+    await expect(code).toHaveValue("legacy");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+    await captureSyntheticUiEvidence(page, info, {
+      issue: 928, acceptanceCriteria: ["AC02", "AC03"], state: `types-${locale}-390`,
+      fixture: "logistics-catalog-types-admin", fixtureData: catalog, locale,
+      flow: { id: "localized-type-details", steps: ["switch language", "request the code", "verify the complete code"], outcome: "PASS" },
+      elements: [{ name: "edit-dialog", locator: localizedDialog }, { name: "code", locator: code }],
+    });
+    await page.keyboard.press("Escape");
+    await expect(rename).toBeFocused();
   }
 });
 

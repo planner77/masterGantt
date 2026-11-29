@@ -62,8 +62,13 @@ test("#717 실제 HTTP·SQLite에서 동명 Milestone·공정의 정확한 식�
   await dashboard.getByLabel("Milestone 검색", { exact: true }).fill(milestones[1].taskId);
   await expect(dashboard.locator("tr[data-milestone-task-id]")).toHaveCount(1);
   const stage = dashboard.locator(`tr[data-milestone-task-id="${milestones[1].taskId}"]`);
-  await expectRawIdentifier(stage, "작업 ID", milestones[1].taskId);
-  await expectRawIdentifier(stage, "외부 ID", externalIds[1]);
+  const cause = stage.getByRole("button", { name: /전체 원인 확인/ });
+  await cause.click();
+  const causes = dashboard.getByRole("region", { name: /전체 Milestone 원인/ });
+  await expectRawIdentifier(causes, "작업 ID", milestones[1].taskId);
+  await expectRawIdentifier(causes, "외부 ID", externalIds[1]);
+  await page.keyboard.press("Escape");
+  await expect(cause).toBeFocused();
   await stage.getByRole("button", { name: `${milestoneName} Milestone 상세`, exact: true }).click();
   const editor = page.getByRole("dialog", { name: "작업 정보", exact: true });
   await expectRawIdentifier(editor, "작업 ID", milestones[1].taskId);

@@ -162,6 +162,10 @@ test("#838-#840 Issue tab: register, resource/Task lookup, completion date, secu
   await workspace.getByRole("button", { name: "장비 점검 요청" }).click();
   const detail = workspace.getByRole("dialog", { name: "Issue 상세 및 수정" });
   await expect(detail.getByLabel("등록일")).toHaveValue("2026-10-28");
+  await expect(detail.getByLabel("Issue ID", { exact: true })).toBeHidden();
+  await detail.locator("summary").filter({ hasText: "식별 정보" }).press("Enter");
+  await expect(detail.getByLabel("Issue ID", { exact: true })).toHaveValue(records[0].issueId);
+  await detail.locator("summary").filter({ hasText: "식별 정보" }).press("Enter");
   const unchangedRevision = state.project.revision;
   const detailDescription = detail.locator("#project-issue-description");
   const detailSource = detailDescription.getByRole("radio", { name: "원문 모드 (단축키 없음)", exact: true });

@@ -9,12 +9,11 @@
 .addButton{align-self:end;white-space:nowrap}
 .listTools{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap}
 .tableWrap{overflow-x:auto;min-width:0;max-width:100%;padding:.5rem .75rem}
-.tableWrap table{width:100%;min-width:824px;table-layout:fixed;border-collapse:collapse}
+.tableWrap table{width:100%;min-width:664px;table-layout:fixed;border-collapse:collapse}
 .tableWrap th,.tableWrap td{text-align:left;padding:3px 9px;border-bottom:1px solid var(--border-default);vertical-align:middle}
 .tableWrap th{font-size:.8rem;font-weight:600;color:var(--text-muted);background:var(--surface-subtle);padding-block:8px}
 .tableWrap tbody tr:last-child td{border-bottom:0}
-.nameCell,.codeCell{overflow-wrap:anywhere}
-.codeCell code{font:inherit;font-family:var(--font-mono,monospace);overflow-wrap:anywhere}
+.nameCell,
 .statusCell{white-space:nowrap}
 .tableWrap .numeric{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .rowActions,.dialogActions{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}

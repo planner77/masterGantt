@@ -13,14 +13,14 @@ import { SYSTEM_DEFAULT_SPEC, SYSTEM_PRESETS, selectSystemIds, systemPresentatio
 import styles from "./wbs-view.module.css";
 import systemStyles from "./system-dashboard.module.css";
 
-export function SystemDashboard({ logistics, ...props }: Omit<WbsViewDashboardProps, "root" | "consumer"> & { logistics: ProjectLogisticsDto }) {
+export function SystemDashboard({ logistics, systemTypeLabels, ...props }: Omit<WbsViewDashboardProps, "root" | "consumer"> & { logistics: ProjectLogisticsDto; systemTypeLabels: ReadonlyMap<string, string> }) {
   const consumer = useMemo<WbsViewConsumer>(() => ({ title: "물류 시스템", defaultSpec: SYSTEM_DEFAULT_SPEC, presets: SYSTEM_PRESETS,
-    renderControls: context => <SystemControls {...context} logistics={logistics}/>,
-    renderSummary: data => <SystemSummary data={data} logistics={logistics} revision={props.revision}/>,
-  }), [logistics, props.revision]);
+    renderControls: context => <SystemControls {...context} logistics={logistics} systemTypeLabels={systemTypeLabels}/>,
+    renderSummary: data => <SystemSummary data={data} logistics={logistics} revision={props.revision} systemTypeLabels={systemTypeLabels}/>,
+  }), [logistics, props.revision, systemTypeLabels]);
   return <WbsViewDashboard {...props} root="system" consumer={consumer}/>;
 }
-function SystemControls({ spec, onApply, disabled, logistics }: { spec: WbsViewSpec; onApply: (spec: WbsViewSpec) => void; disabled: boolean; logistics: ProjectLogisticsDto }) {
+function SystemControls({ spec, onApply, disabled, logistics, systemTypeLabels }: { spec: WbsViewSpec; onApply: (spec: WbsViewSpec) => void; disabled: boolean; logistics: ProjectLogisticsDto; systemTypeLabels: ReadonlyMap<string, string> }) {
   const {t, locale } = useI18n();
   const [filters, setFilters] = useState<SystemAttributeFilters>({});
   const options = (role: "pi" | "developer") => [...new Map(logistics.systems.flatMap(system => system.resourceRoles.filter(row => row.role === role && row.active).map(row => [row.resourceId, row] as const))).values()];
@@ -28,7 +28,7 @@ function SystemControls({ spec, onApply, disabled, logistics }: { spec: WbsViewS
     <span>{t("시스템 선택:")}{" "}{spec.systemIds === undefined ? t("전체") : t("{value0}식", {value0: spec.systemIds.length})}</span>
     <button type="button" onClick={() => { setFilters({}); const next = { ...spec }; delete next.systemIds; onApply(next); }}>{t("시스템 필터 초기화")}</button>
     </div><details><summary>{t("시스템 속성 필터")}</summary><div className={styles.controls}>
-    <label>{t("시스템 유형")}<select value={filters.type ?? ""} onChange={event => setFilters({ ...filters, type: event.target.value })}><option value="">{t("전체")}</option>{[...new Set(logistics.systems.map(row => row.systemType))].map(type => <option key={type} value={type}>{type}</option>)}</select></label>
+    <label>{t("시스템 유형")}<select value={filters.type ?? ""} onChange={event => setFilters({ ...filters, type: event.target.value })}><option value="">{t("전체")}</option>{[...new Set(logistics.systems.map(row => row.systemType))].map(type => <option key={type} value={type}>{systemTypeLabels.get(type) || t("유형 확인 필요")}</option>)}</select></label>
     <label>{t("시스템 공정 범위")}<select value={filters.scope ?? ""} onChange={event => setFilters({ ...filters, scope: event.target.value })}><option value="">{t("전체")}</option><option value="project">{t("프로젝트 공통")}</option><option value="processes">{t("명시 공정")}</option></select></label>
     <label>{t("시스템 공정")}<select value={filters.process ?? ""} onChange={event => setFilters({ ...filters, process: event.target.value })}><option value="">{t("전체")}</option>{logistics.processes.map(row => <option key={row.id} value={row.id}>{displayName(row,locale)}</option>)}</select></label>
     {(["pi", "developer"] as const).map(role => <label key={role}>{role === "pi" ? t("시스템 PI") : t("시스템 개발자")}<select value={filters[role] ?? ""} onChange={event => setFilters({ ...filters, [role]: event.target.value })}><option value="">{t("전체")}</option><option value="missing">{t("미설정")}</option>{options(role).map(row => <option key={row.resourceId} value={row.resourceId}>{row.resourceName}</option>)}</select></label>)}
@@ -36,7 +36,7 @@ function SystemControls({ spec, onApply, disabled, logistics }: { spec: WbsViewS
     </div><p className={styles.subtle}>{t("속성은 필터 초안입니다. 적용하면 서버의 Task·공수 조회 범위도 변경됩니다. 저장·복원은 선택된 시스템을 유지하며, 초안은 다시 선택할 수 있습니다.")}</p></details>
   </fieldset>;
 }
-function SystemSummary({ data, logistics, revision }: { data: WbsViewReportDto; logistics: ProjectLogisticsDto; revision: number }) {
+function SystemSummary({ data, logistics, revision, systemTypeLabels }: { data: WbsViewReportDto; logistics: ProjectLogisticsDto; revision: number; systemTypeLabels: ReadonlyMap<string, string> }) {
   const { t, locale, formatNumber } = useI18n();
   const view = systemPresentation(data);
   const legacy = data.spec.systemIds === undefined;
@@ -50,10 +50,10 @@ function SystemSummary({ data, logistics, revision }: { data: WbsViewReportDto; 
     <div><dt>{t("고유 Task")}</dt><dd>{formatNumber(view.tasks.taskCount)}{t("건")}</dd></div><div><dt>{t("완료 / 지연")}</dt><dd>{formatNumber(view.tasks.completed.count)} / {formatNumber(view.tasks.delayed.count)}{t("건")}</dd></div><div><dt>{t("기간가중 진척")}</dt><dd>{view.tasks.progress.percent === null ? t("미산정") : `${formatNumber(view.tasks.progress.percent,{minimumFractionDigits:1,maximumFractionDigits:1})}%`}</dd></div><div><dt>{t("관련 계획 M/D")}</dt><dd>{plannedEffort(view.assignments.effort, "md", locale)}</dd></div><div><dt>{t("관련 계획 M/M")}</dt><dd>{data.mdPerMm === null ? t("환산 기준 미설정") : plannedEffort(view.assignments.effort, "mm", locale)}</dd></div><div><dt>{t("개인 미배정 Task (T0)")}</dt><dd>{formatNumber(view.diagnostics.personallyUnassigned.count)}{t("건")}</dd></div><div><dt>{t("공수 미설정 Assignment")}</dt><dd>{formatNumber(view.assignments.effort.unsetCount)}{t("건")}</dd></div></dl>
     <details><summary>{t("시스템 속성")}</summary>{!current ? <p role="status">{t("이전 조회 결과입니다. 속성은 최신 조회 후 표시합니다.")}</p> : systems.map(system => {
       const row = view.systemRows.find(row => row.selector.id === system.id)!;
-      return <details key={system.id}><summary>{displayName(system, locale)} · {system.systemType} {t("· 1식 · 현재 작업")}{" "}{formatNumber(row.taskIds.length)}{t("건")}</summary>
+      return <details key={system.id}><summary>{displayName(system, locale).trim() || t("이름 확인 필요")} · {systemTypeLabels.get(system.systemType) || t("유형 확인 필요")} {t("· 1식 · 현재 작업")}{" "}{formatNumber(row.taskIds.length)}{t("건")}</summary>
         <p>{system.scope === "project" ? t("프로젝트 공통") : t("명시 공정: {value0}", {value0: system.processIds.map(id => logistics.processes.find(process => process.id === id)?.name ?? "공정 확인 필요").join(" / ")})}</p>
         {(["pi", "developer"] as const).map(role => <p key={role}>{role === "pi" ? "PI" : t("개발자")}: {system.resourceRoles.filter(item => item.role === role && item.active).map(item => item.resourceName).join(" / ") || t("미설정")}</p>)}
-        <IdentifierDetails identifiers={[{ label: "시스템 코드", value: system.code }, { label: "시스템 ID", value: system.id }]}/>
+        <IdentifierDetails identifiers={[{ label: "시스템 코드", value: system.code }, { label: "시스템 ID", value: system.id }, { label: "시스템 유형 코드", value: system.systemType }]}/>
       </details>;
     })}</details>
     <details><summary>{t("시스템 누락·불일치 진단")}</summary>{current ? <><p>{t("선택 시스템 구성 · 프로젝트 공통")}{" "}{formatNumber(systems.filter(system => system.scope === "project").length)}{t("식 · 복수 공정")}{" "}{formatNumber(systems.filter(system => system.processIds.length > 1).length)}{t("식 · PI 미설정")}{" "}{formatNumber(systems.filter(system => !system.resourceRoles.some(role => role.role === "pi" && role.active)).length)}{t("식 · 개발자 미설정")}{" "}{formatNumber(systems.filter(system => !system.resourceRoles.some(role => role.role === "developer" && role.active)).length)}{t("식")}</p>

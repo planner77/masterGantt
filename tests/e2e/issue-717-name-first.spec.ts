@@ -2,6 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { dashboardFixture } from "../fixtures/milestone-dashboard";
 import { installStatefulProjectFixture, publicId, projectPath, rememberGanttRoot, expectSameGanttRoot } from "../fixtures/stateful-project";
+import { captureSyntheticUiEvidence } from "./helpers/ui-evidence";
 import { openWorkspaceView } from "./helpers/workspace-navigation";
 
 for (const width of [390, 768, 1024, 1440, 1920]) {
@@ -22,7 +23,10 @@ for (const width of [390, 768, 1024, 1440, 1920]) {
     await expect(panel).toHaveAttribute("data-ready", "true");
     const row = panel.locator(`tr[data-milestone-task-id="${milestone.taskId}"]`);
     await expect(row.getByRole("button", { name: milestone.name, exact: true })).toBeVisible();
-    const details = row.locator("details").first();
+    await expect(row.getByText("식별 정보", { exact: true })).toHaveCount(0);
+    const cause = row.getByRole("button", { name: /전체 원인 확인/ });
+    await cause.press("Enter");
+    const details = panel.getByRole("region", { name: /전체 Milestone 원인/ }).locator("details").first();
     await expect(details).not.toHaveAttribute("open", "");
     await expect(details.getByRole("button", { name: "작업 ID 복사", exact: true })).toBeHidden();
     // UX-13: neither the visible name nor the closed row leaks technical identity.
@@ -44,7 +48,8 @@ for (const width of [390, 768, 1024, 1440, 1920]) {
       expect(await raw.evaluate(element => { const input = element as HTMLTextAreaElement; return input.value.slice(input.selectionStart, input.selectionEnd); })).toBe(milestone.taskId);
       await page.evaluate(() => { Reflect.deleteProperty(navigator.clipboard, "writeText"); });
     }
-    await details.locator("summary").click();
+    await page.keyboard.press("Escape");
+    await expect(cause).toBeFocused();
     await panel.getByLabel("Milestone 검색", { exact: true }).fill(milestone.externalId);
     await expect(panel.locator("tbody tr[data-milestone-task-id]")).toHaveCount(1);
     await panel.getByLabel("Milestone 검색", { exact: true }).fill("00000000-0000-4000-9000-000000000717");
@@ -100,17 +105,25 @@ for (const width of [390, 768, 1024, 1440, 1920]) {
 
 test.describe("#717 터치", () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 1000 } });
-  test("이름으로 탐색하고 ID 원문을 펼친다", async ({ page }) => {
+  test("이름으로 탐색하고 ID 원문을 펼친다", async ({ page }, info) => {
     const f = await installStatefulProjectFixture(page);
     await page.route(`**${projectPath}/milestone-dashboard?*`, route => route.fulfill({ json: { data: dashboardFixture(f, new URL(route.request().url()).searchParams) } }));
     await page.goto(`/projects/${publicId}`);
     await page.getByRole("tablist", { name: "프로젝트 작업공간" }).getByRole("tab", { name: "대시보드", exact: true }).tap();
     await page.getByRole("tablist", { name: "대시보드 보기" }).getByRole("tab", { name: "Milestone", exact: true }).tap();
     const row = page.locator(`tr[data-milestone-task-id="${f.tasks[3].taskId}"]`);
-    const details = row.locator("details").first();
+    await row.getByRole("button", { name: /전체 원인 확인/ }).tap();
+    const details = page.getByRole("region", { name: /전체 Milestone 원인/ }).locator("details").first();
     await details.locator("summary").tap();
     await expect(details.getByLabel("작업 ID", { exact: true })).toBeVisible();
-    await expect(details.getByLabel("작업 ID", { exact: true })).toHaveValue(f.tasks[3].taskId);
+    const field = details.getByLabel("작업 ID", { exact: true });
+    await expect(field).toHaveValue(f.tasks[3].taskId);
+    await captureSyntheticUiEvidence(page, info, {
+      issue: 928, acceptanceCriteria: ["AC02", "AC03"], state: "milestone-touch",
+      fixture: "milestone-name-first", fixtureData: { tasks: f.tasks.slice(0, 4).map(task => ({ type: task.type, name: task.name, id: task.taskId })) }, locale: "ko",
+      flow: { id: "touch-identifier", steps: ["open the existing cause action", "tap the identifier disclosure", "read the canonical ID"], outcome: "PASS" },
+      elements: [{ name: "milestone-identity", locator: field }],
+    });
     expect(f.patchRequests).toHaveLength(0);
   });
 });
@@ -127,7 +140,8 @@ test("#927 이름 누락은 기술 ID로 대체하지 않고 요청 시 원문�
   await expect(row.getByRole("button", { name: "이름 확인 필요", exact: true })).toBeVisible();
   expect(await row.innerText()).not.toContain(milestone.taskId);
   expect(await row.innerText()).not.toContain(milestone.externalId);
-  const details = row.locator("details").first();
+  await row.getByRole("button", { name: /전체 원인 확인/ }).press("Enter");
+  const details = page.getByRole("region", { name: /전체 Milestone 원인/ }).locator("details").first();
   await details.locator("summary").focus();
   await page.keyboard.press("Enter");
   await expect(details.getByLabel("작업 ID", { exact: true })).toHaveValue(milestone.taskId);

@@ -120,7 +120,13 @@ test("실제 SQLite 관리자 JSON/CSV 전체 교체·metadata·날짜 rename/de
   await dialog.getByLabel("UTF-8 파일").setInputFiles({ name: "US-2031.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
   await dialog.getByRole("button", { name: "가져오기 미리보기", exact: true }).click(); await expect(dialog.getByRole("heading", { name: "전체 교체 미리보기" })).toBeVisible(); await dialog.getByRole("checkbox").check(); await dialog.getByRole("button", { name: "확인한 자료 적용", exact: true }).click(); await expect(dialog).toHaveCount(0);
   await expect(page.getByText(longCsvFixture.name, { exact: true })).toBeVisible();
-  await expect(page.getByText(longCsvFixture.sourceKey, { exact: true })).toBeVisible();
+  await expect(page.getByText(longCsvFixture.sourceKey, { exact: true })).toHaveCount(0);
+  const dateEdit = page.getByRole("button", { name: "2031-01-03 수정", exact: true });
+  await dateEdit.press("Enter");
+  dialog = page.getByRole("dialog", { name: "국가 캘린더 날짜 수정" });
+  await expect(dialog.getByLabel("출처 키")).toHaveValue(longCsvFixture.sourceKey);
+  await page.keyboard.press("Escape");
+  await expect(dateEdit).toBeFocused();
   await expect(page.getByLabel("출처 버전")).toHaveValue(longCsvFixture.sourceVersion);
   await expect(page.getByLabel("출처 URL")).toHaveValue(longCsvFixture.sourceUrl);
   const noOpBefore = await (await page.request.get(`${root}/countries/US/years/2031`)).json();

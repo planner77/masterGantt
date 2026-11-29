@@ -11,6 +11,7 @@ import type {
   ProjectMasterItemDto,
 } from "@/contracts/project-master";
 import { AdminAuth, adminAuthStyles } from "@/components/admin-auth";
+import { IdentifierDetails } from "@/components/identifier-details";
 import { WorkspaceDialog } from "@/components/workspace-dialog";
 import { ContextHelp } from "@/components/ui/context-help";
 import { ProjectMasterRelationsEditor } from "./project-master-relations-editor";
@@ -389,11 +390,10 @@ export function ProjectMasterAdmin() {
           ) : (
             <div className={styles.tableScroll} data-testid="project-master-table-scroll" onFocusCapture={revealTableControl}>
               <table className={styles.table} aria-label={t("{value0} 기준정보 목록", {value0: categoryLabel})}>
-                <colgroup><col /><col className={styles.codeColumn} /><col className={styles.sortColumn} /><col className={styles.statusColumn} /><col className={styles.actionsColumn} /></colgroup>
+                <colgroup><col /><col className={styles.sortColumn} /><col className={styles.statusColumn} /><col className={styles.actionsColumn} /></colgroup>
                 <thead>
                   <tr>
                     <th scope="col">{t("이름")}</th>
-                    <th scope="col">{t("코드")}</th>
                     <th scope="col">{t("정렬")}</th>
                     <th scope="col">{t("상태 / 사용")}</th>
                     <th scope="col">{t("작업")}</th>
@@ -403,19 +403,19 @@ export function ProjectMasterAdmin() {
                   {items.map((item) => {
                     const draft = drafts[item.id] ?? { name: item.name, code: item.code, sortOrder: item.sortOrder };
                     return <tr key={item.id} className={item.active ? undefined : styles.inactive}>
-                      <td>
+                      <td><div className={styles.nameAndIdentity}>
                         <div className={styles.nameControl}><input aria-invalid={fieldErrors[`${item.id}-name`] ? true : undefined} aria-describedby={fieldErrors[`${item.id}-name`] ? `${item.id}-name-error` : undefined} aria-label={t("{value0} 이름", {value0: displayName(item, locale)})} value={draft.name} title={draft.name} maxLength={200} disabled={busy || state !== "ready"}
                           onChange={(event) => setDrafts((current) => ({ ...current, [item.id]: { ...draft, name: event.target.value } }))} />
                         <TranslationEditor item={item} revision={catalog!.data.revision} presentation="dialog" compactTrigger cachedDraft={translationDrafts[`project-master:${item.id}`]} onDraftChange={value=>updateTranslationDraft(`project-master:${item.id}`,value)} disabled={busy || state !== "ready"} onSave={(translations) => mutate(`/api/project-master/admin/items/${encodeURIComponent(item.id)}`, "PATCH", { translations })} /></div>
                         {fieldErrors[`${item.id}-name`] ? <p id={`${item.id}-name-error`} className={styles.error}>{t(fieldErrors[`${item.id}-name`])}</p> : null}
-                      </td>
-                      <td>
-                        <input aria-invalid={fieldErrors[`${item.id}-code`] ? true : undefined} aria-label={t("{value0} 코드", {value0: displayName(item, locale)})} value={draft.code} maxLength={64} disabled={busy || state !== "ready" || (item.usageCount ?? 0) > 0}
+                        <IdentifierDetails initiallyOpen={Boolean(fieldErrors[`${item.id}-code`])} identifiers={[{ label: "ID", value: item.id }, { label: "코드", value: item.code }]}>
+                          <input aria-invalid={fieldErrors[`${item.id}-code`] ? true : undefined} aria-label={t("{value0} 코드", {value0: displayName(item, locale)})} value={draft.code} maxLength={64} disabled={busy || state !== "ready" || (item.usageCount ?? 0) > 0}
                           aria-describedby={(item.usageCount ?? 0) > 0 ? "project-master-used-code-hint" : fieldErrors[`${item.id}-code`] ? `${item.id}-code-error` : undefined}
                           title={(item.usageCount ?? 0) > 0 ? t("사용 중인 안정 코드는 변경할 수 없습니다.") : undefined}
                           onChange={(event) => setDrafts((current) => ({ ...current, [item.id]: { ...draft, code: event.target.value } }))} />
-                        {fieldErrors[`${item.id}-code`] ? <p id={`${item.id}-code-error`} className={styles.error}>{t(fieldErrors[`${item.id}-code`])}</p> : null}
-                      </td>
+                          {fieldErrors[`${item.id}-code`] ? <p id={`${item.id}-code-error`} className={styles.error}>{t(fieldErrors[`${item.id}-code`])}</p> : null}
+                        </IdentifierDetails>
+                      </div></td>
                       <td className={styles.sortCell}>
                         <input aria-invalid={fieldErrors[`${item.id}-sortOrder`] ? true : undefined} aria-describedby={fieldErrors[`${item.id}-sortOrder`] ? `${item.id}-sortOrder-error` : undefined} aria-label={t("{value0} 정렬 순서", {value0: displayName(item, locale)})} type="number" min={0} max={1000000} value={draft.sortOrder} disabled={busy || state !== "ready"}
                           onChange={(event) => setDrafts((current) => ({ ...current, [item.id]: { ...draft, sortOrder: Number(event.target.value) } }))} />

@@ -22,13 +22,12 @@
 .listHeading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .listHeading h2 { margin: 0; font-size: 16px; }
 .tableScroll { overflow-x: auto; min-width: 0; max-width: 100%; padding: 6px; border: 1px solid var(--border); border-radius: 8px; }
-.table { width: 100%; min-width: 780px; border-collapse: collapse; table-layout: fixed; text-align: left; font-size: 14px; }
+.table { width: 100%; min-width: 620px; border-collapse: collapse; table-layout: fixed; text-align: left; font-size: 14px; }
 .table th, .table td { padding: 8px 12px; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
 .table th { font-weight: 600; background: var(--surface-subtle); }
 .table th:first-child { width: 120px; }
 .table th:nth-child(2) { width: 104px; }
 .table th:nth-child(3) { min-width: 160px; }
-.table th:nth-child(4) { width: 160px; }
 .table th:last-child { width: 160px; }
 .table td .actions { flex-wrap: nowrap; }
 .dialogBody { display: grid; gap: 12px; min-width: 0; overflow-y: auto; padding: 16px; }
@@ -57,4 +56,4 @@
 
 .table col:first-child { width: 120px; }
 .table col:nth-child(2) { width: 104px; }
-.table col:nth-child(4), .table col:last-child { width: 160px; }
+.table col:last-child { width: 160px; }

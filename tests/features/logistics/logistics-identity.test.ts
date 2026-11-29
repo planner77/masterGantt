@@ -13,17 +13,17 @@ describe("logistics display identity", () => {
     expect(item.code).toHaveLength(188);
   });
 
-  it("disambiguates process names using sort order before falling back to full codes", () => {
+  it("disambiguates process names using sort order before falling back to display order", () => {
     const a = { name: "반송", code: "process-a", sortOrder: 1 };
     const b = { name: "반송", code: "process-b", sortOrder: 2 };
     expect(logisticsName(a, [a, b])).toBe("반송 (정렬 1)");
-    expect(logisticsName(a, [a, { ...b, sortOrder: 1 }])).toBe("반송 (process-a)");
+    expect(logisticsName(a, [a, { ...b, sortOrder: 1 }])).toBe("반송 (#1)");
   });
 
-  it("preserves exact distinguishing codes for duplicate instance names and unnamed legacy rows", () => {
+  it("does not expose technical codes for duplicate instance names or unnamed legacy rows", () => {
     const peers = [{ name: "AGV", code: "AGV-A" }, { name: "AGV", code: "AGV-B" }];
-    expect(peers.map(item => logisticsName(item, peers))).toEqual(["AGV (AGV-A)", "AGV (AGV-B)"]);
-    expect(logisticsName({ name: " ", code: "legacy-raw-code" }, [])).toBe("이름 확인 필요 (legacy-raw-code)");
+    expect(peers.map(item => logisticsName(item, peers))).toEqual(["AGV (#1)", "AGV (#2)"]);
+    expect(logisticsName({ name: " ", code: "legacy-raw-code" }, [])).toBe("이름 확인 필요");
   });
 
   it("disambiguates translated collisions independently for each locale", () => {

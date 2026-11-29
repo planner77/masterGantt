@@ -20,6 +20,12 @@ test("#892 관리자가 초안을 저장하고 게시·철회하며 동시 수�
   await page.getByLabel("문구 검색").fill("app:주요 메뉴");
   await page.getByRole("button", { name: "주요 메뉴", exact: true }).click();
   const detail = page.getByRole("region", { name: "번역 상세" });
+  await expect(page.getByRole("table").getByText("app:주요 메뉴", { exact: true })).toHaveCount(0);
+  await expect(detail.getByRole("heading", { name: "주요 메뉴", exact: true })).toBeVisible();
+  await expect(detail.getByLabel("기술 키", { exact: true })).toBeHidden();
+  await detail.locator("summary").press("Enter");
+  await expect(detail.getByLabel("기술 키", { exact: true })).toHaveValue("app:주요 메뉴");
+  await detail.locator("summary").press("Enter");
   const korean = page.locator('[data-locale="ko"]');
   const draft = korean.locator("textarea").first();
   await draft.fill("합성 메뉴 문구");

@@ -7,6 +7,8 @@ import Link from "next/link";
 import { createPortal } from "react-dom";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 
+import { IdentifierDetails } from "./identifier-details";
+import { WorkspaceDialog } from "./workspace-dialog";
 import { ProjectLinkButton } from "@/components/project-link-button";
 import type { ProjectListItemDto } from "@/contracts/projects";
 import styles from "./project-row-actions.module.css";
@@ -31,6 +33,7 @@ export function ProjectRowActions({ project, projectUrl, disabled, onDelete, onP
   const menuRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
   const [open, setOpen] = useState(false);
+  const [identityOpen, setIdentityOpen] = useState(false);
   const [position, setPosition] = useState<MenuPosition>({ top: 0, left: 0 });
 
   function closeMenu(restoreFocus: boolean) {
@@ -46,7 +49,7 @@ export function ProjectRowActions({ project, projectUrl, disabled, onDelete, onP
       top: rect.top, right: rect.right, bottom: rect.bottom, left: rect.left,
     };
     const menuWidth = 208;
-    const menuHeight = 154;
+    const menuHeight = 214;
     const gutter = 8;
     setPosition({
       top: Math.max(gutter, Math.min(rect.bottom + 6, window.innerHeight - menuHeight - gutter)),
@@ -132,6 +135,8 @@ export function ProjectRowActions({ project, projectUrl, disabled, onDelete, onP
               onClick={() => closeMenu(false)}>{t("프로젝트 복사")}</Link>}
         <ProjectLinkButton projectName={project.name} projectUrl={projectUrl}
           className={styles.menuItem} role="menuitem" tabIndex={-1} onActionComplete={() => closeMenu(true)} />
+        <button type="button" role="menuitem" tabIndex={-1} className={styles.menuItem}
+          onClick={() => { closeMenu(false); setIdentityOpen(true); }}>{t("식별 정보")}</button>
         <div className={styles.separator} role="separator" />
         <button role="menuitem" tabIndex={-1} type="button" className={`${styles.menuItem} ${styles.destructive}`}
           onClick={() => {
@@ -142,5 +147,8 @@ export function ProjectRowActions({ project, projectUrl, disabled, onDelete, onP
       </div>,
       document.body,
     ) : null}
+    {identityOpen ? <WorkspaceDialog title={project.name} restoreFocusRef={triggerRef} onClose={() => setIdentityOpen(false)}>
+      <IdentifierDetails initiallyOpen identifiers={[{ label: "Project ID", value: project.publicId }]} />
+    </WorkspaceDialog> : null}
   </div>;
 }

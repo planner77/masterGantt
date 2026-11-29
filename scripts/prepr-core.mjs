@@ -160,6 +160,25 @@ export function inventory(root) {
 // A path with no known contract is BLOCKED, never treated as "no affected tests".
 const RULES = [
   {
+    id: "issue-928-row-identifiers", risk: "MEDIUM",
+    re: /^src\/(?:components\/project-row-actions\.(?:tsx|module\.css)|features\/(?:milestones\/project-milestone-stage-table\.tsx|resources\/project-resource-(?:dashboard|memberships)\.tsx))$/,
+    browser: ["project-list-search-filter", "issue-717-name-first", "issue-717-identity-persistence", "milestone-stage-dashboard", "milestone-management", "issue-736-resource-dashboard", "project-resource-memberships-ui", "resource-admin-layout"],
+    reason: "#928 기존 행 명령과 요청형 원문의 저장·조회·복사·초점 경계",
+  },
+  {
+    id: "issue-928-logistics-identifiers", risk: "MEDIUM",
+    re: /^src\/features\/(?:logistics\/(?:logistics-identity\.ts|project-logistics-unified\.tsx)|resources\/system-dashboard\.tsx)$/,
+    unitPaths: ["tests/features/logistics/logistics-identity.test.ts", "tests/features/resources/system-dashboard.test.ts"],
+    browser: ["issue-726-logistics-master", "issue-733-process-workarea-dashboard", "issue-734-equipment-dashboard", "issue-735-system-dashboard", "issue-762-process-workareas", "project-logistics-management", "schedule-views"],
+    reason: "#928 기술 코드 비노출과 선택 값 보존, 통합 기준정보와 원본 대시보드",
+  },
+  {
+    id: "issue-928-admin-identifiers", risk: "MEDIUM",
+    re: /^src\/features\/(?:logistics\/logistics-type-catalog-admin|project-master\/project-master-admin|country-calendars\/country-calendar-admin)\.(?:tsx|module\.css)$/,
+    browser: ["logistics-type-catalog-admin", "project-master-admin", "country-calendar-admin", "i18n-master-data"],
+    reason: "#928 기본 관리자 목록의 기술 정보·안정 코드 편집 및 실제 캘린더 자료 저장",
+  },
+  {
     id: "issue-931-master-logistics", risk: "HIGH",
     re: /^(?:db\/migrations\/0043_work_area_equipment_types\.sql|src\/(?:components\/identifier-details\.tsx|contracts\/process-catalog\.ts|features\/logistics\/(?:logistics-type-field\.tsx|project-(?:master-management\.(?:tsx|module\.css)|master-tree\.ts|workarea-management\.tsx|process-management\.tsx))|lib\/i18n\/catalogs\/master-logistics\.ts))$/,
     unitPaths: ["tests/server/db/database.test.ts", "tests/server/process-catalog/project-work-areas.test.ts", "tests/server/projects/edit-authorization-handlers.test.ts", "tests/server/templates/logistics-template-graph.test.ts", "tests/server/projects/project-copy-logistics.test.ts", "tests/features/project-workspace-navigation.test.ts", "tests/lib/i18n-phase-c.test.ts"],

@@ -17,6 +17,7 @@ interface Props {
   busy: boolean;
   editable: boolean;
   logistics: ProjectLogisticsDto;
+  systemTypeLabels: ReadonlyMap<string, string>;
   onOpenTask?: (taskId: string, trigger?: HTMLElement) => void;
   onOpenAssignment?: (taskId: string, assignmentId: string, resourceId: string, trigger: HTMLElement) => void;
   onOpenMilestone?: (taskId: string) => void;
@@ -38,7 +39,7 @@ export function ProjectLogisticsUnified(props: Props) {
     }}>
       {(["process", "equipment", "system"] as const).map(root => {
         const Dashboard = root === "process" ? ProcessWorkareaDashboard : root === "equipment" ? EquipmentDashboard : SystemDashboard;
-        return <div key={root} hidden={(props.perspective ?? "process") !== root} inert={(props.perspective ?? "process") !== root}><Dashboard logistics={props.logistics} publicId={props.publicId} revision={props.revision} active={props.active && (props.perspective ?? "process") === root} busy={props.busy} onOpenTask={props.onOpenTask} onOpenAssignment={props.editable ? props.onOpenAssignment : undefined} onOpenEntity={props.editable ? props.onWbsOpenEntity : undefined} onSchedule={props.onWbsSchedule}/></div>;
+        return <div key={root} hidden={(props.perspective ?? "process") !== root} inert={(props.perspective ?? "process") !== root}><Dashboard logistics={props.logistics} systemTypeLabels={props.systemTypeLabels} publicId={props.publicId} revision={props.revision} active={props.active && (props.perspective ?? "process") === root} busy={props.busy} onOpenTask={props.onOpenTask} onOpenAssignment={props.editable ? props.onOpenAssignment : undefined} onOpenEntity={props.editable ? props.onWbsOpenEntity : undefined} onSchedule={props.onWbsSchedule}/></div>;
       })}
     </ResourceDrillContext.Provider>
   );

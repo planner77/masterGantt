@@ -365,6 +365,17 @@ test.describe("Issue #130 Phase 1 Project List 시각·접근성 계약", () => 
       await page.keyboard.press("Escape");
       await expect(menu).toHaveCount(0);
       await expect(trigger).toBeFocused();
+      if (width === 1440) {
+        const publicId = await targetRow.getAttribute("data-project-id");
+        expect(publicId).toBeTruthy();
+        expect(await targetRow.innerText()).not.toContain(publicId!);
+        await trigger.press("Enter");
+        await menu.getByRole("menuitem", { name: "식별 정보" }).press("Enter");
+        const identity = page.getByRole("dialog", { name: names[2], exact: true });
+        await expect(identity.getByLabel("Project ID", { exact: true })).toHaveValue(publicId!);
+        await page.keyboard.press("Escape");
+        await expect(trigger).toBeFocused();
+      }
       if (width === 390) {
         await page.keyboard.press("Enter");
         await expect(menu).toBeVisible();

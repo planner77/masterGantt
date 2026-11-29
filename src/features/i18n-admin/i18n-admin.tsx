@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { IdentifierDetails } from "@/components/identifier-details";
 import { AdminAuth, adminAuthStyles } from "@/components/admin-auth";
 import { useI18n } from "@/lib/i18n/provider";
 import { SUPPORTED_LOCALES, type AppLocale } from "@/lib/i18n/locales";
@@ -14,6 +15,9 @@ type Values = Partial<Record<AppLocale, OverrideText | null>>;
 type Drafts = Record<string, Values>;
 const languages: Record<AppLocale, string> = { ko: "한국어", en: "English", vi: "Tiếng Việt" };
 const pageSize = 20;
+function entryName(entry: OverrideManifestEntry) {
+  return entry.namespace === "ORPHAN" || entry.namespace === "UNREGISTERED" ? "" : entry.source.trim();
+}
 function publishedValue(entry: OverrideManifestEntry, record: OverrideRecord | undefined, locale: AppLocale): OverrideText | undefined {
   const value = record?.published[locale];
   if (record?.publishedValidationIssues?.[locale]?.length || entry.unused || entry.namespace === "ORPHAN" || entry.namespace === "UNREGISTERED" || value === undefined || record?.publishedSignatures?.[locale] !== entry.signature || validateOverride(entry, locale, value).length) return undefined;
@@ -39,7 +43,7 @@ export function I18nAdmin() {
   const [search, setSearch] = useState("");
   const [namespace, setNamespace] = useState("all");
   const [status, setStatus] = useState("all");
-  const [sort, setSort] = useState("key");
+  const [sort, setSort] = useState("source");
   const [errorKeys, setErrorKeys] = useState<string[]>([]);
   const [page, setPage] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
@@ -175,20 +179,21 @@ export function I18nAdmin() {
       <div className={styles.actions}><button className="secondary-button" disabled={busy} onClick={() => void refreshCatalog()}>{t("새로고침")}</button><button className="secondary-button" disabled={busy} onClick={() => void logout()}>{t("로그아웃")}</button></div>
       {lastRefresh ? <p className={styles.muted}>{t("마지막 조회")} {lastRefresh}</p> : null}
       {error ? <p role="alert" className={styles.error}>{t(error)}</p> : null}{notice ? <p role="status" className={styles.notice}>{t(notice)}</p> : null}
-      {comparison ? <div className={styles.detail}><p>{t("최신 서버 값과 보존된 초안을 비교한 후 계속하세요.")}</p>{Object.entries(drafts).map(([id, local]) => <div key={id}><p>{id}</p><p>{t("서버 초안")} {JSON.stringify(records.get(id)?.draft ?? {})}</p><p>{t("보존된 초안")} {JSON.stringify(local)}</p></div>)}<button className="secondary-button" disabled={!fresh} onClick={() => setComparison(false)}>{t("비교 확인 후 계속")}</button></div> : null}
+      {comparison ? <div className={styles.detail}><p>{t("최신 서버 값과 보존된 초안을 비교한 후 계속하세요.")}</p>{Object.entries(drafts).map(([id, local]) => <div key={id}><IdentifierDetails identifiers={[{ label: "기술 키", value: id }]} /><p>{t("서버 초안")} {JSON.stringify(records.get(id)?.draft ?? {})}</p><p>{t("보존된 초안")} {JSON.stringify(local)}</p></div>)}<button className="secondary-button" disabled={!fresh} onClick={() => setComparison(false)}>{t("비교 확인 후 계속")}</button></div> : null}
       <div className={styles.toolbar}>
         <label className={`${styles.field} ${styles.search}`}>{t("문구 검색")}<input value={search} onChange={event => { setSearch(event.target.value); setPage(0); }} /></label>
         <label className={styles.field}>{t("출처")}<select value={namespace} onChange={event => { setNamespace(event.target.value); setPage(0); }}><option value="all">{t("전체")}</option>{namespaces.map(name => <option key={name}>{name}</option>)}</select></label>
         <label className={styles.field}>{t("상태")}<select value={status} onChange={event => { setStatus(event.target.value); setPage(0); }}><option value="all">{t("전체")}</option><option value="missing">{t("미번역")}</option><option value="override">{t("Override 있음")}</option><option value="draft">{t("초안")}</option><option value="published">{t("게시됨")}</option><option value="changed">{t("소스 변경 재검토")}</option><option value="unregistered">{t("미등록")}</option><option value="invalid">{t("검증 오류")}</option><option value="unused">{t("미사용 후보")}</option></select></label>
-        <label className={styles.field}>{t("정렬")}<select value={sort} onChange={event => { setSort(event.target.value); setPage(0); }}><option value="key">{t("기술 키")}</option><option value="source">{t("기본 문구")}</option><option value="namespace">{t("출처")}</option></select></label>
+        <label className={styles.field}>{t("정렬")}<select value={sort} onChange={event => { setSort(event.target.value); setPage(0); }}><option value="source">{t("기본 문구")}</option><option value="key">{t("기술 키")}</option><option value="namespace">{t("출처")}</option></select></label>
       </div>
       <p className={styles.muted}>{t("검색 결과")} {filtered.length}</p>
-      <div className={styles.tableScroll} role="region" tabIndex={0} aria-label={t("번역 목록")}><table className={styles.table}><thead><tr><th>{t("기술 키")}</th><th>{t("출처")}</th><th>KO</th><th>EN</th><th>VI</th><th>{t("상태")}</th></tr></thead><tbody>{filtered.slice(currentPage * pageSize, (currentPage + 1) * pageSize).map(item => {
-        const row = records.get(item.id); return <tr key={item.id}><td><button className="secondary-button" onClick={() => { setSelected(item.id); setIssues({}); setConfirmed(false); }}>{item.key}</button></td><td>{item.namespace}</td>{SUPPORTED_LOCALES.map(locale => <td key={locale} className={styles.value}><span className={styles.muted}>{t("기본 문구")}</span><div>{textValue(item.baseline[locale])}</div><span className={styles.muted}>{t("현재 적용 문구")}</span><div>{textValue(publishedValue(item, row, locale) ?? item.baseline[locale])} ({publishedValue(item, row, locale) ? "Override" : t("기본")})</div></td>)}<td>{(item.namespace === "UNREGISTERED" || item.namespace === "ORPHAN") ? t("미등록") : item.unused ? t("미사용 후보") : row?.signature !== undefined && row.signature !== item.signature ? t("소스 변경 재검토") : row && Object.keys(row.published).length ? t("게시됨") : row && Object.keys(row.draft).length ? t("초안") : t("기본")}{row ? <><div className={styles.muted}>{row.updatedAt} · {row.actor} · r{row.revision}</div>{Object.values(row.validationIssues ?? {}).some(errors => errors && errors.length > 0) ? <div className={styles.error}>{t("검증 오류")}</div> : null}</> : null}</td></tr>;
+      <div className={styles.tableScroll} role="region" tabIndex={0} aria-label={t("번역 목록")}><table className={styles.table}><thead><tr><th>{t("기본 문구")}</th><th>{t("출처")}</th><th>KO</th><th>EN</th><th>VI</th><th>{t("상태")}</th></tr></thead><tbody>{filtered.slice(currentPage * pageSize, (currentPage + 1) * pageSize).map(item => {
+        const row = records.get(item.id); return <tr key={item.id}><td><button className="secondary-button" onClick={() => { setSelected(item.id); setIssues({}); setConfirmed(false); }}>{entryName(item) || t("이름 확인 필요")}</button></td><td>{item.namespace}</td>{SUPPORTED_LOCALES.map(locale => <td key={locale} className={styles.value}><span className={styles.muted}>{t("기본 문구")}</span><div>{textValue(item.baseline[locale])}</div><span className={styles.muted}>{t("현재 적용 문구")}</span><div>{textValue(publishedValue(item, row, locale) ?? item.baseline[locale])} ({publishedValue(item, row, locale) ? "Override" : t("기본")})</div></td>)}<td>{(item.namespace === "UNREGISTERED" || item.namespace === "ORPHAN") ? t("미등록") : item.unused ? t("미사용 후보") : row?.signature !== undefined && row.signature !== item.signature ? t("소스 변경 재검토") : row && Object.keys(row.published).length ? t("게시됨") : row && Object.keys(row.draft).length ? t("초안") : t("기본")}{row ? <><div className={styles.muted}>{row.updatedAt} · {row.actor}</div>{Object.values(row.validationIssues ?? {}).some(errors => errors && errors.length > 0) ? <div className={styles.error}>{t("검증 오류")}</div> : null}</> : null}</td></tr>;
       })}</tbody></table></div>
       <div className={styles.pagination}><button className="secondary-button" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>{t("이전")}</button><span>{currentPage + 1} / {pageCount}</span><button className="secondary-button" disabled={currentPage + 1 >= pageCount} onClick={() => setPage(currentPage + 1)}>{t("다음")}</button></div>
       <form className={styles.toolbar} onSubmit={addProposal}><label className={`${styles.field} ${styles.search}`}>{t("신규 키 제안")}<input value={proposal} onChange={event => setProposal(event.target.value)} /></label><button className="secondary-button">{t("제안 추가")}</button></form>
-      {entry ? <section className={styles.detail} aria-label={t("번역 상세")}><h2>{entry.key}</h2><div className={styles.actions}><button className="secondary-button" type="button" onClick={() => { void navigator.clipboard.writeText(entry.id).then(() => setNotice("키를 복사했습니다.")).catch(() => setError("키를 복사하지 못했습니다.")); }}>{t("키 복사")}</button></div><p className={styles.muted}>{entry.namespace} · {entry.id}</p>
+      {entry ? <section className={styles.detail} aria-label={t("번역 상세")}><h2>{entryName(entry) || t("이름 확인 필요")}</h2><p className={styles.muted}>{entry.namespace}</p>
+        <IdentifierDetails key={entry.id} identifiers={[{ label: "기술 키", value: entry.id }, ...(record ? [{ label: "기준 Revision", value: String(record.revision) }] : [])]} />
         {changedSource ? <p role="alert" className={styles.error}>{t("원본 문구가 변경되었습니다. 이전 게시값은 재검토가 필요합니다.")}</p> : null}
         {record ? <p className={styles.muted}>{t("최근 변경")} {record.updatedAt} · {record.actor} · r{record.revision}</p> : null}
         {entry.namespace === "ORPHAN" ? <p>{t("소스에서 제거된 키입니다. 기존 게시를 철회할 수 있습니다.")}</p> : null}{entry.namespace === "UNREGISTERED" ? <p>{t("미등록 키는 게시할 수 없습니다.")}</p> : null}{entry.unused ? <p>{t("미사용 후보는 게시할 수 없습니다.")}</p> : null}

@@ -109,9 +109,17 @@ test("Issue #332: 인증/관리/목록 영역과 목록 header가 의미 단위�
   await expect(page.getByRole("heading", { name: "사업부 목록", exact: true })).toBeVisible();
 
   const table = page.getByRole("table", { name: "사업부 기준정보 목록" });
-  for (const label of ["이름", "코드", "정렬", "상태 / 사용", "작업"]) {
+  for (const label of ["이름", "정렬", "상태 / 사용", "작업"]) {
     await expect(table.getByRole("columnheader", { name: label, exact: true })).toBeVisible();
   }
+  await expect(table.getByRole("columnheader", { name: "코드", exact: true })).toHaveCount(0);
+  const row = table.getByRole("row").nth(1);
+  const code = row.getByRole("textbox", { name: /코드$/ }).first();
+  await expect(code).toBeHidden();
+  await row.locator("summary").press("Enter");
+  await expect(code).toBeVisible();
+  await expect(code).toBeDisabled();
+  await expect(row.getByRole("textbox", { name: "코드", exact: true })).toHaveValue("BU-A");
 });
 
 test("Issue #332: 전체/활성/비활성 필터는 client-side로 동작하고 category 전환 뒤에도 유지된다", async ({ page }) => {

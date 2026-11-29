@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 1,
+  "issue": 928,
+  "applicability": "UI",
+  "reason": "기존 화면의 이름 우선·원문 접근과 변경 주변의 밀도·초점 검토",
+  "result": "PASS",
+  "reviewedBy": "Codex Manager",
+  "idDisplayAudit": [
+    {
+      "screen": "P01",
+      "field": "Project public ID",
+      "defaultVisible": false,
+      "onDemandAccess": "기존 행 작업 메뉴 → 식별 정보",
+      "result": "PASS"
+    },
+    {
+      "screen": "I01",
+      "field": "Issue ID",
+      "defaultVisible": false,
+      "onDemandAccess": "행 제목 → 상세 및 수정 → 식별 정보",
+      "result": "PASS"
+    },
+    {
+      "screen": "D02",
+      "field": "Milestone Task·외부 ID",
+      "defaultVisible": false,
+      "onDemandAccess": "원인 확인 또는 관리 → 식별 정보",
+      "result": "PASS"
+    },
+    {
+      "screen": "D03",
+      "field": "공정·WorkArea 원본 ID",
+      "defaultVisible": false,
+      "onDemandAccess": "구성 참고와 연결 진단에서 원문 확인",
+      "result": "PASS"
+    },
+    {
+      "screen": "D04",
+      "field": "설비 ID와 유형 코드",
+      "defaultVisible": false,
+      "onDemandAccess": "설비 원본 정보 → 식별 정보",
+      "result": "PASS"
+    },
+    {
+      "screen": "D05",
+      "field": "시스템 ID·코드·유형 코드",
+      "defaultVisible": false,
+      "onDemandAccess": "시스템 속성 → 해당 시스템 → 식별 정보",
+      "result": "PASS"
+    },
+    {
+      "screen": "D06",
+      "field": "리소스·그룹 ID와 코드",
+      "defaultVisible": false,
+      "onDemandAccess": "해당 행의 상세 → 식별 정보",
+      "result": "PASS"
+    },
+    {
+      "screen": "M01",
+      "field": "공정·WorkArea ID와 기술 코드",
+      "defaultVisible": false,
+      "onDemandAccess": "#931의 선택 노드 메뉴 → 식별 정보",
+      "result": "PASS"
+    },
+    {
+      "screen": "M02",
+      "field": "설비 ID와 유형 기술 코드",
+      "defaultVisible": false,
+      "onDemandAccess": "#931의 선택 노드 메뉴 → 식별 정보",
+      "result": "PASS"
+    },
+    {
+      "screen": "M03",
+      "field": "시스템 및 공정 기술 식별자",
+      "defaultVisible": false,
+      "onDemandAccess": "기존 상세·미확인 유형의 식별 정보와 공정 원본 메뉴",
+      "result": "PASS"
+    },
+    {
+      "screen": "M04",
+      "field": "프로젝트 리소스 ID와 코드",
+      "defaultVisible": false,
+      "onDemandAccess": "등록 검토·배정 보기·등록 해제의 식별 정보",
+      "result": "PASS"
+    },
+    {
+      "screen": "A01",
+      "field": "전역 리소스·그룹 ID 및 코드",
+      "defaultVisible": false,
+      "onDemandAccess": "기존 식별 정보 disclosure",
+      "result": "PASS"
+    },
+    {
+      "screen": "A02",
+      "field": "물류 유형의 안정 코드",
+      "defaultVisible": false,
+      "onDemandAccess": "이름 수정 → 식별 정보",
+      "result": "PASS"
+    },
+    {
+      "screen": "A03",
+      "field": "기준정보 안정 코드와 ID",
+      "defaultVisible": false,
+      "onDemandAccess": "해당 행 → 식별 정보",
+      "result": "PASS"
+    },
+    {
+      "screen": "A04",
+      "field": "국가 캘린더 출처 키",
+      "defaultVisible": false,
+      "onDemandAccess": "해당 날짜 수정 → 출처 키 원문",
+      "result": "PASS"
+    },
+    {
+      "screen": "A05",
+      "field": "번역 키와 revision",
+      "defaultVisible": false,
+      "onDemandAccess": "선택한 문구의 상세 → 식별 정보",
+      "result": "PASS"
+    }
+  ],
+  "densityProfiles": [
+    {
+      "host": "전역 물류 유형 기본 목록",
+      "input": "Chromium fine",
+      "viewport": "390/768/1024/1440/1920px",
+      "expected": "행 컨트롤 40px, 동급 상하단 차 ≤1px, 문서 overflow 0",
+      "actual": "집중 Chromium 5폭에서 40px 및 동급 typography·padding·radius, 문서 overflow 0. 최종 source는 증거 파일에서 다시 검산",
+      "result": "PASS"
+    }
+  ],
+  "evidence": [
+    {
+      "ac": "AC02",
+      "clause": "UX-13",
+      "test": "tests/e2e/logistics-type-catalog-admin.spec.ts",
+      "artifact": ".prepr-reports/928-ui/ui-evidence-types-1440.json"
+    },
+    {
+      "ac": "AC04",
+      "clause": "UX-14",
+      "test": "tests/e2e/logistics-type-catalog-admin.spec.ts",
+      "artifact": ".prepr-reports/928-ui/ui-evidence-types-390.json"
+    },
+    {
+      "ac": "AC02",
+      "clause": "UX-13",
+      "test": "tests/e2e/issue-717-name-first.spec.ts",
+      "artifact": ".prepr-reports/928-ui/ui-evidence-milestone-touch.json"
+    },
+    {
+      "ac": "AC03",
+      "clause": "UX-13",
+      "test": "tests/e2e/logistics-type-catalog-admin.spec.ts",
+      "artifact": ".prepr-reports/928-ui/ui-evidence-types-en-390.json"
+    },
+    {
+      "ac": "AC03",
+      "clause": "UX-13",
+      "test": "tests/e2e/logistics-type-catalog-admin.spec.ts",
+      "artifact": ".prepr-reports/928-ui/ui-evidence-types-vi-390.json"
+    }
+  ]
+}
