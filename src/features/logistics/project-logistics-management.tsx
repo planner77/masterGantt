@@ -1808,7 +1808,7 @@ function EquipmentDialog({
             </> : null}
           </fieldset>
           <button type="button" className="secondary-button" disabled={busy || contextState === "loading"} onClick={() => { setContextState("loading"); setRetry(value => value + 1); }}>{t("WorkArea 목록 다시 조회")}</button>
-          <LogisticsTypeField kind="설비" value={equipmentType} existingValue={equipment?.equipmentType} options={typeOptions} state={catalogState} busy={busy} lockSelection={!!seed?.type} onChange={setEquipmentType} onRetry={onRetryTypes} />
+          <LogisticsTypeField kind="설비" value={equipmentType} existingValue={equipment?.equipmentType} options={typeOptions} state={catalogState} busy={busy} lockSelection={!!seed?.type} maskInactiveCode={manageIdentity} onChange={setEquipmentType} onRetry={onRetryTypes} />
           <label className={styles.fieldLabel}>
             {t("설비 코드 *")}<input
               className={styles.fieldInput}

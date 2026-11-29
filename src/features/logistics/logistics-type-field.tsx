@@ -7,7 +7,7 @@ import styles from "./project-logistics-management.module.css";
 type CatalogState = "loading" | "ready" | "error";
 
 /** Project instance types are selected here; creating common types requires separate admin authority. */
-export function LogisticsTypeField({ kind, value, existingValue, options, state, busy, lockSelection = false, onChange, onRetry }: {
+export function LogisticsTypeField({ kind, value, existingValue, options, state, busy, lockSelection = false, maskInactiveCode = false, onChange, onRetry }: {
   kind: "설비" | "시스템";
   value: string;
   existingValue?: string;
@@ -15,6 +15,7 @@ export function LogisticsTypeField({ kind, value, existingValue, options, state,
   state: CatalogState;
   busy: boolean;
   lockSelection?: boolean;
+  maskInactiveCode?: boolean;
   onChange: (value: string) => void;
   onRetry: () => void;
 }) {
@@ -24,7 +25,7 @@ export function LogisticsTypeField({ kind, value, existingValue, options, state,
   return <div className={styles.typeField}>
     <label className={styles.fieldLabel} htmlFor={id}>{t(kind)} {t("유형 *")}<select id={id} className={styles.fieldSelect} required value={value} disabled={busy || lockSelection || state !== "ready"} aria-describedby={`${id}-status`} onChange={event => onChange(event.target.value)}>
         <option value="">{t("유형 선택")}</option>
-        {preserved ? <option value={existingValue}>{existingValue} {t("(비활성 기존 유형)")}</option> : null}
+        {preserved ? <option value={existingValue}>{maskInactiveCode ? t("설비 유형 확인 필요") : existingValue} {t("(비활성 기존 유형)")}</option> : null}
         {options.map(option => <option key={option.code} value={option.code}>{displayName(option, locale)}</option>)}
       </select>
     </label>
