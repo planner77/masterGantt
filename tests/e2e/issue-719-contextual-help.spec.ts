@@ -3,7 +3,7 @@ import { isWbsViewReadQuery } from "./helpers/read-only-requests";
 import { toResourcePublicV2 } from "../../src/contracts/resource-public-v2";
 import { withIntegratedKpi } from "../fixtures/logistics-integrated-kpi";
 import { mkdir, writeFile } from "node:fs/promises";
-import { openWorkspaceView, workspaceViewTab } from "./helpers/workspace-navigation";
+import { openWorkspaceView, runMasterAction, workspaceViewTab } from "./helpers/workspace-navigation";
 import { expect, test, type Page, type Locator } from "@playwright/test";
 import { dashboardFixture } from "../fixtures/milestone-dashboard";
 import { deferred, installStatefulProjectFixture, projectPath, publicId } from "../fixtures/stateful-project";
@@ -168,8 +168,8 @@ test("#719/#917 공정 미지정 설비 dialog와 도움말 복귀를 보존한�
   await page.goto(`/projects/${publicId}`);
   await openWorkspaceView(page, "equipment");
   await expect(page.getByRole("tablist", { name: "기준정보 보기" })
-    .getByRole("tab", { name: "설비", exact: true })).toHaveAttribute("aria-selected", "true");
-  await page.getByRole("button", { name: "+ 설비 추가", exact: true }).click();
+    .getByRole("tab", { name: "공정·설비 관리", exact: true })).toHaveAttribute("aria-selected", "true");
+  await runMasterAction(page, "공정 미지정 설비", "설비 추가");
   const warning = page.getByRole("alert").filter({ hasText: "설비를 등록하려면 먼저 공정을 최소 1개 이상 생성해야 합니다." });
   await expect(warning).toHaveCount(0);
   const dialog = page.getByRole("dialog", { name: "설비 추가", exact: true });
@@ -180,7 +180,7 @@ test("#719/#917 공정 미지정 설비 dialog와 도움말 복귀를 보존한�
   await expect(page.getByRole("tooltip")).toBeVisible();
   await page.keyboard.press("Escape"); await expect(page.getByRole("tooltip")).toBeHidden();
   await expect(warning).toHaveCount(0);
-  await page.getByRole("button", { name: "+ 설비 추가", exact: true }).click();
+  await runMasterAction(page, "공정 미지정 설비", "설비 추가");
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole("combobox", { name: "주 관리 공정 (선택)" })).toHaveValue("");
 });

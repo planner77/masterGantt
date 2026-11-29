@@ -2,7 +2,7 @@ import { writeFile } from "node:fs/promises";
 import { readLegacyFixtureCounts } from "./fixtures/legacy-logistics-seed";
 import { expect, isolatedApplicationOptions, test } from "./fixtures/isolated-application";
 import { createTargetProject, targetMasterPassword } from "./fixtures/target-project";
-import { openWorkspaceView } from "./helpers/workspace-navigation";
+import { openWorkspaceView, runMasterAction } from "./helpers/workspace-navigation";
 import type { ProjectLogisticsResponse } from "../../src/contracts/logistics";
 
 test.use({ ...isolatedApplicationOptions, isolatedProjectMasterAdminPassword: targetMasterPassword });
@@ -23,7 +23,7 @@ test("#726 Target0 master 설비·시스템 생성, 유형 실패 복구, Fleet�
   });
   await page.reload();
   await openWorkspaceView(page, "equipment");
-  await page.getByRole("button", { name: "+ 설비 추가", exact: true }).click();
+  await runMasterAction(page, "공정 미지정 설비", "설비 추가");
   let dialog = page.getByRole("dialog", { name: "설비 추가", exact: true });
   await dialog.getByRole("textbox", { name: "설비 코드", exact: false }).fill("AMRA");
   await dialog.getByRole("textbox", { name: "설비명", exact: false }).fill("A 운반로봇");
@@ -94,11 +94,9 @@ test("#726 Target0 master 설비·시스템 생성, 유형 실패 복구, Fleet�
   expect(readLegacyFixtureCounts(origin,f.publicId)).toEqual({targets:0,members:0,bindings:0,selectedMembers:0});
   await page.reload();
   await openWorkspaceView(page, "equipment");
-  const equipmentCell = page.locator("#panel-equipment").getByRole("cell")
-    .filter({ has: page.getByText("A 운반로봇", { exact: true }) });
-  await expect(equipmentCell).toHaveCount(1);
+  await page.getByRole("button", { name: "모두 펼치기", exact: true }).click();
+  const equipmentCell = page.getByRole("treeitem", { name: "A 운반로봇", exact: true });
   await expect(equipmentCell).toBeVisible();
-  await expect(equipmentCell.getByText("A 운반로봇", { exact: true })).toBeVisible();
   await openWorkspaceView(page, "systems");
   const systemCell = page.locator("#panel-systems").getByRole("cell")
     .filter({ has: page.getByText("MCS 원본", { exact: true }) });
@@ -128,8 +126,7 @@ test("#917 공정 없이 설비 생성·재조회와 미지정 필터", async ({
     if (failContext) await route.fulfill({ status: 503, json: { error: { code: "TEST_UNAVAILABLE" } } });
     else await route.continue();
   });
-  const add = page.getByRole("button", { name: "+ 설비 추가", exact: true });
-  await add.focus(); await add.press("Enter");
+  await runMasterAction(page, "공정 미지정 설비", "설비 추가");
   const dialog = page.getByRole("dialog", { name: "설비 추가", exact: true });
   await expect(dialog.getByRole("alert")).toContainText("WorkArea 목록을 확인할 수 없어 저장할 수 없습니다");
   await expect(dialog.getByRole("button", { name: "저장", exact: true })).toBeDisabled();
@@ -159,61 +156,33 @@ test("#917 공정 없이 설비 생성·재조회와 미지정 필터", async ({
   await page.reload(); await openWorkspaceView(page, "equipment");
   const filter = page.getByRole("combobox", { name: "공정 필터" });
   await filter.selectOption("unassigned");
-  const row = page.locator("#panel-equipment").getByRole("row").filter({ hasText: "미지정 설비 LongEquipmentNameWithoutWhitespaceLongEquipmentNameWithoutWhitespace" });
-  await expect(row).toContainText("공정 미지정");
+  const unitName = "미지정 설비 LongEquipmentNameWithoutWhitespaceLongEquipmentNameWithoutWhitespace";
+  const row = page.getByRole("treeitem", { name: unitName, exact: true });
+  await page.getByRole("button", { name: "모두 펼치기", exact: true }).click();
+  await expect(row).toBeVisible();
   await filter.selectOption("all"); await expect(row).toBeVisible();
   const selector = page.locator(".header-locale-selector select");
-  for (const [locale, label] of [["en", "No process assigned"], ["vi", "Chưa chỉ định công đoạn"], ["ko", "공정 미지정"]]) {
+  for (const [locale, label] of [["en", "Equipment without a primary process"], ["vi", "Thiết bị chưa gán công đoạn chính"], ["ko", "공정 미지정 설비"]]) {
     await selector.selectOption(locale);
-    await expect(row).toContainText(label);
+    await expect(page.getByRole("treeitem", { name: label, exact: true })).toBeVisible();
     for (const width of [390, 768, 1024, 1440, 1920]) {
       await page.setViewportSize({ width, height: 1000 });
-      const facts = await page.locator("#panel-equipment table").evaluate(table => {
-        const rect = (element: Element) => { const box = element.getBoundingClientRect(); return { left: box.left, right: box.right, top: box.top, bottom: box.bottom }; };
-        const headers = Array.from(table.querySelectorAll("thead th"));
-        const cells = Array.from(table.querySelectorAll("tbody tr:first-child td"));
-        const owner = table.parentElement!;
-        const actionCell = cells[cells.length - 1];
-        const actions = Array.from(actionCell.querySelectorAll("button")).map(button => ({ ...rect(button), whiteSpace: getComputedStyle(button).whiteSpace, lineHeight: getComputedStyle(button).lineHeight, scrollWidth: button.scrollWidth, clientWidth: button.clientWidth }));
-        return { document: document.documentElement.scrollWidth, viewport: innerWidth, owner: { clientWidth: owner.clientWidth, scrollWidth: owner.scrollWidth }, headers: headers.map(rect), cells: cells.map(rect), row: rect(actionCell.parentElement!), actions };
+      const facts = await row.evaluate(item => {
+        const bounds = item.getBoundingClientRect();
+        return { document: document.documentElement.scrollWidth, height: bounds.height, width: bounds.width, left: bounds.left, right: bounds.right };
       });
       expect(facts.document).toBeLessThanOrEqual(width + 1);
-      expect(facts.headers).toHaveLength(facts.cells.length);
-      for (let i = 0; i < facts.cells.length; i++) {
-        expect(Math.abs(facts.headers[i].left - facts.cells[i].left)).toBeLessThanOrEqual(1);
-        expect(Math.abs(facts.headers[i].right - facts.cells[i].right)).toBeLessThanOrEqual(1);
-        if (i) expect(facts.cells[i].left).toBeGreaterThanOrEqual(facts.cells[i - 1].right - 1);
-      }
-      expect(facts.owner.scrollWidth).toBeGreaterThanOrEqual(facts.owner.clientWidth);
-      const actionCell = facts.cells.at(-1)!;
-      // #925 removes the relation action; edit, responsibility roles and delete remain.
-      expect(facts.actions).toHaveLength(3);
-      expect(facts.row.bottom - facts.row.top).toBeLessThanOrEqual(160);
-      for (const [index, action] of facts.actions.entries()) {
-        expect(action.whiteSpace).toBe("nowrap");
-        expect(action.bottom - action.top).toBeGreaterThanOrEqual(44);
-        expect(action.scrollWidth).toBeLessThanOrEqual(action.clientWidth + 1);
-        expect(Math.abs(action.top - facts.actions[0].top)).toBeLessThanOrEqual(1);
-        expect(action.left).toBeGreaterThanOrEqual(actionCell.left - 1);
-        expect(action.right).toBeLessThanOrEqual(actionCell.right + 1);
-        expect(action.top).toBeGreaterThanOrEqual(actionCell.top - 1);
-        expect(action.bottom).toBeLessThanOrEqual(actionCell.bottom + 1);
-        for (const other of facts.actions.slice(index + 1)) expect(action.right <= other.left + 1 || other.right <= action.left + 1 || action.bottom <= other.top + 1 || other.bottom <= action.top + 1).toBe(true);
-      }
+      expect(facts.height).toBeGreaterThanOrEqual(34);
+      expect(facts.left).toBeGreaterThanOrEqual(0);
+      expect(facts.right).toBeLessThanOrEqual(width + 1);
       await writeFile(testInfo.outputPath(`geometry-${locale}-${width}.json`), JSON.stringify(facts));
       await page.screenshot({ path: testInfo.outputPath(`equipment-${locale}-${width}.png`) });
-      const trigger = row.getByRole("button").first();
-      const identity = row.locator("summary").first();
-      await identity.focus();
-      const scrollBefore = await row.locator("xpath=ancestor::table").evaluate(table => table.parentElement!.scrollLeft);
-      await identity.press("Tab");
+      await row.focus();
+      await row.press("Shift+F10");
+      const actions = page.getByRole("menuitem");
+      await expect(actions).toHaveCount(4);
+      const trigger = actions.first();
       await expect(trigger).toBeFocused();
-      const focus = await trigger.evaluate(element => { const r = element.getBoundingClientRect(), owner = element.closest("table")!.parentElement!, o = owner.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: innerWidth, height: innerHeight, ownerLeft: o.left, ownerRight: o.right, scrollLeft: owner.scrollLeft, document: document.documentElement.scrollWidth }; });
-      expect(focus.document).toBeLessThanOrEqual(width + 1);
-      expect(focus.left).toBeGreaterThanOrEqual(focus.ownerLeft - 1); expect(focus.right).toBeLessThanOrEqual(focus.ownerRight + 1);
-      if (width === 390) expect(focus.scrollLeft).toBeGreaterThan(scrollBefore);
-      expect(focus.left).toBeGreaterThanOrEqual(0); expect(focus.right).toBeLessThanOrEqual(focus.width + 1);
-      expect(focus.top).toBeGreaterThanOrEqual(0); expect(focus.bottom).toBeLessThanOrEqual(focus.height + 1);
       await trigger.press("Enter");
       const editor = page.getByRole("dialog");
       await expect(editor).toBeVisible();
@@ -235,11 +204,11 @@ test("#917 공정 없이 설비 생성·재조회와 미지정 필터", async ({
       await page.screenshot({ path: testInfo.outputPath(`dialog-${locale}-${width}.png`) });
       await page.keyboard.press("Escape");
       await expect(editor).toHaveCount(0);
-      await expect(trigger).toBeFocused();
+      await expect(row).toBeFocused();
     }
   }
   // A second real UI POST must work with no processes, including fleet quantity.
-  await add.click();
+  await runMasterAction(page, "공정 미지정 설비", "설비 추가");
   const fleetDialog = page.getByRole("dialog", { name: "설비 추가", exact: true });
   await expect(fleetDialog.getByRole("combobox", { name: "주 관리 공정 (선택)" })).toHaveValue("");
   await fleetDialog.getByRole("textbox", { name: "설비 코드", exact: false }).fill("NO-PROCESS-FLEET");
@@ -256,7 +225,8 @@ test("#917 공정 없이 설비 생성·재조회와 미지정 필터", async ({
   expect(fleet.id).toBeTruthy(); expect(fleet.id).not.toBe(unitId);
   await expect(fleetDialog).toHaveCount(0);
   await page.reload(); await openWorkspaceView(page, "equipment");
-  await expect(page.locator("#panel-equipment").getByRole("row").filter({ hasText: "공정 없는 Fleet" })).toContainText("공정 미지정");
+  await page.getByRole("button", { name: "모두 펼치기", exact: true }).click();
+  await expect(page.getByRole("treeitem", { name: "공정 없는 Fleet", exact: true })).toBeVisible();
   const reloaded = (await f.snapshot()).data;
   expect(reloaded.logistics!.processes).toHaveLength(0);
   expect(reloaded.logistics!.equipment).toHaveLength(2);
@@ -266,14 +236,14 @@ test("#917 공정 없이 설비 생성·재조회와 미지정 필터", async ({
   expect(readLegacyFixtureCounts(origin, f.publicId)).toEqual({ targets: 0, members: 0, bindings: 0, selectedMembers: 0 });
 
   // Search intersects both process filters, including canonical code and name.
-  const search = page.getByRole("searchbox", { name: "물류 항목 검색" });
+  const search = page.getByRole("searchbox", { name: "이름, 코드 또는 ID 검색" });
   const currentFilter = page.getByRole("combobox", { name: "공정 필터" });
-  const fleetRow = page.locator("#panel-equipment").getByRole("row").filter({ hasText: "공정 없는 Fleet" });
+  const fleetRow = page.getByRole("treeitem", { name: /^공정 없는 Fleet/ });
   for (const selection of ["all", "unassigned"]) {
     await currentFilter.selectOption(selection);
     for (const query of ["공정 없는 Fleet", "NO-PROCESS-FLEET"]) {
       await search.fill(query); await expect(fleetRow).toBeVisible();
-      await expect(page.locator("#panel-equipment").getByRole("row").filter({ hasText: "미지정 설비 LongEquipment" })).toHaveCount(0);
+      await expect(row).toHaveCount(0);
     }
   }
   await search.fill("");
@@ -317,8 +287,8 @@ test("#917 공정 없이 설비 생성·재조회와 미지정 필터", async ({
   const created = await (await f.mutate("/logistics/processes", { name: "새 공정" })).json() as { data: { logistics: { processes: Array<{ id: string; name: string }> } } };
   const processId = created.data.logistics.processes.find(item => item.name === "새 공정")!.id;
   await page.reload(); await openWorkspaceView(page, "equipment");
-  const editRow = page.locator("#panel-equipment").getByRole("row").filter({ hasText: "미지정 설비 LongEquipmentNameWithoutWhitespaceLongEquipmentNameWithoutWhitespace" });
-  await editRow.getByRole("button", { name: "수정", exact: true }).click();
+  const editRow = row;
+  await runMasterAction(page, unitName, "설비 수정 및 구역 연결 편집");
   const edit = page.getByRole("dialog", { name: "설비 수정" });
   const editProcess = edit.getByRole("combobox", { name: "주 관리 공정 (선택)" });
   await editProcess.selectOption(processId);
@@ -333,8 +303,9 @@ test("#917 공정 없이 설비 생성·재조회와 미지정 필터", async ({
   await page.getByRole("combobox", { name: "공정 필터" }).selectOption("unassigned");
   await expect(editRow).toHaveCount(0);
   await page.getByRole("combobox", { name: "공정 필터" }).selectOption(processId);
+  await page.getByRole("button", { name: "모두 펼치기", exact: true }).click();
   await expect(editRow).toBeVisible();
-  await editRow.getByRole("button", { name: "수정", exact: true }).click();
+  await runMasterAction(page, unitName, "설비 수정 및 구역 연결 편집");
   await edit.getByRole("combobox", { name: "주 관리 공정 (선택)" }).selectOption("");
   await edit.getByRole("button", { name: "저장", exact: true }).click();
   await page.getByRole("dialog", { name: "공유 인스턴스 변경 확인" }).getByRole("button", { name: "공유 사용처 확인 후 원본 저장" }).click();

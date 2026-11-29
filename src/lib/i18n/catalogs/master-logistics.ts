@@ -30,4 +30,6 @@ export const masterLogisticsMessages = {
   "모델": { en: "Model", vi: "Mẫu" },
   "개별": { en: "Unit", vi: "Đơn chiếc" },
   "수량": { en: "Quantity", vi: "Số lượng" },
+  "유형별 설비 현황": { en: "Equipment by type", vi: "Thiết bị theo loại" },
+  "직접 연결 작업": { en: "Directly linked tasks", vi: "Công việc được liên kết trực tiếp" },
 } as const;

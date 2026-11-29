@@ -70,7 +70,7 @@ export function buildMasterTree(
     const type = types.get(code);
     const label = type ? displayName(type, locale) : labels.unavailableType;
     const node = append(parent, "type", label, code, `${label} ${type?.name ?? ""} ${code}`);
-    node.type = type;
+    node.type = type ?? { code, name: labels.unavailableType, active: false };
     node.typeCode = code;
     node.inactive = !!type && !type.active;
     return node;
@@ -132,6 +132,12 @@ export function masterNodeScope(node: MasterNode) {
     if (current !== node && current.process) processes += 1;
     for (let index = current.children.length - 1; index >= 0; index--) pending.push(current.children[index]);
   }
-  const quantity = [...equipment.values()].reduce((sum, item) => sum + item.equipment!.quantity, 0);
-  return { processes, equipment: [...equipment.values()], types: [...types.values()], areas: [...areas.values()], quantity };
+  const typeTotals = new Map([...types].map(([code, node]) => [code, { node, count: 0, quantity: 0 }]));
+  let quantity = 0;
+  for (const { equipment: item } of equipment.values()) {
+    const type = typeTotals.get(item!.equipmentType);
+    if (type) { type.count += 1; type.quantity += item!.quantity; }
+    quantity += item!.quantity;
+  }
+  return { processes, equipment: [...equipment.values()], types: [...typeTotals.values()], areas: [...areas.values()], quantity };
 }

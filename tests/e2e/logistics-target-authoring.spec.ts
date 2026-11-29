@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { expect, test, isolatedApplicationOptions } from "./fixtures/isolated-application";
 import { createTargetProject, targetMasterPassword } from "./fixtures/target-project";
 import { chooseTaskInformation } from "./helpers/task-context-menu";
-import { openWorkspaceView } from "./helpers/workspace-navigation";
+import { openWorkspaceView, runMasterAction } from "./helpers/workspace-navigation";
 import type { LogisticsTargetMutationResponse } from "../../src/contracts/logistics-targets";
 import type { TaskLogisticsLinksResponse } from "../../src/contracts/logistics";
 
@@ -80,7 +80,7 @@ test("#785 이전 screen·저장 구성 복원은 현재 공정 화면으로 전
 
 test("#785 공유 실물 수정은 중립 영향 조회 후 1회 저장하고 기존 출처에 반영",async({page,isolatedApplication:origin,observeIsolatedApi})=>{
   const f=await createTargetProject(page,origin,observeIsolatedApi),original=await seedArchive(f);await page.reload();await openWorkspaceView(page,"equipment");
-  const row=page.locator("#panel-equipment tbody tr").filter({hasText:"공유 반송 설비"});await row.getByRole("button",{name:"수정",exact:true}).click();
+  await runMasterAction(page, "공유 반송 설비", "설비 수정 및 구역 연결 편집");
   const dialog=page.getByRole("dialog",{name:"설비 수정",exact:true});await dialog.getByLabel("설비명 *",{exact:true}).fill("수정한 공유 반송 설비");const revision=(await f.snapshot()).data.project.revision;await dialog.getByRole("button",{name:"저장",exact:true}).click();
   const review=page.getByRole("dialog",{name:"공유 인스턴스 변경 확인",exact:true});await expect(review).toContainText("기존 연결 작업 1개");await expect(review).not.toContainText("Target");expect((await f.snapshot()).data.project.revision).toBe(revision);await review.getByRole("button",{name:"공유 사용처 확인 후 원본 저장",exact:true}).click();await expect(review).toHaveCount(0);await expect(dialog).toHaveCount(0);
   expect((await f.snapshot()).data.project.revision).toBe(revision+1);expect((await readLinks(page,f)).compatibilityLinks?.find(row=>row.entityId===original.members[0].entityId)?.name).toBe("수정한 공유 반송 설비");

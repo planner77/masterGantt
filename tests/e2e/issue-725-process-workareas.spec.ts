@@ -2,7 +2,7 @@ import { readLegacyFixtureCounts } from "./fixtures/legacy-logistics-seed";
 import type { Locator, Page } from "@playwright/test";
 import { expect, isolatedApplicationOptions, test } from "./fixtures/isolated-application";
 import { createTargetProject, targetMasterPassword } from "./fixtures/target-project";
-import { openWorkspaceView } from "./helpers/workspace-navigation";
+import { openWorkspaceView, runMasterAction } from "./helpers/workspace-navigation";
 import type { LogisticsMutationResponse, ProjectLogisticsResponse } from "../../src/contracts/logistics";
 import type { ProcessCatalogResponse } from "../../src/contracts/process-catalog";
 
@@ -116,7 +116,7 @@ test("#725 Target0 독립 공정·WorkArea 관리와 타 공정 E10 다중 연�
   };
   await targets();
   await openWorkspaceView(page, "processes");
-  await expect(page.getByRole("heading", { name: "공정 & 작업 구역 관리", exact: true })).toBeVisible();
+  await expect(page.getByRole("tree", { name: "공정·설비 탐색" })).toBeVisible();
   await page.getByText("기존 공용 기준정보 및 연결 (고급)", { exact: true }).click();
   await page.getByText("공용 공정 기준정보 관리 (관리자)", { exact: true }).click();
   const admin = page.locator("details").filter({ has: page.getByText("공용 공정 기준정보 관리 (관리자)", { exact: true }) }).last();
@@ -197,11 +197,11 @@ test("#725 Target0 독립 공정·WorkArea 관리와 타 공정 E10 다중 연�
   const equipmentId = created.data.logistics.equipment.find(row => row.code === "E10")!.id;
   await page.reload();
   await openWorkspaceView(page, "equipment");
-  const equipmentRow = () => page.locator("#panel-equipment").getByRole("row").filter({ hasText: "E10" });
-  const edit = () => equipmentRow().getByRole("button", { name: "수정", exact: true });
+  const equipmentName = /다공정 AMR Fleet/;
+  const edit = () => runMasterAction(page, equipmentName, "설비 수정 및 구역 연결 편집");
   const contextPattern = `**/api/projects/${f.publicId}/logistics/process-context`;
   await page.route(contextPattern, route => route.abort("failed"));
-  await edit().click();
+  await edit();
   const unavailable = page.getByRole("dialog", { name: "설비 수정", exact: true });
   await expect(unavailable.getByRole("alert")).toContainText("WorkArea 목록을 확인할 수 없어 저장할 수 없습니다");
   await expect(unavailable.getByRole("button", { name: "저장", exact: true })).toBeDisabled();
@@ -222,9 +222,11 @@ test("#725 Target0 독립 공정·WorkArea 관리와 타 공정 E10 다중 연�
   await expect(unavailable).toHaveCount(0);
   for (const width of [390, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 1000 });
-    measurements.push({ view: "equipment", width, ...await assertTableGeometry(page.locator("#panel-equipment table"), width) });
+    const tree = page.getByRole("tree", { name: "공정·설비 탐색" });
+    const bounds = await tree.boundingBox();
+    expect(bounds?.width).toBeGreaterThan(0);
     await assertViewport(page, width);
-    await edit().click();
+    const trigger = await edit();
     const dialog = page.getByRole("dialog", { name: "설비 수정", exact: true });
     await expect(dialog.getByRole("group", { name: "연결 WorkArea (선택)", exact: true })).toContainText("선택 0개");
     await expect(dialog.getByLabel("설비 코드 *", { exact: true })).toBeFocused();
@@ -241,9 +243,9 @@ test("#725 Target0 독립 공정·WorkArea 관리와 타 공정 E10 다중 연�
     await dialog.getByRole("button", { name: "취소", exact: true }).click();
     await dialog.getByRole("button", { name: "변경 폐기", exact: true }).click();
     await expect(dialog).toHaveCount(0);
-    await expect(edit()).toBeFocused();
+    await expect(trigger).toBeFocused();
   }
-  await edit().click();
+  await edit();
   let dialog = page.getByRole("dialog", { name: "설비 수정", exact: true });
   await dialog.getByRole("checkbox", { name: /A 작업구역/ }).check();
   await dialog.getByRole("checkbox", { name: /공유 이름 구역.*B 공정/ }).check();
@@ -302,7 +304,7 @@ test("#725 Target0 독립 공정·WorkArea 관리와 타 공정 E10 다중 연�
   };
   await page.reload();
   await openWorkspaceView(page, "equipment");
-  await edit().click();
+  await edit();
   dialog = page.getByRole("dialog", { name: "설비 수정", exact: true });
   await expect(dialog.getByRole("checkbox", { name: /A 작업구역/ })).toBeChecked();
   await expect(dialog.getByRole("checkbox", { name: /공유 이름 구역.*B 공정/ })).toBeChecked();
@@ -310,7 +312,7 @@ test("#725 Target0 독립 공정·WorkArea 관리와 타 공정 E10 다중 연�
   await submitVerifiedPostRestartEdit(dialog);
   await expect(dialog).toHaveCount(0);
   expect((await logistics()).equipment[0].workAreaIds).toEqual([areaB.id]);
-  await edit().click();
+  await edit();
   dialog = page.getByRole("dialog", { name: "설비 수정", exact: true });
   await dialog.getByRole("button", { name: "전체 연결 해제", exact: true }).click();
   await expect(dialog.getByRole("group", { name: "연결 WorkArea (선택)", exact: true })).toContainText("선택 0개");
@@ -349,13 +351,13 @@ test("#725 Target0 독립 공정·WorkArea 관리와 타 공정 E10 다중 연�
     await readonly.getByText("기존 공용 기준정보 및 연결 (고급)", { exact: true }).click();
     await expect(readonly.getByRole("button", { name: "연결 설정 A 공정", exact: true })).toBeDisabled();
     await openWorkspaceView(readonly, "equipment");
-    const readonlyEquipment = readonly.locator("#panel-equipment").getByRole("row").filter({ hasText: "다공정 AMR Fleet" });
-    await expect(readonlyEquipment.getByText("다공정 AMR Fleet · 광역 통합 반송 장비 Long operational equipment instance", { exact: true })).toBeVisible();
-    const readonlyIdentifiers = readonlyEquipment.locator("details").filter({ hasText: "설비 코드" });
-    await expect(readonlyIdentifiers).not.toHaveAttribute("open", "");
-    await readonlyIdentifiers.locator("summary").click();
-    await expect(readonlyIdentifiers.getByText("E10", { exact: true })).toBeVisible();
-    await expect(readonly.locator("#panel-equipment").getByRole("button", { name: "수정", exact: true })).toHaveCount(0);
+    const readonlyEquipment = await runMasterAction(readonly, equipmentName, "식별 정보");
+    const readonlyIdentifiers = readonly.getByRole("dialog");
+    await expect(readonlyIdentifiers.getByLabel("코드", { exact: true })).toHaveValue("E10");
+    await readonly.keyboard.press("Escape");
+    await expect(readonlyEquipment).toBeFocused();
+    await readonlyEquipment.press("Shift+F10");
+    await expect(readonly.getByRole("menuitem", { name: "설비 수정 및 구역 연결 편집" })).toHaveCount(0);
   } finally { await readonlyContext.close(); }
   await openWorkspaceView(page, "schedule");
   // Restart/reload intentionally replaces the page. In-page navigation remains stable.
@@ -407,8 +409,7 @@ test("#725 비활성 기본 구역과 중복 occurrence 매핑에서도 활성 �
   const equipmentId = created.data.logistics.equipment.find(row => row.code === "E-DUP")!.id;
   await page.reload();
   await openWorkspaceView(page, "equipment");
-  await page.locator("#panel-equipment").getByRole("row").filter({ hasText: "E-DUP" })
-    .getByRole("button", { name: "수정", exact: true }).click();
+  await runMasterAction(page, "공유 WorkArea 설비", "설비 수정 및 구역 연결 편집");
   const dialog = page.getByRole("dialog", { name: "설비 수정", exact: true });
   // Project-local process codes use PROC-<UUID> and the picker sorts mappings by code.
   // DOM order is not the fixture's A/B creation order; select by the actual owner name.

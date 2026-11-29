@@ -1,7 +1,6 @@
-import { captureUiPolicyObservation } from "./helpers/identifier-details";
 import { captureSyntheticUiEvidence } from "./helpers/ui-evidence";
-import { openWorkspaceView } from "./helpers/workspace-navigation";
-import { expect, test, type Locator } from "@playwright/test";
+import { openWorkspaceView, runMasterAction } from "./helpers/workspace-navigation";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import type { ProjectLogisticsDto } from "../../src/contracts/logistics";
 import {
   expectSameGanttRoot,
@@ -18,6 +17,10 @@ for (const editable of [false,true]) for (const locale of ["ko","en","vi"] as co
       localStorage.setItem("mastergantt.ui.locale",locale);
       localStorage.setItem("mastergantt:project:"+id+":workspace",JSON.stringify({version:1,activeScreen:"master.relations",master:"master.relations",dashboard:"dashboard.system"}));
     },{locale,id:publicId});
+    await page.route(`**/api/projects/${publicId}/logistics/process-context`, route => route.fulfill({
+      json: { data: { projectRevision: fixture.project.revision, permission: editable ? "edit" : "readonly",
+        projectWorkAreas: [], processCatalogRevision: 1 } },
+    }));
     const requests:string[]=[];
     page.on("request",r=>{if(/\/logistics\/(?:systems\/[^/]+\/children|equipment\/[^/]+\/systems)(?:\?|$)/.test(r.url()))requests.push(r.url());});
     await page.goto("/projects/"+publicId+"?screen=master.relations");
@@ -29,7 +32,7 @@ for (const editable of [false,true]) for (const locale of ["ko","en","vi"] as co
     for(const width of [390,768,1024,1440,1920]){
       await page.setViewportSize({width,height:1000});
       const master=page.locator('.project-secondary-tabs[role="tablist"]');
-      await expect(master.getByRole("tab")).toHaveCount(4);
+      await expect(master.getByRole("tab")).toHaveCount(3);
       const systems=page.locator('[id="project-tab-master.systems"]');
       await expect(systems).toHaveAttribute("aria-selected","true");
       await expect(page.locator("#panel-relations,#subtab-relations")).toHaveCount(0);
@@ -37,18 +40,20 @@ for (const editable of [false,true]) for (const locale of ["ko","en","vi"] as co
       await expect(page.locator("#panel-equipment,#panel-systems").getByRole("columnheader",{name:/^(제어 시스템|계층|연계 현황|Layer|Control systems|Coordination)$/})).toHaveCount(0);
       await expect(page.getByRole("dialog",{name:/^(하위 조율|제어 시스템 연결)/})).toHaveCount(0);
       await systems.focus();await page.keyboard.press("ArrowLeft");
-      await expect(page.locator("#panel-equipment")).toBeVisible();
-      const audit = await captureUiPolicyObservation(page.locator("#panel-equipment"), "M02", info, 2);
-      expect(audit.nameColumnIndex).toBe(2);
-      expect(audit.nameColumnUsableWidth).toBeGreaterThan(0);
-      await page.keyboard.press("ArrowRight");await expect(page.locator("#panel-systems")).toBeVisible();
+      const tree = page.getByRole("tree");
+      await expect(tree).toBeVisible();
+      const row = tree.getByRole("treeitem").first();
+      const bounds = await row.boundingBox();
+      expect(bounds?.height).toBeGreaterThanOrEqual(34);
+      await page.keyboard.press("ArrowRight");
+      await expect(page.locator("#panel-systems")).toBeVisible();
       await expectSameGanttRoot(page,identity);
       const geometry=await page.evaluate(()=>({document:document.documentElement.scrollWidth,width:innerWidth}));
       expect(geometry.document).toBeLessThanOrEqual(width+1);
       await captureSyntheticUiEvidence(page,info,{
         issue:925,acceptanceCriteria:["AC01","AC05","AC07"],state:(editable?"edit":"readonly")+"-"+locale+"-"+width,
         fixture:"existing-logistics-synthetic",fixtureData:{permission:editable?"edit":"readonly",systemCount:fixture.logistics!.systems.length,equipmentCount:fixture.logistics!.equipment.length},locale,
-        flow:{id:"retired-relations",steps:["legacy URL and saved screen normalized","four master tabs","no relationship DOM/fetch","keyboard equipment/systems","same Gantt identity"],outcome:"PASS"},
+        flow:{id:"retired-relations",steps:["legacy URL and saved screen normalized","three master tabs","no relationship DOM/fetch","keyboard management/systems","same Gantt identity"],outcome:"PASS"},
         checks:[{ac:"AC01",designRef:"DESIGN.md",measurement:"document width",expected:width,actual:geometry.document,tolerance:1,outcome:"PASS"}],
         elements:[{name:"systems",locator:page.locator("#panel-systems")}],
         exclusions:[{scope:"Owner UAT/AT/real device",reason:"automated synthetic Chromium evidence only"}],
@@ -82,6 +87,14 @@ async function expectIdentifier(panel: Locator, name: string, label: string, val
   await expect(identifiers.getByLabel(label, { exact: true })).toBeVisible();
   await expect(identifiers.getByLabel(label, { exact: true })).toHaveValue(value);
   await identifiers.locator("summary").click();
+}
+
+async function expectMasterIdentity(page: Page, name: string, code: string) {
+  await runMasterAction(page, name, "식별 정보");
+  const dialog = page.getByRole("dialog", { name, exact: true });
+  await expect(dialog.getByLabel("코드", { exact: true })).toHaveValue(code);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
 }
 
 function sampleLogisticsData(): ProjectLogisticsDto {
@@ -299,7 +312,7 @@ test.describe("Issue #186 물류 구성 탭 및 관리 화면 (LG-03)", () => {
     try {
       await page.goto(`/projects/${publicId}`);
       await openWorkspaceView(page, "equipment");
-      await page.getByRole("button", { name: "+ 설비 추가", exact: true }).click();
+      await runMasterAction(page, "공정 미지정 설비", "설비 추가");
       const dialog = page.getByRole("dialog", { name: "설비 추가", exact: true });
       const code = dialog.getByRole("textbox", { name: "설비 코드", exact: false });
       const name = dialog.getByRole("textbox", { name: "설비명", exact: false });
@@ -348,7 +361,8 @@ test.describe("Issue #186 물류 구성 탭 및 관리 화면 (LG-03)", () => {
       await page.reload();
       await openWorkspaceView(page, "equipment");
       await expect(page.getByText("조회 전용 모드입니다. 편집을 수행하려면 작업공간 상단의 '편집 잠금 해제'를 진행해 주세요.")).toBeVisible();
-      await expect(page.getByRole("button", { name: "+ 설비 추가", exact: true })).toHaveCount(0);
+      await page.getByRole("treeitem", { name: "공정 미지정 설비", exact: true }).click({ button: "right" });
+      await expect(page.getByRole("menuitem", { name: "설비 추가", exact: true })).toHaveCount(0);
       expect(writes).toEqual([]);
     } finally {
       releaseLoading();
@@ -379,7 +393,7 @@ test.describe("Issue #186 물류 구성 탭 및 관리 화면 (LG-03)", () => {
     });
     await page.goto(`/projects/${publicId}`);
     await openWorkspaceView(page, "equipment");
-    await page.locator("#panel-equipment").getByRole("row").filter({ hasText: "1번 자동창고 스토커" }).getByRole("button", { name: "수정", exact: true }).click();
+    await runMasterAction(page, "1번 자동창고 스토커", "설비 수정 및 구역 연결 편집");
     const dialog = page.getByRole("dialog", { name: "설비 수정", exact: true });
     const process = dialog.getByRole("combobox", { name: "주 관리 공정 (선택)", exact: true });
     const name = dialog.getByRole("textbox", { name: "설비명", exact: false });
@@ -398,7 +412,7 @@ test.describe("Issue #186 물류 구성 탭 및 관리 화면 (LG-03)", () => {
     await impact.getByRole("button", { name: "원본 변경 취소" }).click();
     await dialog.getByRole("button", { name: "취소", exact: true }).click();
     await dialog.getByRole("button", { name: "변경 폐기", exact: true }).click();
-    await expect(page.locator("#panel-equipment").getByRole("row").filter({ hasText: "서버 최신 설비" })).toBeVisible();
+    await expect(page.getByRole("treeitem", { name: "서버 최신 설비", exact: true })).toBeVisible();
   });
 
   test("#917 기존 Target 충돌 409는 공정 해제 초안과 현지화된 오류를 보존한다", async ({ page }) => {
@@ -418,7 +432,7 @@ test.describe("Issue #186 물류 구성 탭 및 관리 화면 (LG-03)", () => {
     });
     await page.goto(`/projects/${publicId}`);
     await openWorkspaceView(page, "equipment");
-    await page.locator("#panel-equipment").getByRole("row").filter({ hasText: "1번 자동창고 스토커" }).getByRole("button", { name: "수정", exact: true }).click();
+    await runMasterAction(page, "1번 자동창고 스토커", "설비 수정 및 구역 연결 편집");
     const dialog = page.getByRole("dialog", { name: "설비 수정", exact: true });
     const process = dialog.getByRole("combobox", { name: "주 관리 공정 (선택)", exact: true });
     const name = dialog.getByRole("textbox", { name: "설비명", exact: false });
@@ -472,27 +486,16 @@ test.describe("Issue #186 물류 구성 탭 및 관리 화면 (LG-03)", () => {
     await page.keyboard.press("Escape");
 
     // LG-05 dashboard is the default sub-tab. Move explicitly to process management.
-    await expect(page.getByRole("tablist", { name: "기준정보 보기" }).getByRole("tab", { name: "공정&WorkArea", exact: true })).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("tablist", { name: "기준정보 보기" }).getByRole("tab", { name: "공정·설비 관리", exact: true })).toHaveAttribute("aria-selected", "true");
     await openWorkspaceView(page, "processes");
-    const processPanel = page.locator("#panel-processes");
-    await expectIdentifier(processPanel, "입고 공정", "공정 코드", "PROC-01");
-    await expect(processPanel.locator("#logistics-master-process-proc-1 strong")).toHaveText("입고 공정");
-    await expect(processPanel.locator("#logistics-master-process-proc-1").getByRole("button", { name: /작업 구역.*입고 공정/ })).toBeVisible();
-    await expectIdentifier(processPanel, "보관 공정", "공정 코드", "PROC-02");
-    await expect(processPanel.locator("#logistics-master-process-proc-2 strong")).toHaveText("보관 공정");
-    await expectIdentifier(processPanel, "출고 공정", "공정 코드", "PROC-03");
-    await expect(processPanel.locator("#logistics-master-process-proc-3 strong")).toHaveText("출고 공정");
-
-    // Switch to Sub-tab 2: Equipment
-    await openWorkspaceView(page, "equipment");
-    const equipmentPanel = page.locator("#panel-equipment");
-    await expectIdentifier(equipmentPanel, "1번 자동창고 스토커", "설비 코드", "STK-01");
-    await expect(equipmentPanel.getByText("1번 자동창고 스토커", { exact: true })).toBeVisible();
-    await expectIdentifier(equipmentPanel, "입고 무인운반차 편대", "설비 코드", "AGV-F1");
-    await expect(equipmentPanel.getByText("입고 무인운반차 편대", { exact: true })).toBeVisible();
-    await expectIdentifier(equipmentPanel, "출고 자율이동로봇 편대", "설비 코드", "AMR-F1");
-    // Check primary owner tag
-    await expect(equipmentPanel.getByText("★ 홍길동 (owner)", { exact: true }).first()).toBeVisible();
+    await expectMasterIdentity(page, "입고 공정", "PROC-01");
+    await expectMasterIdentity(page, "보관 공정", "PROC-02");
+    await expectMasterIdentity(page, "출고 공정", "PROC-03");
+    await expectMasterIdentity(page, "1번 자동창고 스토커", "STK-01");
+    await expectMasterIdentity(page, "입고 무인운반차 편대", "AGV-F1");
+    await expectMasterIdentity(page, "출고 자율이동로봇 편대", "AMR-F1");
+    await page.getByRole("treeitem", { name: "1번 자동창고 스토커", exact: true }).click();
+    await expect(page.getByText("홍길동 (owner)", { exact: false })).toBeVisible();
 
     // Switch to Sub-tab 3: Systems
     await openWorkspaceView(page, "systems");
@@ -530,7 +533,7 @@ test.describe("Issue #186 물류 구성 탭 및 관리 화면 (LG-03)", () => {
       await openWorkspaceView(page, "logistics");
 
       const tablist = page.getByRole("tablist", { name: "기준정보 보기" });
-      const dashboardTab = tablist.getByRole("tab", { name: "공정&WorkArea", exact: true });
+      const dashboardTab = tablist.getByRole("tab", { name: "공정·설비 관리", exact: true });
       const relationsTab = tablist.getByRole("tab", { name: "리소스", exact: true });
 
       const metrics = await tablist.evaluate((element) => {
@@ -599,20 +602,17 @@ test.describe("Issue #186 물류 구성 탭 및 관리 화면 (LG-03)", () => {
     await expect(page.getByText("물류 공정은 물리적/운영 단위의 물류 흐름이며 Gantt WBS와 독립적으로 관리됩니다.")).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(help).toBeFocused();
-    const geometry = await page.locator("#panel-processes table").evaluate(table => ({
+    const tree = page.getByRole("tree");
+    const width = await tree.evaluate(element => ({
       documentWidth: document.documentElement.scrollWidth,
       viewportWidth: document.documentElement.clientWidth,
-      tableWidth: table.getBoundingClientRect().width,
-      ownerWidth: table.parentElement!.clientWidth,
-      scrollWidth: table.parentElement!.scrollWidth,
+      paneWidth: element.clientWidth,
+      scrollWidth: element.scrollWidth,
     }));
-    expect(geometry.documentWidth).toBeLessThanOrEqual(geometry.viewportWidth);
-    expect(geometry.tableWidth).toBeGreaterThan(geometry.ownerWidth);
-    expect(geometry.scrollWidth).toBeGreaterThan(geometry.ownerWidth);
-
-    // Ensure + 공정 추가 button is not rendered
-    await expect(page.getByRole("button", { name: "+ 공정 추가" })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "+ 설비 추가" })).toHaveCount(0);
+    expect(width.documentWidth).toBeLessThanOrEqual(width.viewportWidth + 1);
+    expect(width.scrollWidth).toBeLessThanOrEqual(width.paneWidth + 1);
+    await tree.getByRole("treeitem", { name: "프로젝트 전체" }).click({ button: "right" });
+    await expect(page.getByRole("menuitem", { name: "공정 추가", exact: true })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "+ 시스템 추가" })).toHaveCount(0);
   });
 
@@ -662,7 +662,7 @@ test.describe("Issue #186 물류 구성 탭 및 관리 화면 (LG-03)", () => {
     await openWorkspaceView(page, "logistics");
     await openWorkspaceView(page, "processes");
 
-    await page.getByRole("button", { name: "+ 공정 추가" }).click();
+    await runMasterAction(page, "프로젝트 전체", "공정 추가");
     const dialog = page.getByRole("dialog", { name: "공정 추가" });
     await expect(dialog).toBeVisible();
     await expect(dialog.getByPlaceholder("예: PROC-01")).toHaveCount(0);
@@ -684,16 +684,12 @@ test.describe("Issue #186 물류 구성 탭 및 관리 화면 (LG-03)", () => {
     });
     expect(requestBody).not.toHaveProperty("code");
     await expect(dialog).toHaveCount(0);
-    await expectIdentifier(page.locator("#panel-processes"), "자동 생성 코드 공정", "공정 코드", "PROC-aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa");
-    await expect(page.locator("#logistics-master-process-proc-generated strong")).toHaveText("자동 생성 코드 공정");
-
-    const processPanel = page.locator("#panel-processes");
-    const legacyRow = processPanel.getByRole("row").filter({ has: page.locator("strong").filter({ hasText: "입고 공정" }) });
-    await expect(legacyRow).toHaveCount(1);
-    await legacyRow.getByRole("button", { name: "수정", exact: true }).click();
+    await expectMasterIdentity(page, "자동 생성 코드 공정", "PROC-aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa");
+    await runMasterAction(page, "입고 공정", "수정");
     const editDialog = page.getByRole("dialog", { name: "공정 수정" });
+    await expect(editDialog.getByPlaceholder("예: 입고 공정")).toBeFocused();
+    await editDialog.locator("details").filter({ hasText: "식별 정보" }).locator("summary").click();
     await expect(editDialog.getByPlaceholder("예: PROC-01")).toHaveValue("PROC-01");
-    await expect(editDialog.getByPlaceholder("예: PROC-01")).toBeFocused();
     await editDialog.getByRole("button", { name: "취소", exact: true }).click();
   });
 
@@ -714,8 +710,7 @@ test.describe("Issue #186 물류 구성 탭 및 관리 화면 (LG-03)", () => {
     await openWorkspaceView(page, "processes");
 
     // Open add process dialog
-    const addButton = page.getByRole("button", { name: "+ 공정 추가" });
-    await addButton.click();
+    const addButton = await runMasterAction(page, "프로젝트 전체", "공정 추가");
 
     const dialog = page.getByRole("dialog", { name: "공정 추가" });
     await expect(dialog).toBeVisible();
@@ -730,7 +725,7 @@ test.describe("Issue #186 물류 구성 탭 및 관리 화면 (LG-03)", () => {
     await expect(addButton).toBeFocused();
     expect(mutationCount).toBe(0);
 
-    await addButton.click();
+    await runMasterAction(page, "프로젝트 전체", "공정 추가");
     await nameInput.fill("임시 초안 공정");
     const discard = page.getByRole("dialog", { name: "공정 변경 내용 버리기", exact: true });
 
@@ -770,8 +765,7 @@ test.describe("Issue #186 물류 구성 탭 및 관리 화면 (LG-03)", () => {
     await expect(addButton).toBeFocused();
 
     // Editing an existing process has the same draft-preservation contract.
-    const editButton = page.locator("#logistics-master-process-proc-1").getByRole("button", { name: "수정", exact: true });
-    await editButton.click();
+    const editButton = await runMasterAction(page, "입고 공정", "수정");
     const editDialog = page.getByRole("dialog", { name: "공정 수정", exact: true });
     const editName = editDialog.getByPlaceholder("예: 입고 공정");
     await editName.fill("기존 공정의 미저장 초안");
@@ -785,7 +779,7 @@ test.describe("Issue #186 물류 구성 탭 및 관리 화면 (LG-03)", () => {
     await expect(editDialog).toHaveCount(0);
     await expect(discard).toHaveCount(0);
     await expect(editButton).toBeFocused();
-    await expect(page.locator("#logistics-master-process-proc-1 strong")).toHaveText("입고 공정");
+    await expect(editButton).toHaveText("입고 공정");
     expect(mutationCount).toBe(0);
   });
 
@@ -812,7 +806,7 @@ test.describe("Issue #186 물류 구성 탭 및 관리 화면 (LG-03)", () => {
     });
     await page.goto(`/projects/${publicId}`);
     await openWorkspaceView(page, "processes");
-    const add = page.getByRole("button", { name: "+ 공정 추가", exact: true });
+    const add = page.getByRole("treeitem", { name: "프로젝트 전체", exact: true });
     const dialog = page.getByRole("dialog", { name: "공정 추가", exact: true });
     const name = dialog.getByPlaceholder("예: 입고 공정");
     const save = dialog.locator('button[type="submit"]');
@@ -824,7 +818,7 @@ test.describe("Issue #186 물류 구성 탭 및 관리 화면 (LG-03)", () => {
       await expect(dialog).toHaveCount(0);
       await expect(discard).toHaveCount(0);
     }
-    await add.click();
+    await runMasterAction(page, "프로젝트 전체", "공정 추가");
     await expect(save).toHaveText("저장");
     await name.fill("네트워크 오류 보존 초안");
     await save.click();
@@ -849,7 +843,7 @@ test.describe("Issue #186 물류 구성 탭 및 관리 화면 (LG-03)", () => {
     await expect(add).toBeFocused();
 
     mode = "stale";
-    await add.click();
+    await runMasterAction(page, "프로젝트 전체", "공정 추가");
     await name.fill("412 보존 초안");
     await save.click();
     await expect(dialog).toContainText("저장을 잠갔습니다.");
@@ -860,7 +854,7 @@ test.describe("Issue #186 물류 구성 탭 및 관리 화면 (LG-03)", () => {
     await expect(add).toBeFocused();
 
     mode = "unauthorized";
-    await add.click();
+    await runMasterAction(page, "프로젝트 전체", "공정 추가");
     await name.fill("401 보존 초안");
     await save.click();
     await expect(dialog).toContainText("편집 권한이 만료되었습니다.");
@@ -871,7 +865,8 @@ test.describe("Issue #186 물류 구성 탭 및 관리 화면 (LG-03)", () => {
     expect(requests.map(request => request.revision)).toEqual(['"40"', '"40"', '"41"']);
     expect(JSON.stringify(fixture.logistics)).toBe(originalLogistics);
     await discardDraft();
-    await expect(add).toHaveCount(0);
+    await add.click({ button: "right" });
+    await expect(page.getByRole("menuitem", { name: "공정 추가", exact: true })).toHaveCount(0);
   });
 
   test("#925 폐기 관계 도구와 dialog는 편집 모드에서도 mount/fetch하지 않는다", async ({page}) => {
@@ -903,10 +898,7 @@ test.describe("Issue #186 물류 구성 탭 및 관리 화면 (LG-03)", () => {
     await openWorkspaceView(page, "logistics");
     await openWorkspaceView(page, "processes");
 
-    const processPanel = page.locator("#panel-processes");
-    const processRow = processPanel.getByRole("row").filter({ has: page.locator("strong").filter({ hasText: "입고 공정" }) });
-    await expect(processRow).toHaveCount(1);
-    await processRow.getByRole("button", { name: "삭제", exact: true }).click();
+    await runMasterAction(page, "입고 공정", "삭제");
     const confirm = page.getByRole("dialog", { name: "삭제 확인" });
     await confirm.getByRole("button", { name: "삭제", exact: true }).click();
 
@@ -925,9 +917,9 @@ test.describe("Issue #186 물류 구성 탭 및 관리 화면 (LG-03)", () => {
       await openWorkspaceView(page, "logistics");
       await openWorkspaceView(page, "processes");
       await expect(page.getByRole("heading", { level: 2, name: "물류 구성", exact: true })).toHaveCount(0);
-      const heading = page.getByRole("heading", { level: 2, name: "공정 & 작업 구역 관리", exact: true });
+      const heading = page.getByRole("tree", { name: "공정·설비 탐색" });
       await expect(heading).toBeVisible();
-      await expect(heading).toHaveCSS("font-size","16px");
+      await expect(heading).toHaveCSS("font-size","14px");
       await expect(page.getByRole("button", { name: "물류 구성 도움말", exact: true })).toBeVisible();
       const shell = await heading.evaluate(element => {
         const host = element.closest("#project-panel-logistics")!;
@@ -938,8 +930,7 @@ test.describe("Issue #186 물류 구성 탭 및 관리 화면 (LG-03)", () => {
       expect(Math.abs(shell.leftGap)).toBeLessThanOrEqual(1);
       expect(Math.abs(shell.rightGap)).toBeLessThanOrEqual(1);
 
-      const addButton = page.getByRole("button", { name: "+ 공정 추가" });
-      await addButton.click();
+      const addButton = await runMasterAction(page, "프로젝트 전체", "공정 추가");
       const dialog = page.getByRole("dialog", { name: "공정 추가" });
       await expect(dialog).toBeVisible();
       await expect(dialog.getByPlaceholder("예: PROC-01")).toHaveCount(0);

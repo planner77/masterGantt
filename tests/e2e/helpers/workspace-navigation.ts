@@ -19,3 +19,13 @@ export function workspaceViewTab(page: Page, view: "milestones" | "resources" | 
   const [section, label] = destinations[view];
   return page.getByRole("tablist", { name: `${section} 보기` }).getByRole("tab", { name: label!, exact: true });
 }
+
+export async function runMasterAction(page: Page, nodeName: string | RegExp, action: string) {
+  const tree = page.getByRole("tree", { name: "공정·설비 탐색" });
+  await page.getByRole("button", { name: "모두 펼치기", exact: true }).click();
+  const node = tree.getByRole("treeitem", { name: nodeName, exact: typeof nodeName === "string" }).first();
+  await node.focus();
+  await node.press("Shift+F10");
+  await page.getByRole("menu", { name: "항목 작업", exact: true }).getByRole("menuitem", { name: action, exact: true }).click();
+  return node;
+}

@@ -9,7 +9,7 @@
 .navigation, .detail { min-width: 0; min-height: 0; }
 .navigation { display: flex; flex-direction: column; }
 .tools { display: grid; gap: .5rem; padding: .5rem; }
-.tools input { min-width: 0; min-height: 40px; padding: .35rem .6rem; border: 1px solid var(--border); border-radius: .4rem; background: var(--surface-panel); color: var(--text-default); font: inherit; }
+.tools input[type="search"], .tools select { min-width: 0; min-height: 40px; padding: .35rem .6rem; border: 1px solid var(--border); border-radius: .4rem; background: var(--surface-panel); color: var(--text-default); font: inherit; }
 .toolButtons, .heading, .breadcrumb { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
 .toolButtons button, .heading button, .back { min-height: 40px; }
 .tree, .detail { overflow: auto; overscroll-behavior: contain; }
@@ -94,7 +94,11 @@
   .detail { padding-inline: .5rem; }
 }
 @media (pointer: coarse) {
-  .item, .rowMenu, .itemLink, .menu > button, .tools input, .toolButtons button, .heading button, .back { min-height: 44px; }
+  .item, .rowMenu, .itemLink, .menu > button, .tools input[type="search"], .tools select, .toolButtons button, .heading button, .back { min-height: 44px; }
   .rowMenu, .chevron { min-width: 44px; }
   .rowMenu { opacity: 1; }
 }
+
+.toolButtons select { max-width: 100%; }
+.toolButtons label { display: inline-flex; align-items: center; gap: .3rem; min-height: 40px; }
+@media (pointer: coarse) { .toolButtons label { min-height: 44px; } }

@@ -148,7 +148,7 @@ export function ProjectLogisticsManagement({
     if (!workAreaOpenRequest || handledAreaDrill.current === workAreaOpenRequest.sequence) return;
     handledAreaDrill.current = workAreaOpenRequest.sequence;
     const frame = requestAnimationFrame(() => setMasterDrill({
-      kind: "workArea", id: workAreaOpenRequest.id, token: ++drillNumber.current,
+      kind: "workArea", id: workAreaOpenRequest.id, token: ++drillNumber.current, trigger: workAreaOpenRequest.trigger,
     }));
     return () => cancelAnimationFrame(frame);
   }, [workAreaOpenRequest]);
@@ -183,7 +183,7 @@ export function ProjectLogisticsManagement({
       pendingMasterFocus.current = { kind: "process", id: processId, revision };
       setKpiOrigin({ trigger, revision, kind: "process", id: processId });
       if (hideSubviewNavigation) {
-        setMasterDrill({ kind: "workArea", id, processId, token: ++drillNumber.current });
+        setMasterDrill({ kind: "workArea", id, processId, token: ++drillNumber.current, trigger });
         setActiveSubTab("management");
       } else setActiveSubTab("processes");
       return;
@@ -194,7 +194,7 @@ export function ProjectLogisticsManagement({
     const view = kind === "process" ? "processes" : kind === "equipment" ? "equipment" : "systems";
     pendingMasterFocus.current = { kind: kind as FocusableMasterKind, id, revision };
     if (hideSubviewNavigation && (kind === "process" || kind === "equipment")) {
-      setMasterDrill({ kind, id, token: ++drillNumber.current });
+      setMasterDrill({ kind, id, token: ++drillNumber.current, trigger });
       setActiveSubTab("management");
     } else setActiveSubTab(view);
   }
@@ -565,7 +565,7 @@ export function ProjectLogisticsManagement({
     handledWbsRequest.current = wbsEntityOpenRequest.sequence;
     wbsCrossRequest.current = true;
     const { dimension, id } = wbsEntityOpenRequest;
-    if (dimension === "process" || dimension === "equipment") setMasterDrill({ kind: dimension, id, token: ++drillNumber.current });
+    if (dimension === "process" || dimension === "equipment") setMasterDrill({ kind: dimension, id, token: ++drillNumber.current, trigger: wbsEntityOpenRequest.trigger });
     openWbsEntity(dimension, id, wbsEntityOpenRequest.trigger);
   }, [wbsEntityOpenRequest,busy,editable,isSubmitting,openWbsEntity]);
   useEffect(() => {
@@ -829,7 +829,7 @@ export function ProjectLogisticsManagement({
       {unifiedMaster ? <ContextHelp label={t("물류 구성 도움말")}>
         <p>{t("물류 공정은 물리적/운영 단위의 물류 흐름이며 Gantt WBS와 독립적으로 관리됩니다.")}</p>
       </ContextHelp> : null}
-      {hideSubviewNavigation ? <ProjectMasterManagement publicId={publicId} active={active && unifiedMaster} editable={editable}
+      {hideSubviewNavigation && active && unifiedMaster ? <ProjectMasterManagement publicId={publicId} active editable={editable}
         busy={busy || isSubmitting || workareaLocked || !!placement} logistics={logistics}
         catalog={typeCatalog?.equipmentTypes ?? emptyEquipmentTypes}
         catalogReady={typeCatalogState === "ready"}

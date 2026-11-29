@@ -82,7 +82,7 @@ export function ProjectWorkareaManagement({publicId, revision, editable, active,
     setInvalid(false);
     setRefresh(value => value + 1);
   }, []);
-  useEffect(() => onContextStatus?.(current ? "ready" : error ? "error" : "loading", retryContext), [onContextStatus, current, error, retryContext]);
+  useEffect(() => onContextStatus?.(invalid || (!current && error) ? "error" : current ? "ready" : "loading", retryContext), [onContextStatus, current, invalid, error, retryContext]);
   useEffect(() => {
     if (!command || !current || !process) return;
     const frame = requestAnimationFrame(() => {

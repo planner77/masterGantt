@@ -82,14 +82,23 @@ test("#717 실제 HTTP·SQLite에서 동명 Milestone·공정의 정확한 식�
   expect(snapshot.data.tasks.find(task => task.taskId === milestones[1].taskId)).toMatchObject({ name: "두 번째 Milestone만 변경", externalId: externalIds[1] });
 
   await openWorkspaceView(page, "processes");
-  await page.getByLabel("물류 항목 검색", { exact: true }).fill(codes[1]);
-  const processPanel = page.locator("#panel-processes");
-  await expect(processPanel.locator("tbody tr")).toHaveCount(1);
-  const processRow = processPanel.locator("tbody tr").first();
-  await expectRawIdentifier(processRow, "공정 코드", codes[1]);
-  await expectRawIdentifier(processRow, "공정 ID", processes[1].id);
-  await processRow.getByRole("button", { name: "수정", exact: true }).click();
+  await page.getByLabel("이름, 코드 또는 ID 검색", { exact: true }).fill(codes[1]);
+  const processPanel = page.getByRole("tree", { name: "공정·설비 탐색" });
+  await expect(processPanel.getByRole("treeitem")).toHaveCount(2);
+  const processRow = processPanel.getByRole("treeitem").last();
+  async function action(name: string) {
+    await processRow.focus();
+    await processRow.press("Shift+F10");
+    await page.getByRole("menuitem", { name, exact: true }).click();
+  }
+  await action("식별 정보");
+  const identifierDialog = page.getByRole("dialog");
+  await expect(identifierDialog.getByLabel("코드", { exact: true })).toHaveValue(codes[1]);
+  await expect(identifierDialog.getByLabel("ID", { exact: true })).toHaveValue(processes[1].id);
+  await page.keyboard.press("Escape");
+  await action("수정");
   const processEditor = page.getByRole("dialog", { name: "공정 수정", exact: true });
+  await processEditor.locator("details").filter({ hasText: "식별 정보" }).locator("summary").click();
   await expect(processEditor.getByPlaceholder("예: PROC-01")).toHaveValue(codes[1]);
   await processEditor.getByLabel("공정명 *", { exact: true }).fill("두 번째 공정만 변경");
   const revisionBeforeProcessEdit = snapshot.data.project.revision;
@@ -127,9 +136,9 @@ test("#717 실제 HTTP·SQLite에서 동명 Milestone·공정의 정확한 식�
     expect(await getLogistics()).toEqual(afterEditLogistics);
   } finally { await readonly.close(); }
 
-  await page.getByLabel("물류 항목 검색", { exact: true }).fill(processes[1].id);
-  await expect(processPanel.locator("tbody tr")).toHaveCount(1);
-  await processRow.getByRole("button", { name: "삭제", exact: true }).click();
+  await page.getByLabel("이름, 코드 또는 ID 검색", { exact: true }).fill(processes[1].id);
+  await expect(processPanel.getByRole("treeitem")).toHaveCount(2);
+  await action("삭제");
   const confirm = page.getByRole("dialog", { name: "삭제 확인", exact: true });
   await expect(confirm).toContainText("두 번째 공정만 변경");
   const [deleted] = await Promise.all([

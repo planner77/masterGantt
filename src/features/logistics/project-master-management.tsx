@@ -7,6 +7,7 @@ import { IdentifierDetails } from "@/components/identifier-details";
 import type { LogisticsActiveTypeCatalogResponse, ProjectLogisticsDto } from "@/contracts/logistics";
 import type { ProjectWorkAreaDto } from "@/contracts/process-catalog";
 import { useI18n } from "@/lib/i18n/provider";
+import { isVisibleFocusTarget } from "@/features/milestones/milestone-management-model";
 import { buildMasterTree, masterNodeScope, type MasterNode } from "./project-master-tree";
 import styles from "./project-master-management.module.css";
 
@@ -15,7 +16,7 @@ export type MasterAction = "addProcess" | "editProcess" | "deleteProcess" | "add
 
 type Command = { action: MasterAction; label: string };
 type Catalog = LogisticsActiveTypeCatalogResponse["data"]["equipmentTypes"];
-type Drill = { kind: "process" | "equipment" | "workArea"; id: string; processId?: string; token: number };
+type Drill = { kind: "process" | "equipment" | "workArea"; id: string; processId?: string; token: number; trigger?: HTMLElement };
 
 function masterCommands(node: MasterNode, editable: boolean, busy: boolean): Command[] {
   if (!editable || busy) return [];
@@ -69,6 +70,8 @@ export function ProjectMasterManagement({ publicId, active, editable, busy, logi
   const [focusKey, setFocusKey] = useState("root");
   const [expanded, setExpanded] = useState(() => new Set(["root"]));
   const [query, setQuery] = useState("");
+  const [processFilter, setProcessFilter] = useState("all");
+  const [includeInactive, setIncludeInactive] = useState(false);
   const [detail, setDetail] = useState(false);
   const [width, setWidth] = useState(350);
   const [menu, setMenu] = useState<{ node: MasterNode; trigger: HTMLElement; x: number; y: number } | null>(null);
@@ -91,6 +94,8 @@ export function ProjectMasterManagement({ publicId, active, editable, busy, logi
         if (typeof stored?.selection === "string") { setSelection(stored.selection); setFocusKey(stored.selection); }
         if (Array.isArray(stored?.expanded)) setExpanded(new Set(stored.expanded.filter((key: unknown) => typeof key === "string")));
         if (typeof stored?.query === "string") setQuery(stored.query);
+        if (typeof stored?.processFilter === "string") setProcessFilter(stored.processFilter);
+        if (typeof stored?.includeInactive === "boolean") setIncludeInactive(stored.includeInactive);
         if (Number.isFinite(stored?.width)) setWidth(Math.max(240, Math.min(560, stored.width)));
         if (Number.isFinite(stored?.scroll)) setInitialScroll(stored.scroll);
       } catch { /* Browser history is optional. */ }
@@ -110,7 +115,7 @@ export function ProjectMasterManagement({ publicId, active, editable, busy, logi
     const save = () => {
       try {
         localStorage.setItem(storageKey, JSON.stringify({
-          selection, expanded: [...expanded], query, width, scroll: pane?.scrollTop ?? initialScroll,
+          selection, expanded: [...expanded], query, processFilter, includeInactive, width, scroll: pane?.scrollTop ?? initialScroll,
         }));
       } catch { /* Browser history is optional. */ }
     };
@@ -118,7 +123,7 @@ export function ProjectMasterManagement({ publicId, active, editable, busy, logi
     save();
     pane?.addEventListener("scroll", saveScroll, { passive: true });
     return () => { clearTimeout(timer); pane?.removeEventListener("scroll", saveScroll); };
-  }, [active, restoredKey, storageKey, selection, expanded, query, width, initialScroll]);
+  }, [active, restoredKey, storageKey, selection, expanded, query, processFilter, includeInactive, width, initialScroll]);
 
   function resolveSelection() {
     let key = selection;
@@ -142,6 +147,8 @@ export function ProjectMasterManagement({ publicId, active, editable, busy, logi
   }, [tree, search, locale]);
   const rows: Array<{ node: MasterNode; depth: number }> = [];
   function visit(node: MasterNode, depth: number) {
+    if (node.equipment && ((!includeInactive && !node.equipment.active) ||
+      (processFilter !== "all" && (node.equipment.processId ?? "unassigned") !== processFilter))) return;
     if (search && !matches.has(node.key)) return;
     rows.push({ node, depth });
     if (search || expanded.has(node.key)) for (const child of node.children) visit(child, depth + 1);
@@ -168,6 +175,10 @@ export function ProjectMasterManagement({ publicId, active, editable, busy, logi
     setDetail(true);
     if (reveal) {
       setQuery("");
+      if (node.equipment) {
+        setProcessFilter("all");
+        if (!node.equipment.active) setIncludeInactive(true);
+      }
       setExpanded(previous => new Set([...previous, ...ancestry(node).slice(0, -1).map(item => item.key)]));
       requestAnimationFrame(() => rowRefs.current.get(node.key)?.scrollIntoView({ block: "nearest" }));
     }
@@ -179,6 +190,7 @@ export function ProjectMasterManagement({ publicId, active, editable, busy, logi
     const target = drill.kind === "process" ? tree.processes.get(drill.id)
       : drill.kind === "equipment" ? tree.equipmentPaths.get(drill.id)?.[0]
       : [...tree.areaPaths.values()].find(node => node.area?.id === drill.id && (!drill.processId || node.area?.processId === drill.processId));
+    const origin = drill.trigger;
     if (!target) return;
     const frame = requestAnimationFrame(() => {
       appliedDrill.current = drill.token;
@@ -187,8 +199,18 @@ export function ProjectMasterManagement({ publicId, active, editable, busy, logi
       setFocusKey(target.key);
       setDetail(true);
       setQuery("");
+      if (target.equipment) {
+        setProcessFilter("all");
+        if (!target.equipment.active) setIncludeInactive(true);
+      }
       setExpanded(previous => new Set([...previous, ...ancestors]));
-      requestAnimationFrame(() => rowRefs.current.get(target.key)?.scrollIntoView({ block: "nearest" }));
+      requestAnimationFrame(() => {
+        const focused = document.activeElement;
+        if (focused instanceof HTMLElement && focused !== document.body && focused !== origin && isVisibleFocusTarget(focused)) return;
+        const row = rowRefs.current.get(target.key);
+        if (isVisibleFocusTarget(row)) row.focus();
+        else if (isVisibleFocusTarget(heading.current)) heading.current.focus();
+      });
     });
     return () => cancelAnimationFrame(frame);
   }, [active, drill, tree, restoredKey, storageKey]);
@@ -257,6 +279,17 @@ export function ProjectMasterManagement({ publicId, active, editable, busy, logi
     <aside className={styles.navigation} id={navigationId} aria-label={t("공정·설비 탐색")}>
       <div className={styles.tools}>
         <input type="search" aria-label={t("이름, 코드 또는 ID 검색")} placeholder={t("이름, 코드 또는 ID 검색")} value={query} onChange={event => setQuery(event.target.value)} />
+        <div className={styles.toolButtons}>
+          <select aria-label={t("공정 필터")} value={processFilter} onChange={event => setProcessFilter(event.target.value)}>
+            <option value="all">{t("전체 공정")}</option>
+            <option value="unassigned">{t("공정 미지정")}</option>
+            {[...tree.processes.values()].map(node => <option key={node.key} value={node.process!.id}>
+              {ancestry(node).slice(1).map(item => item.label).join(" / ")}
+            </option>)}
+          </select>
+          <label><input type="checkbox" checked={includeInactive} onChange={event => setIncludeInactive(event.target.checked)} />
+            {t("비활성 항목 포함")}</label>
+        </div>
         <div className={styles.toolButtons}>
           <button type="button" className="secondary-button" onClick={() => setExpanded(new Set(tree.nodes.keys()))}>{t("모두 펼치기")}</button>
           <button type="button" className="secondary-button" onClick={() => setExpanded(new Set(["root"]))}>{t("모두 접기")}</button>
@@ -336,8 +369,21 @@ export function ProjectMasterManagement({ publicId, active, editable, busy, logi
           })}</dd></div>
           <div><dt>{t("담당 리소스")}</dt><dd>{equipment.resourceRoles.map(role => `${role.resourceName} (${role.role})`).join(", ") || "—"}</dd></div>
           <div><dt>{t("설명")}</dt><dd>{equipment.description || "—"}</dd></div>
+          {logistics.taskEquipmentLinks ? <div><dt>{t("직접 연결 작업")}</dt>
+            <dd>{formatNumber(new Set(logistics.taskEquipmentLinks.filter(link => link.equipmentId === equipment.id).map(link => link.taskId)).size)}</dd>
+          </div> : null}
         </> : null}
       </dl> : null}
+      {contextReady && (selected.kind === "root" || selected.kind === "process" || selected.kind === "area") && scope.types.length ?
+        <details className={styles.children}>
+          <summary>{t("유형별 설비 현황")}</summary>
+          <table>
+            <thead><tr>{["설비 유형", "설비 원본 수", "물리 수량"].map(label => <th key={label} scope="col">{t(label)}</th>)}</tr></thead>
+            <tbody>{scope.types.map(({ node, count, quantity }) => <tr key={node.key}>
+              <th scope="row">{node.label}</th><td>{formatNumber(count)}</td><td>{formatNumber(quantity)}</td>
+            </tr>)}</tbody>
+          </table>
+        </details> : null}
       {selected.children.length ? <section className={styles.children}>
         <h3>{selected.kind === "type" ? t("설비") : selected.kind === "area" ? t("설비 유형") : t("직접 하위 항목")}</h3>
         {selected.children.map(node => <button type="button" className={styles.itemLink} key={node.key} onClick={() => choose(node, true)}>{node.label}</button>)}

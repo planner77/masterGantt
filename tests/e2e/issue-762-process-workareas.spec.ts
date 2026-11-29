@@ -4,7 +4,7 @@ import { readLegacyFixtureCounts } from "./fixtures/legacy-logistics-seed";
 import { expect, isolatedApplicationOptions, test } from "./fixtures/isolated-application";
 import { observedReadOnlyGet } from "./fixtures/isolated-application-diagnostics";
 import { chooseTaskInformation } from "./helpers/task-context-menu";
-import { openWorkspaceView } from "./helpers/workspace-navigation";
+import { openWorkspaceView, runMasterAction } from "./helpers/workspace-navigation";
 import type { CreateProjectResponse, ProjectSnapshotResponse } from "../../src/contracts/projects";
 import type { ProcessContextResponse } from "../../src/contracts/process-catalog";
 
@@ -34,30 +34,32 @@ test("#762 분류·catalog·Target 없이 공정과 0..N 구역 CRUD·소비자�
   await openWorkspaceView(page,"processes");
   await expect(page.getByText("기존 공용 기준정보 및 연결 (고급)",{exact:true})).toBeVisible();
   await expect(page.getByRole("button",{name:"현장 공정 다시 불러오기",exact:true})).toHaveCount(0);
-  await page.getByRole("button",{name:"+ 공정 추가",exact:true}).click();
+  await runMasterAction(page, "프로젝트 전체", "공정 추가");
   let dialog=page.getByRole("dialog",{name:"공정 추가",exact:true});
-  await dialog.getByLabel("공정명 *",{exact:true}).fill("입고 및 장거리 반송 통합 공정 · Receiving operational boundary");
+  const firstProcessName = "입고 및 장거리 반송 통합 공정 · Receiving operational boundary";
+  const secondProcessName = "검사 공정 · 구역 미사용";
+  await dialog.getByLabel("공정명 *",{exact:true}).fill(firstProcessName);
   await dialog.getByRole("button",{name:"저장",exact:true}).click();
   await expect(dialog).toHaveCount(0);
   const process=(await snapshot()).logistics!.processes[0];
   expect(process.code).not.toBe("");
-  await page.getByRole("button",{name:"+ 공정 추가",exact:true}).click();
+  await runMasterAction(page, "프로젝트 전체", "공정 추가");
   dialog=page.getByRole("dialog",{name:"공정 추가",exact:true});
-  await dialog.getByLabel("공정명 *",{exact:true}).fill("검사 공정 · 구역 미사용");
+  await dialog.getByLabel("공정명 *",{exact:true}).fill(secondProcessName);
   await dialog.getByRole("button",{name:"저장",exact:true}).click();await expect(dialog).toHaveCount(0);
   const second=(await snapshot()).logistics!.processes.find(p=>p.id!==process.id)!;
-  await page.locator(`#logistics-master-process-${second.id}`).getByRole("button",{name:/작업 구역/}).click();
-  await expect(page.getByRole("region",{name:"선택 공정 작업 구역"})).toContainText("등록된 작업 구역이 없습니다. 구역 없이 공정을 사용할 수 있습니다.");
-  const processRow=page.locator(`#logistics-master-process-${process.id}`);
-  await processRow.getByRole("button",{name:/작업 구역/}).click();
-  const areas=page.getByRole("region",{name:"선택 공정 작업 구역",exact:true});
-  await expect(areas).toContainText("등록된 작업 구역이 없습니다. 구역 없이 공정을 사용할 수 있습니다.");
+  const tree = page.getByRole("tree", { name: "공정·설비 탐색" });
+  const secondRow = tree.getByRole("treeitem", { name: secondProcessName, exact: true });
+  const processRow = tree.getByRole("treeitem", { name: firstProcessName, exact: true });
+  await secondRow.click();
+  await expect(page.getByRole("region", { name: secondProcessName })).toContainText("WorkArea 미지정");
+  await processRow.click();
   for(const name of ["동일 이름 구역 · Shared label long English operational boundary", "두 번째 구역"]){
-    const add=areas.getByRole("button",{name:"작업 구역 추가",exact:true});
-    await add.click();dialog=page.getByRole("dialog",{name:"작업 구역 추가",exact:true});
+    const trigger=await runMasterAction(page, firstProcessName, "작업 구역 추가");
+    dialog=page.getByRole("dialog",{name:"작업 구역 추가",exact:true});
     await dialog.getByLabel("작업 구역명",{exact:true}).fill(name);
     await dialog.getByRole("button",{name:"저장",exact:true}).click();
-    await expect(dialog).toHaveCount(0);await expect(add).toBeFocused();
+    await expect(dialog).toHaveCount(0);await expect(trigger).toBeFocused();
   }
   const readContext=async()=>{const response=await read(`${route}/logistics/process-context`);expect(response.status()).toBe(200);return(await response.json() as ProcessContextResponse).data;};
   let context=await readContext();
@@ -73,19 +75,12 @@ test("#762 분류·catalog·Target 없이 공정과 0..N 구역 CRUD·소비자�
     await page.setViewportSize({width,height:1000});
     const geometry=await page.evaluate(()=>({viewport:document.documentElement.clientWidth,document:document.documentElement.scrollWidth}));
     expect(geometry.document).toBeLessThanOrEqual(geometry.viewport+1);
-    for(const table of [page.locator("#panel-processes > div > table").first(),areas.getByRole("table")]){
-      const columns=await table.evaluate(element=>({headers:Array.from(element.querySelectorAll("thead th"),e=>({width:e.getBoundingClientRect().width})),cells:Array.from(element.querySelectorAll("tbody tr:first-child > *"),e=>({width:e.getBoundingClientRect().width}))}));
-      expect(columns.cells).toHaveLength(columns.headers.length);
-      columns.headers.forEach((h,i)=>expect(Math.abs(h.width-columns.cells[i].width)).toBeLessThanOrEqual(1));
-    }
-    await info.attach(`issue-762-${width}px`,{body:await page.screenshot({path:`output/playwright/issue-762/workspace-${width}px.png`}),contentType:"image/png"});
-    await areas.scrollIntoViewIfNeeded();
-    const containment=await areas.getByRole("table").evaluate(table=>Array.from(table.querySelectorAll("td button")).map(button=>{const box=button.getBoundingClientRect(),owner=button.closest("td")!.getBoundingClientRect();return {left:box.left,right:box.right,ownerLeft:owner.left,ownerRight:owner.right};}));
-    containment.forEach(box=>{expect(box.left).toBeGreaterThanOrEqual(box.ownerLeft);expect(box.right).toBeLessThanOrEqual(box.ownerRight);});
-    await info.attach(`issue-762-areas-${width}px`,{body:await areas.screenshot({path:`output/playwright/issue-762/areas-${width}px.png`}),contentType:"image/png"});
+    const treeWidth = await tree.evaluate(element => ({ scroll: element.scrollWidth, client: element.clientWidth }));
+    expect(treeWidth.scroll).toBeLessThanOrEqual(treeWidth.client + 1);
+    await info.attach(`issue-762-${width}px`, { body: await page.screenshot(), contentType: "image/png" });
   }
   await page.setViewportSize({width:1440,height:1000});
-  await areas.getByRole("button",{name:`수정 ${first.name}`,exact:true}).click();
+  await runMasterAction(page, first.name, "수정");
   dialog=page.getByRole("dialog",{name:"작업 구역 수정",exact:true});
   await dialog.getByLabel("작업 구역명",{exact:true}).fill("초안 보존");
   await page.keyboard.press("Escape");
@@ -95,29 +90,36 @@ test("#762 분류·catalog·Target 없이 공정과 0..N 구역 CRUD·소비자�
   await dialog.getByLabel("작업 구역명",{exact:true}).fill("수정 구역");
   await dialog.getByLabel("활성",{exact:true}).uncheck();
   await dialog.getByRole("button",{name:"저장",exact:true}).click();await expect(dialog).toHaveCount(0);
-  await expect(areas.getByRole("table")).toContainText("수정 구역");
-  await areas.getByRole("combobox",{name:"작업 구역 상태",exact:true}).selectOption("active");
-  await expect(areas.getByRole("table")).not.toContainText("수정 구역");
-  await areas.getByRole("combobox",{name:"작업 구역 상태",exact:true}).selectOption("all");
-  await areas.getByRole("button",{name:"삭제 수정 구역",exact:true}).click();
+  const inactive = tree.getByRole("treeitem", { name: /수정 구역.*비활성/ });
+  await expect(inactive).toBeVisible();
+  await runMasterAction(page, /수정 구역.*비활성/, "삭제");
   await page.getByRole("dialog",{name:"작업 구역 삭제 확인",exact:true}).getByRole("button",{name:"삭제 확인",exact:true}).click();
-  await expect(areas.getByRole("table")).not.toContainText("수정 구역");
+  await expect(inactive).toHaveCount(0);
   context=await readContext();expect(context.projectWorkAreas).toHaveLength(1);
   expect((await snapshot()).logistics!.processes[0].id).toBe(process.id);
+  await processRow.click();
   await openWorkspaceView(page,"schedule");
   await expect(page.locator(".project-gantt-frame")).toHaveAttribute("data-project-gantt-instance",instance!);
   await openWorkspaceView(page,"processes");
-  await expect(processRow.getByRole("button",{name:/작업 구역/})).toHaveAttribute("aria-pressed","true");
+  await expect(processRow).toHaveAttribute("aria-selected","true");
   const readonlyContext=await browser.newContext();
-  try{const readonly=await readonlyContext.newPage();await readonly.goto(`${origin}/projects/${project.publicId}`);await openWorkspaceView(readonly,"processes");await readonly.locator(`#logistics-master-process-${process.id}`).getByRole("button",{name:/작업 구역/}).click();await expect(readonly.getByRole("region",{name:"선택 공정 작업 구역"})).toContainText("읽기 전용입니다");await expect(readonly.getByRole("button",{name:"작업 구역 추가",exact:true})).toHaveCount(0);}finally{await readonlyContext.close();}
+  try {
+    const readonly=await readonlyContext.newPage();
+    await readonly.goto(`${origin}/projects/${project.publicId}`);
+    await openWorkspaceView(readonly,"processes");
+    const node = readonly.getByRole("treeitem", { name: firstProcessName, exact: true });
+    await node.focus();
+    await node.press("Shift+F10");
+    await expect(readonly.getByRole("menuitem", { name:"작업 구역 추가",exact:true })).toHaveCount(0);
+  } finally { await readonlyContext.close(); }
   expect(legacyRequests).toEqual([]);
   const persisted=(await readContext()).projectWorkAreas;
   await restartIsolatedApplication();
   await page.reload();await openWorkspaceView(page,"processes");
   expect((await readContext()).projectWorkAreas).toEqual(persisted);
   expect((await snapshot()).logistics!.processes.map(p=>p.id).sort()).toEqual([process.id,second.id].sort());
-  await page.locator(`#logistics-master-process-${second.id}`).getByRole("button",{name:/작업 구역/}).click();
-  await expect(page.getByRole("region",{name:"선택 공정 작업 구역"})).toContainText("등록된 작업 구역이 없습니다. 구역 없이 공정을 사용할 수 있습니다.");
+  await secondRow.click();
+  await expect(page.getByRole("region", { name: secondProcessName })).toContainText("WorkArea 미지정");
 });
 
 test("#762 direct 구역 Task·설비 소비자 저장 및 412/pending 초안 보호",async({page,isolatedApplication:origin,observeIsolatedApi})=>{
@@ -143,7 +145,7 @@ test("#762 direct 구역 Task·설비 소비자 저장 및 412/pending 초안 �
   const task=taskResult.data.tasks.find((t:{name:string})=>t.name==="구역 작업");
   await page.goto(`${origin}/projects/${project.publicId}`);
   await openWorkspaceView(page,"equipment");
-  await page.locator("#panel-equipment").getByRole("row").filter({hasText:"직접 구역 설비"}).getByRole("button",{name:"수정",exact:true}).click();
+  await runMasterAction(page, "직접 구역 설비", "설비 수정 및 구역 연결 편집");
   let dialog=page.getByRole("dialog",{name:"설비 수정",exact:true});
   await dialog.getByRole("checkbox",{name:/A구역/}).check();
   await dialog.getByRole("button",{name:"저장",exact:true}).click();
@@ -180,9 +182,7 @@ test("#762 direct 구역 Task·설비 소비자 저장 및 412/pending 초안 �
   await dialog.getByRole("button",{name:"취소",exact:true}).click();await expect(dialog).toHaveCount(0);
   await expect(original).toBeFocused();
   await openWorkspaceView(page,"processes");
-  await page.locator(`#logistics-master-process-${process.id}`).getByRole("button",{name:/작업 구역/}).click();
-  const panel=page.getByRole("region",{name:"선택 공정 작업 구역",exact:true});
-  await panel.getByRole("button",{name:"수정 A구역",exact:true}).click();
+  await runMasterAction(page, "A구역", "수정");
   dialog=page.getByRole("dialog",{name:"작업 구역 수정",exact:true});
   await dialog.getByLabel("작업 구역명",{exact:true}).fill("412 보존 초안");
   let release!:()=>void;let writes=0;
@@ -199,9 +199,9 @@ test("#762 direct 구역 Task·설비 소비자 저장 및 412/pending 초안 �
   await page.unroute(pattern);
   await dialog.getByRole("button",{name:"취소",exact:true}).click();
   await page.getByRole("dialog",{name:"작업 구역 변경 내용 버리기",exact:true}).getByRole("button",{name:"변경 내용 버리기",exact:true}).click();
-  await panel.getByRole("button",{name:"작업 구역 새로고침",exact:true}).click();
-  await expect(panel.getByRole("button",{name:"수정 A구역",exact:true})).toBeEnabled();
-  await panel.getByRole("button",{name:"수정 A구역",exact:true}).click();
+  await page.getByRole("button", { name: "다시 조회", exact: true }).click();
+  await expect(page.getByRole("button", { name: "다시 조회", exact: true })).toHaveCount(0);
+  await runMasterAction(page, "A구역", "수정");
   dialog=page.getByRole("dialog",{name:"작업 구역 수정",exact:true});
   await dialog.getByLabel("작업 구역명",{exact:true}).fill("연결 오류 초안");
   await page.route(pattern,route=>route.request().method()==="PATCH"?route.abort("failed"):route.continue());
