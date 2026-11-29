@@ -24375,6 +24375,78 @@
               "reference": "docs/ISSUE_927_FAILURE_ANALYSIS.md"
             }
           ]
+        },
+        {
+          "id": "F927-001-927-exact04-retested",
+          "at": "2026-11-29T15:34:01.883909+00:00",
+          "timeNote": "운영 검산 완료 후 전체 실제 증거 결속. 개별 stage의 실제 실행시각은 원본 report 참조",
+          "stage": "UNIT",
+          "status": "PASS",
+          "sourceSha": "a2ccf37a691decea306a6e73e55de75a5360e67f",
+          "fixSourceSha": "a2ccf37a691decea306a6e73e55de75a5360e67f",
+          "sourceFingerprint": "d8c882b2b66afc565a657e9ca0036e2a0f84c470644848f1aef76a757c65df10",
+          "sourceNote": "실제 최종 전체 검증/로그/runner/admission; F927-005의 원인 해결 선언 아님",
+          "environment": "local-927",
+          "environmentVersion": "Node22.14.0/npm11.10.0",
+          "command": [
+            "/home/planner/.nvm/versions/node/v22.14.0/bin/node",
+            "scripts/verify-prepr.mjs",
+            "--mode=fast",
+            "--base=8d4c0b41ce8d8e42781b91d21801f96375c81abe",
+            "--issue=927",
+            "--risk=HIGH",
+            "--include=tests/e2e/project-list-search-filter.spec.ts",
+            "--include=tests/e2e/project-create-layout.spec.ts",
+            "--include=tests/e2e/project-settings-layout-490.spec.ts",
+            "--include=tests/e2e/project-issues.spec.ts",
+            "--include=tests/e2e/logistics-dashboard-request-state.spec.ts",
+            "--include=tests/e2e/milestone-stage-dashboard.spec.ts",
+            "--include=tests/e2e/issue-733-process-workarea-dashboard.spec.ts",
+            "--include=tests/e2e/issue-734-equipment-dashboard.spec.ts",
+            "--include=tests/e2e/issue-735-system-dashboard.spec.ts",
+            "--include=tests/e2e/issue-736-resource-dashboard.spec.ts",
+            "--include=tests/e2e/project-logistics-management.spec.ts",
+            "--include=tests/e2e/issue-726-logistics-master.spec.ts",
+            "--include=tests/e2e/project-resource-memberships-ui.spec.ts",
+            "--include=tests/e2e/resource-admin-layout.spec.ts",
+            "--include=tests/e2e/logistics-type-catalog-admin.spec.ts",
+            "--include=tests/e2e/project-master-admin.spec.ts",
+            "--include=tests/e2e/country-calendar-admin.spec.ts",
+            "--include=tests/e2e/i18n-overrides.spec.ts",
+            "--include=tests/e2e/i18n-master-data.spec.ts",
+            "--include=tests/e2e/logistics-table-density.spec.ts",
+            "--include=tests/e2e/admin-legacy-button-spacing.spec.ts",
+            "--report-dir=.prepr-reports/927-exact04/fast"
+          ],
+          "exit": 0,
+          "exitNote": "실제 fast/targeted/docker/admit exit0",
+          "expected": "선정/필수링크 정합",
+          "actual": "공통 4124 PASS; 영향 Unit267 PASS; Chromium{'passed': 169, 'failed': 0, 'skipped': 1}; snapshot/Docker/admission PASS",
+          "input": "합성fixture/정책문서",
+          "classification": "VERIFIED_RETEST",
+          "recovery": "동일 final source/fixture/environment 전체 재검증. F927-005는 기존 시나리오/단언 유지한 재검증이며 추정 수정/원인 해결 주장 없음.",
+          "residualRisk": "F927-005 단발 내부 stall 원인은 #930 미확정. 현재 필수 시나리오 실제 PASS와 과거 FAIL을 분리; 제품 후속/Owner UAT 별도",
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "imageDigest": "sha256:c96b9eb28991bf09e73c63c24e26b5ea4bf009c2b0d505bf63f4645e2ff34804",
+          "backupId": "mg-927-20261129T153327Z-6d6fac8b",
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:927-exact04"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_927_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "verification": {
+            "sourceSha": "a2ccf37a691decea306a6e73e55de75a5360e67f",
+            "environment": "local-927",
+            "imageDigest": "sha256:c96b9eb28991bf09e73c63c24e26b5ea4bf009c2b0d505bf63f4645e2ff34804",
+            "backupId": "mg-927-20261129T153327Z-6d6fac8b"
+          }
         }
       ]
     },
@@ -24441,6 +24513,78 @@
               "reference": "docs/ISSUE_927_FAILURE_ANALYSIS.md"
             }
           ]
+        },
+        {
+          "id": "F927-002-927-exact04-retested",
+          "at": "2026-11-29T15:34:01.883909+00:00",
+          "timeNote": "운영 검산 완료 후 전체 실제 증거 결속. 개별 stage의 실제 실행시각은 원본 report 참조",
+          "stage": "STATIC",
+          "status": "PASS",
+          "sourceSha": "a2ccf37a691decea306a6e73e55de75a5360e67f",
+          "fixSourceSha": "a2ccf37a691decea306a6e73e55de75a5360e67f",
+          "sourceFingerprint": "d8c882b2b66afc565a657e9ca0036e2a0f84c470644848f1aef76a757c65df10",
+          "sourceNote": "실제 최종 전체 검증/로그/runner/admission; F927-005의 원인 해결 선언 아님",
+          "environment": "local-927",
+          "environmentVersion": "Node22.14.0/npm11.10.0",
+          "command": [
+            "/home/planner/.nvm/versions/node/v22.14.0/bin/node",
+            "scripts/verify-prepr.mjs",
+            "--mode=fast",
+            "--base=8d4c0b41ce8d8e42781b91d21801f96375c81abe",
+            "--issue=927",
+            "--risk=HIGH",
+            "--include=tests/e2e/project-list-search-filter.spec.ts",
+            "--include=tests/e2e/project-create-layout.spec.ts",
+            "--include=tests/e2e/project-settings-layout-490.spec.ts",
+            "--include=tests/e2e/project-issues.spec.ts",
+            "--include=tests/e2e/logistics-dashboard-request-state.spec.ts",
+            "--include=tests/e2e/milestone-stage-dashboard.spec.ts",
+            "--include=tests/e2e/issue-733-process-workarea-dashboard.spec.ts",
+            "--include=tests/e2e/issue-734-equipment-dashboard.spec.ts",
+            "--include=tests/e2e/issue-735-system-dashboard.spec.ts",
+            "--include=tests/e2e/issue-736-resource-dashboard.spec.ts",
+            "--include=tests/e2e/project-logistics-management.spec.ts",
+            "--include=tests/e2e/issue-726-logistics-master.spec.ts",
+            "--include=tests/e2e/project-resource-memberships-ui.spec.ts",
+            "--include=tests/e2e/resource-admin-layout.spec.ts",
+            "--include=tests/e2e/logistics-type-catalog-admin.spec.ts",
+            "--include=tests/e2e/project-master-admin.spec.ts",
+            "--include=tests/e2e/country-calendar-admin.spec.ts",
+            "--include=tests/e2e/i18n-overrides.spec.ts",
+            "--include=tests/e2e/i18n-master-data.spec.ts",
+            "--include=tests/e2e/logistics-table-density.spec.ts",
+            "--include=tests/e2e/admin-legacy-button-spacing.spec.ts",
+            "--report-dir=.prepr-reports/927-exact04/fast"
+          ],
+          "exit": 0,
+          "exitNote": "실제 fast/targeted/docker/admit exit0",
+          "expected": "선정/필수링크 정합",
+          "actual": "공통 4124 PASS; 영향 Unit267 PASS; Chromium{'passed': 169, 'failed': 0, 'skipped': 1}; snapshot/Docker/admission PASS",
+          "input": "합성fixture/정책문서",
+          "classification": "VERIFIED_RETEST",
+          "recovery": "동일 final source/fixture/environment 전체 재검증. F927-005는 기존 시나리오/단언 유지한 재검증이며 추정 수정/원인 해결 주장 없음.",
+          "residualRisk": "F927-005 단발 내부 stall 원인은 #930 미확정. 현재 필수 시나리오 실제 PASS와 과거 FAIL을 분리; 제품 후속/Owner UAT 별도",
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "imageDigest": "sha256:c96b9eb28991bf09e73c63c24e26b5ea4bf009c2b0d505bf63f4645e2ff34804",
+          "backupId": "mg-927-20261129T153327Z-6d6fac8b",
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:927-exact04"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_927_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "verification": {
+            "sourceSha": "a2ccf37a691decea306a6e73e55de75a5360e67f",
+            "environment": "local-927",
+            "imageDigest": "sha256:c96b9eb28991bf09e73c63c24e26b5ea4bf009c2b0d505bf63f4645e2ff34804",
+            "backupId": "mg-927-20261129T153327Z-6d6fac8b"
+          }
         }
       ]
     },
@@ -24514,6 +24658,78 @@
               "reference": "docs/ISSUE_927_FAILURE_ANALYSIS.md"
             }
           ]
+        },
+        {
+          "id": "F927-003-927-exact04-retested",
+          "at": "2026-11-29T15:34:01.883909+00:00",
+          "timeNote": "운영 검산 완료 후 전체 실제 증거 결속. 개별 stage의 실제 실행시각은 원본 report 참조",
+          "stage": "VISUAL",
+          "status": "PASS",
+          "sourceSha": "a2ccf37a691decea306a6e73e55de75a5360e67f",
+          "fixSourceSha": "a2ccf37a691decea306a6e73e55de75a5360e67f",
+          "sourceFingerprint": "d8c882b2b66afc565a657e9ca0036e2a0f84c470644848f1aef76a757c65df10",
+          "sourceNote": "실제 최종 전체 검증/로그/runner/admission; F927-005의 원인 해결 선언 아님",
+          "environment": "local-927-controlled-TMPDIR",
+          "environmentVersion": "Node22.14.0/npm11.10.0",
+          "command": [
+            "/home/planner/.nvm/versions/node/v22.14.0/bin/node",
+            "scripts/verify-prepr.mjs",
+            "--mode=targeted",
+            "--base=8d4c0b41ce8d8e42781b91d21801f96375c81abe",
+            "--issue=927",
+            "--risk=HIGH",
+            "--include=tests/e2e/project-list-search-filter.spec.ts",
+            "--include=tests/e2e/project-create-layout.spec.ts",
+            "--include=tests/e2e/project-settings-layout-490.spec.ts",
+            "--include=tests/e2e/project-issues.spec.ts",
+            "--include=tests/e2e/logistics-dashboard-request-state.spec.ts",
+            "--include=tests/e2e/milestone-stage-dashboard.spec.ts",
+            "--include=tests/e2e/issue-733-process-workarea-dashboard.spec.ts",
+            "--include=tests/e2e/issue-734-equipment-dashboard.spec.ts",
+            "--include=tests/e2e/issue-735-system-dashboard.spec.ts",
+            "--include=tests/e2e/issue-736-resource-dashboard.spec.ts",
+            "--include=tests/e2e/project-logistics-management.spec.ts",
+            "--include=tests/e2e/issue-726-logistics-master.spec.ts",
+            "--include=tests/e2e/project-resource-memberships-ui.spec.ts",
+            "--include=tests/e2e/resource-admin-layout.spec.ts",
+            "--include=tests/e2e/logistics-type-catalog-admin.spec.ts",
+            "--include=tests/e2e/project-master-admin.spec.ts",
+            "--include=tests/e2e/country-calendar-admin.spec.ts",
+            "--include=tests/e2e/i18n-overrides.spec.ts",
+            "--include=tests/e2e/i18n-master-data.spec.ts",
+            "--include=tests/e2e/logistics-table-density.spec.ts",
+            "--include=tests/e2e/admin-legacy-button-spacing.spec.ts",
+            "--report-dir=.prepr-reports/927-exact04/targeted"
+          ],
+          "exit": 0,
+          "exitNote": "실제 fast/targeted/docker/admit exit0",
+          "expected": "선정/필수링크 정합",
+          "actual": "공통 4124 PASS; 영향 Unit267 PASS; Chromium{'passed': 169, 'failed': 0, 'skipped': 1}; snapshot/Docker/admission PASS",
+          "input": "합성fixture/정책문서",
+          "classification": "VERIFIED_RETEST",
+          "recovery": "동일 final source/fixture/environment 전체 재검증. F927-005는 기존 시나리오/단언 유지한 재검증이며 추정 수정/원인 해결 주장 없음.",
+          "residualRisk": "F927-005 단발 내부 stall 원인은 #930 미확정. 현재 필수 시나리오 실제 PASS와 과거 FAIL을 분리; 제품 후속/Owner UAT 별도",
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "imageDigest": "sha256:c96b9eb28991bf09e73c63c24e26b5ea4bf009c2b0d505bf63f4645e2ff34804",
+          "backupId": "mg-927-20261129T153327Z-6d6fac8b",
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:927-exact04"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_927_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "verification": {
+            "sourceSha": "a2ccf37a691decea306a6e73e55de75a5360e67f",
+            "environment": "local-927-controlled-TMPDIR",
+            "imageDigest": "sha256:c96b9eb28991bf09e73c63c24e26b5ea4bf009c2b0d505bf63f4645e2ff34804",
+            "backupId": "mg-927-20261129T153327Z-6d6fac8b"
+          }
         }
       ]
     },
@@ -24587,6 +24803,78 @@
               "reference": "docs/ISSUE_927_FAILURE_ANALYSIS.md"
             }
           ]
+        },
+        {
+          "id": "F927-004-927-exact04-retested",
+          "at": "2026-11-29T15:34:01.883909+00:00",
+          "timeNote": "운영 검산 완료 후 전체 실제 증거 결속. 개별 stage의 실제 실행시각은 원본 report 참조",
+          "stage": "STATIC",
+          "status": "PASS",
+          "sourceSha": "a2ccf37a691decea306a6e73e55de75a5360e67f",
+          "fixSourceSha": "a2ccf37a691decea306a6e73e55de75a5360e67f",
+          "sourceFingerprint": "d8c882b2b66afc565a657e9ca0036e2a0f84c470644848f1aef76a757c65df10",
+          "sourceNote": "실제 최종 전체 검증/로그/runner/admission; F927-005의 원인 해결 선언 아님",
+          "environment": "local-927-controlled-TMPDIR",
+          "environmentVersion": "Node22.14.0/npm11.10.0",
+          "command": [
+            "/home/planner/.nvm/versions/node/v22.14.0/bin/node",
+            "scripts/verify-prepr.mjs",
+            "--mode=fast",
+            "--base=8d4c0b41ce8d8e42781b91d21801f96375c81abe",
+            "--issue=927",
+            "--risk=HIGH",
+            "--include=tests/e2e/project-list-search-filter.spec.ts",
+            "--include=tests/e2e/project-create-layout.spec.ts",
+            "--include=tests/e2e/project-settings-layout-490.spec.ts",
+            "--include=tests/e2e/project-issues.spec.ts",
+            "--include=tests/e2e/logistics-dashboard-request-state.spec.ts",
+            "--include=tests/e2e/milestone-stage-dashboard.spec.ts",
+            "--include=tests/e2e/issue-733-process-workarea-dashboard.spec.ts",
+            "--include=tests/e2e/issue-734-equipment-dashboard.spec.ts",
+            "--include=tests/e2e/issue-735-system-dashboard.spec.ts",
+            "--include=tests/e2e/issue-736-resource-dashboard.spec.ts",
+            "--include=tests/e2e/project-logistics-management.spec.ts",
+            "--include=tests/e2e/issue-726-logistics-master.spec.ts",
+            "--include=tests/e2e/project-resource-memberships-ui.spec.ts",
+            "--include=tests/e2e/resource-admin-layout.spec.ts",
+            "--include=tests/e2e/logistics-type-catalog-admin.spec.ts",
+            "--include=tests/e2e/project-master-admin.spec.ts",
+            "--include=tests/e2e/country-calendar-admin.spec.ts",
+            "--include=tests/e2e/i18n-overrides.spec.ts",
+            "--include=tests/e2e/i18n-master-data.spec.ts",
+            "--include=tests/e2e/logistics-table-density.spec.ts",
+            "--include=tests/e2e/admin-legacy-button-spacing.spec.ts",
+            "--report-dir=.prepr-reports/927-exact04/fast"
+          ],
+          "exit": 0,
+          "exitNote": "실제 fast/targeted/docker/admit exit0",
+          "expected": "선정/필수링크 정합",
+          "actual": "공통 4124 PASS; 영향 Unit267 PASS; Chromium{'passed': 169, 'failed': 0, 'skipped': 1}; snapshot/Docker/admission PASS",
+          "input": "합성fixture/정책문서",
+          "classification": "VERIFIED_RETEST",
+          "recovery": "동일 final source/fixture/environment 전체 재검증. F927-005는 기존 시나리오/단언 유지한 재검증이며 추정 수정/원인 해결 주장 없음.",
+          "residualRisk": "F927-005 단발 내부 stall 원인은 #930 미확정. 현재 필수 시나리오 실제 PASS와 과거 FAIL을 분리; 제품 후속/Owner UAT 별도",
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "imageDigest": "sha256:c96b9eb28991bf09e73c63c24e26b5ea4bf009c2b0d505bf63f4645e2ff34804",
+          "backupId": "mg-927-20261129T153327Z-6d6fac8b",
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:927-exact04"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_927_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "verification": {
+            "sourceSha": "a2ccf37a691decea306a6e73e55de75a5360e67f",
+            "environment": "local-927-controlled-TMPDIR",
+            "imageDigest": "sha256:c96b9eb28991bf09e73c63c24e26b5ea4bf009c2b0d505bf63f4645e2ff34804",
+            "backupId": "mg-927-20261129T153327Z-6d6fac8b"
+          }
         }
       ]
     },
@@ -24661,6 +24949,78 @@
               "reference": "docs/ISSUE_927_FAILURE_ANALYSIS.md"
             }
           ]
+        },
+        {
+          "id": "F927-005-927-exact04-retested",
+          "at": "2026-11-29T15:34:01.883909+00:00",
+          "timeNote": "운영 검산 완료 후 전체 실제 증거 결속. 개별 stage의 실제 실행시각은 원본 report 참조",
+          "stage": "PLAYWRIGHT",
+          "status": "PASS",
+          "sourceSha": "a2ccf37a691decea306a6e73e55de75a5360e67f",
+          "fixSourceSha": null,
+          "sourceFingerprint": "d8c882b2b66afc565a657e9ca0036e2a0f84c470644848f1aef76a757c65df10",
+          "sourceNote": "실제 최종 전체 검증/로그/runner/admission; F927-005의 원인 해결 선언 아님",
+          "environment": "local-927-controlled-TMPDIR",
+          "environmentVersion": "Node22.14.0/npm11.10.0",
+          "command": [
+            "/home/planner/.nvm/versions/node/v22.14.0/bin/node",
+            "scripts/verify-prepr.mjs",
+            "--mode=targeted",
+            "--base=8d4c0b41ce8d8e42781b91d21801f96375c81abe",
+            "--issue=927",
+            "--risk=HIGH",
+            "--include=tests/e2e/project-list-search-filter.spec.ts",
+            "--include=tests/e2e/project-create-layout.spec.ts",
+            "--include=tests/e2e/project-settings-layout-490.spec.ts",
+            "--include=tests/e2e/project-issues.spec.ts",
+            "--include=tests/e2e/logistics-dashboard-request-state.spec.ts",
+            "--include=tests/e2e/milestone-stage-dashboard.spec.ts",
+            "--include=tests/e2e/issue-733-process-workarea-dashboard.spec.ts",
+            "--include=tests/e2e/issue-734-equipment-dashboard.spec.ts",
+            "--include=tests/e2e/issue-735-system-dashboard.spec.ts",
+            "--include=tests/e2e/issue-736-resource-dashboard.spec.ts",
+            "--include=tests/e2e/project-logistics-management.spec.ts",
+            "--include=tests/e2e/issue-726-logistics-master.spec.ts",
+            "--include=tests/e2e/project-resource-memberships-ui.spec.ts",
+            "--include=tests/e2e/resource-admin-layout.spec.ts",
+            "--include=tests/e2e/logistics-type-catalog-admin.spec.ts",
+            "--include=tests/e2e/project-master-admin.spec.ts",
+            "--include=tests/e2e/country-calendar-admin.spec.ts",
+            "--include=tests/e2e/i18n-overrides.spec.ts",
+            "--include=tests/e2e/i18n-master-data.spec.ts",
+            "--include=tests/e2e/logistics-table-density.spec.ts",
+            "--include=tests/e2e/admin-legacy-button-spacing.spec.ts",
+            "--report-dir=.prepr-reports/927-exact04/targeted"
+          ],
+          "exit": 0,
+          "exitNote": "실제 fast/targeted/docker/admit exit0",
+          "expected": "선정/필수링크 정합",
+          "actual": "공통 4124 PASS; 영향 Unit267 PASS; Chromium{'passed': 169, 'failed': 0, 'skipped': 1}; snapshot/Docker/admission PASS",
+          "input": "합성fixture/정책문서",
+          "classification": "VERIFIED_RETEST",
+          "recovery": "동일 final source/fixture/environment 전체 재검증. F927-005는 기존 시나리오/단언 유지한 재검증이며 추정 수정/원인 해결 주장 없음.",
+          "residualRisk": "F927-005 단발 내부 stall 원인은 #930 미확정. 현재 필수 시나리오 실제 PASS와 과거 FAIL을 분리; 제품 후속/Owner UAT 별도",
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "imageDigest": "sha256:c96b9eb28991bf09e73c63c24e26b5ea4bf009c2b0d505bf63f4645e2ff34804",
+          "backupId": "mg-927-20261129T153327Z-6d6fac8b",
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:927-exact04"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_927_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "verification": {
+            "sourceSha": "a2ccf37a691decea306a6e73e55de75a5360e67f",
+            "environment": "local-927-controlled-TMPDIR",
+            "imageDigest": "sha256:c96b9eb28991bf09e73c63c24e26b5ea4bf009c2b0d505bf63f4645e2ff34804",
+            "backupId": "mg-927-20261129T153327Z-6d6fac8b"
+          }
         }
       ]
     },
@@ -24734,6 +25094,573 @@
               "reference": "docs/ISSUE_927_FAILURE_ANALYSIS.md"
             }
           ]
+        },
+        {
+          "id": "F927-006-927-exact04-retested",
+          "at": "2026-11-29T15:34:01.883909+00:00",
+          "timeNote": "운영 검산 완료 후 전체 실제 증거 결속. 개별 stage의 실제 실행시각은 원본 report 참조",
+          "stage": "PLAYWRIGHT",
+          "status": "PASS",
+          "sourceSha": "a2ccf37a691decea306a6e73e55de75a5360e67f",
+          "fixSourceSha": "a2ccf37a691decea306a6e73e55de75a5360e67f",
+          "sourceFingerprint": "d8c882b2b66afc565a657e9ca0036e2a0f84c470644848f1aef76a757c65df10",
+          "sourceNote": "실제 최종 전체 검증/로그/runner/admission; F927-005의 원인 해결 선언 아님",
+          "environment": "local-927-controlled-TMPDIR",
+          "environmentVersion": "Node22.14.0/npm11.10.0",
+          "command": [
+            "/home/planner/.nvm/versions/node/v22.14.0/bin/node",
+            "scripts/verify-prepr.mjs",
+            "--mode=targeted",
+            "--base=8d4c0b41ce8d8e42781b91d21801f96375c81abe",
+            "--issue=927",
+            "--risk=HIGH",
+            "--include=tests/e2e/project-list-search-filter.spec.ts",
+            "--include=tests/e2e/project-create-layout.spec.ts",
+            "--include=tests/e2e/project-settings-layout-490.spec.ts",
+            "--include=tests/e2e/project-issues.spec.ts",
+            "--include=tests/e2e/logistics-dashboard-request-state.spec.ts",
+            "--include=tests/e2e/milestone-stage-dashboard.spec.ts",
+            "--include=tests/e2e/issue-733-process-workarea-dashboard.spec.ts",
+            "--include=tests/e2e/issue-734-equipment-dashboard.spec.ts",
+            "--include=tests/e2e/issue-735-system-dashboard.spec.ts",
+            "--include=tests/e2e/issue-736-resource-dashboard.spec.ts",
+            "--include=tests/e2e/project-logistics-management.spec.ts",
+            "--include=tests/e2e/issue-726-logistics-master.spec.ts",
+            "--include=tests/e2e/project-resource-memberships-ui.spec.ts",
+            "--include=tests/e2e/resource-admin-layout.spec.ts",
+            "--include=tests/e2e/logistics-type-catalog-admin.spec.ts",
+            "--include=tests/e2e/project-master-admin.spec.ts",
+            "--include=tests/e2e/country-calendar-admin.spec.ts",
+            "--include=tests/e2e/i18n-overrides.spec.ts",
+            "--include=tests/e2e/i18n-master-data.spec.ts",
+            "--include=tests/e2e/logistics-table-density.spec.ts",
+            "--include=tests/e2e/admin-legacy-button-spacing.spec.ts",
+            "--report-dir=.prepr-reports/927-exact04/targeted"
+          ],
+          "exit": 0,
+          "exitNote": "실제 fast/targeted/docker/admit exit0",
+          "expected": "선정/필수링크 정합",
+          "actual": "공통 4124 PASS; 영향 Unit267 PASS; Chromium{'passed': 169, 'failed': 0, 'skipped': 1}; snapshot/Docker/admission PASS",
+          "input": "합성fixture/정책문서",
+          "classification": "VERIFIED_RETEST",
+          "recovery": "동일 final source/fixture/environment 전체 재검증. F927-005는 기존 시나리오/단언 유지한 재검증이며 추정 수정/원인 해결 주장 없음.",
+          "residualRisk": "F927-005 단발 내부 stall 원인은 #930 미확정. 현재 필수 시나리오 실제 PASS와 과거 FAIL을 분리; 제품 후속/Owner UAT 별도",
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "imageDigest": "sha256:c96b9eb28991bf09e73c63c24e26b5ea4bf009c2b0d505bf63f4645e2ff34804",
+          "backupId": "mg-927-20261129T153327Z-6d6fac8b",
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:927-exact04"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_927_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "verification": {
+            "sourceSha": "a2ccf37a691decea306a6e73e55de75a5360e67f",
+            "environment": "local-927-controlled-TMPDIR",
+            "imageDigest": "sha256:c96b9eb28991bf09e73c63c24e26b5ea4bf009c2b0d505bf63f4645e2ff34804",
+            "backupId": "mg-927-20261129T153327Z-6d6fac8b"
+          }
+        }
+      ]
+    },
+    {
+      "id": "F927-007",
+      "issue": 927,
+      "ledger": "docs/ISSUE_927_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        908,
+        909
+      ],
+      "domain": "publish-environment",
+      "layer": "GHCR-preflight",
+      "keywords": [
+        "PATH",
+        "login-shell",
+        "working-directory",
+        "environment",
+        "admission"
+      ],
+      "cause": "게시 실행 시작 폴더가 원래 검증 worktree와 달라 login shell PATH 해시가 변경",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/scripts/local-publish.test.ts",
+          "case": "actual fresh admission blocks environment drift before registry write",
+          "historical": false
+        }
+      ],
+      "residualRisk": "모든 게시/승격 실행에서 원래 login=true/검증 workdir/TMPDIR를 유지",
+      "events": [
+        {
+          "id": "F927-007-publish01-environment-blocked",
+          "at": "2026-11-29T15:00:28.645Z",
+          "timeNote": "실제 첫 publisher 종료시각",
+          "stage": "GHCR_PUSH",
+          "status": "BLOCKED",
+          "sourceSha": "a2ccf37a691decea306a6e73e55de75a5360e67f",
+          "fixSourceSha": null,
+          "sourceFingerprint": "d8c882b2b66afc565a657e9ca0036e2a0f84c470644848f1aef76a757c65df10",
+          "sourceNote": "원본 source와 설치 bytes 불변; 실행 shell PATH hash만 다름",
+          "environment": "local-927-controlled-TMPDIR",
+          "environmentVersion": "Node22.14.0/npm11.10.0",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=admit",
+            "--base=8d4c0b41ce8d8e42781b91d21801f96375c81abe",
+            "--issue=927",
+            "--report-dir=.prepr-reports/927-publish-01/admission",
+            "--reports=.prepr-reports/927-exact04/fast/report.json",
+            "--reports=.prepr-reports/927-exact04/targeted/report.json",
+            "--reports=.prepr-reports/927-exact04/docker/report.json",
+            "--reports=.prepr-reports/927-exact04/admit/report.json",
+            "--include=tests/e2e/project-list-search-filter.spec.ts",
+            "--include=tests/e2e/project-create-layout.spec.ts",
+            "--include=tests/e2e/project-settings-layout-490.spec.ts",
+            "--include=tests/e2e/project-issues.spec.ts",
+            "--include=tests/e2e/logistics-dashboard-request-state.spec.ts",
+            "--include=tests/e2e/milestone-stage-dashboard.spec.ts",
+            "--include=tests/e2e/issue-733-process-workarea-dashboard.spec.ts",
+            "--include=tests/e2e/issue-734-equipment-dashboard.spec.ts",
+            "--include=tests/e2e/issue-735-system-dashboard.spec.ts",
+            "--include=tests/e2e/issue-736-resource-dashboard.spec.ts",
+            "--include=tests/e2e/project-logistics-management.spec.ts",
+            "--include=tests/e2e/issue-726-logistics-master.spec.ts",
+            "--include=tests/e2e/project-resource-memberships-ui.spec.ts",
+            "--include=tests/e2e/resource-admin-layout.spec.ts",
+            "--include=tests/e2e/logistics-type-catalog-admin.spec.ts",
+            "--include=tests/e2e/project-master-admin.spec.ts",
+            "--include=tests/e2e/country-calendar-admin.spec.ts",
+            "--include=tests/e2e/i18n-overrides.spec.ts",
+            "--include=tests/e2e/i18n-master-data.spec.ts",
+            "--include=tests/e2e/logistics-table-density.spec.ts",
+            "--include=tests/e2e/admin-legacy-button-spacing.spec.ts"
+          ],
+          "exit": 1,
+          "exitNote": "fresh admission exit1, registryWriteAttempted=false",
+          "expected": "모든 최종 검증과 같은 source/environment에서 게시",
+          "actual": "fast/targeted/docker 실행 환경과 게시 fresh admission 환경 hash 불일치로 쓰기 이전 차단",
+          "input": "고정 exact source/검증 OCI; 운영 입력 없음",
+          "classification": "ENVIRONMENT_DRIFT",
+          "recovery": "원래 workdir+login shell+TMPDIR로 복귀해 전체 환경 fingerprint 정확 일치와 fresh admission PASS 확인. 값/보고서/guard 변경 없음.",
+          "residualRisk": "모든 게시/승격 실행에서 원래 login=true/검증 workdir/TMPDIR를 유지",
+          "evidenceScope": "EXACT",
+          "synthetic": false,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:927-publish-01"
+            },
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:927-environment-admit-02"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_927_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "F927-007-ledger-stage-input-fail",
+          "at": "2026-11-29T15:07:12.427863+00:00",
+          "timeNote": "편집 중 validator 직후 기록시각",
+          "stage": "STATIC",
+          "status": "FAIL",
+          "sourceSha": "a2ccf37a691decea306a6e73e55de75a5360e67f",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "artifact a2cc를 기준으로 한 미커밋 후속 문서 편집; 별도 final source 아님",
+          "environment": "local-927-controlled-TMPDIR",
+          "environmentVersion": "Node22.14.0/npm11.10.0",
+          "command": [
+            "node",
+            "scripts/verify-issue-ledger.mjs"
+          ],
+          "exit": 1,
+          "exitNote": "신규 원격 stage 또는 알 수 없는 stage",
+          "expected": "현행 LOCAL_STAGES의 GHCR_PUSH",
+          "actual": "새 entry의 stage를 GHCR로 기입해 구조 validator가 거부",
+          "input": "고정 exact source/검증 OCI; 운영 입력 없음",
+          "classification": "LEDGER_INPUT_ERROR",
+          "recovery": "현행 GHCR_PUSH enum으로 교정. 원본 구조 FAIL을 이 event/원장에 보존; final docs common gate 재검증",
+          "residualRisk": "모든 게시/승격 실행에서 원래 login=true/검증 workdir/TMPDIR를 유지",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_927_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "F927-007-927-exact04-retested",
+          "at": "2026-11-29T15:20:50.644Z",
+          "timeNote": "실제 원래 환경 fresh admission 완료시각",
+          "stage": "LOCAL_PREP",
+          "status": "PASS",
+          "sourceSha": "a2ccf37a691decea306a6e73e55de75a5360e67f",
+          "fixSourceSha": null,
+          "sourceFingerprint": "d8c882b2b66afc565a657e9ca0036e2a0f84c470644848f1aef76a757c65df10",
+          "sourceNote": "실제 최종 전체 검증/로그/runner/admission; F927-005의 원인 해결 선언 아님",
+          "environment": "local-927-controlled-TMPDIR",
+          "environmentVersion": "Node22.14.0/npm11.10.0",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=admit",
+            "--base=8d4c0b41ce8d8e42781b91d21801f96375c81abe",
+            "--issue=927",
+            "--report-dir=.prepr-reports/927-recovery-01/admission",
+            "--reports=.prepr-reports/927-exact04/fast/report.json",
+            "--reports=.prepr-reports/927-exact04/targeted/report.json",
+            "--reports=.prepr-reports/927-exact04/docker/report.json",
+            "--reports=.prepr-reports/927-exact04/admit/report.json",
+            "--include=tests/e2e/project-list-search-filter.spec.ts",
+            "--include=tests/e2e/project-create-layout.spec.ts",
+            "--include=tests/e2e/project-settings-layout-490.spec.ts",
+            "--include=tests/e2e/project-issues.spec.ts",
+            "--include=tests/e2e/logistics-dashboard-request-state.spec.ts",
+            "--include=tests/e2e/milestone-stage-dashboard.spec.ts",
+            "--include=tests/e2e/issue-733-process-workarea-dashboard.spec.ts",
+            "--include=tests/e2e/issue-734-equipment-dashboard.spec.ts",
+            "--include=tests/e2e/issue-735-system-dashboard.spec.ts",
+            "--include=tests/e2e/issue-736-resource-dashboard.spec.ts",
+            "--include=tests/e2e/project-logistics-management.spec.ts",
+            "--include=tests/e2e/issue-726-logistics-master.spec.ts",
+            "--include=tests/e2e/project-resource-memberships-ui.spec.ts",
+            "--include=tests/e2e/resource-admin-layout.spec.ts",
+            "--include=tests/e2e/logistics-type-catalog-admin.spec.ts",
+            "--include=tests/e2e/project-master-admin.spec.ts",
+            "--include=tests/e2e/country-calendar-admin.spec.ts",
+            "--include=tests/e2e/i18n-overrides.spec.ts",
+            "--include=tests/e2e/i18n-master-data.spec.ts",
+            "--include=tests/e2e/logistics-table-density.spec.ts",
+            "--include=tests/e2e/admin-legacy-button-spacing.spec.ts"
+          ],
+          "exit": 0,
+          "exitNote": "실제 fast/targeted/docker/admit exit0",
+          "expected": "모든 최종 검증과 같은 source/environment에서 게시",
+          "actual": "원래 공통 환경 fingerprint 정확 일치와 실제 fresh admission PASS. 별도 graph 전송 FAIL/복구는 F927-008에 보존",
+          "input": "고정 exact source/검증 OCI; 운영 입력 없음",
+          "classification": "ENVIRONMENT_RESTORED",
+          "recovery": "원래 검증 workdir/login shell/TMPDIR를 재사용; source/guard/보고서 변경 없음",
+          "residualRisk": "후속 승격도 같은 launch context 사용",
+          "evidenceScope": "EXACT",
+          "synthetic": false,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:927-exact04"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_927_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "verification": {
+            "sourceSha": "a2ccf37a691decea306a6e73e55de75a5360e67f",
+            "environment": "local-927-controlled-TMPDIR",
+            "imageDigest": null,
+            "backupId": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "F927-008",
+      "issue": 927,
+      "ledger": "docs/ISSUE_927_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        909
+      ],
+      "domain": "registry-readback",
+      "layer": "GHCR-read-only-transfer",
+      "keywords": [
+        "ORAS",
+        "OCI",
+        "HTTP2",
+        "PROTOCOL_ERROR",
+        "readback",
+        "recovery"
+      ],
+      "cause": "ORAS exact graph readback에서 peer HTTP2 stream PROTOCOL_ERROR; 인프라 하위 원인 미확정",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/scripts/local-publish.test.ts",
+          "case": "actual fresh admission blocks environment drift before registry write",
+          "historical": false
+        }
+      ],
+      "residualRisk": "실제 graph/runtime 복구 PASS 전 정식 승격/운영/종료 차단",
+      "events": [
+        {
+          "id": "F927-008-publish02-graph-pull-fail",
+          "at": "2026-11-29T15:16:22.056Z",
+          "timeNote": "실제 publisher02 종료시각",
+          "stage": "GHCR_PULL",
+          "status": "FAIL",
+          "sourceSha": "a2ccf37a691decea306a6e73e55de75a5360e67f",
+          "fixSourceSha": null,
+          "sourceFingerprint": "d8c882b2b66afc565a657e9ca0036e2a0f84c470644848f1aef76a757c65df10",
+          "sourceNote": "원본 source/fixture/공통 환경/설치 입력 불변",
+          "environment": "common Node 환경 불변; ORAS 기본 HTTP2 readback",
+          "environmentVersion": "Node22.14.0/npm11.10.0",
+          "command": [
+            "/home/planner/.local/state/mastergantt-921-tools/oras",
+            "cp",
+            "--recursive",
+            "--from-registry-config",
+            "<auth-config>",
+            "--to-oci-layout",
+            "ghcr.io/planner77/mastergantt@sha256:c96b9eb28991bf09e73c63c24e26b5ea4bf009c2b0d505bf63f4645e2ff34804",
+            "/home/planner/Dev/masterGantt-927/.prepr-reports/927-publish-02/registry-layout:verified"
+          ],
+          "exit": 1,
+          "exitNote": "ORAS exit1; published=true/tagState=CREATED, 검증 완료 아님",
+          "expected": "정확 OCI 전체 graph actual Pull·blob/manifest 검산·runtime 통과",
+          "actual": "고유 SHA 생성/index readback 성공 후 graph 수신 중 stream ID13 PROTOCOL_ERROR; 전체 graph/runtime 미완료",
+          "input": "exact public source/검증 OCI. 운영 데이터/주소 입력 없음",
+          "classification": "REGISTRY_READBACK_PROTOCOL_ERROR",
+          "recovery": "원본 FAIL/부분 layout/태그를 보존. 새 읽기 전용 recovery01에서 완료 blob SHA 검산 cache+미수신 blob Pull·전체 graph·fresh admission·runtime 검증. 원격 쓰기0, ORAS child만 HTTP2 비활성/동시성1.",
+          "residualRisk": "실제 graph/runtime 복구 PASS 전 정식 승격/운영/종료 차단",
+          "evidenceScope": "EXACT",
+          "synthetic": false,
+          "imageDigest": "sha256:c96b9eb28991bf09e73c63c24e26b5ea4bf009c2b0d505bf63f4645e2ff34804",
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:927-publish-02"
+            },
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:927-recovery-01"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_927_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "F927-008-927-exact04-retested",
+          "at": "2026-11-29T15:29:53.170Z",
+          "timeNote": "실제 읽기 전용 recovery01 완료시각",
+          "stage": "GHCR_PULL",
+          "status": "PASS",
+          "sourceSha": "a2ccf37a691decea306a6e73e55de75a5360e67f",
+          "fixSourceSha": null,
+          "sourceFingerprint": "d8c882b2b66afc565a657e9ca0036e2a0f84c470644848f1aef76a757c65df10",
+          "sourceNote": "실제 최종 전체 검증/로그/runner/admission; F927-005의 원인 해결 선언 아님",
+          "environment": "원래 common Node 환경; ORAS read-only child HTTP2 비활성/concurrency1 명시",
+          "environmentVersion": "Node22.14.0/npm11.10.0",
+          "command": [
+            "/home/planner/.local/state/mastergantt-921-tools/oras",
+            "cp",
+            "--recursive",
+            "--concurrency",
+            "1",
+            "--from-registry-config",
+            "<auth-config>",
+            "--to-oci-layout",
+            "ghcr.io/planner77/mastergantt@sha256:c96b9eb28991bf09e73c63c24e26b5ea4bf009c2b0d505bf63f4645e2ff34804",
+            "/home/planner/Dev/masterGantt-927/.prepr-reports/927-recovery-01/registry-layout:verified"
+          ],
+          "exit": 0,
+          "exitNote": "실제 fast/targeted/docker/admit exit0",
+          "expected": "정확 OCI 전체 graph actual Pull·blob/manifest 검산·runtime 통과",
+          "actual": "기존 SHA tag descriptor 불변; 완료 blob hash cache+미수신 blob 실제 Pull·전체 graph 재해시·runtime PASS; 원격 쓰기0",
+          "input": "exact public source/검증 OCI. 운영 데이터/주소 입력 없음",
+          "classification": "VERIFIED_READ_ONLY_RECOVERY",
+          "recovery": "ORAS read-only child에만 HTTP2 비활성화/동시성1. source/fixture/common환경·원본 실패/부분 layout 보존; 태그 삭제/재게시 없음",
+          "residualRisk": "원격 HTTP2 peer stream 오류의 하위 인프라 원인은 미확정. 현재 실제 전체 readback/runtime PASS와 원본 FAIL을 분리",
+          "evidenceScope": "EXACT",
+          "synthetic": false,
+          "imageDigest": "sha256:c96b9eb28991bf09e73c63c24e26b5ea4bf009c2b0d505bf63f4645e2ff34804",
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:927-exact04"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_927_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "verification": {
+            "sourceSha": "a2ccf37a691decea306a6e73e55de75a5360e67f",
+            "environment": "원래 common Node 환경; ORAS read-only child HTTP2 비활성/concurrency1 명시",
+            "imageDigest": "sha256:c96b9eb28991bf09e73c63c24e26b5ea4bf009c2b0d505bf63f4645e2ff34804",
+            "backupId": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "F927-009",
+      "issue": 927,
+      "ledger": "docs/ISSUE_927_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        907
+      ],
+      "domain": "ledger-evidence-binding",
+      "layer": "documentation-generator",
+      "keywords": [
+        "verification",
+        "sourceSha",
+        "environment",
+        "imageDigest",
+        "backupId"
+      ],
+      "cause": "후속 문서 생성기가 새 PASS event의 verification 결속 객체를 누락",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/scripts/issue-ledger-verifier.test.ts",
+          "case": "PASS source/environment/image/backup binding required",
+          "historical": false
+        }
+      ],
+      "residualRisk": "최종 문서 source의 common gate에서 재검증 필수",
+      "events": [
+        {
+          "id": "F927-009-final-record-binding-fail",
+          "at": "2026-11-29T15:36:21.097107+00:00",
+          "timeNote": "미커밋 최종 문서 validator 직후 기록",
+          "stage": "STATIC",
+          "status": "FAIL",
+          "sourceSha": "a2ccf37a691decea306a6e73e55de75a5360e67f",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "artifact a2cc 기준 미커밋 후속 문서; 실제 final commit 검증 아님",
+          "environment": "local-927-controlled-TMPDIR",
+          "environmentVersion": "Node22.14.0/npm11.10.0",
+          "command": [
+            "node",
+            "scripts/verify-issue-ledger.mjs"
+          ],
+          "exit": 1,
+          "exitNote": "신규 원격 stage 또는 알 수 없는 stage",
+          "expected": "PASS마다 실제 source/environment/image/backup verification 객체 결속",
+          "actual": "206 failures/408 events 검사에서 새 PASS8개가 각각 source/환경·image/backup 결속 누락으로 거부",
+          "input": "고정 exact source/검증 OCI; 운영 입력 없음",
+          "classification": "LEDGER_GENERATOR_BINDING",
+          "recovery": "실제 보고서·recovery·운영 receipt의 source/환경/digest/backup을 verification에 결속. 개별 source 재검증과 후행 게시/backup의 시각을 구분.",
+          "residualRisk": "최종 문서 source의 common gate에서 재검증 필수",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_927_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "F927-009-test-path-input-fail",
+          "at": "2026-11-29T15:36:54.224154+00:00",
+          "timeNote": "실제 경로 validator 실패 직후 기록",
+          "stage": "STATIC",
+          "status": "FAIL",
+          "sourceSha": "a2ccf37a691decea306a6e73e55de75a5360e67f",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "artifact a2cc 기준 미커밋 후속 문서; 실제 final commit 검증 아님",
+          "environment": "local-927-controlled-TMPDIR",
+          "environmentVersion": "Node22.14.0/npm11.10.0",
+          "command": [
+            "node",
+            "scripts/verify-issue-ledger.mjs"
+          ],
+          "exit": 1,
+          "exitNote": "신규 원격 stage 또는 알 수 없는 stage",
+          "expected": "실제 tests/scripts/issue-ledger-verifier.test.ts",
+          "actual": "추가 F927-009 entry에 tests/scripts/issue-ledger.test.ts 오기하여 207 failures/409 events 검사에서 거부",
+          "input": "고정 exact source/검증 OCI; 운영 입력 없음",
+          "classification": "LEDGER_TEST_REFERENCE",
+          "recovery": "rg --files로 확인한 기존 issue-ledger-verifier 경로로 교정; 원본 source/guard 변경 없음",
+          "residualRisk": "최종 문서 source의 common gate에서 재검증 필수",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_927_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "id": "F927-009-schema-scoped-retested",
+          "at": "2026-11-29T15:37:22.737787+00:00",
+          "timeNote": "실제 scoped 구조 재검증 직후 기록",
+          "stage": "STATIC",
+          "status": "PASS",
+          "sourceSha": "a2ccf37a691decea306a6e73e55de75a5360e67f",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "현재 HEAD a2cc+미커밋 후속 문서. 정확 final source 검증이 아닌 SCOPED이며 최종 common gate 필요",
+          "environment": "final-docs scoped local Node22/npm11",
+          "environmentVersion": "Node22.14.0/npm11.10.0",
+          "command": [
+            "node",
+            "scripts/verify-issue-ledger.mjs"
+          ],
+          "exit": 0,
+          "exitNote": "실제 구조 validator exit0",
+          "expected": "PASS마다 실제 source/environment/image/backup verification 객체 결속",
+          "actual": "207 failures/410 events source/environment/image/backup verification·경로·append-only 구조 PASS; publicationEvidence=false",
+          "input": "고정 exact source/검증 OCI; 운영 입력 없음",
+          "classification": "SCOPED_LEDGER_RETEST",
+          "recovery": "실제 보고서 결속/시각/기존 verifier 경로 교정. 원본 FAIL 보존. final commit의 full common gate는 별도 수행",
+          "residualRisk": "이 SCOPED 결과는 publish/최종 source admission 아님",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:final-ledger-scoped-02"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_927_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "verification": {
+            "sourceSha": "a2ccf37a691decea306a6e73e55de75a5360e67f",
+            "environment": "final-docs scoped local Node22/npm11",
+            "imageDigest": null,
+            "backupId": null
+          }
         }
       ]
     }

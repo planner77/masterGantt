@@ -39,3 +39,37 @@ exact03 `64db52acc86a4dc30008e78725dc8a32140894e7`의 전체 공통4124 PASS/bui
 exact03 원본 checkout/source/environment는 불변이었으나 browser snapshot audit에 `output/playwright/issue-727/geometry-{390,768,1024,1440,1920}.json` 5개 untracked가 남아 전체 BLOCKED였다. Next의 두 생성 파일 외 tracked 변경은 없었다. 이 JSON의 원본 bytes는 snapshot 정리 뒤 유지되지 않았으므로 파일 목록/audit SHA·생산자 source와 실제 gate 결과만 원본 근거로 보존한다.
 
 같은 테스트의 PNG를 testInfo.outputPath로 이관할 때 geometry writeFile과 mkdir 경로를 함께 옮기지 못한 불완전한 산출물 이관이다. JSON/mkdir도 같은 testInfo.outputPath의 own 디렉터리로 옮겼다. geometry 단언/동일 fixture/5폭·keyboard·coarse/취소·등록 검증·원본 source guard는 유지한다. 새 최종 source에서 전체 source snapshot/runner/Docker/admit를 재실행하며 현재 Push/게시/운영/종료는 BLOCKED다.
+
+
+## F927-007 — 게시 시작 폴더의 PATH drift 차단
+
+2026-11-29T15:00:28.645Z / GHCR. main에 검증 source `a2ccf37a691decea306a6e73e55de75a5360e67f` 반영 후 첫 publish fresh admission exit1/BLOCKED. registryWriteAttempted=false, published=false로 원격 이미지/태그 쓰기0. source·fixture·설치 bytes는 불변이나 게시 명령의 시작 폴더가 달라 login shell PATH가 바뀌었다. 변수명별 hash 비교에서 fingerprint에 포함되는 차이는 PATH였고 PWD/TERM/호출 ID는 기존 transient 제외 대상이었다. 환경 값은 공개하지 않는다.
+
+원래 검증 workdir와 login=true/TMPDIR로 복귀하여 environment fingerprint `2c3959e131ccef22e99e2d15390115be017960ea78177a251c0a1d07d4171b0e`의 정확 일치와 별도 fresh admission PASS를 확인했다. source/보고서/hash/guard를 바꾸지 않았다. 첫 차단을 보존하고 새 receipt/비공개 로그 디렉터리로 publish02를 실행한다. 최종 실제 게시/운영 성공 여부는 아래 최종 절 및 Issue FINAL에서 확정한다. 환경/원시 로그는 비공개로 유지한다.
+
+F927-007 후속 문서 편집 중 구조 validator exit1/FAIL(205 failures/398 events): 신규 stage를 `GHCR`로 적어 현행 enum이 거부했다. 실제 명령 `node scripts/verify-issue-ledger.mjs`, 입력은 미커밋 문서라 SCOPED다. `GHCR_PUSH`로 교정하고 최초 구조 FAIL을 별도 event로 보존했다. 원래 게시 환경 차단 결과와는 별개이며 최종 문서 common gate에서 다시 검증한다.
+
+
+## F927-008 — 기존 SHA 생성 후 원격 graph HTTP2 readback 실패
+
+2026-11-29T15:16:22.056Z / GHCR_PULL, source `a2ccf37a691decea306a6e73e55de75a5360e67f` / digest `sha256:c96b9eb28991bf09e73c63c24e26b5ea4bf009c2b0d505bf63f4645e2ff34804`. publisher02의 fresh admission·동일 OCI 전송·index readback은 exit0이며 source/environment도 불변이었다. 전체 graph Pull은 exit1: peer `stream ID 13; PROTOCOL_ERROR`가 관측됐다. 하위 네트워크/peer 원인은 미확정이다. `published=true`, `tagState=CREATED`이며 VERIFIED/PASS로 표시하지 않는다. 원본 receipt/암호화 원문/부분 layout을 보존한다. 정식1.0.1/v1.0.1/운영은 이 시점 미실행이다.
+
+새 recovery01은 원격 쓰기0의 existing-publication 검증이다. 완전히 수신된 blob만 파일명/SHA256 검산 후 새 layout의 cache로 사용하고 부분 ingest는 복사하지 않는다. 미수신 graph를 같은 digest에서 실제 Pull한 뒤 기존 verifyCopiedGraph로 전체 archive/index/manifest/config/layer/SBOM/provenance bytes를 재검산하고 기존 registryRuntimeSmoke·fresh admission·전/후 tag descriptor 불변을 검증한다. ORAS read-only child에만 `GODEBUG=http2client=0`, concurrency1을 적용하고 공통 Node/fixture/테스트 환경은 그대로 둔다([Go 공식 HTTP2 설정](https://go.dev/src/net/http/doc.go)). 원본 publisher FAIL을 바꾸거나 SHA 태그를 재게시/삭제하지 않는다. 실제 성공 여부는 최종 source 기록 및 별도 recovery receipt에서 확정한다.
+
+
+## 최종 source의 재검증·정식 게시·운영
+
+`a2ccf37a691decea306a6e73e55de75a5360e67f` / 927-exact04: 공통 4124 PASS/기존 benchmark3 SKIP·build, 영향 Unit 267 PASS, Chromium {'passed': 169, 'failed': 0, 'skipped': 1}, snapshot/source/environment·Docker/admit PASS. F927-001~008 최초 FAIL/BLOCKED/중단을 유지하고 후속 실제 재검증 event만 추가했다. F927-005는 제품/테스트의 추정 수정 없이 같은 원래 시나리오가 전체 실행에서 통과했으며 내부 원인 해결은 주장하지 않는다(#930). source 출력 문제는 testInfo.outputPath로 교정한 결과 snapshot 불변을 실제 확인했다.
+
+정식1.0.1 digest `sha256:c96b9eb28991bf09e73c63c24e26b5ea4bf009c2b0d505bf63f4645e2ff34804` / 새 backup `mg-927-20261129T153327Z-6d6fac8b`의 로컬 운영 반영 PASS. 기존 SQL42/DB schema·ledger·data/volume 보존. 실제 복원/rollback은 수행하지 않았다. 구조PASS와 제품 후속/Owner UAT는 분리한다. 공개 원시 DB/키/주소/화면/로그는 없다.
+
+
+## F927-009 — 후속 문서 생성기의 PASS verification 결속 누락
+
+운영 반영 PASS 후 미커밋 최종 결과 문서를 검사한 `node scripts/verify-issue-ledger.mjs`가 exit1/FAIL했다. 206 failures/408 events 중 새 PASS8개에 source/environment/image/backup의 `verification` 객체가 빠져 16개 구조 오류를 거부했다. 제품/이미지/운영 검증 실패가 아닌 문서 생성기 입력 오류이며 원본 FAIL을 SCOPED로 보존한다.
+
+실제 원본 stage 명령·artifact source/환경과 후행 release/backup receipt를 결속하고, 전체 증거를 묶은 시각은 실제 운영 검산 종료시각으로 구분했다. F927-007 환경 복귀와 F927-008 graph 복구에는 그 당시 미생성 backup을 연결하지 않는다. guard/원본 FAIL/기존 event prefix는 변경하지 않고 새 미커밋 PASS 입력의 누락만 교정한다. 최종 문서 common gate와 Issue FINAL에서 실제 최종 source 결과를 확정한다.
+
+F927-009 경로 검사 재실행은207 failures/409 events에서 새 entry의 테스트명을 `issue-ledger.test.ts`로 오기해 exit1/FAIL했다. 실제 `issue-ledger-verifier.test.ts`로 정정하고 이 두 번째 문서 입력 FAIL도 별도 event로 보존했다.
+
+교정 뒤 구조 validator는207 failures/410 events·append-only PASS/exit0였다. 미커밋 문서의 SCOPED 결과로 기록하며 publicationEvidence=false이고 최종 exact source 검증을 대체하지 않는다.

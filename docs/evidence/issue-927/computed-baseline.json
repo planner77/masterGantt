@@ -1,0 +1,2067 @@
+{
+  "schema": "mastergantt-ui-policy-audit/v1",
+  "issue": 927,
+  "sourceSha": "a2ccf37a691decea306a6e73e55de75a5360e67f",
+  "sourceFingerprint": "d8c882b2b66afc565a657e9ca0036e2a0f84c470644848f1aef76a757c65df10",
+  "comparison": "제품 UI 개편 없음. 단일 현재 baseline 관측이며 개선 후 수치로 중복 계산하지 않음.",
+  "observations": [
+    {
+      "screen": "D01",
+      "facts": {
+        "viewport": {
+          "width": 390,
+          "height": 900
+        },
+        "host": {
+          "x": 12,
+          "y": -879,
+          "width": 366,
+          "height": 2210.5,
+          "bottom": 1331.5
+        },
+        "firstBodyY": 842,
+        "visibleRows": 0,
+        "toolbar": {
+          "x": 12,
+          "y": -879,
+          "width": 366,
+          "height": 141,
+          "bottom": -738
+        },
+        "form": null,
+        "firstColumnWidth": 260.328125,
+        "nameColumnIndex": 0,
+        "nameColumnWidth": 260.328125,
+        "nameColumnUsableWidth": 228.328125,
+        "documentOverflow": 0,
+        "inputProfile": "fine",
+        "controls": [
+          {
+            "tag": "INPUT",
+            "box": {
+              "x": 110.21875,
+              "y": -871,
+              "width": 140,
+              "height": 36,
+              "bottom": -835
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "20px",
+            "padding": "6px 10px",
+            "radius": "6px",
+            "margin": "0px",
+            "minWidth": "0px",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "box": {
+              "x": 107.109375,
+              "y": -827,
+              "width": 72,
+              "height": 36,
+              "bottom": -791
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "20px",
+            "padding": "6px 10px",
+            "radius": "6px",
+            "margin": "0px",
+            "minWidth": "0px",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "box": {
+              "x": 187.109375,
+              "y": -815.5,
+              "width": 13,
+              "height": 13,
+              "bottom": -802.5
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "0px",
+            "radius": "0px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 292,
+              "y": -783,
+              "width": 86,
+              "height": 36,
+              "bottom": -747
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "20px",
+            "padding": "6px 14px",
+            "radius": "6px",
+            "margin": "0px 0px 0px 280px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 286,
+              "y": -670,
+              "width": 32,
+              "height": 32,
+              "bottom": -638
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "24px",
+            "padding": "0px",
+            "radius": "6px",
+            "margin": "0px 0px 0px 4px",
+            "minWidth": "32px",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 33,
+              "y": -418.5,
+              "width": 324,
+              "height": 33.5,
+              "bottom": -385
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "13px",
+            "lineHeight": "19.5px",
+            "padding": "6px 12px",
+            "radius": "6px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 33,
+              "y": -214.5,
+              "width": 324,
+              "height": 33.5,
+              "bottom": -181
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "13px",
+            "lineHeight": "19.5px",
+            "padding": "6px 12px",
+            "radius": "6px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": true
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 33,
+              "y": -9.5,
+              "width": 324,
+              "height": 33.5,
+              "bottom": 24
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "13px",
+            "lineHeight": "19.5px",
+            "padding": "6px 12px",
+            "radius": "6px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": true
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 33,
+              "y": 194.5,
+              "width": 324,
+              "height": 33.5,
+              "bottom": 228
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "13px",
+            "lineHeight": "19.5px",
+            "padding": "6px 12px",
+            "radius": "6px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 12,
+              "y": 735.5,
+              "width": 126.921875,
+              "height": 39,
+              "bottom": 774.5
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "8px 16px",
+            "radius": "0px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 146.921875,
+              "y": 735.5,
+              "width": 126.921875,
+              "height": 39,
+              "bottom": 774.5
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "8px 16px",
+            "radius": "0px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 281.84375,
+              "y": 735.5,
+              "width": 172.8125,
+              "height": 39,
+              "bottom": 774.5
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "8px 16px",
+            "radius": "0px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 759.640625,
+              "y": 1072.5,
+              "width": 73.34375,
+              "height": 28,
+              "bottom": 1100.5
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "12px",
+            "lineHeight": "18px",
+            "padding": "4px 10px",
+            "radius": "4px",
+            "margin": "0px",
+            "minWidth": "0px",
+            "disabled": false
+          }
+        ]
+      },
+      "approval": "OBSERVED_NOT_APPROVED",
+      "comparison": "before=after: product UI source unchanged",
+      "test": "tests/e2e/logistics-dashboard-request-state.spec.ts",
+      "case": "세부 tab keyboard·빈 현황·긴 이름·정상 drilldown Gantt 보존 390px"
+    },
+    {
+      "screen": "D01",
+      "facts": {
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "host": {
+          "x": 24,
+          "y": 207,
+          "width": 1392,
+          "height": 965.5,
+          "bottom": 1172.5
+        },
+        "firstBodyY": 956,
+        "visibleRows": 0,
+        "toolbar": {
+          "x": 24,
+          "y": 207,
+          "width": 1392,
+          "height": 53,
+          "bottom": 260
+        },
+        "form": null,
+        "firstColumnWidth": 813,
+        "nameColumnIndex": 0,
+        "nameColumnWidth": 813,
+        "nameColumnUsableWidth": 781,
+        "documentOverflow": 0,
+        "inputProfile": "fine",
+        "controls": [
+          {
+            "tag": "INPUT",
+            "box": {
+              "x": 122.21875,
+              "y": 215,
+              "width": 140,
+              "height": 36,
+              "bottom": 251
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "20px",
+            "padding": "6px 10px",
+            "radius": "6px",
+            "margin": "0px",
+            "minWidth": "0px",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "box": {
+              "x": 365.328125,
+              "y": 215,
+              "width": 72,
+              "height": 36,
+              "bottom": 251
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "20px",
+            "padding": "6px 10px",
+            "radius": "6px",
+            "margin": "0px",
+            "minWidth": "0px",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "box": {
+              "x": 445.328125,
+              "y": 226.5,
+              "width": 13,
+              "height": 13,
+              "bottom": 239.5
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "0px",
+            "radius": "0px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 1330,
+              "y": 215,
+              "width": 86,
+              "height": 36,
+              "bottom": 251
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "20px",
+            "padding": "6px 14px",
+            "radius": "6px",
+            "margin": "0px 0px 0px 737.891px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 298,
+              "y": 316,
+              "width": 32,
+              "height": 32,
+              "bottom": 348
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "24px",
+            "padding": "0px",
+            "radius": "6px",
+            "margin": "0px 0px 0px 4px",
+            "minWidth": "32px",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 45,
+              "y": 523.5,
+              "width": 294,
+              "height": 33.5,
+              "bottom": 557
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "13px",
+            "lineHeight": "19.5px",
+            "padding": "6px 12px",
+            "radius": "6px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 397,
+              "y": 523.5,
+              "width": 294,
+              "height": 33.5,
+              "bottom": 557
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "13px",
+            "lineHeight": "19.5px",
+            "padding": "6px 12px",
+            "radius": "6px",
+            "margin": "20px 0px 0px",
+            "minWidth": "auto",
+            "disabled": true
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 749,
+              "y": 523.5,
+              "width": 294,
+              "height": 33.5,
+              "bottom": 557
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "13px",
+            "lineHeight": "19.5px",
+            "padding": "6px 12px",
+            "radius": "6px",
+            "margin": "19px 0px 0px",
+            "minWidth": "auto",
+            "disabled": true
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 1101,
+              "y": 523.5,
+              "width": 294,
+              "height": 33.5,
+              "bottom": 557
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "13px",
+            "lineHeight": "19.5px",
+            "padding": "6px 12px",
+            "radius": "6px",
+            "margin": "20px 0px 0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 24,
+              "y": 849.5,
+              "width": 126.921875,
+              "height": 39,
+              "bottom": 888.5
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "8px 16px",
+            "radius": "0px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 158.921875,
+              "y": 849.5,
+              "width": 126.921875,
+              "height": 39,
+              "bottom": 888.5
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "8px 16px",
+            "radius": "0px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 293.84375,
+              "y": 849.5,
+              "width": 172.8125,
+              "height": 39,
+              "bottom": 888.5
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "8px 16px",
+            "radius": "0px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 1325.640625,
+              "y": 1050,
+              "width": 73.34375,
+              "height": 28,
+              "bottom": 1078
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "12px",
+            "lineHeight": "18px",
+            "padding": "4px 10px",
+            "radius": "4px",
+            "margin": "0px",
+            "minWidth": "0px",
+            "disabled": false
+          }
+        ]
+      },
+      "approval": "OBSERVED_NOT_APPROVED",
+      "comparison": "before=after: product UI source unchanged",
+      "test": "tests/e2e/logistics-dashboard-request-state.spec.ts",
+      "case": "세부 tab keyboard·빈 현황·긴 이름·정상 drilldown Gantt 보존 1440px"
+    },
+    {
+      "screen": "I02",
+      "facts": {
+        "viewport": {
+          "width": 390,
+          "height": 900
+        },
+        "host": {
+          "x": 8,
+          "y": 54,
+          "width": 374,
+          "height": 792,
+          "bottom": 846
+        },
+        "firstBodyY": 216.5,
+        "visibleRows": 0,
+        "toolbar": null,
+        "form": {
+          "x": 21,
+          "y": 120,
+          "width": 348,
+          "height": 713,
+          "bottom": 833
+        },
+        "firstColumnWidth": null,
+        "nameColumnIndex": null,
+        "nameColumnWidth": null,
+        "nameColumnUsableWidth": null,
+        "documentOverflow": 0,
+        "inputProfile": "fine",
+        "controls": [
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 311,
+              "y": 67,
+              "width": 58,
+              "height": 40,
+              "bottom": 107
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "8px 14px",
+            "radius": "8px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "box": {
+              "x": 21,
+              "y": 155.5,
+              "width": 348,
+              "height": 36,
+              "bottom": 191.5
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "6px 10px",
+            "radius": "6px",
+            "margin": "0px",
+            "minWidth": "0px",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "box": {
+              "x": 27,
+              "y": -291,
+              "width": 336,
+              "height": 36,
+              "bottom": -255
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "6px 10px",
+            "radius": "6px",
+            "margin": "0px",
+            "minWidth": "0px",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "box": {
+              "x": 27,
+              "y": -219.5,
+              "width": 336,
+              "height": 36,
+              "bottom": -183.5
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "6px 10px",
+            "radius": "6px",
+            "margin": "0px",
+            "minWidth": "0px",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "box": {
+              "x": 27,
+              "y": -148,
+              "width": 336,
+              "height": 36,
+              "bottom": -112
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "6px 10px",
+            "radius": "6px",
+            "margin": "0px",
+            "minWidth": "0px",
+            "disabled": true
+          },
+          {
+            "tag": "INPUT",
+            "box": {
+              "x": 27,
+              "y": -76.5,
+              "width": 224.109375,
+              "height": 36,
+              "bottom": -40.5
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "6px 10px",
+            "radius": "6px",
+            "margin": "0px",
+            "minWidth": "0px",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 259.109375,
+              "y": -76.5,
+              "width": 103.890625,
+              "height": 40,
+              "bottom": -36.5
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "8px 14px",
+            "radius": "8px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "box": {
+              "x": 27,
+              "y": -1,
+              "width": 224.109375,
+              "height": 36,
+              "bottom": 35
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "6px 10px",
+            "radius": "6px",
+            "margin": "0px",
+            "minWidth": "0px",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 259.109375,
+              "y": -1,
+              "width": 103.890625,
+              "height": 40,
+              "bottom": 39
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "8px 14px",
+            "radius": "8px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "box": {
+              "x": 27,
+              "y": 74.5,
+              "width": 336,
+              "height": 36,
+              "bottom": 110.5
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "normal",
+            "padding": "6px 10px",
+            "radius": "6px",
+            "margin": "0px",
+            "minWidth": "0px",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "box": {
+              "x": 27,
+              "y": 148,
+              "width": 235.234375,
+              "height": 36,
+              "bottom": 184
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "6px 10px",
+            "radius": "6px",
+            "margin": "0px",
+            "minWidth": "0px",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 270.234375,
+              "y": 146,
+              "width": 92.765625,
+              "height": 40,
+              "bottom": 186
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "8px 14px",
+            "radius": "8px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 252.671875,
+              "y": 225,
+              "width": 32,
+              "height": 32,
+              "bottom": 257
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "24px",
+            "padding": "0px",
+            "radius": "6px",
+            "margin": "0px 0px 0px 4px",
+            "minWidth": "32px",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 36,
+              "y": 261,
+              "width": 89.890625,
+              "height": 34,
+              "bottom": 295
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "3.2px 14px",
+            "radius": "8px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 133.890625,
+              "y": 261,
+              "width": 117.890625,
+              "height": 34,
+              "bottom": 295
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "3.2px 14px",
+            "radius": "8px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 36,
+              "y": 299,
+              "width": 121.78125,
+              "height": 34,
+              "bottom": 333
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "3.2px 14px",
+            "radius": "8px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "box": {
+              "x": 27,
+              "y": 754.5,
+              "width": 336,
+              "height": 36,
+              "bottom": 790.5
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "6px 10px",
+            "radius": "6px",
+            "margin": "0px",
+            "minWidth": "0px",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "box": {
+              "x": 27,
+              "y": 869,
+              "width": 336,
+              "height": 36,
+              "bottom": 905
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "6px 10px",
+            "radius": "6px",
+            "margin": "0px",
+            "minWidth": "0px",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 245,
+              "y": 793,
+              "width": 58,
+              "height": 40,
+              "bottom": 833
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "8px 14px",
+            "radius": "8px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 311,
+              "y": 793,
+              "width": 58,
+              "height": 40,
+              "bottom": 833
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "8px 14px",
+            "radius": "8px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": true
+          }
+        ]
+      },
+      "approval": "OBSERVED_NOT_APPROVED",
+      "comparison": "before=after: product UI source unchanged",
+      "test": "tests/e2e/project-issues.spec.ts",
+      "case": "#869 Issue list owns vertical scrolling and editor keeps title above the scrolling body"
+    },
+    {
+      "screen": "I02",
+      "facts": {
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "host": {
+          "x": 168,
+          "y": 54,
+          "width": 1104,
+          "height": 792,
+          "bottom": 846
+        },
+        "firstBodyY": 220.5,
+        "visibleRows": 0,
+        "toolbar": {
+          "x": 193,
+          "y": 383,
+          "width": 1054,
+          "height": 45,
+          "bottom": 428
+        },
+        "form": {
+          "x": 185,
+          "y": 124,
+          "width": 1070,
+          "height": 705,
+          "bottom": 829
+        },
+        "firstColumnWidth": null,
+        "nameColumnIndex": null,
+        "nameColumnWidth": null,
+        "nameColumnUsableWidth": null,
+        "documentOverflow": 0,
+        "inputProfile": "fine",
+        "controls": [
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 1197,
+              "y": 71,
+              "width": 58,
+              "height": 40,
+              "bottom": 111
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "8px 14px",
+            "radius": "8px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "box": {
+              "x": 185,
+              "y": 159.5,
+              "width": 1070,
+              "height": 36,
+              "bottom": 195.5
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "6px 10px",
+            "radius": "6px",
+            "margin": "0px",
+            "minWidth": "0px",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "box": {
+              "x": 191,
+              "y": 3,
+              "width": 344.65625,
+              "height": 36,
+              "bottom": 39
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "6px 10px",
+            "radius": "6px",
+            "margin": "0px",
+            "minWidth": "0px",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "box": {
+              "x": 547.65625,
+              "y": 3,
+              "width": 344.671875,
+              "height": 36,
+              "bottom": 39
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "6px 10px",
+            "radius": "6px",
+            "margin": "0px",
+            "minWidth": "0px",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "box": {
+              "x": 904.328125,
+              "y": 3,
+              "width": 344.65625,
+              "height": 36,
+              "bottom": 39
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "6px 10px",
+            "radius": "6px",
+            "margin": "0px",
+            "minWidth": "0px",
+            "disabled": true
+          },
+          {
+            "tag": "INPUT",
+            "box": {
+              "x": 191,
+              "y": 74.5,
+              "width": 233.65625,
+              "height": 36,
+              "bottom": 110.5
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "6px 10px",
+            "radius": "6px",
+            "margin": "0px",
+            "minWidth": "0px",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 432.65625,
+              "y": 74.5,
+              "width": 103,
+              "height": 40,
+              "bottom": 114.5
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "8px 14px",
+            "radius": "8px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "box": {
+              "x": 547.65625,
+              "y": 74.5,
+              "width": 233.671875,
+              "height": 36,
+              "bottom": 110.5
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "6px 10px",
+            "radius": "6px",
+            "margin": "0px",
+            "minWidth": "0px",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 789.328125,
+              "y": 74.5,
+              "width": 103,
+              "height": 40,
+              "bottom": 114.5
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "8px 14px",
+            "radius": "8px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "box": {
+              "x": 904.328125,
+              "y": 74.5,
+              "width": 344.65625,
+              "height": 36,
+              "bottom": 110.5
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "normal",
+            "padding": "6px 10px",
+            "radius": "6px",
+            "margin": "0px",
+            "minWidth": "0px",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "box": {
+              "x": 191,
+              "y": 152,
+              "width": 959,
+              "height": 36,
+              "bottom": 188
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "6px 10px",
+            "radius": "6px",
+            "margin": "0px",
+            "minWidth": "0px",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 1158,
+              "y": 150,
+              "width": 91,
+              "height": 40,
+              "bottom": 190
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "8px 14px",
+            "radius": "8px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 415,
+              "y": 229,
+              "width": 32,
+              "height": 32,
+              "bottom": 261
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "16px",
+            "lineHeight": "24px",
+            "padding": "0px",
+            "radius": "6px",
+            "margin": "0px 0px 0px 4px",
+            "minWidth": "32px",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 200,
+              "y": 265,
+              "width": 89,
+              "height": 34,
+              "bottom": 299
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "3.2px 14px",
+            "radius": "8px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 297,
+              "y": 265,
+              "width": 120,
+              "height": 34,
+              "bottom": 299
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "3.2px 14px",
+            "radius": "8px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 425,
+              "y": 265,
+              "width": 120,
+              "height": 34,
+              "bottom": 299
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "3.2px 14px",
+            "radius": "8px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 199,
+              "y": 391,
+              "width": 28,
+              "height": 28,
+              "bottom": 419
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "2px",
+            "radius": "4px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 234.1875,
+              "y": 391,
+              "width": 28,
+              "height": 28,
+              "bottom": 419
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "2px",
+            "radius": "4px",
+            "margin": "0px 0px 0px 4px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 269.375,
+              "y": 391,
+              "width": 28,
+              "height": 28,
+              "bottom": 419
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "2px",
+            "radius": "4px 0px 0px 4px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 297.375,
+              "y": 391,
+              "width": 28,
+              "height": 28,
+              "bottom": 419
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "2px",
+            "radius": "0px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 325.375,
+              "y": 391,
+              "width": 28,
+              "height": 28,
+              "bottom": 419
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "2px",
+            "radius": "0px 4px 4px 0px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 364.5625,
+              "y": 391,
+              "width": 28,
+              "height": 28,
+              "bottom": 419
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "2px",
+            "radius": "4px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 403.75,
+              "y": 391,
+              "width": 144,
+              "height": 28,
+              "bottom": 419
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "2px 4px 2px 8px",
+            "radius": "6px",
+            "margin": "0px 4px",
+            "minWidth": "0px",
+            "disabled": false
+          },
+          {
+            "tag": "SELECT",
+            "box": {
+              "x": 398.75,
+              "y": 390,
+              "width": 1,
+              "height": 36,
+              "bottom": 426
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "normal",
+            "padding": "0px",
+            "radius": "6px",
+            "margin": "-1px",
+            "minWidth": "0px",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 554.9375,
+              "y": 391,
+              "width": 28,
+              "height": 28,
+              "bottom": 419
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "2px",
+            "radius": "4px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 590.125,
+              "y": 391,
+              "width": 28,
+              "height": 28,
+              "bottom": 419
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "2px",
+            "radius": "4px",
+            "margin": "0px 0px 0px 4px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 625.3125,
+              "y": 391,
+              "width": 28,
+              "height": 28,
+              "bottom": 419
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "2px",
+            "radius": "4px",
+            "margin": "0px 0px 0px 4px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 660.5,
+              "y": 391,
+              "width": 28,
+              "height": 28,
+              "bottom": 419
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "2px",
+            "radius": "4px",
+            "margin": "0px 0px 0px 4px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 695.6875,
+              "y": 391,
+              "width": 28,
+              "height": 28,
+              "bottom": 419
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "2px",
+            "radius": "4px",
+            "margin": "0px 0px 0px 4px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 730.875,
+              "y": 391,
+              "width": 28,
+              "height": 28,
+              "bottom": 419
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "2px",
+            "radius": "4px",
+            "margin": "0px 0px 0px 4px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 766.0625,
+              "y": 391,
+              "width": 28,
+              "height": 28,
+              "bottom": 419
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "2px",
+            "radius": "4px",
+            "margin": "0px 0px 0px 4px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 1158.8125,
+              "y": 389,
+              "width": 32,
+              "height": 32,
+              "bottom": 421
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "0px",
+            "radius": "4px 0px 0px 4px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 1190.8125,
+              "y": 389,
+              "width": 32,
+              "height": 32,
+              "bottom": 421
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "0px",
+            "radius": "0px 4px 4px 0px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 1230,
+              "y": 392.5,
+              "width": 11,
+              "height": 25,
+              "bottom": 417.5
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "2px",
+            "radius": "4px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "box": {
+              "x": 191,
+              "y": 698.5,
+              "width": 523,
+              "height": 36,
+              "bottom": 734.5
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "6px 10px",
+            "radius": "6px",
+            "margin": "0px",
+            "minWidth": "0px",
+            "disabled": false
+          },
+          {
+            "tag": "INPUT",
+            "box": {
+              "x": 726,
+              "y": 698.5,
+              "width": 523,
+              "height": 36,
+              "bottom": 734.5
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "6px 10px",
+            "radius": "6px",
+            "margin": "0px",
+            "minWidth": "0px",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 1131,
+              "y": 789,
+              "width": 58,
+              "height": 40,
+              "bottom": 829
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "8px 14px",
+            "radius": "8px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 1197,
+              "y": 789,
+              "width": 58,
+              "height": 40,
+              "bottom": 829
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "21px",
+            "padding": "8px 14px",
+            "radius": "8px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": true
+          }
+        ]
+      },
+      "approval": "OBSERVED_NOT_APPROVED",
+      "comparison": "before=after: product UI source unchanged",
+      "test": "tests/e2e/project-issues.spec.ts",
+      "case": "#869 Issue list owns vertical scrolling and editor keeps title above the scrolling body"
+    },
+    {
+      "screen": "M02",
+      "facts": {
+        "viewport": {
+          "width": 390,
+          "height": 1000
+        },
+        "host": {
+          "x": 12,
+          "y": 500,
+          "width": 366,
+          "height": 460.125,
+          "bottom": 960.125
+        },
+        "firstBodyY": 542.28125,
+        "visibleRows": 3,
+        "toolbar": null,
+        "form": null,
+        "firstColumnWidth": 104.96875,
+        "nameColumnIndex": 2,
+        "nameColumnWidth": 69.1875,
+        "nameColumnUsableWidth": 41.9875,
+        "documentOverflow": 0,
+        "inputProfile": "fine",
+        "controls": [
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 905.5,
+              "y": 583.171875,
+              "width": 58,
+              "height": 44,
+              "bottom": 627.171875
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "20px",
+            "padding": "8px 14px",
+            "radius": "8px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 971.5,
+              "y": 583.171875,
+              "width": 72,
+              "height": 44,
+              "bottom": 627.171875
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "20px",
+            "padding": "8px 14px",
+            "radius": "8px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 1051.5,
+              "y": 583.171875,
+              "width": 58,
+              "height": 44,
+              "bottom": 627.171875
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "20px",
+            "padding": "8px 14px",
+            "radius": "8px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 905.5,
+              "y": 718.953125,
+              "width": 58,
+              "height": 44,
+              "bottom": 762.953125
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "20px",
+            "padding": "8px 14px",
+            "radius": "8px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 971.5,
+              "y": 718.953125,
+              "width": 72,
+              "height": 44,
+              "bottom": 762.953125
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "20px",
+            "padding": "8px 14px",
+            "radius": "8px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 1051.5,
+              "y": 718.953125,
+              "width": 58,
+              "height": 44,
+              "bottom": 762.953125
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "20px",
+            "padding": "8px 14px",
+            "radius": "8px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 905.5,
+              "y": 864.734375,
+              "width": 58,
+              "height": 44,
+              "bottom": 908.734375
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "20px",
+            "padding": "8px 14px",
+            "radius": "8px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 971.5,
+              "y": 864.734375,
+              "width": 72,
+              "height": 44,
+              "bottom": 908.734375
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "20px",
+            "padding": "8px 14px",
+            "radius": "8px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 1051.5,
+              "y": 864.734375,
+              "width": 58,
+              "height": 44,
+              "bottom": 908.734375
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "20px",
+            "padding": "8px 14px",
+            "radius": "8px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          }
+        ]
+      },
+      "approval": "OBSERVED_NOT_APPROVED",
+      "comparison": "before=after: product UI source unchanged",
+      "test": "tests/e2e/project-logistics-management.spec.ts",
+      "case": "#925 edit ko: 5폭 legacy 입력·history·keyboard·관계 DOM/fetch0"
+    },
+    {
+      "screen": "M02",
+      "facts": {
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        },
+        "host": {
+          "x": 24,
+          "y": 301,
+          "width": 1392,
+          "height": 360.125,
+          "bottom": 661.125
+        },
+        "firstBodyY": 343.28125,
+        "visibleRows": 3,
+        "toolbar": null,
+        "form": null,
+        "firstColumnWidth": 103.1875,
+        "nameColumnIndex": 2,
+        "nameColumnWidth": 151.640625,
+        "nameColumnUsableWidth": 124.44062500000001,
+        "documentOverflow": 0,
+        "inputProfile": "fine",
+        "controls": [
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 1076.578125,
+              "y": 374.171875,
+              "width": 58,
+              "height": 44,
+              "bottom": 418.171875
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "20px",
+            "padding": "8px 14px",
+            "radius": "8px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 1142.578125,
+              "y": 374.171875,
+              "width": 72,
+              "height": 44,
+              "bottom": 418.171875
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "20px",
+            "padding": "8px 14px",
+            "radius": "8px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 1222.578125,
+              "y": 374.171875,
+              "width": 58,
+              "height": 44,
+              "bottom": 418.171875
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "20px",
+            "padding": "8px 14px",
+            "radius": "8px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 1076.578125,
+              "y": 479.953125,
+              "width": 58,
+              "height": 44,
+              "bottom": 523.953125
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "20px",
+            "padding": "8px 14px",
+            "radius": "8px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 1142.578125,
+              "y": 479.953125,
+              "width": 72,
+              "height": 44,
+              "bottom": 523.953125
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "20px",
+            "padding": "8px 14px",
+            "radius": "8px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 1222.578125,
+              "y": 479.953125,
+              "width": 58,
+              "height": 44,
+              "bottom": 523.953125
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "20px",
+            "padding": "8px 14px",
+            "radius": "8px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 1076.578125,
+              "y": 585.734375,
+              "width": 58,
+              "height": 44,
+              "bottom": 629.734375
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "20px",
+            "padding": "8px 14px",
+            "radius": "8px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 1142.578125,
+              "y": 585.734375,
+              "width": 72,
+              "height": 44,
+              "bottom": 629.734375
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "20px",
+            "padding": "8px 14px",
+            "radius": "8px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          },
+          {
+            "tag": "BUTTON",
+            "box": {
+              "x": 1222.578125,
+              "y": 585.734375,
+              "width": 58,
+              "height": 44,
+              "bottom": 629.734375
+            },
+            "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Noto Sans KR\", \"Apple SD Gothic Neo\", Arial, sans-serif",
+            "fontSize": "14px",
+            "lineHeight": "20px",
+            "padding": "8px 14px",
+            "radius": "8px",
+            "margin": "0px",
+            "minWidth": "auto",
+            "disabled": false
+          }
+        ]
+      },
+      "approval": "OBSERVED_NOT_APPROVED",
+      "comparison": "before=after: product UI source unchanged",
+      "test": "tests/e2e/project-logistics-management.spec.ts",
+      "case": "#925 edit ko: 5폭 legacy 입력·history·keyboard·관계 DOM/fetch0"
+    }
+  ]
+}

@@ -38,3 +38,19 @@ M02의 이름 첫 열, D01의 intrinsic CTA·scope 보존, I02의 인접 조회/
 M02/D01/I02는 기존 테스트에서 computed font/line-height/height/padding/radius/margin·입력 profile·control bbox·첫 본문Y·가시행·toolbar/form·실제 이름 열의 전체/usable 폭·별도 첫 열 폭·document overflow를 합성 JSON attachment로 관측한다. 이 값은 baseline 관측이며 무조건 동급 profile/첫 열이 업무 이름이라는 판정이 아니다. M02는 현행 세 번째 열(index2)을 명시해 설비명 열의 padding 제외 usable 폭을 측정하고 첫 열 공정과 구분한다. I02는 테이블 이름 열이 없어 null을 기록한다. 제품 코드 불변이므로 before=after이며 임의 개선률을 만들지 않는다. 같은 역할의 top/bottom≤1px·긴 텍스트/focus/내부 scroll은 해당 기존 geometry assertion과 함께 검토한다. 변경 후 개선 수치는 후속 구현의 필수 근거다.
 
 원본 `masterGantt_UIUX_927_before_after.html`과 대표 PNG4개는 이 환경에 제공되지 않아 미보존이다. 원본 hash·설계 내용은 Issue E4에 있고 재현물을 원본으로 만들지 않는다. 코드/브라우저 감사는 원본 시안 검증이 아니다. 이번 상태/화면·언어·입력 조합의 실제 실행은 최종 로컬 보고서/FINAL을 따르며 미실행 조합·실기기/AT/Owner UAT는 NOT TESTED다. 이것을 후속 제품 적합PASS로 승계하지 않는다.
+
+
+## 최신 source의 실제 browser 감사
+
+`a2ccf37a691decea306a6e73e55de75a5360e67f`에서 선택한24개 Chromium 파일: {'passed': 169, 'failed': 0, 'skipped': 1}. P01~A05의 위 표에 연결한 기존 create/list/settings/issues/dashboard/관리/전역 admin/번역 흐름을 합성 fixture로 실행했다. #717의5폭·누락명·동명·원문 복사/실패 대안·keyboard/touch와 실제 HTTP·SQLite 편집/삭제/readonly를 포함한다. 기존 before-capture 전용1 SKIP를 현행 필수 실행 PASS에 포함하지 않는다. M02/D01/I02의 [실제 computed baseline](evidence/issue-927/computed-baseline.json)은 같은 최종 테스트의 JSON attachment에서 정제·추출했다. 제품 UI 개편이 없어 개선 후 숫자/절감률을 만들지 않는다. 모든화면×모든상태×모든언어×모든입력의전수조합, 실제기기/AT/Owner UAT는 NOT TESTED다.
+
+| 화면 | 폭 | 첫 본문 Y | 현재 viewport 완전 가시 행 | toolbar 높이 | form 높이 | 실제 이름 열 usable 폭 |
+| --- | --- | --- | --- | --- | --- | --- |
+| D01 | 390 | 842 | 0 | 141 | N/A | 228.328 |
+| D01 | 1440 | 956 | 0 | 53 | N/A | 781 |
+| I02 | 390 | 216.5 | 0 | N/A | 713 | N/A |
+| I02 | 1440 | 220.5 | 0 | 45 | 705 | N/A |
+| M02 | 390 | 542.281 | 3 | N/A | N/A | 41.987 |
+| M02 | 1440 | 343.281 | 3 | N/A | N/A | 124.441 |
+
+좌표는 당시 스크롤/접힌 상태를 포함한 실제 CSS px 관측이다. 대화상자의 표 이름 열 및 없는 form은 N/A이며 다른 역할을 동일 px로 비교하지 않는다. 제품 전체 개선은 #928/#929, 단발 상세 POST 원인 추적은 #930에 귀속한다. 이번 완료는 정책·실제 local gate·화면 감사/후속 추적성이다.

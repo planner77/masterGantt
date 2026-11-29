@@ -332,3 +332,13 @@ F892-021은 #924 반영에 따른 최신 main 및 증거 기준 이동이다. �
 [F927-004/005](ISSUE_927_FAILURE_ANALYSIS.md): own trace viewer의 lint 입력 혼입/명시 중단과 기존 #734 상세 POST 단발 pending. 원본 FAIL·미실행·진단 한계를 보존하고 같은 최종 source의 전체 회귀로 재검증한다.
 
 [F927-006](ISSUE_927_FAILURE_ANALYSIS.md): 리소스 등록 geometry/mkdir의 legacy source 출력을 testInfo.outputPath로 이관. 기존 sourceguard BLOCKED/최초 원본을 보존한다.
+
+#927 F927-007: GHCR 쓰기 전 시작 폴더의 PATH drift 차단과 원래 환경 복귀를 [원장](ISSUE_927_FAILURE_ANALYSIS.md)에 보존했다.
+
+#927 F927-008: SHA 생성 후 HTTP2 graph readback FAIL과 원격 쓰기 없는 검증 복구를 [원장](ISSUE_927_FAILURE_ANALYSIS.md)에 보존했다.
+
+#927의 F927-001~008에 `a2ccf37a691decea306a6e73e55de75a5360e67f` 실제 전체 재검증과 정식1.0.1·로컬 운영 증거를 append했다. F927-005 단발 내부 원인은 해결 선언 없이 #930에서 추적한다. [최종 원장](ISSUE_927_FAILURE_ANALYSIS.md).
+
+#927 F927-009: 후속 문서 생성기 verification 누락의 구조 FAIL/교정을 [원장](ISSUE_927_FAILURE_ANALYSIS.md)에 보존했다.
+
+F927-009의 실제 SCOPED 구조 재검증 PASS를 append했으며 최종 문서 commit의 공통/admission은 Issue FINAL에서 별도 결속한다.
