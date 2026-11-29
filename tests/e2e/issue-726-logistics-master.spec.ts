@@ -95,8 +95,16 @@ test("#726 Target0 master 설비·시스템 생성, 유형 실패 복구, Fleet�
   await page.reload();
   await openWorkspaceView(page, "equipment");
   await page.getByRole("button", { name: "모두 펼치기", exact: true }).click();
-  const equipmentCell = page.getByRole("treeitem", { name: "A 운반로봇", exact: true });
-  await expect(equipmentCell).toBeVisible();
+  const equipmentRows = page.getByRole("treeitem", { name: "A 운반로봇", exact: true });
+  await expect(equipmentRows).toHaveCount(2);
+  const path = page.getByRole("navigation", { name: "선택 경로" });
+  for (const [level, parent] of [[5, "A 작업구역"], [4, "공정 미지정 설비"]] as const) {
+    const row = equipmentRows.and(page.locator(`[aria-level="${level}"]`));
+    await expect(row).toBeVisible();
+    await row.click();
+    await expect(path.getByRole("button", { name: parent })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "A 운반로봇", exact: true })).toBeVisible();
+  }
   await openWorkspaceView(page, "systems");
   const systemCell = page.locator("#panel-systems").getByRole("cell")
     .filter({ has: page.getByText("MCS 원본", { exact: true }) });

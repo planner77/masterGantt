@@ -55,3 +55,11 @@
 ## F931-010 — 미사용 다국어 키 원장 동기화
 
 `8da333221aa118aa941d539273eeb2909c70dad3`의 targeted Unit에서 990 PASS와 1 FAIL을 관측했다. 기술 UUID를 기본 표시에서 제거하면서 기존 문구의 현재 소비자가 없어졌고, 미사용 키 목록을 생성하는 단계가 빠졌다. 기존 번역 원문과 게시 이력을 보존하고 인벤토리를 다시 생성했다. `tests/lib/i18n-overrides.test.ts` 및 `tests/lib/i18n-phase-c.test.ts` 분리 재검사는 12 PASS였다. 교정을 위해 이전 후보의 공통·Docker 검사를 중단했다. LOCAL:931/final-targeted·final-fast·final-docker·i18n-final.
+
+## F931-011 — 구역과 공정 미지정에 함께 표시되는 기존 설비
+
+`803ab20ec71a46eaf95367759fce56fbcfa43b1c`의 전체 영향 Chromium에서 #726의 마지막 재조회 검사가 동명 treeitem 두 건을 찾고 실패했다. 기존 응답 검사는 설비 원본 1건과 실제 구역 연결을 확인했다. 브라우저 실패 snapshot에는 실제 구역의 읽기 전용 경로와 공정 미지정 경로가 각각 있었다. 이 설비의 주 관리 공정은 미지정이다. 기존 단일 행 단언을 두 경로의 탐색과 동일 상세 제목 검증으로 대체한다. 전체 실행과 실패 원본은 LOCAL:931/release-targeted에 보존한다.
+
+첫 분리 실행은 외부 서버 환경의 인증 fixture 차이로 401이었고, 별도 포트의 첫 기동은 의존성 symlink 때문에 Turbopack이 시작하지 못했다. 의존성을 별도 복제한 실행에서 경로 버튼의 구분자까지 접근 가능한 이름에 포함된 것을 확인하고 경로 이름 검사를 교정했다. 같은 격리 환경에서 #726의 두 경로와 기존 #917의 미지정 설비 시나리오가 각각 통과했다. LOCAL:931/focus-726·focus-726-isolated·focus-726-isolated-proper·focus-726-and-consumers.
+
+수정 후보로 전환하기 위해 이전 source에서 Chromium을 중단했다. 이전 실행은 56 PASS, 1 FAIL, 1 중단, 274 미실행이다. 실행하지 않은 본선 케이스는 분리 결과로 면제하지 않는다.
