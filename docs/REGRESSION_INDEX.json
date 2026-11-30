@@ -28754,6 +28754,136 @@
           "remoteCi": "N/A"
         }
       ]
+    },
+    {
+      "id": "F932-014",
+      "issue": 932,
+      "ledger": "docs/ISSUE_932_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        917,
+        932
+      ],
+      "domain": "equipment-work-area",
+      "layer": "로컬 Chromium 환경",
+      "keywords": [
+        "WSL",
+        "시계 역행",
+        "#917"
+      ],
+      "cause": "WSL 실시간 시계 역행을 반복 관측했고 같은 실행에서 스크린샷에 기존 제한 시간 초과를 관측했다. 두 현상의 직접 인과는 미확인이다.",
+      "tests": [
+        {
+          "path": "tests/e2e/issue-726-logistics-master.spec.ts",
+          "case": "#917 공정 없이 설비 생성·재조회와 미지정 필터"
+        }
+      ],
+      "residualRisk": "최종 동일 source의 전체 영향 Chromium 결과가 필요하다.",
+      "events": [
+        {
+          "id": "F932-014-observed",
+          "at": null,
+          "timeNote": "2026-12-01 KST. 실제 로컬 Chromium 실행 및 중단 기록을 보존했다.",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "3c3984ae8d55d4d27ca4bfea1e7b766af23dace6",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "동일 후보에서 관측한 최초 실패를 기록한다.",
+          "environment": "로컬 WSL Chromium 및 격리 합성 SQLite",
+          "environmentVersion": "Node 22.14.0, Playwright 1.63.0",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=targeted",
+            "--issue=932",
+            "--base=3b4992979758eda5ebf0374c72962ff27bb3cb8c"
+          ],
+          "exit": null,
+          "exitNote": "실패 관측 뒤 전체 실행을 중단했다.",
+          "expected": "실제 Chromium 실행에서 스크린샷과 설비 흐름을 완료한다.",
+          "input": "공정 미지정 설비 합성 fixture 및 WSL 시간 표본.",
+          "actual": "초기 57 PASS / 1 FAIL 및 중단. 시간 동기화 조치 뒤 동일 후보에서 #917 PASS.",
+          "classification": "ENVIRONMENT",
+          "recovery": "Windows 동기화를 복구하고 Hyper-V를 유지하면서 Ubuntu 중복 동기화를 중지했다. 180초 재측정과 #917 재검증 결과를 보존한다.",
+          "residualRisk": "최종 소스에서 전체 검증 필요.",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_932_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A"
+        }
+      ]
+    },
+    {
+      "id": "F932-015",
+      "issue": 932,
+      "ledger": "docs/ISSUE_932_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        931,
+        932
+      ],
+      "domain": "equipment-work-area",
+      "layer": "선행 공정·설비 Chromium fixture",
+      "keywords": [
+        "ECONNRESET",
+        "process-context",
+        "#931"
+      ],
+      "cause": "유형 생성 뒤 합성 서버의 읽기 전용 process-context 요청에서 연결이 재설정됐다.",
+      "tests": [
+        {
+          "path": "tests/e2e/issue-762-process-workareas.spec.ts",
+          "case": "#931 통합 탐색 · 빈 유형 · 교차 구역 Fleet · 실제 HTTP 저장"
+        }
+      ],
+      "residualRisk": "최종 동일 source의 전체 영향 Chromium 결과가 필요하다.",
+      "events": [
+        {
+          "id": "F932-015-observed",
+          "at": null,
+          "timeNote": "2026-12-01 KST. 실제 로컬 Chromium 실행 및 중단 기록을 보존했다.",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "3c3984ae8d55d4d27ca4bfea1e7b766af23dace6",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "동일 후보에서 관측한 최초 실패를 기록한다.",
+          "environment": "로컬 WSL Chromium 및 격리 합성 SQLite",
+          "environmentVersion": "Node 22.14.0, Playwright 1.63.0",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=targeted",
+            "--issue=932",
+            "--base=3b4992979758eda5ebf0374c72962ff27bb3cb8c"
+          ],
+          "exit": null,
+          "exitNote": "실패 관측 뒤 전체 실행을 중단했다.",
+          "expected": "타입 저장 결과를 실제 HTTP 상태 및 persisted projection으로 확인한다.",
+          "input": "#931 합성 격리 Next 서버 및 두 작업 구역 Fleet fixture.",
+          "actual": "읽기 전용 GET에서 ECONNRESET. #932 핵심 시나리오는 통과했다. 115 PASS, 1 FAIL, 1 중단, 160 미실행 뒤 중단.",
+          "classification": "UNCONFIRMED_TRANSIENT_TRANSPORT",
+          "recovery": "동일 테스트 파일의 기존 진단 및 GET 전용 제한 복구를 #931 실제 조회에 재사용한다.",
+          "residualRisk": "최종 소스에서 전체 검증 필요.",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_932_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A"
+        }
+      ]
     }
   ]
 }

@@ -73,3 +73,15 @@ Owner가 선택지 2를 승인했다. Task 직접 연결만 WorkArea 변경 보�
 2026-12-01 KST, PLAYWRIGHT. 후보 `18717ccd`의 영향 Chromium #233에서 이전 표 행 헤더의 `details`가 없어 실패했다. 기준 main의 같은 #525 실 HTTP/SQLite 테스트도 동일 위치에서 1 FAIL이었다. 현행 #928 화면의 리소스 표는 이름 버튼을 표시하고 펼친 행에서 요청형 식별 정보를 제공한다.
 
 표 헤더의 원문 비노출, 이름으로 상세 열기, 식별 정보의 기본 닫힘, 명시 열기 후 정확 코드/UUID를 검사한다. 배정·시점·stale·진단·readonly에 대한 기존 단언은 보존했다. 기준 제품에 테스트만 교정한 대조 1 PASS, exit 0. LOCAL:932/browser-525-baseline.log, LOCAL:932/browser-525-baseline-corrected.log.
+
+## F932-014 — WSL 시계 역행으로 최종 Chromium 검증 중단
+
+2026-12-01 KST, 후보 `3c3984ae`, PLAYWRIGHT. 첫 최종 실행은 57 PASS와 #917 스크린샷 타임아웃 1 FAIL 이후 중단됐다. 실행 환경에서 WSL 시스템 시계가 반복해서 역행했다. #917 타임아웃의 직접 원인은 확인하지 못했다. 같은 후보의 #917과 #932 집중 실행은 2 PASS였다.
+
+Windows 동기화 복구 후에도 WSL에서 한 차례 역행을 재현했다. Hyper-V 동기화를 유지하고 Ubuntu의 중복 시간 동기화를 중지했다. 이후 180초 동안 0.2초를 넘는 시계 변동은 없었고 안정화 후 Windows와의 차이는 약 1ms였다. 재개한 동일 후보의 필수 Chromium에서 #917이 35.4초에 통과했다. 이 실행의 전체 판정은 F932-015의 별도 실패로 중단됐다. LOCAL:932/targeted05.log, LOCAL:932/clock-recovery-20261201.log, LOCAL:932/targeted06.log.
+
+## F932-015 — #931 합성 서버의 저장 후 읽기 요청 연결 재설정
+
+2026-12-01 KST, 후보 `3c3984ae`, PLAYWRIGHT. 전체 영향 Chromium 중 #931 교차 구역 Fleet 흐름에서 유형을 저장하고 실제 `process-context`를 읽을 때 `ECONNRESET`이 발생했다. 그 뒤 #932 공유 연결·해제와 Task 참조 유지 시나리오는 통과했다. 기존 실행은 115 PASS, 1 FAIL, 1 중단, 160 미실행을 기록한 뒤 중단했다.
+
+같은 파일의 #762 테스트에서 쓰는 격리 HTTP 진단 및 GET 전용 복구 방식을 #931의 `process-context`와 Project 조회에 적용한다. 두 읽기 요청은 `Connection: close`를 사용하며, 기존 도우미가 연결 재설정만 최초 원본을 기록한 후 한 번 재시도한다. 실제 HTTP 상태, 저장 결과 및 탐색·형상 검사는 계속 단언한다. 새 소스의 전체 검증은 별도로 기록한다. LOCAL:932/targeted06.log, LOCAL:932/932-targeted06 Chromium trace.

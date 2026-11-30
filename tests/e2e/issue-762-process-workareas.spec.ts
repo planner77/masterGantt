@@ -217,7 +217,7 @@ test("#762 direct 구역 Task·설비 소비자 저장 및 412/pending 초안 �
   expect((await snapshot()).logistics!.equipment[0].quantity).toBe(10);
 });
 
-test("#931 통합 탐색 · 빈 유형 · 교차 구역 Fleet · 실제 HTTP 저장", async ({ page, browser, isolatedApplication: origin }, info) => {
+test("#931 통합 탐색 · 빈 유형 · 교차 구역 Fleet · 실제 HTTP 저장", async ({ page, browser, isolatedApplication: origin, observeIsolatedApi }, info) => {
   test.setTimeout(180_000);
   const headers = { Origin: origin };
   const created = await page.request.post(`${origin}/api/projects`, {
@@ -227,8 +227,10 @@ test("#931 통합 탐색 · 빈 유형 · 교차 구역 Fleet · 실제 HTTP 저
   const initial = (await created.json() as CreateProjectResponse).data.project;
   const projectPath = `/api/projects/${initial.publicId}`;
   const base = `${origin}${projectPath}/logistics`;
+  const read = (path: string) => observedReadOnlyGet(observeIsolatedApi, path, () =>
+    page.request.get(`${origin}${path}`, { headers: { Connection: "close" } }));
   const context = async () => {
-    const response = await page.request.get(`${base}/process-context`);
+    const response = await read(`${projectPath}/logistics/process-context`);
     expect(response.status()).toBe(200);
     return (await response.json() as ProcessContextResponse).data;
   };
@@ -349,7 +351,7 @@ test("#931 통합 탐색 · 빈 유형 · 교차 구역 Fleet · 실제 HTTP 저
   await equipmentEditor.getByRole("textbox", { name: /설비명/ }).fill("코팅 보관 설비");
   await equipmentEditor.getByRole("button", { name: "저장", exact: true }).click();
   await expect(equipmentEditor).toHaveCount(0);
-  const projectRead = await page.request.get(`${origin}${projectPath}`);
+  const projectRead = await read(projectPath);
   expect(projectRead.status()).toBe(200);
   const saved = (await projectRead.json() as ProjectSnapshotResponse).data.logistics?.equipment.find(item => item.code === "SYN-STOCKER");
   expect(saved).toMatchObject({ processId: null, equipmentType: "stocker", quantity: 1,
