@@ -389,3 +389,5 @@ F927-009의 실제 SCOPED 구조 재검증 PASS를 append했으며 최종 문서
 F930-004의 checkout 실행 권한과 Chromium 스냅샷 fingerprint 차단을 [원장](ISSUE_930_FAILURE_ANALYSIS.md#f930-004--브라우저-스냅샷-생성-시-체크아웃-실행-권한-다름)에 보존한다.
 
 [F930-005](ISSUE_930_FAILURE_ANALYSIS.md#f930-005--기존-730-표시-단언이-928-승인-계약보다-앞선-상태)는 #730의 요청형 리소스 코드·ID와 기존 포커스 회복을 연결한다.
+
+[F930-006](ISSUE_930_FAILURE_ANALYSIS.md#f930-006--이전-chromium-실패의-html-viewer가-root-lint-입력에-포함됨)은 이전 Playwright HTML 산출물 격리를 보존한다.

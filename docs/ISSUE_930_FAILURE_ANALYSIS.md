@@ -47,3 +47,7 @@
 `3d511fc07ab55379a97717172a52317599ecfdbb`의 표준 스냅샷에서 영향 Unit 189 PASS 후 #730 `실제 HTTP Milestone·리소스·WorkArea 원본 ID와 취소 후 정확한 조회 복귀`가 실패했다. 리소스 배정 대화상자의 canonical 행은 실제 표시되었지만 기본 행에 `R730`이 없었다. 현재 제품의 [#928 요청형 식별 정보](exec-plans/active/ISSUE_928.md) 계약은 기본 행에서 코드를 숨기고 사용자가 식별 정보를 열면 원문 코드와 리소스 ID를 보여준다. #930의 라우팅 변경과 무관하게 기존 단언이 예전 배치를 기대했다. 원본 trace의 실제 행·5초 timeout은 `LOCAL:930/failed-730-exact-targeted`에 보존한다.
 
 기존 테스트에서 canonical 행의 표시, 기본 코드 비표시, 식별 정보 열기 후 원문 코드 `R730`과 정확한 ID를 검사한다. Milestone·WorkArea·권한·mutation 0·Gantt 인스턴스·닫은 뒤 포커스 단언을 유지한다. 같은 제품과 합성 fixture의 교정 #730 단독 실행 1/1 PASS를 `LOCAL:930/730-recovery`에 보존했다. 교정 전 브라우저 84개 선택은 결정적인 실패를 보존한 뒤 중단했다. 18 PASS·1 FAIL 관측, 이후 65 NOT TESTED, Playwright exit 130, 스냅샷 검증 PASS다. 정식 후보에서 기존 영향 범위를 다시 끝까지 실행한다.
+
+## F930-006 — 이전 Chromium 실패의 HTML viewer가 root lint 입력에 포함됨
+
+`fa43971c2619dbdf630a42cd718e05400c5dc045`의 공통 검사에서 lint가 중단됐다. 오류 259건은 모두 F930-005 실행의 `.prepr-reports/930-exact-targeted/playwright-report/trace` 아래 Playwright 생성 JavaScript에 귀속된다. 생성 HTML viewer를 private `LOCAL:930/failed-730-exact-targeted/playwright-report`로 이동했다. 원본 report JSON, step 로그, runner 결과와 trace bytes를 유지했다. ESLint 범위·규칙과 제품/test source는 그대로다. 처음 lint FAIL과 Unit/production build NOT TESTED를 보존하고 새로운 최종 source에서 검사한다. [#927의 동일한 산출물 격리 근거](ISSUE_927_FAILURE_ANALYSIS.md).

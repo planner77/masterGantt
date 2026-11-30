@@ -27460,6 +27460,76 @@
           ]
         }
       ]
+    },
+    {
+      "id": "F930-006",
+      "issue": 930,
+      "ledger": "docs/ISSUE_930_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        927,
+        908
+      ],
+      "domain": "local-verification",
+      "layer": "eslint generated output",
+      "keywords": [
+        "Playwright HTML trace viewer",
+        "root lint",
+        "generated JavaScript",
+        "artifact isolation"
+      ],
+      "cause": "실패한 이전 snapshot에서 복사된 Playwright HTML trace viewer가 root ESLint가 읽는 경로 아래 남았다.",
+      "tests": [
+        {
+          "path": "tests/scripts/prepr-verifier.test.ts",
+          "case": "source의 실제 검사와 browser 산출물 격리"
+        }
+      ],
+      "residualRisk": "생성 증거를 격리한 뒤 전체 공통 단계를 다시 수행해야 한다.",
+      "events": [
+        {
+          "id": "F930-006-ship-fast-existing-trace-viewer",
+          "at": "2026-11-30T10:11:37.967Z",
+          "stage": "STATIC",
+          "status": "FAIL",
+          "sourceSha": "fa43971c2619dbdf630a42cd718e05400c5dc045",
+          "fixSourceSha": null,
+          "sourceFingerprint": "76caf36f7cd7a2b93dee1dada12ab4cc24b6e2084df4a6b7525e61c1f1c55299",
+          "sourceNote": "#730 교정 source의 fast lint 최초 실패",
+          "environment": "LOCAL #930 이전 Chromium viewer 생성물이 checkout 아래 있음",
+          "environmentVersion": "Node 22.14.0, npm 11.10.0, ESLint 9.39.5",
+          "command": [
+            "npm",
+            "run",
+            "lint"
+          ],
+          "exit": 1,
+          "expected": "검사 대상 source에서 root lint 성공",
+          "actual": "이전 Playwright trace viewer의 생성 JavaScript에서만 259 errors, Unit과 production build NOT TESTED.",
+          "input": "정제된 #930 checkout과 자체 실패 HTML viewer",
+          "classification": "GENERATED_EVIDENCE_IN_LINT_SCOPE",
+          "recovery": "동일 파일을 저장소 밖의 private 근거 경로로 이동. 검증 범위나 ESLint 규칙 수정 없음.",
+          "residualRisk": "이 회차의 lint 실패와 미실행을 최종 요구 검사 PASS로 승계하지 않는다.",
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:930/failed-730-exact-targeted/playwright-report"
+            },
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:930/ship-fast.log"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_930_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
