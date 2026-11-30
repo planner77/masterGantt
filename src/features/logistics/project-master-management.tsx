@@ -287,6 +287,7 @@ export function ProjectMasterManagement({ publicId, active, editable, busy, logi
           <input type="search" aria-label={t("이름, 코드 또는 ID 검색")} placeholder={t("이름, 코드 또는 ID 검색")} value={query} onChange={event => setQuery(event.target.value)} />
           <ContextHelp label={t("물류 구성 도움말")}>
             <p>{t("물류 공정은 물리적/운영 단위의 물류 흐름이며 Gantt WBS와 독립적으로 관리됩니다.")}</p>
+            <p>{t("다른 공정에서 같은 설비를 사용할 때는 대상 유형 메뉴에서 기존 설비 공유 연결을 선택하세요.")}</p>
           </ContextHelp>
         </div>
         <div className={styles.filters}>
@@ -412,7 +413,7 @@ export function ProjectMasterManagement({ publicId, active, editable, busy, logi
         {selected.children.map(node => <button type="button" className={styles.itemLink} key={node.key} onClick={() => choose(node, true)}>{node.label}</button>)}
       </section> : !equipment && contextReady ? <p>{t("등록된 하위 항목이 없습니다.")}</p> : null}
       {contextReady && (selected.kind === "area" || selected.kind === "type" || selected.kind === "root" || selected.kind === "process") && scope.equipment.length ?
-        <section className={styles.children}><h3>{t("범위 내 설비")}</h3><p>{t("여러 구역에 연결된 설비는 범위에서 한 번 집계됩니다.")}</p>
+        <section className={styles.children}><h3>{t("범위 내 설비")}</h3><p>{t("여러 구역에 연결된 설비는 범위에서 한 번 집계됩니다.")} {t("구역별 소계에는 같은 설비가 포함될 수 있습니다.")}</p>
           <table><thead><tr>{["설비명", "설비 유형", "모델", "수량"].map(label => <th key={label} scope="col">{t(label)}</th>)}</tr></thead>
             <tbody>{scope.equipment.map(node => <tr key={node.key}>
               <th scope="row"><button type="button" className={styles.itemLink} onClick={() => choose(node, true)}>{node.label}</button></th>

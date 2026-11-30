@@ -29,6 +29,8 @@ export const masterLogisticsMessages = {
   "공유 설비 · {count}개 공정": { en: "Shared equipment · {count} processes", vi: "Thiết bị dùng chung · {count} công đoạn" },
   "한 공정 내 {count}개 구역": { en: "{count} areas in one process", vi: "{count} khu vực trong một công đoạn" },
   "사용 상태": { en: "Usage status", vi: "Trạng thái sử dụng" },
+  "다른 공정에서 같은 설비를 사용할 때는 대상 유형 메뉴에서 기존 설비 공유 연결을 선택하세요.": { en: "To use the same equipment in another process, open the destination type menu and select Share existing equipment.", vi: "Để dùng cùng thiết bị ở công đoạn khác, mở menu loại tại đích và chọn Liên kết dùng chung thiết bị hiện có." },
+  "구역별 소계에는 같은 설비가 포함될 수 있습니다.": { en: "The same equipment can appear in several area subtotals.", vi: "Cùng một thiết bị có thể được tính trong nhiều tổng phụ theo khu vực." },
   "설비 사용처": { en: "Equipment usage locations", vi: "Nơi sử dụng thiết bị" },
   "설비 사용처를 확인할 수 없습니다.": { en: "Equipment usage locations could not be verified.", vi: "Không thể xác minh nơi sử dụng thiết bị." },
   "연결 대상": { en: "Destination", vi: "Đích liên kết" },

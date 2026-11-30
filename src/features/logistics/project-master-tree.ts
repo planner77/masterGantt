@@ -32,6 +32,10 @@ export function masterPathLabel(node: MasterNode) {
   return masterNodeAncestry(node).slice(1).map(item => item.label).join(" / ");
 }
 
+export function placementWorkArea(node: MasterNode | undefined) {
+  return node?.area ?? node?.parent?.area ?? node?.parent?.parent?.area;
+}
+
 export function buildMasterTree(
   logistics: ProjectLogisticsDto, areas: readonly ProjectWorkAreaDto[], catalog: readonly EquipmentType[],
   locale: AppLocale, labels: { root: string; unassignedProcess: string; unassignedArea: string; unavailableType: string },

@@ -29,8 +29,8 @@ import type {
 } from "@/contracts/logistics";
 import type { ProcessContextResponse } from "@/contracts/process-catalog";
 import { ProjectMasterManagement, type MasterAction } from "./project-master-management";
-import { buildMasterTree, masterPathLabel, type MasterNode } from "./project-master-tree";
-import { EquipmentLinkPicker, placementWorkArea } from "./equipment-link-picker";
+import { buildMasterTree, masterPathLabel, placementWorkArea, type MasterNode } from "./project-master-tree";
+import { EquipmentLinkPicker } from "./equipment-link-picker";
 import { ProjectWorkareaManagement, type WorkareaCommand } from "./project-workarea-management";
 import { projectWorkareaOptions, validProjectWorkareas } from "./project-workarea-options";
 import { LogisticsTypeField } from "./logistics-type-field";

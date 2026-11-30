@@ -21,3 +21,7 @@ Owner가 선택지 2를 승인했다. Task 직접 연결만 WorkArea 변경 보�
 ## F932-003 — 공유 유형의 기존 현지화 이름을 fixture가 축약
 
 후보 `ebf2623e`, 2026-11-30 KST, PLAYWRIGHT, exit 1. 격리 E2E에서 1건 실행했다. 검사 구역에 실제 렌더된 유형은 `AMR (자율이동로봇)`인데 새 테스트가 정확히 `AMR`을 요구해 focus 검사가 실패했다. [#931의 catalog 표시명](PROJECT_UX.md#issue-931-공정설비-관리)을 유지하고 검사 구역 바로 아래의 실제 유형 행과 보이는 포커스를 검증하도록 locator를 고쳤다. 최초 결과는 LOCAL:932/browser-initial.log와 합성 trace에 보존했다.
+
+## F932-004 — 공유 연결 대화상자의 최초 검색 포커스
+
+후보 `4f4f5bdf`, 2026-11-30 KST, PLAYWRIGHT, exit 1. 실제 dialog가 열리고 검색 입력은 렌더됐지만 기본 포커스는 검색으로 이동하지 않았다. React의 autoFocus는 닫힌 native dialog에 mount하는 시점에 시도되므로 WorkspaceDialog의 `showModal()`을 위한 DOM `autofocus`를 기존 dialog 패턴으로 지정했다. 원본 로그/trace는 LOCAL:932/browser-matrix.log 및 해당 진단 checkout에 있다.

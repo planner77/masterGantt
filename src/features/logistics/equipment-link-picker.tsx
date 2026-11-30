@@ -3,7 +3,7 @@ import type { EquipmentDto } from "@/contracts/logistics";
 import { displayName } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/provider";
 import { logisticsMatchesQuery } from "./logistics-identity";
-import { type buildMasterTree, masterPathLabel, type MasterNode } from "./project-master-tree";
+import { type buildMasterTree, masterPathLabel } from "./project-master-tree";
 import styles from "./project-logistics-management.module.css";
 
 export function EquipmentLinkPicker({ tree, candidates, connected, value, onSelect, disabled }: {
@@ -41,7 +41,7 @@ export function EquipmentLinkPicker({ tree, candidates, connected, value, onSele
     <fieldset className={styles.linkPicker} disabled={disabled}>
       <legend>{t("설비 선택")}</legend>
       <label className={styles.fieldLabel} htmlFor={searchId}>{t("이름, 코드 또는 ID 검색")}</label>
-      <input id={searchId} type="search" className={styles.searchInput} autoFocus value={query}
+      <input id={searchId} type="search" className={styles.searchInput} ref={element => element?.setAttribute("autofocus", "")} value={query}
         onChange={event => setQuery(event.target.value)} />
       {visible.length ? <ul className={styles.linkCandidates}>
         {visible.map(({ equipment, name, owner, usage }) => <li key={equipment.id}>
@@ -62,8 +62,4 @@ export function EquipmentLinkPicker({ tree, candidates, connected, value, onSele
     {selected ? <p><strong>{t("연결할 설비")}</strong> {selected.name}</p> : null}
     <p>{t("설비 원본과 수량을 추가하지 않고 사용처만 연결합니다.")}</p>
   </>;
-}
-
-export function placementWorkArea(node: MasterNode | undefined) {
-  return node?.area ?? node?.parent?.area ?? node?.parent?.parent?.area;
 }
