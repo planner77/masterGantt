@@ -143,7 +143,7 @@ test.describe("Issue #84 프로젝트 목록 검색·필터", () => {
 });
 
 test.describe("Issue #229 Project List 상단 간격", () => {
-  test("390/768/1024/1440에서 시스템 헤더와 WORKSPACE 사이의 compact spacing을 유지한다", async ({ page, baseURL }) => {
+  test("390/768/1024/1440에서 시스템 헤더와 프로젝트 제목 사이의 compact spacing을 유지한다", async ({ page, baseURL }) => {
     const suffix = randomUUID().slice(0, 8);
     await createProject(page, baseURL!, `Spacing ${suffix}`, "Spacing Team", "project list top spacing", "Pwd2291234!");
     await page.goto("/");
@@ -153,13 +153,13 @@ test.describe("Issue #229 Project List 상단 간격", () => {
       const geometry = await page.evaluate(() => {
         const header = document.querySelector<HTMLElement>(".site-header")!;
         const section = document.querySelector<HTMLElement>(".project-list-page")!;
-        const workspace = section.querySelector<HTMLElement>(".eyebrow")!;
+        const heading = section.querySelector<HTMLElement>("#projects-heading")!;
         const headerBottom = header.getBoundingClientRect().bottom;
         const sectionTop = section.getBoundingClientRect().top;
-        const workspaceTop = workspace.getBoundingClientRect().top;
+        const headingTop = heading.getBoundingClientRect().top;
         return {
           sectionGap: sectionTop - headerBottom,
-          workspaceGap: workspaceTop - headerBottom,
+          headingGap: headingTop - headerBottom,
           documentOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
         };
       });
@@ -167,8 +167,14 @@ test.describe("Issue #229 Project List 상단 간격", () => {
       expect(geometry.documentOverflow).toBe(false);
       expect(geometry.sectionGap).toBeGreaterThanOrEqual(15);
       expect(geometry.sectionGap).toBeLessThanOrEqual(25);
-      expect(geometry.workspaceGap).toBeGreaterThanOrEqual(geometry.sectionGap);
-      expect(geometry.workspaceGap).toBeLessThanOrEqual(28);
+      expect(geometry.headingGap).toBeGreaterThanOrEqual(geometry.sectionGap);
+      expect(geometry.headingGap).toBeLessThanOrEqual(28);
+      const search = page.getByLabel("프로젝트명, 소유자 또는 설명 검색");
+      const filter = page.locator('button[aria-controls="project-list-advanced-filter"]');
+      const searchBounds = (await search.boundingBox())!;
+      const filterBounds = (await filter.boundingBox())!;
+      expect(Math.abs(searchBounds.y - filterBounds.y)).toBeLessThanOrEqual(1);
+      expect(Math.abs(searchBounds.y + searchBounds.height - filterBounds.y - filterBounds.height)).toBeLessThanOrEqual(1);
     }
   });
 });
