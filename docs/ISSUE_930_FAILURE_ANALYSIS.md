@@ -51,3 +51,9 @@
 ## F930-006 — 이전 Chromium 실패의 HTML viewer가 root lint 입력에 포함됨
 
 `fa43971c2619dbdf630a42cd718e05400c5dc045`의 공통 검사에서 lint가 중단됐다. 오류 259건은 모두 F930-005 실행의 `.prepr-reports/930-exact-targeted/playwright-report/trace` 아래 Playwright 생성 JavaScript에 귀속된다. 생성 HTML viewer를 private `LOCAL:930/failed-730-exact-targeted/playwright-report`로 이동했다. 원본 report JSON, step 로그, runner 결과와 trace bytes를 유지했다. ESLint 범위·규칙과 제품/test source는 그대로다. 처음 lint FAIL과 Unit/production build NOT TESTED를 보존하고 새로운 최종 source에서 검사한다. [#927의 동일한 산출물 격리 근거](ISSUE_927_FAILURE_ANALYSIS.md).
+
+## F930-007 — #730 격리 앱 준비가 120초 안에 끝나지 않음
+
+`a9ea6b8b3e95f9bf02c586485abd586559516011`의 공통 검증 및 production build와 영향 Unit 189가 통과했다. Chromium #730 `실제 HTTP 원본 Task·Assignment 복귀, 응답 역전·오류 차단·구버전 설정 복구`는 UI 본문 전 `isolatedApplicationRuntime` setup에서 기존 120초 제한으로 FAIL했다. trace에 해당 setup 시간은 남았지만 실제 준비 단계 내부 원인을 식별할 서버·전송 기록은 없다. 같은 Git source의 독립 원래 케이스는 1/1 PASS했다. 제품·테스트·timeout·retry 변경 없이 fresh TMPDIR와 표준 실행 권한에서 영향 검사를 전부 새로 실행한다.
+
+그 회차에서 #730 수정 케이스와 #734 8건(원래 Task 포커스 포함)은 모두 통과했다. 84개 계획 중 28 PASS·1 FAIL 뒤 세부 근거를 보존하고 중단했다. 중단 중인 1개와 시작 전 54개는 완료 결과가 없다. Playwright exit 130, 스냅샷 provenance PASS다. HTML viewer와 원래 실패 trace는 저장소 밖 `LOCAL:930/failed-730-fixture-setup`, 단독 검사 출력은 `LOCAL:930/730-setup-control`에 보존했다.

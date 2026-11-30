@@ -391,3 +391,5 @@ F930-004의 checkout 실행 권한과 Chromium 스냅샷 fingerprint 차단을 [
 [F930-005](ISSUE_930_FAILURE_ANALYSIS.md#f930-005--기존-730-표시-단언이-928-승인-계약보다-앞선-상태)는 #730의 요청형 리소스 코드·ID와 기존 포커스 회복을 연결한다.
 
 [F930-006](ISSUE_930_FAILURE_ANALYSIS.md#f930-006--이전-chromium-실패의-html-viewer가-root-lint-입력에-포함됨)은 이전 Playwright HTML 산출물 격리를 보존한다.
+
+[F930-007](ISSUE_930_FAILURE_ANALYSIS.md#f930-007--730-격리-앱-준비가-120초-안에-끝나지-않음)은 #730 격리 앱의 준비 timeout과 같은 source 단독 통과, 처음 중단·미실행을 보존한다.

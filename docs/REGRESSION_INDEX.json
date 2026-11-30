@@ -27530,6 +27530,93 @@
           ]
         }
       ]
+    },
+    {
+      "id": "F930-007",
+      "issue": 930,
+      "ledger": "docs/ISSUE_930_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        730,
+        751
+      ],
+      "domain": "local-verification",
+      "layer": "Chromium isolated application fixture",
+      "keywords": [
+        "isolatedApplicationRuntime",
+        "120000ms",
+        "setup timeout",
+        "early fixture startup"
+      ],
+      "cause": "#730 케이스가 앱 fixture setup의 한계에 도달했다. trace 내부에서 구체적인 단계 원인은 확인되지 않았다.",
+      "tests": [
+        {
+          "path": "tests/e2e/issue-730-view-composer.spec.ts",
+          "case": "#730 실제 HTTP 원본 Task·Assignment 복귀, 응답 역전·오류 차단·구버전 설정 복구"
+        }
+      ],
+      "residualRisk": "SCOPED 같은 source 단독 성공은 전체 영향 run과 admission을 대체할 수 없다.",
+      "events": [
+        {
+          "id": "F930-007-release-targeted-fixture-setup-timeout",
+          "at": "2026-11-30T10:38:47.572Z",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "a9ea6b8b3e95f9bf02c586485abd586559516011",
+          "fixSourceSha": null,
+          "sourceFingerprint": "8ac25e62e6fc8645239ad0b1ba4afedb756e73df343156112702738a32f0f7a9",
+          "sourceNote": "clean exact source 및 Chromium snapshot PASS; fixture 실패 확인 후 직접 중단",
+          "environment": "LOCAL #930 정규화한 checkout과 표준 Playwright 1 worker",
+          "environmentVersion": "Node 22.14.0, Playwright 1.63.0, Chromium 153.0.8010.12",
+          "command": [
+            "npm",
+            "run",
+            "test:e2e",
+            "--",
+            "--project=chromium",
+            "--workers=1",
+            "--retries=0",
+            "--reporter=list,json,html",
+            "tests/e2e/gantt-state-product-integration.spec.ts",
+            "tests/e2e/issue-730-view-composer.spec.ts",
+            "tests/e2e/issue-733-process-workarea-dashboard.spec.ts",
+            "tests/e2e/issue-734-equipment-dashboard.spec.ts",
+            "tests/e2e/issue-735-system-dashboard.spec.ts",
+            "tests/e2e/issue-736-resource-dashboard.spec.ts",
+            "tests/e2e/issue-737-target0-acceptance.spec.ts",
+            "tests/e2e/issue-751-performance-telemetry.spec.ts",
+            "tests/e2e/logistics-dashboard-request-state.spec.ts",
+            "tests/e2e/resource-drill-api.spec.ts",
+            "tests/e2e/resource-drill-dashboard.spec.ts",
+            "tests/e2e/resource-drill-ui.spec.ts"
+          ],
+          "exit": 130,
+          "expected": "기존 120초 안에 isolatedApplicationRuntime 준비 뒤 원래 WBS/HTTP 단언 실행",
+          "actual": "UI 전 fixture timeout. 28 PASS/1 FAIL, 1 중단/54 did not run; 원래 #734 파일 8 PASS와 같은 #730 단독 1 PASS 확인.",
+          "input": "기존 isolated fixture와 합성 데이터",
+          "classification": "FIXTURE_SETUP_TIMEOUT_INTERNAL_CAUSE_UNCONFIRMED",
+          "recovery": "실패와 미실행 보존. timeout/retry/단언 변경 없이 fresh TMPDIR에서 공통·영향·Docker·admit 재실행.",
+          "residualRisk": "original setup 지연 내부 단계 미확정, 전체 영향 검사가 필수다.",
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:930/failed-730-fixture-setup"
+            },
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:930/730-setup-control"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_930_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
