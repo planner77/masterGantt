@@ -28688,6 +28688,72 @@
           "remoteCi": "N/A"
         }
       ]
+    },
+    {
+      "id": "F932-013",
+      "issue": 932,
+      "ledger": "docs/ISSUE_932_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        525,
+        928,
+        932
+      ],
+      "domain": "equipment-work-area",
+      "layer": "선행 리소스 UI fixture",
+      "keywords": [
+        "Resource 대시보드",
+        "식별 정보",
+        "#525"
+      ],
+      "cause": "표 헤더에서 펼친 상세로 식별 정보가 이전됐지만 기존 검사 위치는 갱신되지 않았다.",
+      "tests": [
+        {
+          "path": "tests/e2e/resource-dashboard-ui.spec.ts",
+          "case": "#525 실제 비빈 SQLite/HTTP 공동 Task·중첩 분류·미설정·진단·snapshot 복구"
+        }
+      ],
+      "residualRisk": "최종 동일 source의 전체 영향 browser 증거가 필요하다.",
+      "events": [
+        {
+          "id": "F932-013-observed",
+          "at": null,
+          "timeNote": "2026-12-01 KST. 실제 로컬 Chromium 원본 보고 보존.",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "18717ccd654c16c51b43359fe72ff7505cfd0f1e",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "실행 중 관측한 개별 케이스 실패. 기준 3b499297에서도 같은 결과.",
+          "environment": "로컬 Chromium 및 격리 합성 SQLite",
+          "environmentVersion": "Node 22.14.0, Playwright 1.63.0",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=targeted",
+            "--issue=932",
+            "--base=3b4992979758eda5ebf0374c72962ff27bb3cb8c"
+          ],
+          "exit": null,
+          "exitNote": "최초 개별 실패 관측 시 전체 실행은 진행 중이었다.",
+          "expected": "현재 화면의 요청형 원문 ID 경로를 검증한다.",
+          "input": "#525 synthetic 2-resource HTTP/SQLite fixture.",
+          "actual": "이전 행 헤더의 details를 찾지 못한다. 기준 main 같은 위치 FAIL.",
+          "classification": "STALE_TEST_CONTRACT",
+          "recovery": "이름으로 펼친 상세에서 기본 비노출, 정확 코드 및 UUID를 검증한다. 기준 제품+테스트 수정 대조 PASS.",
+          "residualRisk": "최종 소스에서 전체 검증 필요.",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_932_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A"
+        }
+      ]
     }
   ]
 }

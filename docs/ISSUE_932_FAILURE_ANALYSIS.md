@@ -67,3 +67,9 @@ Owner가 선택지 2를 승인했다. Task 직접 연결만 WorkArea 변경 보�
 후보 `18717ccd`, 2026-12-01 KST, PLAYWRIGHT. 실제 격리 서버에서 첫 다섯 생성은 성공하고 여섯 번째는 429와 `RATE_LIMITED`를 반환했다. 두 번째 인스턴스의 `Retry-After`가 3601초여서 기존 3600초 상한 테스트에서 실패했다. 변경 source에는 제한기나 해당 테스트 변경이 없다.
 
 고정 창의 최초 timestamp보다 새 timestamp가 이르면 기존 산식에 같은 결과가 생김을 명시 시각 합성 입력에서 확인했다. 실행 당시 호스트 시계 보정 원인은 관측하지 못했다. 별도로 기준 제품의 동일 제한 fixture를 두 번씩 실행하여 4 PASS를 관측했다. 원본 첫 실패와 맞춘 최종 Chromium 실행을 별도로 판단한다. 시간·권한·테스트 상한을 유지한다. LOCAL:932/targeted03.log, LOCAL:932/browser-rate-clock-diagnostic.log.
+
+## F932-013 — 선행 Resource 화면의 펼친 상세와 #525 테스트 불일치
+
+2026-12-01 KST, PLAYWRIGHT. 후보 `18717ccd`의 영향 Chromium #233에서 이전 표 행 헤더의 `details`가 없어 실패했다. 기준 main의 같은 #525 실 HTTP/SQLite 테스트도 동일 위치에서 1 FAIL이었다. 현행 #928 화면의 리소스 표는 이름 버튼을 표시하고 펼친 행에서 요청형 식별 정보를 제공한다.
+
+표 헤더의 원문 비노출, 이름으로 상세 열기, 식별 정보의 기본 닫힘, 명시 열기 후 정확 코드/UUID를 검사한다. 배정·시점·stale·진단·readonly에 대한 기존 단언은 보존했다. 기준 제품에 테스트만 교정한 대조 1 PASS, exit 0. LOCAL:932/browser-525-baseline.log, LOCAL:932/browser-525-baseline-corrected.log.
