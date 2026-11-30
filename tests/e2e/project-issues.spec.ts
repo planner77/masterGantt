@@ -597,6 +597,19 @@ test("#869 Issue list owns vertical scrolling and editor keeps title above the s
         id: "I02", fixture: "issue-869-editor-empty-relations", body: "#project-issue-description-label",
         content: "#project-issue-description", form: "form", scroll: '[data-editor-body="issue"]',
       });
+      const taskField = editor.locator("#project-issue-task");
+      const equipment = editor.locator("fieldset").filter({ has: editor.getByTestId("issue-equipment-count") }).first();
+      const taskBounds = (await taskField.boundingBox())!;
+      const equipmentBounds = (await equipment.boundingBox())!;
+      if (width >= 768) expect(equipmentBounds.x).toBeGreaterThanOrEqual(taskBounds.x + taskBounds.width);
+      else expect(equipmentBounds.y).toBeGreaterThanOrEqual(taskBounds.y + taskBounds.height);
+      const personField = editor.locator("#project-issue-reporterName");
+      const searchButton = personField.locator("..").getByRole("button");
+      const inputBounds = (await personField.boundingBox())!;
+      const searchBounds = (await searchButton.boundingBox())!;
+      expect(inputBounds.height).toBeGreaterThanOrEqual(44);
+      expect(Math.abs(inputBounds.y - searchBounds.y)).toBeLessThanOrEqual(1);
+      expect(Math.abs(inputBounds.y + inputBounds.height - searchBounds.y - searchBounds.height)).toBeLessThanOrEqual(1);
       // Bound keyboard traversal by the live tab stops, including the MDX toolbar.
       // Record identities only: draft text and password values never enter diagnostics.
       await editor.locator("#project-issue-title").focus();

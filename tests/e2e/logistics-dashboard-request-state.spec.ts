@@ -223,6 +223,7 @@ for (const width of [390, 768, 1024, 1440, 1920]) {
     await page.keyboard.press("Home");
     await expect(processes).toBeFocused();
     await expect(view.getByRole("tabpanel", { name: /^공정별 현황/ })).toContainText("매우긴공정명");
+    await expectKpiActions(view, 36);
     await captureUiPolicyObservation(view, "D01", testInfo, 0);
     await view.locator('[role=tabpanel]:not([hidden])').evaluate(panel => {
       panel.closest("#project-panel-logistics")?.scrollTo(0, 0);
@@ -239,6 +240,62 @@ for (const width of [390, 768, 1024, 1440, 1920]) {
     await view.getByRole("button", { name: "일정에서 전체 작업 보기" }).click();
     await expect(page.getByRole("tab", { name: "일정", exact: true })).toHaveAttribute("aria-selected", "true");
     await expectSameGanttRoot(page, root);
+  });
+}
+
+async function expectKpiActions(view: import("@playwright/test").Locator, minHeight: number) {
+  const actions = await view.locator("[class*=kpiActionBtn]").evaluateAll((buttons) => buttons.map(button => {
+    const box = button.getBoundingClientRect();
+    const card = button.parentElement!;
+    const style = getComputedStyle(button);
+    const cardStyle = getComputedStyle(card);
+    return { x: box.x, y: box.y, bottom: box.bottom, height: box.height, width: box.width,
+      available: card.clientWidth - parseFloat(cardStyle.paddingLeft) - parseFloat(cardStyle.paddingRight),
+      lineHeight: style.lineHeight, fontSize: style.fontSize, margin: style.margin,
+      textOverflow: button.scrollWidth > button.clientWidth + 1 };
+  }));
+  expect(actions).toHaveLength(4);
+  for (const action of actions) {
+    expect(action.height).toBeGreaterThanOrEqual(minHeight);
+    expect(action.width).toBeLessThanOrEqual(action.available + 1);
+    expect(action.lineHeight).toBe("20px");
+    expect(action.fontSize).toBe("14px");
+    expect(action.margin).toBe("0px");
+    expect(action.textOverflow).toBe(false);
+  }
+  expect(actions.some(action => action.width < action.available - 1)).toBe(true);
+  if (new Set(actions.map(action => action.x)).size === actions.length) {
+    expect(Math.max(...actions.map(action => action.y)) - Math.min(...actions.map(action => action.y))).toBeLessThanOrEqual(1);
+    expect(Math.max(...actions.map(action => action.bottom)) - Math.min(...actions.map(action => action.bottom))).toBeLessThanOrEqual(1);
+  }
+}
+
+for (const locale of ["en", "vi"] as const) {
+  test.describe(`#929 ${locale} coarse KPI`, () => {
+    test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 900 } });
+    test("긴 조회 명령을 터치로 열고 같은 일정으로 이동한다", async ({ page }, info) => {
+      await installStatefulProjectFixture(page);
+      await page.route(dashboardPath, route => route.fulfill({ json: toResourcePublicV2({ data: dashboard(route, 40, true) }) }));
+      await page.goto(`/projects/${publicId}`);
+      const root = await rememberGanttRoot(page);
+      await openWorkspaceView(page, "kpi");
+      await page.getByRole("combobox", { name: /^(표시 언어|Display language|Ngôn ngữ hiển thị)$/ }).first().selectOption(locale);
+      await expect(page.locator("html")).toHaveAttribute("lang", locale);
+      const view = page.getByTestId("logistics-dashboard-view");
+      const action = view.locator("[class*=kpiActionBtn]").first();
+      await expect(action).toBeEnabled();
+      expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
+      await expectKpiActions(view, 44);
+      await observeDensity(page, view, info, {
+        id: "D01", fixture: "logistics-kpi-long-process", body: "[class*=kpiGrid]",
+        content: "[role=tabpanel]:not([hidden]) table", toolbar: "[class*=filterBar]",
+        rows: "[role=tabpanel]:not([hidden]) tbody tr", name: "[role=tabpanel]:not([hidden]) tbody td:first-child",
+        scroll: "[role=tabpanel]:not([hidden])",
+      });
+      await action.tap();
+      await expect(page.locator("#project-panel-schedule")).toBeVisible();
+      await expectSameGanttRoot(page, root);
+    });
   });
 }
 
