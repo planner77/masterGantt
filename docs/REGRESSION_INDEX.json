@@ -27373,6 +27373,93 @@
           ]
         }
       ]
+    },
+    {
+      "id": "F930-005",
+      "issue": 930,
+      "ledger": "docs/ISSUE_930_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        730,
+        928
+      ],
+      "domain": "wbs-view-resource-original",
+      "layer": "browser assertion",
+      "keywords": [
+        "R730",
+        "IdentifierDetails",
+        "default code visibility",
+        "resource assignment focus"
+      ],
+      "cause": "#928의 요청형 식별 정보로 이동한 코드를 기존 #730 테스트가 기본 canonical 행에서 기대했다.",
+      "tests": [
+        {
+          "path": "tests/e2e/issue-730-view-composer.spec.ts",
+          "case": "#730 실제 HTTP Milestone·리소스·WorkArea 원본 ID와 취소 후 정확한 조회 복귀"
+        }
+      ],
+      "residualRisk": "교정 단독 성공은 final admission 전에 영향 범위 전체 동일 source 재실행 필요.",
+      "events": [
+        {
+          "id": "F930-005-exact-targeted-old-resource-code",
+          "at": "2026-11-30T10:09:25.747Z",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "3d511fc07ab55379a97717172a52317599ecfdbb",
+          "fixSourceSha": null,
+          "sourceFingerprint": "e807427f381c4a29293776ae952ea0a66b7f3170f2a7bc8eb60b44c0dff50516",
+          "sourceNote": "정확한 84개 영향 Chromium 계획과 source snapshot PASS; 기존 #730 실패 관측 후 완결 전 중단",
+          "environment": "LOCAL #930 원래 검증 source Chromium snapshot",
+          "environmentVersion": "Node 22.14.0, Playwright 1.63.0, Chromium 153.0.8010.12",
+          "command": [
+            "npm",
+            "run",
+            "test:e2e",
+            "--",
+            "--project=chromium",
+            "--workers=1",
+            "--retries=0",
+            "--reporter=list,json,html",
+            "tests/e2e/gantt-state-product-integration.spec.ts",
+            "tests/e2e/issue-730-view-composer.spec.ts",
+            "tests/e2e/issue-733-process-workarea-dashboard.spec.ts",
+            "tests/e2e/issue-734-equipment-dashboard.spec.ts",
+            "tests/e2e/issue-735-system-dashboard.spec.ts",
+            "tests/e2e/issue-736-resource-dashboard.spec.ts",
+            "tests/e2e/issue-737-target0-acceptance.spec.ts",
+            "tests/e2e/issue-751-performance-telemetry.spec.ts",
+            "tests/e2e/logistics-dashboard-request-state.spec.ts",
+            "tests/e2e/resource-drill-api.spec.ts",
+            "tests/e2e/resource-drill-dashboard.spec.ts",
+            "tests/e2e/resource-drill-ui.spec.ts"
+          ],
+          "exit": 130,
+          "expected": "기존 기본 행 R730 단언이 본 스펙의 표시 기준을 반영",
+          "actual": "기본 행의 코드 미노출로 timeout 5000ms, 18 PASS/1 FAIL 관측 후 65 NOT TESTED. 기존 #928 계약과 일치한 교정 선택 1 PASS.",
+          "input": "동일 합성 seedWbsViewComposer와 실제 배정 대화상자",
+          "classification": "STALE_BROWSER_EXPECTATION_AFTER_APPROVED_IDENTIFIER_CONTRACT",
+          "recovery": "기본 코드 비표시 및 요청 시 R730·정확 ID 검증으로 기존 단언을 갱신. 다른 흐름은 계속 검사.",
+          "residualRisk": "새 final candidate의 신선한 영향 Chromium/Docker/admit 필요.",
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:930/failed-730-exact-targeted"
+            },
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:930/730-recovery"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_930_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

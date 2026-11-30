@@ -510,7 +510,15 @@ test("#730 실제 HTTP Milestone·리소스·WorkArea 원본 ID와 취소 후 �
   await resourceOriginal.click();
   const resourceDialog = page.getByRole("dialog", { name: `${f.resource.name} 작업 배정`, exact: true });
   await expect(resourceDialog).toBeVisible();
-  await expect(resourceDialog.locator(`tr[data-canonical-resource-id="${f.resource.id}"]`)).toContainText("R730");
+  const resourceRow = resourceDialog.locator(`tr[data-canonical-resource-id="${f.resource.id}"]`);
+  await expect(resourceRow).toBeVisible();
+  await expect(resourceRow).not.toContainText("R730");
+  const resourceCode = resourceDialog.getByRole("textbox", { name: "코드", exact: true });
+  await expect(resourceCode).toBeHidden();
+  await resourceDialog.getByText("식별 정보", { exact: true }).click();
+  await expect(resourceCode).toBeVisible();
+  await expect(resourceCode).toHaveValue("R730");
+  await expect(resourceDialog.getByRole("textbox", { name: "리소스 ID", exact: true })).toHaveValue(f.resource.id);
   await expect(resourceDialog).toContainText("개발자");
   await resourceDialog.getByRole("button", { name: `${f.resource.name} 작업 배정 닫기`, exact: true }).click();
   await expect(resourceDialog).toHaveCount(0);

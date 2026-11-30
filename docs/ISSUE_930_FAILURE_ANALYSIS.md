@@ -41,3 +41,9 @@
 `e428894547be2abf023533065dfca0f9e1e085fe`에서 공통의 4,126 PASS, 기존 benchmark 3 SKIP 및 production build, 영향 Unit 189 PASS를 확인했다. 이후 `targeted`는 `snapshot 입력 bytes가 검증 source와 다릅니다`로 BLOCKED되어 Chromium은 NOT TESTED였다. 작업 폴더를 만들 때 적용한 umask 077로 추적된 `deploy/docker/container-entrypoint.sh`가 로컬에서 0700이었다. 격리 스냅샷이 사용하는 기본 umask 022의 같은 Git Head 작업 폴더에서는 0755였다. 호스트 파일 실행 권한이 content fingerprint에 포함되어 두 지문이 달라졌다.
 
 로컬 실행 권한만 0755로 맞춘 뒤 같은 Head의 표준 체크아웃과 content fingerprint가 일치했다. 파일 내용·Git mode·검증 코드는 그대로다. 최초 BLOCKED와 해당 source의 공통 PASS를 보존하고, 권한을 정정한 새 최종 source에서 모든 필수 단계를 다시 실행한다. `LOCAL:930/checkout-mode-proof.json`, `LOCAL:930/final-targeted`.
+
+## F930-005 — 기존 #730 표시 단언이 #928 승인 계약보다 앞선 상태
+
+`3d511fc07ab55379a97717172a52317599ecfdbb`의 표준 스냅샷에서 영향 Unit 189 PASS 후 #730 `실제 HTTP Milestone·리소스·WorkArea 원본 ID와 취소 후 정확한 조회 복귀`가 실패했다. 리소스 배정 대화상자의 canonical 행은 실제 표시되었지만 기본 행에 `R730`이 없었다. 현재 제품의 [#928 요청형 식별 정보](exec-plans/active/ISSUE_928.md) 계약은 기본 행에서 코드를 숨기고 사용자가 식별 정보를 열면 원문 코드와 리소스 ID를 보여준다. #930의 라우팅 변경과 무관하게 기존 단언이 예전 배치를 기대했다. 원본 trace의 실제 행·5초 timeout은 `LOCAL:930/failed-730-exact-targeted`에 보존한다.
+
+기존 테스트에서 canonical 행의 표시, 기본 코드 비표시, 식별 정보 열기 후 원문 코드 `R730`과 정확한 ID를 검사한다. Milestone·WorkArea·권한·mutation 0·Gantt 인스턴스·닫은 뒤 포커스 단언을 유지한다. 같은 제품과 합성 fixture의 교정 #730 단독 실행 1/1 PASS를 `LOCAL:930/730-recovery`에 보존했다. 교정 전 브라우저 84개 선택은 결정적인 실패를 보존한 뒤 중단했다. 18 PASS·1 FAIL 관측, 이후 65 NOT TESTED, Playwright exit 130, 스냅샷 검증 PASS다. 정식 후보에서 기존 영향 범위를 다시 끝까지 실행한다.
