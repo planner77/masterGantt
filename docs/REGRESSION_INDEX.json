@@ -26449,6 +26449,138 @@
           ]
         }
       ]
+    },
+    {
+      "id": "F929-002",
+      "issue": 929,
+      "ledger": "docs/ISSUE_929_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        927,
+        928
+      ],
+      "domain": "ui-density",
+      "layer": "chromium",
+      "keywords": [
+        "UX-14",
+        "Chromium"
+      ],
+      "cause": "포트 3100에 변경 전 격리 서버가 남음",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/e2e/project-list-search-filter.spec.ts",
+          "case": "표준 격리 서버의 정상 시작",
+          "historical": false
+        }
+      ],
+      "residualRisk": "최종 정확 소스와 전체 영향 검사 결과는 별도",
+      "events": [
+        {
+          "id": "f929-002-probe",
+          "at": "2026-11-30T06:01:00.596071+00:00",
+          "timeNote": "해당 probe 로컬 로그 최종 갱신 시각",
+          "stage": "PLAYWRIGHT",
+          "status": "BLOCKED",
+          "sourceSha": "94e079890106d8def22769420aafa2932910efd2",
+          "fixSourceSha": "431785a28799399acab5607d56ce11f9b818634f",
+          "sourceFingerprint": null,
+          "sourceNote": "직접 Chromium 집중 진단, prepr 전체 source 지문 미수집",
+          "environment": "local-929",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Playwright1.63.0",
+          "command": [
+            "node_modules/.bin/playwright",
+            "test",
+            "--config=tests/config/playwright.config.ts",
+            "--project=chromium",
+            "--retries=0",
+            "--workers=1"
+          ],
+          "exit": 1,
+          "expected": "표준 격리 서버의 정상 시작",
+          "actual": "기존 포트 점유로 exit 1, 테스트 미실행",
+          "input": "기존 합성 프로젝트의 업무 화면",
+          "classification": "BROWSER_PORT_OCCUPIED",
+          "recovery": "변경 전 서버 종료 뒤 격리 재실행",
+          "residualRisk": "최종 정확 소스와 전체 영향 검사 결과는 별도",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_929_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F929-003",
+      "issue": 929,
+      "ledger": "docs/ISSUE_929_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        927,
+        928
+      ],
+      "domain": "ui-density",
+      "layer": "chromium",
+      "keywords": [
+        "UX-14",
+        "Chromium"
+      ],
+      "cause": "Issue 설비 그룹을 찾는 상대 locator에 dialog 경로 포함",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/e2e/project-issues.spec.ts",
+          "case": "실제 설비 영역의 bbox와 기존 Issue keyboard/scroll 확인",
+          "historical": false
+        }
+      ],
+      "residualRisk": "최종 정확 소스와 전체 영향 검사 결과는 별도",
+      "events": [
+        {
+          "id": "f929-003-probe",
+          "at": "2026-11-30T06:07:21.991920+00:00",
+          "timeNote": "해당 probe 로컬 로그 최종 갱신 시각",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "431785a28799399acab5607d56ce11f9b818634f",
+          "fixSourceSha": "e2bd86f12e82a804ba9274f95410f5d63f1c77ff",
+          "sourceFingerprint": null,
+          "sourceNote": "직접 Chromium 집중 진단, prepr 전체 source 지문 미수집",
+          "environment": "local-929",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Playwright1.63.0",
+          "command": [
+            "node_modules/.bin/playwright",
+            "test",
+            "--config=tests/config/playwright.config.ts",
+            "--project=chromium",
+            "--retries=0",
+            "--workers=1"
+          ],
+          "exit": 1,
+          "expected": "실제 설비 영역의 bbox와 기존 Issue keyboard/scroll 확인",
+          "actual": "390px 수집 뒤 boundingBox timeout, 해당 사례 실패",
+          "input": "기존 합성 프로젝트의 업무 화면",
+          "classification": "TEST_LOCATOR_SCOPE",
+          "recovery": "내부 test ID의 상대 경로 교정",
+          "residualRisk": "최종 정확 소스와 전체 영향 검사 결과는 별도",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_929_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

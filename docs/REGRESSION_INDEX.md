@@ -371,3 +371,5 @@ F927-009의 실제 SCOPED 구조 재검증 PASS를 append했으며 최종 문서
 [19개 작업면과 전후 증거](exec-plans/active/ISSUE_929.md)를 기준으로 #490 설정, #869/#923 Issue의 단일 본문 스크롤과 선택 계약, #819/#825 KPI의 조회 상태와 동일 Gantt 인스턴스, #463/#717 Milestone 조회·정확 원문을 다시 확인한다. M01/M02는 #931 통합 M05의 트리 및 원본 탐색 검증으로 연결한다.
 
 [F929-001](ISSUE_929_FAILURE_ANALYSIS.md#f929-001--초기-영향-테스트-선택의-미매핑-입력)은 프로젝트 진입·KPI CSS와 밀도 helper의 실제 영향 소비자를 연결한 기록이다.
+
+[F929-002/F929-003](ISSUE_929_FAILURE_ANALYSIS.md)은 기존 Chromium 포트와 Issue 설비 그룹의 상대 locator를 구분하고, 원본 실패 기록을 유지한다.
