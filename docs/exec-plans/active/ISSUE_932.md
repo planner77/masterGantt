@@ -34,3 +34,8 @@
 Owner가 선택지 2를 승인했다. REUSE_DECISION은 EXTEND다. 기존 updateEquipment PATCH/transaction에서 관계 변경 보호를 legacy Target membership에 적용하고 Task 직접 참조는 그대로 보존한다. 기존 설비 영구 삭제 규칙도 유지한다. SQLite schema와 migration, endpoint·교환 포맷·외부 DTO·일정 해석은 기존 구조를 사용한다. 사용처 이동은 공유 원본의 정확한 경로를 선택하며 삭제와 별개다.
 
 1.2.0은 기존 모델·API에 하위 호환 기능을 추가하므로 minor로 정했다. 정식 태그와 latest의 목표 digest는 최종 source 검증 후 공개한다.
+
+## 문서 및 실행 범위
+
+- DESIGN, PROJECT_UX, UI_UX_GUIDELINES, LOGISTICS_DOMAIN_DESIGN, LOGISTICS_IMPLEMENTATION_GUIDELINES, TARGET_RESOURCE_USER_GUIDE, REQUIREMENTS, API, TEST_PLAN, CHANGELOG 및 공정·설비 화면의 contextual 도움말과 ko/en/vi를 갱신했다. DB_SCHEMA와 교환 명세의 필드/스키마는 N/A이며 기존 0043까지의 SQLite 호환성을 확인한다. AGENTS 및 배포/검증 규칙 자체는 변경 대상이 아니다.
+- 원격 main과 실제 GHCR digest가 고정되면 AC·소스 SHA·증거를 Issue에 남긴다. 요청 순서에 맞춰 GHCR release·운영 사전 검증 후 수동 종료하고 로컬 운영 image를 전환한다. 운영 전 계약대로 온라인 백업과 호환성을 확인한다. 운영 volume·백업 및 #932와 무관한 작업 트리의 로컬 변경은 작업 폴더 정리 범위 밖이다.

@@ -114,3 +114,7 @@ App/MDX/SVAR manifest와 기존 충돌 우선순위, source drift·검증·ETag/
 ## Issue #927 — UI 정책과 로컬 admission
 
 [Packet](exec-plans/active/ISSUE_927.md)의 AC1~9를 [UX-13/14](UI_UX_GUIDELINES.md#ux-13-내부-식별자-기본-비노출)와 연결한다. 기존 prepr-verifier 양성/음성에 UI/N_A 이유·UI producer·ID 미승인 예외·밀도 프로파일·결과 누락/FAIL/BLOCKED/NOT TESTED·실제 selected/통과 coverage를 확장한다. #717 name-first/실제 HTTP·SQLite 동명 선택·저장·삭제·readonly/원문 복사/실패 대안·touch를 유지하고 기본 가시 ID 부재를 보강한다. 기존 dashboard/admin/form/i18n 5폭·긴 번역·keyboard/scroll/bbox 회귀와 #896 v2를 재사용한다. 20화면 감사는 제품 개편 PASS와 구분한다. 정책/공통 admission 영향이므로 HIGH 및 fast/targeted/docker/admit를 실제 같은 최종 source에서 수행한다. native125%/실기기/AT/Owner UAT는 해당 환경 실행 전 NOT TESTED다.
+
+## Issue #932 설비 공유 연결
+
+`tests/e2e/issue-762-process-workareas.spec.ts`의 합성 HTTP/SQLite fixture에서 실제 공유 추가·해제, Task 참조 및 원본 UUID·수량, 412·권한·pending·삭제 보호, 사용처 reveal, ko/en/vi × 390/768/1024/1440/1920 × fine/coarse의 UX-13/14를 확인한다. 트리 단위 테스트는 동일 공정의 여러 구역과 고유 공정, legacy owner, 가상 경로, 불완전한 조회와 원본 수량을 다룬다. 기존 Task/Issue, 대시보드·일정 설비 View, Copy/Template 및 내보내기 테스트는 영향 검사에 포함한다. [Work Packet](exec-plans/active/ISSUE_932.md).

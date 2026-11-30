@@ -33,3 +33,7 @@ Owner가 선택지 2를 승인했다. Task 직접 연결만 WorkArea 변경 보�
 ## F932-006 — Vitest 별칭으로 신규 트리 단위 검사가 수집되지 않음
 
 2026-11-30 KST, UNIT, `npm test -- tests/features/logistics/project-master-tree.test.ts`, exit 1. Vitest 설정의 런타임 import에서 Next의 `@/` alias를 사용할 수 없었다. 기존 logistics helper와 같이 상대 런타임 경로를 사용해 실행했고 같은 파일 2건이 통과했다.
+
+### 집중 재검증
+
+`25cc87b8`에서 `npm run test:e2e -- --project=chromium --workers=1 --retries=0 tests/e2e/issue-762-process-workareas.spec.ts --grep '#932'`가 1 PASS, exit 0이었다. 같은 fixture에서 Task 참조 보존, 공유 추가·해제와 마지막 연결, 삭제 보호, 실제 stale 412, pending Escape 잠금, 검색창 초기 포커스, 30개 화면 크기·언어·입력 조합과 읽기 전용 터치를 검사했다. 최초 실패와 별도 후보의 집중 PASS를 같은 최종 admission으로 합산하지 않는다.

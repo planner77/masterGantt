@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "issue": 932,
+  "applicability": "UI",
+  "reason": "공정·설비 트리, 설비 상세와 기존 설비 공유 연결 대화상자의 이름 우선 표시, 검색, 선택 및 실제 사용처 이동",
+  "result": "PASS",
+  "reviewedBy": "Codex Manager",
+  "idDisplayAudit": [
+    {
+      "screen": "공유 연결 대화상자 및 설비 트리·상세",
+      "field": "설비 UUID 및 업무 코드",
+      "defaultVisible": false,
+      "onDemandAccess": "UUID는 검색에 사용할 수 있으며 기존 노드 메뉴의 식별 정보에서 조회한다. 동명 설비의 업무 코드는 후보 식별에 사용한다.",
+      "result": "PASS"
+    }
+  ],
+  "densityProfiles": [
+    {
+      "host": "공정·설비 트리 및 공유 연결 대화상자",
+      "input": "Chromium fine 및 coarse, ko/en/vi",
+      "viewport": "390/768/1024/1440/1920px",
+      "expected": "트리 행 fine 34px/coarse 44px, 검색과 저장 버튼 최소 44px, 문서와 대화상자 가로 overflow 1px 이내",
+      "actual": "30개 프로파일에서 트리 행의 기준 높이, 검색과 저장 버튼의 최소 높이, 문서와 대화상자 가로 overflow를 측정했다.",
+      "result": "PASS"
+    }
+  ],
+  "evidence": [
+    {
+      "ac": "AC03",
+      "clause": "UX-13",
+      "test": "tests/e2e/issue-762-process-workareas.spec.ts",
+      "artifact": ".prepr-reports/932-ui/ui-evidence-shared-usage.json"
+    },
+    {
+      "ac": "AC06",
+      "clause": "UX-14",
+      "test": "tests/e2e/issue-762-process-workareas.spec.ts",
+      "artifact": ".prepr-reports/932-ui/ui-evidence-picker-touch-vi-390.json"
+    }
+  ]
+}
