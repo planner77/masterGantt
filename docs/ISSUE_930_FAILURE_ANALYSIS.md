@@ -19,3 +19,19 @@
 ## F930-001 — 진단 renderer binding과 Playwright listener 충돌
 
 최초 renderer binding 진단에서 구분되지 않은 진단 payload가 Playwright binding의 JSON 파서에 전달됐다. 원본 소스의 details는 HTTP 200으로 끝났고 다른 단계에서 실패했다. private 진단에서 binding 이름을 분리하는 수정과 1.63.0 내부 seam의 로드 실패도 원본 로그 그대로 보존했다. 정상 discovery로 계측을 확인한 뒤 다시 실행한다. 이 단계의 FAIL은 제품 실패의 재현과 구분한다. `LOCAL:930/protocol-binding-string`, `LOCAL:930/protocol-binding-padded`.
+
+## 실제 #734 화면과 원래 포커스 단언 재현
+
+격리된 실제 Next/SQLite 앱과 원본 `64db52ac`의 seed, 테스트 파일, Task PATCH, snapshot/동일 spec와 포커스 단언을 사용했다. 외부 진단 preload는 새 snapshot의 details 요청의 JSON 내용과 `AbortSignal`을 유지한 채 768 KiB의 trailing whitespace가 포함된 Blob으로 인코딩해 Chromium의 준비 구간을 늘렸다. renderer 시작 알림과 기존 `unroute()`가 겹칠 때 원래 `Fetch.disable`을 전달했다. 1 MiB API 제한 안에서 실행했다. 원래 업무 데이터와 제품/test 파일은 바꾸지 않았고, 전송 표현과 CDP 스케줄을 바꾼 실행은 SCOPED다.
+
+수정 전 3/3에서 PATCH와 새 report는 HTTP 200이었다. 원래 5초 `toBeFocused`에서 실패했다. DOM은 `상세 확인 중…`이었고 Chromium은 새 요청을 기록했지만 HTTP 수신·응답, `Fetch.requestPaused`, 취소/실패가 없었다. 발신 시점의 원래 `AbortSignal.aborted`는 모두 `false`였다. 원본의 비진단 반복 6회는 모두 통과했으므로 자연 발생 확률을 추정하지 않는다.
+
+같은 source에 #734 테스트의 route 수명 변경만 적용한 대조 3/3, 현재 main에 같은 변경을 적용한 대조 3/3에서 실제 details HTTP 200 뒤 원래 이름/포커스와 stale 409까지 통과했다. 변경은 report 보류와 scope 음성 검사를 같은 page handler 안에서 수행해 원래 낡은 report 검사와 `finally` 해제, 실제 details 전달을 유지한다. 테스트 사이에는 기존 Playwright 페이지 격리가 route를 정리한다. timeout·retry·제품 동작·API·권한·데이터 변경은 없다. `LOCAL:930/protocol-binding-bounded`, `LOCAL:930/protocol-binding-fixed-original`, `LOCAL:930/protocol-binding-fixed`.
+
+## F930-002 — 원래 170개 선택의 탐색 재실행 중단
+
+원본 #927의 24파일·170케이스로 worker 수명을 비교하는 추가 실행을 시작했다. 15개 통과까지 관측했을 때 최종 #930 검증과 공유 3100 포트·자원 일정을 조정하기 위해 이 탐색 run을 직접 중단했다. exit 130이다. 원래 Task 케이스는 이 run에서 NOT TESTED이며, #927 원본 전체 run의 실제 관측·원본 source의 단독 반복·별도 전체 #734 파일 실행을 비교 근거로 사용한다. 중단 로그와 JSON을 `LOCAL:930/original-suite`에 보존한다. 이 중단의 상태는 후보 최종 required gate 상태와 구분한다.
+
+## F930-003 — 후보 공통 검사에서 기존 5초 검증 도구 검사 실패
+
+`0a81dfe9c4af46e976290f50bad6fb52dd934b00`의 `fast`에서 버전·발견·링크·원장·의존성·타입·lint는 PASS이고 Unit은 4,125 PASS, 1 FAIL, 기존 benchmark 3 SKIP이었다. `tests/scripts/prepr-verifier.test.ts:824`의 운영 DB/URL 환경 차단 검사에서 5초 timeout이 발생했다. 준비 빌드는 NOT TESTED다. 당시 원본과 후보의 진단 Chromium이 같은 호스트에서 실행 중이었다. 자원 경합을 가설로 두고 다른 브라우저 진단이 끝난 뒤 최종 source를 순차 재검증한다. timeout이나 기존 검사 기준을 변경하지 않는다. `LOCAL:930/fast01`.

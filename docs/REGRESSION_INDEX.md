@@ -383,3 +383,5 @@ F927-009의 실제 SCOPED 구조 재검증 PASS를 append했으며 최종 문서
 [F929-008](ISSUE_929_FAILURE_ANALYSIS.md#f929-008--프로젝트-행-메뉴의-이전-세-항목-단언)은 #928의 요청형 식별 정보, 예전 메뉴 항목 수 단언과 실제 정확 원문 회귀를 연결한다.
 
 [#930](ISSUE_930_FAILURE_ANALYSIS.md)에서 [F927-005](ISSUE_927_FAILURE_ANALYSIS.md)의 Chromium 해제 경합을 추적한다. 직접 검사인 [#734 Task 원본 포커스](../tests/e2e/issue-734-equipment-dashboard.spec.ts)와 공정·System·Resource의 공통 조회를 유지한다. F930-001은 계측 binding 자체의 오류로 원본 증상의 재현에서 제외한다. [설계와 검증 경계](exec-plans/active/ISSUE_930.md).
+
+#930의 실제 UI 재현, 단일 route 수명의 대조 결과, 원본 진단 중단 F930-002와 최초 후보의 subprocess timeout F930-003은 [후속 원장](ISSUE_930_FAILURE_ANALYSIS.md)에 보존한다.

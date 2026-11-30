@@ -25088,6 +25088,106 @@
               "reference": "docs/ISSUE_930_FAILURE_ANALYSIS.md"
             }
           ]
+        },
+        {
+          "at": "2026-11-30T09:42:37.163Z",
+          "stage": "PLAYWRIGHT",
+          "sourceSha": "64db52acc86a4dc30008e78725dc8a32140894e7",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "environmentVersion": "Node 22.14.0, Playwright 1.63.0, Chromium 153.0.8010.12",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "id": "F927-005-930-actual-ui-overlap-original",
+          "status": "FAIL",
+          "sourceNote": "제품/test tree는 관측 source와 동일; 전송 표현과 CDP 수명만 private preload로 통제. 최종 admission 증거로 사용하지 않음.",
+          "environment": "LOCAL #930 실제 격리 Chromium HTTP/SQLite와 외부 CDP 단일 변수 대조",
+          "command": [
+            "npx",
+            "--no-install",
+            "playwright",
+            "test",
+            "--config=<private>/original-scoped.config.ts",
+            "--project=chromium",
+            "--workers=1",
+            "--retries=0",
+            "--repeat-each=3",
+            "tests/e2e/issue-734-equipment-dashboard.spec.ts",
+            "--grep=stale와 pending"
+          ],
+          "exit": 1,
+          "expected": "원래 5000ms 내 새 이름의 Task 원본에 focus하고 stale scope를 차단",
+          "actual": "3/3 새 report 200 및 동일 spec/새 snapshot/ready 뒤 POST 서버 수신 없이 pending, 원래 5000ms focus FAIL, 취소 0",
+          "input": "실제 원본 업무 fixture. 같은 JSON 내용의 details POST를 768 KiB trailing whitespace가 포함된 Blob으로 보내고 시작 CDP 이벤트 관측.",
+          "classification": "CHROMIUM_CDP_DETACH_DURING_REQUEST_PREPARATION",
+          "recovery": "페이지 범위의 한 route에서 report gate와 stale scope만 처리하고 원래 details를 실제 HTTP로 계속 전달.",
+          "residualRisk": "통제 실험 결과로 원본 출현 확률이나 final source의 영향·배포 검증을 추정하지 않음.",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:930/protocol-binding-bounded"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_930_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "at": "2026-11-30T09:42:37.163Z",
+          "stage": "PLAYWRIGHT",
+          "sourceSha": "64db52acc86a4dc30008e78725dc8a32140894e7",
+          "fixSourceSha": "0a81dfe9c4af46e976290f50bad6fb52dd934b00",
+          "sourceFingerprint": null,
+          "environmentVersion": "Node 22.14.0, Playwright 1.63.0, Chromium 153.0.8010.12",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "id": "F927-005-930-actual-ui-overlap-fixed",
+          "status": "PASS",
+          "sourceNote": "원본 source에 candidate의 #734 route hunk만 추가한 대조. 최종 admission 증거로 사용하지 않음.",
+          "environment": "LOCAL #930 실제 격리 Chromium HTTP/SQLite와 외부 CDP 단일 변수 대조",
+          "command": [
+            "npx",
+            "--no-install",
+            "playwright",
+            "test",
+            "--config=<private>/original-scoped.config.ts",
+            "--project=chromium",
+            "--workers=1",
+            "--retries=0",
+            "--repeat-each=3",
+            "tests/e2e/issue-734-equipment-dashboard.spec.ts",
+            "--grep=stale와 pending"
+          ],
+          "exit": 0,
+          "expected": "원래 5000ms 내 새 이름의 Task 원본에 focus하고 stale scope를 차단",
+          "actual": "3/3 실제 details HTTP 200, focus와 stale 409 차단까지 통과",
+          "input": "실제 원본 업무 fixture. 같은 JSON 내용의 details POST를 768 KiB trailing whitespace가 포함된 Blob으로 보내고 시작 CDP 이벤트 관측.",
+          "classification": "CHROMIUM_CDP_DETACH_DURING_REQUEST_PREPARATION",
+          "recovery": "페이지 범위의 한 route에서 report gate와 stale scope만 처리하고 원래 details를 실제 HTTP로 계속 전달.",
+          "residualRisk": "통제 실험 결과로 원본 출현 확률이나 final source의 영향·배포 검증을 추정하지 않음.",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:930/protocol-binding-fixed-original"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_930_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "verification": {
+            "sourceSha": "64db52acc86a4dc30008e78725dc8a32140894e7",
+            "environment": "LOCAL #930 실제 격리 Chromium HTTP/SQLite와 외부 CDP 단일 변수 대조",
+            "imageDigest": null,
+            "backupId": null
+          }
         }
       ]
     },
@@ -27030,6 +27130,170 @@
             {
               "kind": "LOCAL_ONLY",
               "reference": "LOCAL:930/protocol-binding-string"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_930_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F930-002",
+      "issue": 930,
+      "ledger": "docs/ISSUE_930_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        927,
+        734
+      ],
+      "domain": "browser-test-diagnostics",
+      "layer": "exploratory source replay",
+      "keywords": [
+        "exploratory suite interruption",
+        "original worker",
+        "port 3100"
+      ],
+      "cause": "최종 표준 포트·로컬 자원을 확보하기 위해 원래 170개 선택의 탐색 재실행을 직접 중단했다.",
+      "tests": [
+        {
+          "path": "tests/e2e/issue-734-equipment-dashboard.spec.ts",
+          "case": "stale와 pending 보고서에서 원본 명령 차단·새 Task 저장 후 선택 복귀"
+        }
+      ],
+      "residualRisk": "이 run에서 원래 #734 case와 이후 미실행은 NOT TESTED로 보존.",
+      "events": [
+        {
+          "at": "2026-11-30T09:40:30.633001+00:00",
+          "stage": "PLAYWRIGHT",
+          "sourceSha": "64db52acc86a4dc30008e78725dc8a32140894e7",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "environmentVersion": "Node 22.14.0, Playwright 1.63.0, Chromium 153.0.8010.12",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "id": "F930-002-interrupted-original-selection",
+          "status": "NOT TESTED",
+          "sourceNote": "진단용 원본 선택 복원, final source와 별도",
+          "environment": "LOCAL #930 원본 24파일 선택",
+          "command": [
+            "npm",
+            "run",
+            "test:e2e",
+            "--",
+            "--project=chromium",
+            "--workers=1",
+            "--retries=0",
+            "--reporter=list,json,html",
+            "tests/e2e/admin-legacy-button-spacing.spec.ts",
+            "tests/e2e/country-calendar-admin.spec.ts",
+            "tests/e2e/gantt-state-product-integration.spec.ts",
+            "tests/e2e/i18n-master-data.spec.ts",
+            "tests/e2e/i18n-overrides.spec.ts",
+            "tests/e2e/issue-717-identity-persistence.spec.ts",
+            "tests/e2e/issue-717-name-first.spec.ts",
+            "tests/e2e/issue-726-logistics-master.spec.ts",
+            "tests/e2e/issue-733-process-workarea-dashboard.spec.ts",
+            "tests/e2e/issue-734-equipment-dashboard.spec.ts",
+            "tests/e2e/issue-735-system-dashboard.spec.ts",
+            "tests/e2e/issue-736-resource-dashboard.spec.ts",
+            "tests/e2e/logistics-dashboard-request-state.spec.ts",
+            "tests/e2e/logistics-table-density.spec.ts",
+            "tests/e2e/logistics-type-catalog-admin.spec.ts",
+            "tests/e2e/milestone-stage-dashboard.spec.ts",
+            "tests/e2e/project-create-layout.spec.ts",
+            "tests/e2e/project-issues.spec.ts",
+            "tests/e2e/project-list-search-filter.spec.ts",
+            "tests/e2e/project-logistics-management.spec.ts",
+            "tests/e2e/project-master-admin.spec.ts",
+            "tests/e2e/project-resource-memberships-ui.spec.ts",
+            "tests/e2e/project-settings-layout-490.spec.ts",
+            "tests/e2e/resource-admin-layout.spec.ts"
+          ],
+          "exit": 130,
+          "expected": "170개 선택의 앞선 worker 수명과 #734 시나리오를 관측",
+          "actual": "15개 PASS 관측 뒤 SIGINT로 종료. 해당 #734 사례는 NOT TESTED.",
+          "input": "보존된 #927 exact03의 선택과 원래 Git source",
+          "classification": "EXPLORATORY_RUN_INTERRUPTED",
+          "recovery": "원본 #927 관측 보존, 같은 source의 단독과 #734 파일 전체를 독립 비교, 최종 source의 별도 영향 실행.",
+          "residualRisk": "170개 추가 실행 완료를 주장하지 않음.",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:930/original-suite"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_930_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F930-003",
+      "issue": 930,
+      "ledger": "docs/ISSUE_930_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        908,
+        930
+      ],
+      "domain": "local-verification",
+      "layer": "Vitest subprocess guard",
+      "keywords": [
+        "unit timeout",
+        "5000ms",
+        "operational DB/URL environment",
+        "prepr verifier"
+      ],
+      "cause": "공통 검사에서 기존 subprocess 음성 단언이 제한 시간에 도달했다. 병행 Chromium이 있었으며 자원 요인은 후속 단독 실행으로 검토한다.",
+      "tests": [
+        {
+          "path": "tests/scripts/prepr-verifier.test.ts",
+          "case": "blocks operational DB/URL environment before any local command launches"
+        }
+      ],
+      "residualRisk": "첫 공통 검사 실패와 production build 미실행을 보존. 최종 exact source 전체 검증 필요.",
+      "events": [
+        {
+          "id": "F930-003-fast01-unit-timeout",
+          "at": "2026-11-30T09:41:09.504Z",
+          "stage": "UNIT",
+          "status": "FAIL",
+          "sourceSha": "0a81dfe9c4af46e976290f50bad6fb52dd934b00",
+          "fixSourceSha": null,
+          "sourceFingerprint": "27b7c5c1530be4930a75d65c5717f1e4b4f278875fd5b8cc0bd7723989595eb0",
+          "sourceNote": "#930 후보 fast01, 고정 기준에서 source 및 environment stable",
+          "environment": "LOCAL #930 후보와 별도 Chromium 진단 중첩",
+          "environmentVersion": "Node 22.14.0, npm 11.10.0, Vitest 5.0.0",
+          "command": [
+            "npm",
+            "test",
+            "--",
+            "--maxWorkers=2",
+            "--reporter=default",
+            "--reporter=json",
+            "--outputFile=/home/planner/Dev/masterGantt-930/.prepr-reports/930-fast01/vitest-results.json"
+          ],
+          "exit": 1,
+          "expected": "기존 운영 DB/URL 입력을 실행 전 5초 검사 내에 차단",
+          "actual": "해당 케이스 5000ms timeout, 전체 1 FAIL / 4125 PASS / 3 SKIP. production build NOT TESTED.",
+          "input": "기존 Vitest subprocess synthetic fixture",
+          "classification": "UNCONFIRMED_LOCAL_RESOURCE_TIMING",
+          "recovery": "기존 단언 유지. 병행 Chromium 종료 뒤 최종 source 공통 검사를 순차 실행.",
+          "residualRisk": "후속 전체 검증이 이 실패를 증거에서 지우지 않는다.",
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:930/fast01"
             },
             {
               "kind": "DOCUMENT",
