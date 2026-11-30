@@ -35,3 +35,9 @@
 ## F930-003 — 후보 공통 검사에서 기존 5초 검증 도구 검사 실패
 
 `0a81dfe9c4af46e976290f50bad6fb52dd934b00`의 `fast`에서 버전·발견·링크·원장·의존성·타입·lint는 PASS이고 Unit은 4,125 PASS, 1 FAIL, 기존 benchmark 3 SKIP이었다. `tests/scripts/prepr-verifier.test.ts:824`의 운영 DB/URL 환경 차단 검사에서 5초 timeout이 발생했다. 준비 빌드는 NOT TESTED다. 당시 원본과 후보의 진단 Chromium이 같은 호스트에서 실행 중이었다. 자원 경합을 가설로 두고 다른 브라우저 진단이 끝난 뒤 최종 source를 순차 재검증한다. timeout이나 기존 검사 기준을 변경하지 않는다. `LOCAL:930/fast01`.
+
+## F930-004 — 브라우저 스냅샷 생성 시 체크아웃 실행 권한 다름
+
+`e428894547be2abf023533065dfca0f9e1e085fe`에서 공통의 4,126 PASS, 기존 benchmark 3 SKIP 및 production build, 영향 Unit 189 PASS를 확인했다. 이후 `targeted`는 `snapshot 입력 bytes가 검증 source와 다릅니다`로 BLOCKED되어 Chromium은 NOT TESTED였다. 작업 폴더를 만들 때 적용한 umask 077로 추적된 `deploy/docker/container-entrypoint.sh`가 로컬에서 0700이었다. 격리 스냅샷이 사용하는 기본 umask 022의 같은 Git Head 작업 폴더에서는 0755였다. 호스트 파일 실행 권한이 content fingerprint에 포함되어 두 지문이 달라졌다.
+
+로컬 실행 권한만 0755로 맞춘 뒤 같은 Head의 표준 체크아웃과 content fingerprint가 일치했다. 파일 내용·Git mode·검증 코드는 그대로다. 최초 BLOCKED와 해당 source의 공통 PASS를 보존하고, 권한을 정정한 새 최종 source에서 모든 필수 단계를 다시 실행한다. `LOCAL:930/checkout-mode-proof.json`, `LOCAL:930/final-targeted`.

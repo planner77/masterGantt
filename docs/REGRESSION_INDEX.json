@@ -27302,6 +27302,77 @@
           ]
         }
       ]
+    },
+    {
+      "id": "F930-004",
+      "issue": 930,
+      "ledger": "docs/ISSUE_930_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        908,
+        922
+      ],
+      "domain": "local-verification",
+      "layer": "browser snapshot provenance",
+      "keywords": [
+        "snapshot input mismatch",
+        "umask 077",
+        "executable mode",
+        "content fingerprint"
+      ],
+      "cause": "최초 checkout 실행 파일 권한 0700과 022의 스냅샷 실행 파일 권한 0755가 달라 fingerprint가 불일치했다.",
+      "tests": [
+        {
+          "path": "tests/scripts/prepr-verifier.test.ts",
+          "case": "clean exact HEAD browser snapshot의 파일 mode와 input fingerprint 검증"
+        },
+        {
+          "path": "tests/e2e/issue-734-equipment-dashboard.spec.ts",
+          "case": "stale와 pending 보고서에서 원본 명령 차단·새 Task 저장 후 선택 복귀"
+        }
+      ],
+      "residualRisk": "실행 권한 정규화 뒤 전체 필수 단계의 새 source 결속이 필요하다.",
+      "events": [
+        {
+          "id": "F930-004-targeted-snapshot-blocked",
+          "at": "2026-11-30T09:50:54.653Z",
+          "stage": "LOCAL_PREP",
+          "status": "BLOCKED",
+          "sourceSha": "e428894547be2abf023533065dfca0f9e1e085fe",
+          "fixSourceSha": null,
+          "sourceFingerprint": "99f3d7af2da9b2c26a3e82b69ef62df6ec06b65d9a9b2f87d1dffd9a04dcb9d9",
+          "sourceNote": "최초 후보 checkout과 자식 snapshot의 실행 권한 불일치, 원본 자체 source와 환경은 stable",
+          "environment": "LOCAL #930 umask 077 원본과 022 스냅샷 생성",
+          "environmentVersion": "Node 22.14.0, npm 11.10.0, Playwright 1.63.0",
+          "command": [
+            "bash",
+            "<private>/gate-launch.sh",
+            "targeted",
+            "--report-dir=.prepr-reports/930-final-targeted"
+          ],
+          "exit": 1,
+          "expected": "검증 source와 스냅샷의 content fingerprint 동일",
+          "actual": "공통 PASS 및 영향 Unit 189 PASS; Chromium NOT TESTED. 스냅샷 실행 권한이 달라 BLOCKED.",
+          "input": "같은 검증 Git Head와 단일 추적 실행 파일 mode",
+          "classification": "LOCAL_CHECKOUT_MODE_DRIFT",
+          "recovery": "같은 SHA의 표준 umask 022 대조 checkout으로 실행 권한 0755를 확인하여 원본 작업 폴더를 정규화하고 content fingerprint 일치를 검증. 필수 단계 재실행.",
+          "residualRisk": "초기의 공통/영향 Unit PASS는 새로운 source/admission에 승계하지 않는다.",
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:930/checkout-mode-proof.json"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_930_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
