@@ -13,7 +13,7 @@
 | 화면 | 현행 소비자·UX-13/14 결정 | fixture 및 기존 검사 |
 | --- | --- | --- |
 | P01 프로젝트 목록 | CHANGE. `app/page.tsx`, `project-list.module.css`. 제목 위 중복 카피를 걷고 검색과 버튼·결과를 붙인다. 이름을 우선하고 기존 행 메뉴의 식별 정보 유지. | `project-list-search-filter.spec.ts`, 실제 격리 프로젝트 생성·검색·빈 결과·날짜 필터·행 메뉴 |
-| P02 프로젝트 생성 | CHANGE. `create-project-form.tsx`가 소비하는 신규 프로젝트 전용 CSS. 중간 폭의 이름·소유자·상태 재배치와 짧은 필드 폭. 공개 범위·비밀번호 유지. | `project-create-layout.spec.ts`, project-master route fixture 및 템플릿 인접 |
+| P02 프로젝트 생성 | CHANGE. `create-project-form.tsx`와 `create-project-form.module.css`. 중간 폭의 이름·소유자·상태 재배치와 짧은 필드 폭. 공개 범위·비밀번호 유지. | `project-create-layout.spec.ts`, project-master route fixture 및 템플릿 인접 |
 | P03 프로젝트 설정 | CHANGE. `project-settings-dialog.module.css`. 이름과 짧은 상태에 서로 맞는 폭 배정. 분류·설명과 권한·탭 유지. | `project-settings-layout-490.spec.ts`, 실제 fixture의 키보드·오류·pending·읽기 전용 |
 | I01 Issue 목록 | CHANGE. `project-issue-workspace.tsx` 및 모듈 CSS. 결과 건수를 필터에 배치하고 스크롤 본문 확보. 제목·정확 검색 및 기존 상세의 식별 정보 유지. | `project-issues.spec.ts`의 #869 100개 합성 행·기존 API |
 | I02 Issue 등록·수정 | CHANGE. 같은 workspace의 인접 리소스 검색/관계 선택. `issue-equipment-selector.tsx`의 계층 복수 선택과 34/44px 목록 프로파일 재사용. | `project-issues.spec.ts`의 #869/#921/#923, stateful Project, Markdown·암호·연관 관계 |
@@ -44,3 +44,9 @@
 
 
 초기 영향 선택에서 미매핑인 프로젝트 진입 화면, KPI CSS 및 관측 helper는 실제 Chromium 소비자를 기존 선택기에 연결했다. 변경을 생성 화면 전용 CSS Module로 옮겨 전역 CSS 입출력의 검증 경계를 유지한다.
+
+## 비교 출처와 계약 문서
+
+- 변경 전 브라우저 출처 `8cd64e01c3a0fbd5ac3e95c8a5cbc2910d0ad1f5`의 제품과 lockfile은 기준 main과 같다. 관측 helper와 테스트만 추가한 보관용 source다. 변경 후의 승인 근거는 최종 SHA의 실제 runner 및 [UI 정책 선언](../../ui-policy/ISSUE_929.json)으로 검산한다.
+- #896의 합성 v2 PNG, geometry 및 안전한 fixture subset을 각 테스트의 output에 보존한다. 보관본은 Chromium/Playwright, locale/viewport, 고정 캡처 시각, fixture hash와 selector별 좌표를 함께 비교한다. 폼은 표의 가시행과 이름 열을 N/A로 두고 입력 및 본문 폭을 기록한다. 공정·WorkArea·설비 트리의 전후 수치는 #931 허용 범위의 증거를 사용한다.
+- [프로젝트 화면 설명](../../PROJECT_UX.md), [변경 이력](../../../CHANGELOG.md) 및 [실패 원장](../../ISSUE_929_FAILURE_ANALYSIS.md)을 갱신했다. API·DB·보안·스케줄러·교환의 계약 문서는 기존 동작을 사용하므로 N/A다. 전역 토큰과 원래 정책 수치는 기존 가이드에서 유지한다.

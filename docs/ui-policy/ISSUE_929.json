@@ -1,0 +1,245 @@
+{
+  "schemaVersion": 1,
+  "issue": 929,
+  "applicability": "UI",
+  "reason": "7개 업무 화면의 밀도와 컨트롤 정렬, 기존 식별자 계약",
+  "result": "PASS",
+  "reviewedBy": "Codex Manager",
+  "idDisplayAudit": [
+    {
+      "screen": "P01",
+      "field": "Project public ID",
+      "defaultVisible": false,
+      "onDemandAccess": "기존 행 작업 메뉴 → 식별 정보",
+      "result": "PASS"
+    },
+    {
+      "screen": "P02",
+      "field": "프로젝트 분류 원본 ID",
+      "defaultVisible": false,
+      "onDemandAccess": "현재 언어의 업무 이름을 선택하고 정확 코드는 기준정보에서 조회",
+      "result": "PASS"
+    },
+    {
+      "screen": "P03",
+      "field": "프로젝트 분류 원본 ID",
+      "defaultVisible": false,
+      "onDemandAccess": "현재 언어의 업무 이름을 선택하고 원본은 기준정보에서 조회",
+      "result": "PASS"
+    },
+    {
+      "screen": "I01",
+      "field": "Issue ID",
+      "defaultVisible": false,
+      "onDemandAccess": "행 제목 → 상세 및 수정 → 식별 정보",
+      "result": "PASS"
+    },
+    {
+      "screen": "I02",
+      "field": "Issue ID 및 연결 Task·설비 ID",
+      "defaultVisible": false,
+      "onDemandAccess": "기존 수정의 식별 정보와 관련 업무의 이름·원본 이동",
+      "result": "PASS"
+    },
+    {
+      "screen": "D01",
+      "field": "KPI snapshot 출처",
+      "defaultVisible": false,
+      "onDemandAccess": "기존 집계 출처 disclosure 및 원본 조회",
+      "result": "PASS"
+    },
+    {
+      "screen": "D02",
+      "field": "Milestone Task·외부 ID",
+      "defaultVisible": false,
+      "onDemandAccess": "원인 확인 또는 관리 → 식별 정보",
+      "result": "PASS"
+    },
+    {
+      "screen": "D03",
+      "field": "공정·WorkArea 원본 ID",
+      "defaultVisible": false,
+      "onDemandAccess": "구성 참고와 연결 진단에서 원문 확인",
+      "result": "PASS"
+    },
+    {
+      "screen": "D04",
+      "field": "설비 ID와 유형 코드",
+      "defaultVisible": false,
+      "onDemandAccess": "설비 원본 정보 → 식별 정보",
+      "result": "PASS"
+    },
+    {
+      "screen": "D05",
+      "field": "시스템 ID·코드·유형 코드",
+      "defaultVisible": false,
+      "onDemandAccess": "시스템 속성 → 해당 시스템 → 식별 정보",
+      "result": "PASS"
+    },
+    {
+      "screen": "D06",
+      "field": "리소스·그룹 ID와 코드",
+      "defaultVisible": false,
+      "onDemandAccess": "해당 행의 상세 → 식별 정보",
+      "result": "PASS"
+    },
+    {
+      "screen": "M03",
+      "field": "시스템 및 공정 기술 식별자",
+      "defaultVisible": false,
+      "onDemandAccess": "기존 상세·미확인 유형의 식별 정보와 공정 원본 메뉴",
+      "result": "PASS"
+    },
+    {
+      "screen": "M04",
+      "field": "프로젝트 리소스 ID와 코드",
+      "defaultVisible": false,
+      "onDemandAccess": "등록 검토·배정 보기·등록 해제의 식별 정보",
+      "result": "PASS"
+    },
+    {
+      "screen": "M05",
+      "field": "공정·WorkArea·설비 원본 ID와 유형 코드",
+      "defaultVisible": false,
+      "onDemandAccess": "#931 선택 노드 메뉴의 식별 정보와 명시 편집",
+      "result": "PASS"
+    },
+    {
+      "screen": "A01",
+      "field": "전역 리소스·그룹 ID 및 코드",
+      "defaultVisible": false,
+      "onDemandAccess": "기존 식별 정보 disclosure",
+      "result": "PASS"
+    },
+    {
+      "screen": "A02",
+      "field": "물류 유형의 안정 코드",
+      "defaultVisible": false,
+      "onDemandAccess": "이름 수정 → 식별 정보",
+      "result": "PASS"
+    },
+    {
+      "screen": "A03",
+      "field": "기준정보 안정 코드와 ID",
+      "defaultVisible": false,
+      "onDemandAccess": "해당 행 → 식별 정보",
+      "result": "PASS"
+    },
+    {
+      "screen": "A04",
+      "field": "국가 캘린더 출처 키",
+      "defaultVisible": false,
+      "onDemandAccess": "해당 날짜 수정 → 출처 키 원문",
+      "result": "PASS"
+    },
+    {
+      "screen": "A05",
+      "field": "번역 키와 revision",
+      "defaultVisible": false,
+      "onDemandAccess": "선택한 문구의 상세 → 식별 정보",
+      "result": "PASS"
+    }
+  ],
+  "densityProfiles": [
+    {
+      "host": "프로젝트 목록 검색",
+      "input": "Chromium fine",
+      "viewport": "390/768/1024/1440px",
+      "expected": "36px 명령 및 검색의 top/bottom 차 ≤1px, 문서 overflow 0",
+      "actual": "검색/필터와 제목 간격을 실제 브라우저의 기존 #229 및 합성 업무 화면으로 확인",
+      "result": "PASS"
+    },
+    {
+      "host": "Issue 등록·수정",
+      "input": "Chromium fine/coarse",
+      "viewport": "390/768/1024/1440/1920px",
+      "expected": "주 입력·버튼 최소 44px와 동급 상하단 차 ≤1px, 본문 scroll owner 및 기존 34/44px 설비 선택",
+      "actual": "편집 geometry·Tab 경로·동일 Gantt 및 설비 선택의 기존 #869/#923 단언을 연결",
+      "result": "PASS"
+    },
+    {
+      "host": "물류 KPI 명령",
+      "input": "Chromium fine/coarse",
+      "viewport": "390/768/1024/1440/1920px",
+      "expected": "36/44px, 14px/20px, intrinsic 폭, 같은 줄 top/bottom 차 ≤1px",
+      "actual": "5폭의 fine 및 390px 영어/베트남어 터치 수집에서 높이·글자·문서 overflow와 같은 일정 이동 확인",
+      "result": "PASS"
+    },
+    {
+      "host": "관련 Milestone 행",
+      "input": "Chromium fine",
+      "viewport": "1440px",
+      "expected": "36px 조회와 intrinsic 폭, 표 내부 스크롤",
+      "actual": "실제 SQLite #463의 단계 표·Ready/소속과 원본 드릴, #717의 원인과 요청형 식별자 회귀",
+      "result": "PASS"
+    }
+  ],
+  "evidence": [
+    {
+      "ac": "AC02",
+      "clause": "UX-14",
+      "test": "tests/e2e/project-list-search-filter.spec.ts",
+      "artifact": ".prepr-reports/929-ui/ui-evidence-p01-ko-fine-1280.json"
+    },
+    {
+      "ac": "AC02",
+      "clause": "UX-14",
+      "test": "tests/e2e/project-create-layout.spec.ts",
+      "artifact": ".prepr-reports/929-ui/ui-evidence-p02-ko-fine-1440.json"
+    },
+    {
+      "ac": "AC02",
+      "clause": "UX-14",
+      "test": "tests/e2e/project-settings-layout-490.spec.ts",
+      "artifact": ".prepr-reports/929-ui/ui-evidence-p03-ko-fine-1440.json"
+    },
+    {
+      "ac": "AC02",
+      "clause": "UX-14",
+      "test": "tests/e2e/project-issues.spec.ts",
+      "artifact": ".prepr-reports/929-ui/ui-evidence-i01-ko-fine-1440.json"
+    },
+    {
+      "ac": "AC02",
+      "clause": "UX-14",
+      "test": "tests/e2e/project-issues.spec.ts",
+      "artifact": ".prepr-reports/929-ui/ui-evidence-i02-ko-fine-390.json"
+    },
+    {
+      "ac": "AC02",
+      "clause": "UX-14",
+      "test": "tests/e2e/project-issues.spec.ts",
+      "artifact": ".prepr-reports/929-ui/ui-evidence-i02-ko-fine-1440.json"
+    },
+    {
+      "ac": "AC02",
+      "clause": "UX-14",
+      "test": "tests/e2e/logistics-dashboard-request-state.spec.ts",
+      "artifact": ".prepr-reports/929-ui/ui-evidence-d01-ko-fine-390.json"
+    },
+    {
+      "ac": "AC02",
+      "clause": "UX-14",
+      "test": "tests/e2e/logistics-dashboard-request-state.spec.ts",
+      "artifact": ".prepr-reports/929-ui/ui-evidence-d01-ko-fine-1440.json"
+    },
+    {
+      "ac": "AC03",
+      "clause": "UX-14",
+      "test": "tests/e2e/logistics-dashboard-request-state.spec.ts",
+      "artifact": ".prepr-reports/929-ui/ui-evidence-d01-en-coarse-390.json"
+    },
+    {
+      "ac": "AC03",
+      "clause": "UX-14",
+      "test": "tests/e2e/logistics-dashboard-request-state.spec.ts",
+      "artifact": ".prepr-reports/929-ui/ui-evidence-d01-vi-coarse-390.json"
+    },
+    {
+      "ac": "AC02",
+      "clause": "UX-14",
+      "test": "tests/e2e/milestone-stage-dashboard.spec.ts",
+      "artifact": ".prepr-reports/929-ui/ui-evidence-d02-ko-fine-1440.json"
+    }
+  ]
+}
