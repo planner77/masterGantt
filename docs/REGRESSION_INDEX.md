@@ -375,3 +375,5 @@ F927-009의 실제 SCOPED 구조 재검증 PASS를 append했으며 최종 문서
 [F929-002/F929-003](ISSUE_929_FAILURE_ANALYSIS.md)은 기존 Chromium 포트와 Issue 설비 그룹의 상대 locator를 구분하고, 원본 실패 기록을 유지한다.
 
 [F929-004/F929-005](ISSUE_929_FAILURE_ANALYSIS.md)은 UX-13 증거 연결과 고정 합성 Milestone의 전후 비교 출처를 보완한다.
+
+[F929-006](ISSUE_929_FAILURE_ANALYSIS.md#f929-006--역사-산출물-경로의-영향-선택-조정)은 A03 현행 소비자 선택 및 직접 생성 초안 검사 증거 격리를 기록한다.

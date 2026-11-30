@@ -26709,6 +26709,76 @@
           ]
         }
       ]
+    },
+    {
+      "id": "F929-006",
+      "issue": 929,
+      "ledger": "docs/ISSUE_929_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        927,
+        928
+      ],
+      "domain": "ui-density",
+      "layer": "local-admission",
+      "keywords": [
+        "UX-14",
+        "Chromium",
+        "snapshot"
+      ],
+      "cause": "선택된 기존 Chromium 테스트의 역사 캡처 출력 경로",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/e2e/new-project-draft-preservation.spec.ts",
+          "case": "합성 양방향 독립 초안과 기존 동작",
+          "historical": false
+        },
+        {
+          "path": "tests/e2e/project-master-admin.spec.ts",
+          "case": "A03의 현행 기준정보 관리자 흐름",
+          "historical": false
+        }
+      ],
+      "residualRisk": "교정 후 최종 전체 영향 검사 필요",
+      "events": [
+        {
+          "id": "f929-006-fast",
+          "at": "2026-11-30T06:14:28.769Z",
+          "timeNote": "로컬 실행 기록",
+          "stage": "LOCAL_PREP",
+          "status": "BLOCKED",
+          "sourceSha": "fa3566b78c52e4bd44ce95a30fd365e80f11b594",
+          "fixSourceSha": null,
+          "sourceFingerprint": "4b6ebda7ef78648c65ddd7e390a35e56f17c2d2414cd5eb089ed983fad72a728",
+          "sourceNote": "고정 main의 로컬 실행",
+          "environment": "local-929",
+          "environmentVersion": "Node22.14.0/npm11.10.0",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=fast",
+            "--issue=929"
+          ],
+          "exit": 1,
+          "expected": "현행 직접·인접 Chromium 소비자와 격리 산출물",
+          "actual": "정적 7단계 통과, 영향 선정 조정으로 Unit 실행 중단",
+          "input": "A03 기준정보 및 P02 생성 초안의 합성 fixture",
+          "classification": "LEGACY_ARTIFACT_BOUNDARY",
+          "recovery": "A03 현재 소비자 유지, P02 PNG를 testInfo.outputPath로 이동",
+          "residualRisk": "교정 후 최종 전체 영향 검사 필요",
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_929_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

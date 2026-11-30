@@ -15,7 +15,7 @@ const blankTab = (page: Page) => page.getByRole("tab", { name: "빈 프로젝트
 const templateTab = (page: Page) => page.getByRole("tab", { name: "템플릿에서 만들기", exact: true });
 
 for (const width of [390, 768, 1024, 1440]) {
-  test(`양방향 독립 초안과 hidden panel·조회 횟수를 보존한다 ${width}px`, async ({ page }) => {
+  test(`양방향 독립 초안과 hidden panel·조회 횟수를 보존한다 ${width}px`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 900 });
     const reads = await installTemplates(page);
     await page.goto("/projects/new");
@@ -53,7 +53,7 @@ for (const width of [390, 768, 1024, 1440]) {
     await page.keyboard.press("Tab");
     await expect(template(page).getByPlaceholder("템플릿 이름 또는 설명 검색…")).toBeFocused();
     expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
-    await page.screenshot({ path: `output/playwright/issue-264/preserved-template-${width}.png` });
+    await page.screenshot({ path: testInfo.outputPath(`preserved-template-${width}.png`) });
   });
 }
 
