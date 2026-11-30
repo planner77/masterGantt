@@ -6,6 +6,8 @@ import { observedReadOnlyGet } from "./fixtures/isolated-application-diagnostics
 import { chooseTaskInformation } from "./helpers/task-context-menu";
 import { openWorkspaceView, runMasterAction } from "./helpers/workspace-navigation";
 import type { CreateProjectResponse, ProjectSnapshotResponse } from "../../src/contracts/projects";
+import type { Page } from "@playwright/test";
+import { translate } from "../../src/lib/i18n";
 import type { ProcessContextResponse } from "../../src/contracts/process-catalog";
 
 test.use({...isolatedApplicationOptions,isolatedDevBundler:"turbopack",viewport:{width:1440,height:1000}});
@@ -450,15 +452,23 @@ test("#932 shares and unlinks the existing equipment UUID even with a direct Tas
   await expect(page.getByText("한 공정 내 2개 구역", { exact: true })).toBeVisible();
   await search.clear();
 
-  const openShare = async () => {
-    await page.getByRole("button", { name: "모두 펼치기" }).click();
-    const area = tree.getByRole("treeitem", { name: "검사 A구역", exact: true });
+  const openShare = async (actor: Page = page, locale: "ko" | "en" | "vi" = "ko", coarse = false) => {
+    const label = (key: string) => translate(locale, key);
+    await actor.getByRole("button", { name: label("모두 펼치기"), exact: true }).click();
+    const area = actor.getByRole("treeitem", { name: "검사 A구역", exact: true });
     await area.press("ArrowRight");
-    await expect(tree.getByRole("treeitem", { name: "AMR", exact: true }).and(tree.locator(":focus"))).toBeVisible();
-    await page.keyboard.press("Shift+F10");
-    await expect(menu.getByRole("menuitem", { name: "신규 설비 등록", exact: true })).toBeVisible();
-    await menu.getByRole("menuitem", { name: buttonName, exact: true }).click();
-    await expect(pickerSearch).toBeFocused();
+    const typeRow = actor.getByRole("treeitem", { name: /^AMR/ }).and(actor.locator(":focus"));
+    await expect(typeRow).toBeVisible();
+    if (coarse) await typeRow.locator("..").getByRole("button", { name: /AMR/ }).tap();
+    else await actor.keyboard.press("Shift+F10");
+    const commands = actor.getByRole("menu", { name: label("항목 작업") });
+    await expect(commands.getByRole("menuitem", { name: label("신규 설비 등록"), exact: true })).toBeVisible();
+    const command = commands.getByRole("menuitem", { name: label(buttonName), exact: true });
+    if (coarse) await command.tap();
+    else await command.click();
+    const picker = actor.getByRole("dialog", { name: label(buttonName), exact: true });
+    await expect(picker.getByRole("searchbox")).toBeFocused();
+    return picker;
   };
   await openShare();
   await expect(link.getByText("검사 / 검사 A구역 / AMR")).toBeVisible();
@@ -550,14 +560,64 @@ test("#932 shares and unlinks the existing equipment UUID even with a direct Tas
   expect(afterUnlink.equipment.find(item => item.id === equipment.id)?.workAreaLinks).toHaveLength(2);
   expect(afterUnlink.taskEquipmentLinks).toEqual(original.taskEquipmentLinks);
 
-  const touch = await browser.newContext({ hasTouch: true, viewport: { width: 390, height: 900 } });
+  const profile = async (actor: Page, coarse: boolean) => {
+    // First open both menus from the native tree, then exercise each locale in the
+    // same authenticated fixture with its own pointer and viewport.
+    await actor.goto(url);
+    const actorTree = actor.getByRole("tree");
+    for (const locale of ["ko", "en", "vi"] as const) {
+      await actor.locator(".header-locale-selector select").selectOption(locale);
+      await expect(actor.locator("html")).toHaveAttribute("lang", locale);
+      const dialog = await openShare(actor, locale, coarse);
+      const input = dialog.getByRole("searchbox");
+      await input.fill("FLEET-10");
+      const candidate = dialog.getByRole("radio", { name: /FLEET-10/ });
+      await expect(candidate).toBeVisible();
+      const trigger = dialog.getByRole("button", { name: translate(locale, "공유 연결"), exact: true });
+      for (const width of [390, 768, 1024, 1440, 1920]) {
+        await actor.setViewportSize({ width, height: 900 });
+        const documentWidth = await actor.evaluate(() => document.documentElement.scrollWidth);
+        const inputHeight = (await input.boundingBox())!.height;
+        const submitHeight = (await trigger.boundingBox())!.height;
+        expect(documentWidth).toBeLessThanOrEqual(width + 1);
+        expect(inputHeight).toBeGreaterThanOrEqual(44);
+        expect(submitHeight).toBeGreaterThanOrEqual(44);
+        await captureSyntheticUiEvidence(actor, info, {
+          issue: 932, acceptanceCriteria: ["AC02", "AC06"], state: `picker-${coarse ? "touch" : "mouse"}-${locale}-${width}`,
+          fixture: "issue-932-shared-equipment", fixtureData: { candidates: 1, width, locale, coarse }, locale,
+          flow: { id: "picker-geometry", steps: ["open the sharing dialog", "search by model", "measure the dialog controls"], outcome: "PASS" },
+          checks: [
+            { ac: "AC06", designRef: "DESIGN.md", measurement: "document overflow", expected: 0,
+              actual: Math.max(0, documentWidth - width), tolerance: 1, outcome: "PASS" },
+            { ac: "AC06", designRef: "DESIGN.md", measurement: "dialog control minimum height deficit", expected: 0,
+              actual: Math.max(0, 44 - Math.min(inputHeight, submitHeight)), tolerance: 0, outcome: "PASS" },
+          ],
+          elements: [{ name: "picker", locator: dialog }, { name: "search-input", locator: input }, { name: "submit", locator: trigger }],
+        });
+      }
+      await actor.keyboard.press("Escape");
+      await expect(dialog).toHaveCount(0);
+      await expect(actorTree).toBeVisible();
+    }
+  };
+  await profile(page, false);
+  const touch = await browser.newContext({
+    hasTouch: true, viewport: { width: 390, height: 900 }, storageState: await page.context().storageState(),
+  });
+  try { await profile(await touch.newPage(), true); }
+  finally { await touch.close(); }
+
+  const readOnly = await browser.newContext({ hasTouch: true, viewport: { width: 390, height: 900 } });
   try {
-    const touchPage = await touch.newPage();
+    const touchPage = await readOnly.newPage();
     await touchPage.goto(url);
     await touchPage.getByRole("button", { name: "모두 펼치기" }).tap();
-    const areaAction = touchPage.getByRole("button", { name: /검사 A구역 · 항목 작업/ });
-    await areaAction.tap();
+    const area = touchPage.getByRole("treeitem", { name: "검사 A구역" });
+    await area.press("ArrowRight");
+    await touchPage.getByRole("treeitem", { name: /^AMR/ }).and(touchPage.locator(":focus"))
+      .locator("..").getByRole("button").tap();
+    await expect(touchPage.getByRole("menu")).toBeVisible();
     await expect(touchPage.getByRole("menu").getByRole("menuitem", { name: buttonName })).toHaveCount(0);
     expect(await touchPage.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
-  } finally { await touch.close(); }
+  } finally { await readOnly.close(); }
 });
