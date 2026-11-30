@@ -26209,6 +26209,89 @@
           ]
         }
       ]
+    },
+    {
+      "id": "F928-004",
+      "issue": 928,
+      "ledger": "docs/ISSUE_928_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        927,
+        931
+      ],
+      "domain": "identifier-presentation",
+      "layer": "chromium",
+      "keywords": [
+        "UX-13",
+        "UX-14",
+        "identifier",
+        "Chromium"
+      ],
+      "cause": "기존 5열·824px 단언, 닫힌 원문을 가시 값으로 세는 단언, 이름 줄바꿈 회귀, 별도 캡처 시간초과와 병행 Vitest 캐시 drift",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/e2e/logistics-table-density.spec.ts",
+          "case": "4열, 표 내부 스크롤, 긴 이름, 정확한 코드 검색과 편집 payload",
+          "historical": false
+        },
+        {
+          "path": "tests/e2e/project-logistics-management.spec.ts",
+          "case": "닫힌 시스템 ID와 명시적 삭제 확인 코드",
+          "historical": false
+        },
+        {
+          "path": "tests/e2e/issue-717-name-first.spec.ts",
+          "case": "5폭 실제 요청형 식별과 캡처",
+          "historical": false
+        },
+        {
+          "path": "tests/scripts/prepr-snapshot.test.ts",
+          "case": "원본과 snapshot 설치 bytes drift 차단",
+          "historical": false
+        }
+      ],
+      "residualRisk": "교정한 정확 source에서 영향 Chromium과 admission 필요",
+      "events": [
+        {
+          "id": "f928-004-targeted",
+          "at": "2026-11-30T02:05:15.889Z",
+          "timeNote": "원본 로컬 보고 또는 trace 종료 시각",
+          "stage": "PLAYWRIGHT",
+          "status": "BLOCKED",
+          "sourceSha": "918dfd4ce837d7ad9897086ae9d62ad80c6d1d6e",
+          "fixSourceSha": null,
+          "sourceFingerprint": "5d3d2c6e84ab487081bb6de5bfb5d494713652422fa68863221b150eb87b47d1",
+          "sourceNote": "고정 baseline의 exact source",
+          "environment": "local-928",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Playwright1.63.0",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=targeted",
+            "--base=d4ed55b4d6527d1fb705a68000c1252d944936d2",
+            "--issue=928",
+            "--report-dir=.prepr-reports/928-final/targeted"
+          ],
+          "exit": 1,
+          "expected": "실제 전체 영향 Chromium 및 동등한 snapshot 입력",
+          "actual": "Chromium 198 PASS/80 FAIL/1 기존 SKIP; snapshot 의존성 bytes drift로 BLOCKED",
+          "input": "36 영향 Unit과 37 Chromium 파일의 합성 전체 fixture",
+          "classification": "STALE_UI_ASSERTION_PRESENTATION_AND_ENVIRONMENT",
+          "recovery": "기존 tests를 현행 4열/요청 접근에 맞추고 긴 이름 줄바꿈 복구; 집중 재검증과 최종 순차 검사",
+          "residualRisk": "교정한 정확 source에서 영향 Chromium과 admission 필요",
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_928_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

@@ -13,7 +13,7 @@
 .tableWrap th,.tableWrap td{text-align:left;padding:3px 9px;border-bottom:1px solid var(--border-default);vertical-align:middle}
 .tableWrap th{font-size:.8rem;font-weight:600;color:var(--text-muted);background:var(--surface-subtle);padding-block:8px}
 .tableWrap tbody tr:last-child td{border-bottom:0}
-.nameCell,
+.nameCell{overflow-wrap:anywhere}
 .statusCell{white-space:nowrap}
 .tableWrap .numeric{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .rowActions,.dialogActions{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}

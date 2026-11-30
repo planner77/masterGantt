@@ -23,3 +23,13 @@
 ### 삭제 확인의 기존 안전 계약과 검증 재시작
 
 `93661143`의 표준 격리 Chromium에서 국가 캘린더 실제 SQLite 시나리오의 4열·출처 키 단언을 통과했다. 이후 source 검토에서 시스템 삭제 확인의 기존 식별 코드를 유지해야 함을 확인했다. 명시적으로 연 삭제 확인에서만 코드를 검증하는 기존 Chromium 케이스를 확장한다. 검토 중이던 source의 fast·targeted·Docker를 중단하고 해당 source의 완료 증거로 승계하지 않는다.
+
+## F928-004 — 전체 Chromium 실패 및 dependency snapshot 차단
+
+`918dfd4ce837d7ad9897086ae9d62ad80c6d1d6e`의 영향 Unit은 542 PASS다. 표준 영향 Chromium은 198 PASS, 80 FAIL, 이전 baseline 캡처 1 SKIP, runner exit 1이었다. 캡처 단계의 다수 timeout, 요청/locator 실패, #454의 이전 824px 단언 및 코드 열 locator 3건, 시스템의 닫힌 원문을 기본 노출로 세던 단언 1건을 구분한다. 별도로 설치 의존성 source/snapshot bytes가 달라져 BLOCKED였다. 공통 검사와 Chromium을 병행한 동안 Vitest 디스크 cache가 바뀌었음을 파일 시각과 개별 실행 전후 해시로 재현했다. 후속 검사는 순차 실행하며 모든 실제 선정 파일과 timeout/retry 설정을 유지한다. LOCAL:928/928-final/targeted.
+
+같은 후보로 다시 분리 실행했을 때 #717 390px 캡처는 통과했고 #454 세 건과 시스템 첫 렌더 단언은 다시 실패했다. 공식 CDN의 표본 글꼴 두 URL은 후속 HTTP 200이었다. 원본 trace 일부에는 완료되지 않은 CDN 요청이 있고, 다른 캡처는 글꼴 준비를 마친 뒤에도 시간 초과했다. 전체 캡처 실패의 단일 원인은 미확정이다. 변경된 4열과 실제 넓이·숫자 정렬 및 키보드 도달을 검사하고, 동일 stable code 검색·열 부재·편집 후 원문 및 canonical PATCH 경로를 검증한다. 시스템은 닫힌 원문 접근 불가 및 기본 행 가시 텍스트를 확인한 뒤 기존 삭제 확인에서 정확한 코드를 검증한다.
+
+같은 후보의 Docker OCI와 격리 기동·API/SQLite 재시작은 PASS였다. 첫 공통 실행은 Unit 4,126 PASS/opt-in 3 SKIP 후 이전 생성 .next cache에서 BLOCKED였다. cache를 비공개로 옮긴 공통 재시도는 병행 중인 브라우저 출력의 삭제 경합 때문에 lint ENOENT로 실패했다. 독립 검사를 순차 수행하며 실패한 원본을 새 통과의 근거로 사용하지 않는다. LOCAL:928/928-final/fast, fast-retry, docker.
+
+교정 단언을 적용한 분리 실행에서 #890과 #717의 5폭·터치 캡처, #454 코드 검색 후 저장·활성 전환, 시스템 삭제 확인이 통과했다. #454 너비 검사는 긴 유형명 overflow를 추가로 검출했다. 코드 열 CSS 정리 중 이름 셀이 상태 셀의 줄바꿈 금지를 상속하게 된 것이 원인이었다. 이름 셀의 기존 줄바꿈을 복구하고 기존 containment 단언을 유지해 #454 두 유형·5폭·dialog 검사를 분리 재실행 1 PASS로 확인했다. 세 결과는 집중 검증이며 최종 admission과 별개다.

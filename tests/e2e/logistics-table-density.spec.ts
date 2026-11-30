@@ -8,6 +8,7 @@ async function geometry(page: Page) {
     const box = (e: Element) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height, right: r.right, bottom: r.bottom }; };
     const table = document.querySelector("table")!;
     const headers = Array.from(table.querySelectorAll("th"));
+    const usageColumn = headers.findIndex(header => header.textContent === "사용 건수");
     const rows = Array.from(table.querySelectorAll("tbody tr"));
     const dialog = document.querySelector("dialog[open]");
     const visible = (e: Element) => e.checkVisibility({ checkVisibilityCSS: true });
@@ -27,8 +28,8 @@ async function geometry(page: Page) {
       allCellControlsContained: cellControls.every(button=>contains(button.closest("td")!,button)),
       allTextContained: textRects.every(x=>x.contained),textRects,
       allOtherControlsContained: controls.every(control=>contains(control.closest("td,label,form,[role=group]")??control.parentElement!,control)),
-      numericHeaderAlignment: getComputedStyle(headers[3]).textAlign,
-      numericCells: rows.map(row=>({alignment:getComputedStyle(row.children[3]).textAlign,variant:getComputedStyle(row.children[3]).fontVariantNumeric})),
+      numericHeaderAlignment: getComputedStyle(headers[usageColumn]).textAlign,
+      numericCells: rows.map(row=>({alignment:getComputedStyle(row.children[usageColumn]).textAlign,variant:getComputedStyle(row.children[usageColumn]).fontVariantNumeric})),
       headerBodyAligned: rows.every(row=>Array.from(row.children).every((cell,i)=>Math.abs(box(cell).x-box(headers[i]).x)<=1&&Math.abs(box(cell).width-box(headers[i]).width)<=1)),
       headers: headers.map(box), rows: rows.map(row => ({ rect: box(row), cells: Array.from(row.children).map(cell => ({ rect: box(cell), paddingTop: getComputedStyle(cell).paddingTop, paddingBottom: getComputedStyle(cell).paddingBottom })), actions: Array.from(row.querySelectorAll("button")).map(button => ({ label: button.textContent, rect: box(button), marginTop: getComputedStyle(button).marginTop })) })),
       controls: controls.map(e => ({ tag: e.tagName, label: e.getAttribute("aria-label") ?? e.textContent ?? "", rect: box(e) })),
@@ -88,7 +89,9 @@ test("#454 after 두 유형·dialog 5폭 정렬과 마지막 action keyboard 접
       await expect(page.getByRole("table")).toHaveCSS("font-size","14px");
       for(const label of ["유형명","코드","정렬","이름 또는 코드 검색"]){const input=page.getByLabel(label,{exact:true});const density=await input.evaluate(element=>({height:element.getBoundingClientRect().height,font:getComputedStyle(element).fontSize}));expect(density.height).toBe(40);expect(density.font).toBe("14px");}
       expect(facts.documentWidth).toBeLessThanOrEqual(width);
-      expect(facts.table.width).toBeGreaterThanOrEqual(824);
+      await expect(page.getByRole("columnheader", { name: "코드", exact: true })).toHaveCount(0);
+      expect(facts.headers).toHaveLength(4);
+      expect(facts.table.width).toBeGreaterThanOrEqual(664);
       expect(facts.headers[0].width).toBeGreaterThanOrEqual(240);
       expect(facts.numericHeaderAlignment).toBe("right");expect(facts.numericCells.every(c=>c.alignment==="right"&&c.variant==="tabular-nums")).toBe(true);
       expect(facts.headerBodyAligned).toBe(true);expect(facts.allCellControlsContained).toBe(true);expect(facts.allTextContained).toBe(true);expect(facts.allOtherControlsContained).toBe(true);expect(facts.allControlsNonoverlapping).toBe(true);
@@ -100,7 +103,7 @@ test("#454 after 두 유형·dialog 5폭 정렬과 마지막 action keyboard 접
       const lastAction=page.getByRole("button",{name:"재활성화",exact:true});await expect(lastAction).toBeFocused();
       await expect.poll(async()=>lastAction.evaluate(button=>{const r=button.getBoundingClientRect(),b=button.closest("table")!.parentElement!.getBoundingClientRect();return r.right+6<=b.right;})).toBe(true);
       const focus=await lastAction.evaluate(button=>{const r=button.getBoundingClientRect(),owner=button.closest("table")!.parentElement!,b=owner.getBoundingClientRect();return {left:r.left,right:r.right,ownerLeft:b.left,ownerRight:b.right,top:r.top,bottom:r.bottom,ownerTop:b.top,ownerBottom:b.bottom,scrollLeft:owner.scrollLeft,outline:getComputedStyle(button).outlineStyle};});
-      expect(focus.left-6).toBeGreaterThanOrEqual(focus.ownerLeft);expect(focus.right+6).toBeLessThanOrEqual(focus.ownerRight);expect(focus.top-6).toBeGreaterThanOrEqual(focus.ownerTop);expect(focus.bottom+6).toBeLessThanOrEqual(focus.ownerBottom);expect(focus.outline).not.toBe("none");if(width<1024)expect(focus.scrollLeft).toBeGreaterThan(0);
+      expect(focus.left-6).toBeGreaterThanOrEqual(focus.ownerLeft);expect(focus.right+6).toBeLessThanOrEqual(focus.ownerRight);expect(focus.top-6).toBeGreaterThanOrEqual(focus.ownerTop);expect(focus.bottom+6).toBeLessThanOrEqual(focus.ownerBottom);expect(focus.outline).not.toBe("none");if(facts.owner.scrollWidth>facts.owner.clientWidth)expect(focus.scrollLeft).toBeGreaterThan(0);
       await writeFile(resolve(dir,`${key}-${width}.json`),JSON.stringify({...facts,browserVersion:browser.version(),keyboardFocus:focus},null,2)+"\n");
       const scrollBeforePointer=await page.locator("table").evaluate(table=>table.parentElement!.scrollLeft);
       await page.getByRole("button",{name:"이름 수정",exact:true}).first().click();
@@ -130,10 +133,22 @@ test("#454 after 두 유형·dialog 5폭 정렬과 마지막 action keyboard 접
 for(const [label,code] of [["설비 유형","agv"],["시스템 유형","mcs"]])test(`#454 ${label} 추가·이름·활성 변경은 explicit payload와 If-Match 보존`,async({page})=>{
   const mock=await mockLogistics454(page);await loginLogistics454(page);await page.getByRole("button",{name:label,exact:true}).click();
   await page.getByLabel("유형명",{exact:true}).fill("New synthetic type");await page.getByLabel("코드",{exact:true}).fill("new-type");await page.getByLabel("정렬",{exact:true}).fill("9");await page.getByRole("button",{name:"유형 추가",exact:true}).click();await expect(page.getByText("New synthetic type",{exact:true})).toBeVisible();
-  const table=page.getByRole("table"),row=table.getByRole("row").filter({has:page.getByRole("cell",{name:code,exact:true})});await row.getByRole("button",{name:"이름 수정",exact:true}).click();
-  const dialog=page.getByRole("dialog");await dialog.getByLabel("표시명",{exact:true}).fill("Updated synthetic name");await dialog.getByRole("button",{name:"저장",exact:true}).click();await expect(dialog).toHaveCount(0);await expect(row.getByRole("cell",{name:code,exact:true})).toBeVisible();await expect(row.getByRole("cell",{name:"0",exact:true})).toBeVisible();
+  const table=page.getByRole("table");
+  await page.getByLabel("이름 또는 코드 검색", { exact: true }).fill(code);
+  const row=table.locator("tbody tr");
+  await expect(row).toHaveCount(1);
+  await expect(row.getByRole("cell",{name:code,exact:true})).toHaveCount(0);
+  await row.getByRole("button",{name:"이름 수정",exact:true}).click();
+  const dialog=page.getByRole("dialog");
+  await dialog.locator("summary").filter({ hasText: "식별 정보" }).press("Enter");
+  await expect(dialog.getByLabel("코드", { exact: true })).toHaveValue(code);
+  await dialog.getByLabel("표시명",{exact:true}).fill("Updated synthetic name");
+  await dialog.getByRole("button",{name:"저장",exact:true}).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(row.getByRole("cell",{name:"Updated synthetic name",exact:true})).toBeVisible();
+  await expect(row.getByRole("cell",{name:"0",exact:true})).toBeVisible();
   await row.getByRole("button",{name:"비활성화",exact:true}).click();await expect(row.getByRole("button",{name:"재활성화",exact:true})).toBeVisible();await row.getByRole("button",{name:"재활성화",exact:true}).click();await expect(row.getByRole("button",{name:"비활성화",exact:true})).toBeVisible();
-  const mutations=mock.requests.filter(r=>r.method!=="GET"&&!r.path.endsWith("admin-sessions"));expect(mutations.map(r=>r.ifMatch)).toEqual(['"7"','"8"','"9"','"10"']);expect(mutations.map(r=>r.body)).toEqual([{code:"new-type",name:"New synthetic type",sortOrder:9},{name:"Updated synthetic name"},{active:false},{active:true}]);
+  const mutations=mock.requests.filter(r=>r.method!=="GET"&&!r.path.endsWith("admin-sessions"));expect(mutations.map(r=>r.ifMatch)).toEqual(['"7"','"8"','"9"','"10"']);expect(mutations.slice(1).every(r=>r.path.endsWith('/'+code))).toBe(true);expect(mutations.map(r=>r.body)).toEqual([{code:"new-type",name:"New synthetic type",sortOrder:9},{name:"Updated synthetic name"},{active:false},{active:true}]);
 });
 
 for(const unit of ["rename","password"])test(`#454 ${unit} pending 동기 제출1·반복 Escape와 focus`,async({page})=>{

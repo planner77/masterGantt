@@ -898,7 +898,8 @@ test.describe("Issue #186 물류 구성 탭 및 관리 화면 (LG-03)", () => {
     await openWorkspaceView(page, "logistics");
     await openWorkspaceView(page, "systems");
     const system = page.locator("#panel-systems").getByRole("row", { name: /통합 반송 조율 시스템/ });
-    await expect(system.getByText("MCS-01", { exact: true })).toHaveCount(0);
+    await expect(system.getByLabel("시스템 코드", { exact: true })).toBeHidden();
+    expect(await system.innerText()).not.toContain("MCS-01");
     const systemDelete = system.getByRole("button", { name: "삭제", exact: true });
     await systemDelete.click();
     const systemConfirmation = page.getByRole("dialog", { name: "삭제 확인" });
