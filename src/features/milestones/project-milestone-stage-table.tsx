@@ -70,7 +70,7 @@ export function ProjectMilestoneStageTable({ rows, tasks, enabled, scheduleEnabl
     <div className={`${styles.tableOwner} ${styles.stageTableOwner}`} tabIndex={0} role="region" aria-label={t("Milestone 전체 상태 표 가로 스크롤")}>
       <table className={styles.stageTable}>
         <caption className="sr-only">{t("전체 소속 작업과 직접 선행 Milestone 기준의 Milestone 상태")}</caption>
-        <colgroup>{[260, 112, 96, 160, 104, 88, 88, 144].map((width, index) => <col key={index} style={index === 0 ? undefined : { width }} />)}</colgroup>
+        <colgroup>{[0, 100, 90, 95, 96, 74, 74, 256].map((width, index) => <col key={index} style={index === 0 ? undefined : { width }} />)}</colgroup>
         <thead><tr><th scope="col">Milestone</th><th scope="col">{t("적용 예정일")}</th><th scope="col">{t("기록된 상태")}</th><th scope="col">{t("소속 작업 진척")}</th><th scope="col">{t("완료 / 전체 작업")}</th><th scope="col">{t("선행 차단")}</th><th scope="col">{t("계획 위험")}</th><th scope="col">{t("조회")}</th></tr></thead>
         <tbody>{rows.map((stage) => <tr key={stage.milestoneTaskId} data-milestone-task-id={stage.milestoneTaskId}>
           <td><button type="button" className={styles.identity} disabled={!enabled || !onOpenTask} onClick={() => { if (enabled) onOpenTask?.(stage.milestoneTaskId, "task"); }} title={identityName(stage.name)}>{identityName(stage.name)}</button><div className={styles.badges}>{stage.stageGate.manualEvent ? <span>{t("수동 이벤트 · Ready N/A")}</span> : stage.stageGate.ready ? <span>Ready</span> : null}{stage.overdue ? <span>{t("지연")}</span> : null}{stage.upcoming ? <span>{t("임박")}</span> : null}{stage.stageGate.completionInconsistent ? <span>{t("완료 조건 불일치 진단")}</span> : null}</div></td>

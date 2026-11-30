@@ -430,11 +430,9 @@ export function ProjectIssueWorkspace({
       <button className="secondary-button" type="submit">{t("검색")}</button>
       {(filterDraft || query || status !== defaultStatusFilter) ? <button className="secondary-button" type="button"
         onClick={() => { setFilterDraft(""); setQuery(""); setStatus(defaultStatusFilter); setPage(1); }}>{t("초기화")}</button> : null}
-    </form>
-    <div className={styles.listMeta}>
-      <span role="status">{loadError ? t("목록 조회 실패") : loading ? t("목록 조회 중…") :
+      <span className={styles.listMeta} role="status">{loadError ? t("목록 조회 실패") : loading ? t("목록 조회 중…") :
         data ? t("검색 결과 {count}건", { count: formatNumber(data.total) }) : t("목록 준비 중")}</span>
-    </div>
+    </form>
     {loadError ? <div className={styles.error} role="alert">{t(loadError)}
       <button type="button" className="secondary-button" onClick={() => setRefresh(value => value + 1)}>{t("다시 조회")}</button>
     </div> : null}
@@ -495,7 +493,7 @@ export function ProjectIssueWorkspace({
               value={form.completedOn ?? ""} onChange={event => updateForm({ completedOn: event.target.value || null })} />
           </div>
         </div>
-        <div className={styles.threeColumns}>
+        <div className={styles.peopleColumns}>
           {personField("reporter", t("등록자"))}
           {personField("assignee", t("담당자"))}
           <div className={styles.field}>
@@ -511,31 +509,33 @@ export function ProjectIssueWorkspace({
           </select>
           </div>
         </div>
-        <div className={styles.field}><label htmlFor="project-issue-task">{t("관련 Task")}</label>
-          <div className={styles.inline}>
-            <input id="project-issue-task" type="text" maxLength={200} disabled={locked}
-              value={form.relatedTaskText} onChange={event => updateForm({
-                relatedTaskText: event.target.value, relatedTaskId: null,
-              })} />
-            <button className="secondary-button" type="button" disabled={locked}
-              aria-expanded={taskPicker} aria-controls="project-issue-task-picker"
-              onClick={() => setTaskPicker(current => !current)}>{t("Task 검색")}</button>
+        <div className={styles.relations}>
+          <div className={styles.field}><label htmlFor="project-issue-task">{t("관련 Task")}</label>
+            <div className={styles.inline}>
+              <input id="project-issue-task" type="text" maxLength={200} disabled={locked}
+                value={form.relatedTaskText} onChange={event => updateForm({
+                  relatedTaskText: event.target.value, relatedTaskId: null,
+                })} />
+              <button className="secondary-button" type="button" disabled={locked}
+                aria-expanded={taskPicker} aria-controls="project-issue-task-picker"
+                onClick={() => setTaskPicker(current => !current)}>{t("Task 검색")}</button>
+            </div>
+            {form.relatedTaskId ? <div className={styles.inline}>
+              <span className={styles.hint}>{t("연결된 Task: {name}", { name: form.relatedTaskText })}</span>
+              <button className="secondary-button" type="button" disabled={locked}
+                onClick={() => updateForm({ relatedTaskId: null, relatedTaskText: "" })}>{t("연결 해제")}</button>
+            </div> : null}
+            {taskPicker ? <div className={styles.picker} id="project-issue-task-picker" aria-label={t("관련 Task 검색 결과")}>
+              {relatedTasks.length ? <ul>{relatedTasks.map(task => <li key={task.taskId}><button type="button"
+                onClick={() => { updateForm({ relatedTaskText: task.name, relatedTaskId: task.taskId }); setTaskPicker(false); }}>
+                {task.name} · {task.type === "milestone" ? "Milestone" : task.type === "summary" ? "Summary" : "Task"}
+              </button></li>)}</ul> : <p>{t("일치하는 Task가 없습니다. 직접 입력할 수도 있습니다.")}</p>}
+            </div> : null}
           </div>
-          {form.relatedTaskId ? <div className={styles.inline}>
-            <span className={styles.hint}>{t("연결된 Task: {name}", { name: form.relatedTaskText })}</span>
-            <button className="secondary-button" type="button" disabled={locked}
-              onClick={() => updateForm({ relatedTaskId: null, relatedTaskText: "" })}>{t("연결 해제")}</button>
-          </div> : null}
-          {taskPicker ? <div className={styles.picker} id="project-issue-task-picker" aria-label={t("관련 Task 검색 결과")}>
-            {relatedTasks.length ? <ul>{relatedTasks.map(task => <li key={task.taskId}><button type="button"
-              onClick={() => { updateForm({ relatedTaskText: task.name, relatedTaskId: task.taskId }); setTaskPicker(false); }}>
-              {task.name} · {task.type === "milestone" ? "Milestone" : task.type === "summary" ? "Summary" : "Task"}
-            </button></li>)}</ul> : <p>{t("일치하는 Task가 없습니다. 직접 입력할 수도 있습니다.")}</p>}
-          </div> : null}
+          <IssueEquipmentSelector publicId={publicId} revision={expectedRevision()} initialTaskId={initialEquipmentTaskId}
+            value={{ equipmentScope: form.equipmentScope ?? "none", equipmentIds: form.equipmentIds ?? [], equipmentTypeCodes: form.equipmentTypeCodes ?? [] }}
+            disabled={locked} onChange={updateForm} onReady={setEquipmentReady} />
         </div>
-        <IssueEquipmentSelector publicId={publicId} revision={expectedRevision()} initialTaskId={initialEquipmentTaskId}
-          value={{ equipmentScope: form.equipmentScope ?? "none", equipmentIds: form.equipmentIds ?? [], equipmentTypeCodes: form.equipmentTypeCodes ?? [] }}
-          disabled={locked} onChange={updateForm} onReady={setEquipmentReady} />
         <div className={styles.field}><span id="project-issue-description-label">{t("Issue 내용")}</span>
           <DescriptionField id="project-issue-description" label={t("Issue 내용")}
             identity={editingIssue?.issueId ?? "issue-create"} value={form.description}

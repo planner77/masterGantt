@@ -2446,7 +2446,7 @@ h2 {
 
 .new-project-page .project-create-section + .project-create-section {
   border-top: 1px solid var(--border-default);
-  padding-top: 1rem;
+  padding-top: 0.75rem;
 }
 
 .new-project-page .project-create-section-title {
@@ -2466,8 +2466,8 @@ h2 {
 
 .new-project-page .project-create-basic-grid {
   grid-template-columns:
-    minmax(18rem, 2fr)
-    minmax(14rem, 1.25fr)
+    minmax(18rem, 1fr)
+    minmax(14rem, 22rem)
     minmax(9rem, 12rem);
 }
 
@@ -2580,7 +2580,7 @@ h2 {
 
 @media (max-width: 64rem) {
   .new-project-page .project-create-basic-grid {
-    grid-template-columns: minmax(0, 1.5fr) minmax(14rem, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(14rem, 20rem);
   }
 
   .new-project-page .project-create-status-field {

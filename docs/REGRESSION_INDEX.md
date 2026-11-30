@@ -364,3 +364,8 @@ F927-009의 실제 SCOPED 구조 재검증 PASS를 append했으며 최종 문서
 #928 F928-004에는 전체 Chromium의 캡처·이전 UI 단언·의존성 snapshot 차단과 분리 재현을 기록한다. [실패와 검증](ISSUE_928_FAILURE_ANALYSIS.md#f928-004--전체-chromium-실패-및-dependency-snapshot-차단).
 
 #928 F928-005는 읽기 전용 Milestone의 원문 요청 경로와 #931 통합 트리의 WorkArea 준비를 기존 SQLite 시나리오에 연결한다. [실패와 재검증](ISSUE_928_FAILURE_ANALYSIS.md#f928-005--읽기-전용-milestone과-통합-트리-준비-시점).
+
+
+## #929 프로젝트·Issue·KPI 업무 밀도
+
+[19개 작업면과 전후 증거](exec-plans/active/ISSUE_929.md)를 기준으로 #490 설정, #869/#923 Issue의 단일 본문 스크롤과 선택 계약, #819/#825 KPI의 조회 상태와 동일 Gantt 인스턴스, #463/#717 Milestone 조회·정확 원문을 다시 확인한다. M01/M02는 #931 통합 M05의 트리 및 원본 탐색 검증으로 연결한다.

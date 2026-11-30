@@ -38,11 +38,15 @@
 .stageTable { min-width: 1052px; }
 .effortTable { min-width: 800px; }
 .stageTable th, .stageTable td, .effortTable th, .effortTable td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.stageTable td { padding-block: 6px; vertical-align: middle; }
 .stageTable th, .effortTable th { background: var(--surface-subtle); font-weight: 600; }
 .identity { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stageTable .identity { white-space: normal; text-align: start; }
 .badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; color: var(--text-muted); }
+.badges:empty { display: none; }
 .badges span { background: var(--surface-subtle); border-radius: 4px; padding: 2px 4px; }
 .actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; padding: 6px; }
+.stageTable .actions { align-items: center; padding: 0; }
 .grandTotal { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 6px; font-variant-numeric: tabular-nums; }
 .causes { border: 1px solid var(--border); border-radius: 6px; padding: 12px; display: flex; flex-direction: column; gap: 12px; overflow-wrap: anywhere; }
 .causes h3 { min-width: 0; }
@@ -65,7 +69,7 @@
 .managementActions small { display: block; color: var(--text-muted); font-size: 12px; margin-top: 4px; }
 @media (max-width: 600px) { .sectionHeading { flex-wrap: wrap; } .managementActions { grid-template-columns: minmax(0, 1fr); } }
 
-.stageTableOwner { max-height: 480px; overflow: auto; }
+.stageTableOwner { --milestone-control-height: 36px; max-height: 480px; overflow: auto; }
 .stageTable tr[data-date-highlight="true"] {
   background: var(--action-selected-subtle);
 }
@@ -73,4 +77,4 @@
 .metricHeading { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
 .kpis article .metricHeading button { margin-top: 0; }
 
-@media (pointer: coarse), (any-pointer: coarse) { .dashboard { --milestone-control-height: 44px; } .choiceOwner label { min-height: 44px; } }
+@media (pointer: coarse), (any-pointer: coarse) { .dashboard, .stageTableOwner { --milestone-control-height: 44px; } .choiceOwner label { min-height: 44px; } }
