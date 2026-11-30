@@ -18,3 +18,7 @@
 ## 게시와 종료 범위
 
 HIGH 진단 및 실패 재작업 경로. 원격 main/보호 및 Actions 설정, 유지 태그와 권한을 직전 조회한다. Owner의 본 요청 범위는 정식 patch `1.1.3`의 고유 SHA 이미지, exact `1.1.3`, annotated `v1.1.3`, `latest` 동일 digest 승격이다. 운영 배포는 별도 요청에 따른다. 원인 및 재현 근거와 필수 exact-source gate에 따라 모든 원격 쓰기와 종료를 결정한다.
+
+## UI 정책 적용성
+
+`UI_POLICY_APPLICABILITY=N_A`, `UI_POLICY_RESULT=N_A`. 이번 변경은 기존 브라우저 테스트의 실행 수명·단언과 정식 버전 메타데이터의 교정이다. `ID_DISPLAY_AUDIT`와 `DENSITY_PROFILE` 신규 측정은 제품 표시 변경이 없어 N_A다. #730이 검사하는 기존 UX-13 기본 비노출과 요청형 코드·ID를 [현행 선언](../../ui-policy/ISSUE_930.json)과 기존 실제 Chromium에 연결한다. UX-14 제품 밀도 변경은 없다. 영향 WBS 화면의 기존 Chromium 단언은 모두 실측한다.

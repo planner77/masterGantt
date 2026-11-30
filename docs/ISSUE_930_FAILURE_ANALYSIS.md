@@ -57,3 +57,9 @@
 `a9ea6b8b3e95f9bf02c586485abd586559516011`의 공통 검증 및 production build와 영향 Unit 189가 통과했다. Chromium #730 `실제 HTTP 원본 Task·Assignment 복귀, 응답 역전·오류 차단·구버전 설정 복구`는 UI 본문 전 `isolatedApplicationRuntime` setup에서 기존 120초 제한으로 FAIL했다. trace에 해당 setup 시간은 남았지만 실제 준비 단계 내부 원인을 식별할 서버·전송 기록은 없다. 같은 Git source의 독립 원래 케이스는 1/1 PASS했다. 제품·테스트·timeout·retry 변경 없이 fresh TMPDIR와 표준 실행 권한에서 영향 검사를 전부 새로 실행한다.
 
 그 회차에서 #730 수정 케이스와 #734 8건(원래 Task 포커스 포함)은 모두 통과했다. 84개 계획 중 28 PASS·1 FAIL 뒤 세부 근거를 보존하고 중단했다. 중단 중인 1개와 시작 전 54개는 완료 결과가 없다. Playwright exit 130, 스냅샷 provenance PASS다. HTML viewer와 원래 실패 trace는 저장소 밖 `LOCAL:930/failed-730-fixture-setup`, 단독 검사 출력은 `LOCAL:930/730-setup-control`에 보존했다.
+
+## F930-008 — Issue UI 적용성 선언 누락으로 admission 차단
+
+`8b6cd5e92dde976afaa74cb0e22646b4e1f90cdb`에서 공통 4,126 PASS와 기존 benchmark 3 SKIP, production build, 영향 Unit 189 PASS, Chromium 84 PASS, 스냅샷 검산과 Docker/실제 API/SQLite 재시작이 모두 통과했다. 그 source의 최종 `admit`는 `docs/ui-policy/ISSUE_930.json` 누락으로 BLOCKED됐다. 해당성 schema, 이유와 결과의 세 항목을 요구했다. 실제 실패와 모든 검사 보고서는 유지한다. `LOCAL:930/clean-admit`.
+
+#930은 브라우저 spec·문서와 버전 메타데이터만 변경한다. UI 적용성의 구체적인 N_A를 [Issue 선언](ui-policy/ISSUE_930.json)에 추가한다. 기존 제품의 영향 브라우저 검증은 계속 필수다. 처음의 신선한 검증을 선언이 포함된 새 source에 승계하지 않고 같은 환경에서 공통·영향·Docker·admit를 모두 재실행한다.

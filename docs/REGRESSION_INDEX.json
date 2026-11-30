@@ -27617,6 +27617,80 @@
           ]
         }
       ]
+    },
+    {
+      "id": "F930-008",
+      "issue": 930,
+      "ledger": "docs/ISSUE_930_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        908,
+        927
+      ],
+      "domain": "local-verification",
+      "layer": "UI policy admission",
+      "keywords": [
+        "UI_POLICY_APPLICABILITY",
+        "N_A",
+        "missing Issue declaration",
+        "admission"
+      ],
+      "cause": "제품 UI 무변경의 구체적인 N_A 이유에 해당하는 Issue schema 파일이 없어 admission이 세 항목을 차단했다.",
+      "tests": [
+        {
+          "path": "tests/scripts/prepr-verifier.test.ts",
+          "case": "Issue #927 UX-13/14 UI 정책 admission의 N_A와 UI producer 경계"
+        },
+        {
+          "path": "tests/e2e/issue-734-equipment-dashboard.spec.ts",
+          "case": "stale와 pending 보고서에서 원본 명령 차단·새 Task 저장 후 선택 복귀"
+        }
+      ],
+      "residualRisk": "UI 선언은 구조 검사이며 실제 영향 Chromium/Docker 및 새 source admission은 별도 필수다.",
+      "events": [
+        {
+          "id": "F930-008-clean-admission-missing-issue-ui-declaration",
+          "at": "2026-11-30T11:26:36.305Z",
+          "stage": "LOCAL_PREP",
+          "status": "BLOCKED",
+          "sourceSha": "8b6cd5e92dde976afaa74cb0e22646b4e1f90cdb",
+          "fixSourceSha": null,
+          "sourceFingerprint": "b716ad1972df05288573bc628d1861a75a7c7140ab1d1540c50aa0183117f736",
+          "sourceNote": "실제 같은 source/env의 fast·targeted·docker는 PASS이고 admit에서 UI schema만 BLOCKED",
+          "environment": "LOCAL #930 새 TMPDIR의 exact source 검증",
+          "environmentVersion": "Node 22.14.0, Playwright 1.63.0, Chromium 153.0.8010.12",
+          "command": [
+            "bash",
+            "<private>/gate-launch.sh",
+            "admit",
+            "--report-dir=.prepr-reports/930-clean-admit",
+            "--reports=.prepr-reports/930-clean-fast/report.json",
+            "--reports=.prepr-reports/930-clean-targeted/report.json",
+            "--reports=.prepr-reports/930-clean-docker/report.json"
+          ],
+          "exit": 1,
+          "expected": "Issue UI 해당성 schema와 정확 source의 실제 세 모드 승인",
+          "actual": "실제 공통4126·영향189·Chromium84 및 Docker PASS 후 UI schema/이유/해당성 세 항목 BLOCKED.",
+          "input": "실제 synthetic source 검증 보고서와 선언 없는 검증 tree",
+          "classification": "MISSING_REQUIRED_SOURCED_UI_DECLARATION",
+          "recovery": "제품 UI 무변경의 명시 N_A 선언을 추가하고 동일한 필수 브라우저 선택 및 공통/Docker/admit 전체를 새 source에서 실행.",
+          "residualRisk": "기존 source의 PASS는 새 선언을 포함한 source의 admission PASS가 아니다.",
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:930/clean-admit"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_930_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

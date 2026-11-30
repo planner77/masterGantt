@@ -393,3 +393,5 @@ F930-004의 checkout 실행 권한과 Chromium 스냅샷 fingerprint 차단을 [
 [F930-006](ISSUE_930_FAILURE_ANALYSIS.md#f930-006--이전-chromium-실패의-html-viewer가-root-lint-입력에-포함됨)은 이전 Playwright HTML 산출물 격리를 보존한다.
 
 [F930-007](ISSUE_930_FAILURE_ANALYSIS.md#f930-007--730-격리-앱-준비가-120초-안에-끝나지-않음)은 #730 격리 앱의 준비 timeout과 같은 source 단독 통과, 처음 중단·미실행을 보존한다.
+
+[F930-008](ISSUE_930_FAILURE_ANALYSIS.md#f930-008--issue-ui-적용성-선언-누락으로-admission-차단)은 공통·영향·Docker 통과 뒤 UI 적용성 선언 누락으로 차단된 admission과 새 검증을 연결한다.
