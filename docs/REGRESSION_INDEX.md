@@ -411,3 +411,5 @@ F930-004의 checkout 실행 권한과 Chromium 스냅샷 fingerprint 차단을 [
 [F932-009](ISSUE_932_FAILURE_ANALYSIS.md#f932-009--726-기존-task-브라우저-검사에-이전-409-단언이-남음)은 #726 Target0의 실제 HTTP 200과 Task 관계 및 설비 원본 보존을 검증한다. 기존 Target 전용 409 및 인가·revision 실패는 별도 실제 검사로 유지한다.
 
 [F932-010](ISSUE_932_FAILURE_ANALYSIS.md#f932-010--726-성공-응답-뒤-task-조회의-정상-revision-증가)은 원본 관계를 변경하지 않은 저장 뒤 조회 응답 revision을 최신 값으로 확인한다.
+
+[F932-011](ISSUE_932_FAILURE_ANALYSIS.md#f932-011--선행-milestone-화면의-id-위치와-463-테스트-불일치)은 기준 main의 원문 식별 경로와 #463의 다섯 폭 회귀를 연결한다. [F932-012](ISSUE_932_FAILURE_ANALYSIS.md#f932-012--로컬-chromium-프로젝트-생성-제한에서-retry-after-상한-1초-초과)는 실제 생성 제한과 Retry-After 상한을 구분하며 보호 기준을 유지한다.

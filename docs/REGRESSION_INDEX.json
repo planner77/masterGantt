@@ -28560,6 +28560,134 @@
           "remoteCi": "N/A"
         }
       ]
+    },
+    {
+      "id": "F932-011",
+      "issue": 932,
+      "ledger": "docs/ISSUE_932_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        463,
+        928,
+        932
+      ],
+      "domain": "equipment-work-area",
+      "layer": "선행 UI fixture",
+      "keywords": [
+        "선행 UI fixture",
+        "로컬 Chromium"
+      ],
+      "cause": "전체 상태 표에 닫힌 원문 disclosure가 0개. 기준 main에도 같음.",
+      "tests": [
+        {
+          "path": "tests/e2e/milestone-dashboard-state.spec.ts",
+          "case": "#463 readonly full-state/F separation, keyboard and five-width geometry"
+        }
+      ],
+      "residualRisk": "최종 정확 source의 전체 영향 검증 결과를 확인한다.",
+      "events": [
+        {
+          "id": "F932-011-observed",
+          "at": null,
+          "timeNote": "2026-12-01 KST. 로컬 보고와 trace에 실행 증거 보존.",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "18717ccd654c16c51b43359fe72ff7505cfd0f1e",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "동일 HEAD의 실행 중 발견한 개별 케이스 실패. 전체 지문은 로컬 보고 참조.",
+          "environment": "로컬 격리 Chromium/합성 SQLite",
+          "environmentVersion": "Node 22.14.0, Playwright 1.63.0",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=targeted",
+            "--issue=932",
+            "--base=3b4992979758eda5ebf0374c72962ff27bb3cb8c"
+          ],
+          "exit": null,
+          "exitNote": "기록 시점에는 전체 runner 진행 중. 개별 assertion은 실제 실패.",
+          "expected": "현행 제품 계약과 E2E 단언이 일치한다.",
+          "input": "기존 인접 브라우저 회귀의 합성 데이터.",
+          "actual": "전체 상태 표에 닫힌 원문 disclosure가 0개. 기준 main에도 같음.",
+          "classification": "STALE_TEST_CONTRACT",
+          "recovery": "현행 원인 패널의 요청형 ID와 표의 기본 비노출을 검증한다.",
+          "residualRisk": "최종 검증에서 별도로 실제 결과를 확인한다.",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_932_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A"
+        }
+      ]
+    },
+    {
+      "id": "F932-012",
+      "issue": 932,
+      "ledger": "docs/ISSUE_932_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        932
+      ],
+      "domain": "equipment-work-area",
+      "layer": "로컬 제한 헤더",
+      "keywords": [
+        "로컬 제한 헤더",
+        "로컬 Chromium"
+      ],
+      "cause": "실제 429와 RATE_LIMITED 뒤 Retry-After 3601. 선행 시각보다 이른 시각이면 기존 산식에 재현된다.",
+      "tests": [
+        {
+          "path": "tests/e2e/project-create-isolation.spec.ts",
+          "case": "isolates server state while preserving the five-per-hour create limit (instance 2)"
+        }
+      ],
+      "residualRisk": "최종 정확 source의 전체 영향 검증 결과를 확인한다.",
+      "events": [
+        {
+          "id": "F932-012-observed",
+          "at": null,
+          "timeNote": "2026-12-01 KST. 로컬 보고와 trace에 실행 증거 보존.",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "18717ccd654c16c51b43359fe72ff7505cfd0f1e",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "동일 HEAD의 실행 중 발견한 개별 케이스 실패. 전체 지문은 로컬 보고 참조.",
+          "environment": "로컬 격리 Chromium/합성 SQLite",
+          "environmentVersion": "Node 22.14.0, Playwright 1.63.0",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=targeted",
+            "--issue=932",
+            "--base=3b4992979758eda5ebf0374c72962ff27bb3cb8c"
+          ],
+          "exit": null,
+          "exitNote": "기록 시점에는 전체 runner 진행 중. 개별 assertion은 실제 실패.",
+          "expected": "현행 제품 계약과 E2E 단언이 일치한다.",
+          "input": "기존 인접 브라우저 회귀의 합성 데이터.",
+          "actual": "실제 429와 RATE_LIMITED 뒤 Retry-After 3601. 선행 시각보다 이른 시각이면 기존 산식에 재현된다.",
+          "classification": "CLOCK_SENSITIVE_TEST",
+          "recovery": "상한과 한도를 유지하고 동일 gate를 재실행한다. 기준의 분리 검사 4 PASS.",
+          "residualRisk": "최종 검증에서 별도로 실제 결과를 확인한다.",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_932_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A"
+        }
+      ]
     }
   ]
 }

@@ -29,11 +29,19 @@ test("#463 readonly full-state/F separation, keyboard and five-width geometry", 
   await expect(dashboard(page)).toHaveAttribute("data-ready", "true"); await expect(dashboard(page).getByText("조건에 일치하는 Milestone이 없습니다.", { exact: false })).toBeVisible(); await expect(dashboard(page).getByText("5 M/D / 0.25 M/M", { exact: true })).toBeVisible();
   await dashboard(page).getByLabel("Milestone 검색", { exact: true }).fill(""); await expect(region).toBeVisible();
   const causes = dashboard(page).getByRole("button", { name: `${state.tasks[3].name} 전체 원인 확인`, exact: true });
-  await causes.click(); await expect(dashboard(page).getByText("미완료 직접 선행 Milestone · 1개", { exact: true })).toBeVisible(); await page.keyboard.press("Escape"); await expect(causes).toBeFocused();
-  // Closed raw-ID disclosures have copy buttons in DOM but must remain hidden.
-  const hiddenCopyButtons = region.locator('tbody details:not([open]) button');
-  expect(await hiddenCopyButtons.count()).toBeGreaterThan(0);
-  await expect(hiddenCopyButtons.first()).toBeHidden();
+  await causes.click();
+  await expect(dashboard(page).getByText("미완료 직접 선행 Milestone · 1개", { exact: true })).toBeVisible();
+  // The table exposes names. The cause panel owns the requested raw identifiers.
+  await expect(region.locator('tbody details')).toHaveCount(0);
+  const identity = dashboard(page).getByRole("region", { name: /전체 Milestone 원인/ }).locator("details").first();
+  const rawId = identity.getByRole("textbox", { name: "작업 ID", exact: true, includeHidden: true });
+  await expect(identity).not.toHaveAttribute("open", "");
+  await expect(rawId).toBeHidden();
+  await identity.locator("summary").press("Enter");
+  await expect(rawId).toBeVisible();
+  await expect(rawId).toHaveValue(state.tasks[3].taskId);
+  await page.keyboard.press("Escape");
+  await expect(causes).toBeFocused();
   await mkdir(test.info().outputPath("issue-463"), { recursive: true }); const metrics: unknown[] = [];
   for (const width of [390, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
@@ -64,15 +72,14 @@ test("#463 readonly full-state/F separation, keyboard and five-width geometry", 
       const bounds = (e: Element) => { const b = e.getBoundingClientRect(); return { left:b.left,right:b.right,top:b.top,bottom:b.bottom,width:b.width,height:b.height }; };
       const contains = (a: ReturnType<typeof bounds>, b: ReturnType<typeof bounds>) => a.left >= b.left - 1 && a.right <= b.right + 1 && a.top >= b.top - 1 && a.bottom <= b.bottom + 1;
       const nonoverlap = (boxes: ReturnType<typeof bounds>[]) => boxes.every((a,i) => boxes.slice(i+1).every((b) => a.right <= b.left + 1 || b.right <= a.left + 1 || a.bottom <= b.top + 1 || b.bottom <= a.top + 1));
-      // Native closed <details> preserves copy buttons in DOM with zero layout bounds.
-      // Only painted controls have meaningful geometry; hidden state is checked above.
+      // Only painted controls have meaningful geometry. Raw identifiers are tested in the cause panel above.
       const rendered = (element: Element) => {
         const rect = element.getBoundingClientRect();
         return element.checkVisibility() && rect.width > 0 && rect.height > 0;
       };
       const tables = Array.from(root.querySelectorAll("table")).map((table) => {
         const headers = Array.from(table.querySelectorAll("thead th")).map(bounds), row = table.querySelector("tbody tr")!, cells = Array.from(row.children).map(bounds), controls = Array.from(table.querySelectorAll("tbody button")).filter(rendered).map((button) => ({ control:bounds(button),cell:bounds(button.closest("td")!) })), owner = table.parentElement!;
-        return { width:table.getBoundingClientRect().width, headerBodyAligned:headers.every((h,i) => Math.abs(h.left-cells[i].left)<=1 && Math.abs(h.width-cells[i].width)<=1), headerBounds:headers,bodyBounds:cells,allControlsContainedInCells:controls.every(({control,cell})=>contains(control,cell)), siblingCellsNonoverlapping:nonoverlap(cells), siblingControlsNonoverlapping:Array.from(table.querySelectorAll("tbody td")).every((cell)=>nonoverlap(Array.from(cell.querySelectorAll("button")).filter(rendered).map(bounds))),buttonCount:controls.length,hiddenDisclosureButtons:table.querySelectorAll("tbody details:not([open]) button").length,ownerClientWidth:owner.clientWidth,ownerScrollWidth:owner.scrollWidth,ownerOverflowX:getComputedStyle(owner).overflowX };
+        return { width:table.getBoundingClientRect().width, headerBodyAligned:headers.every((h,i) => Math.abs(h.left-cells[i].left)<=1 && Math.abs(h.width-cells[i].width)<=1), headerBounds:headers,bodyBounds:cells,allControlsContainedInCells:controls.every(({control,cell})=>contains(control,cell)), siblingCellsNonoverlapping:nonoverlap(cells), siblingControlsNonoverlapping:Array.from(table.querySelectorAll("tbody td")).every((cell)=>nonoverlap(Array.from(cell.querySelectorAll("button")).filter(rendered).map(bounds))),buttonCount:controls.length,identityDisclosureCount:table.querySelectorAll("tbody details").length,ownerClientWidth:owner.clientWidth,ownerScrollWidth:owner.scrollWidth,ownerOverflowX:getComputedStyle(owner).overflowX };
       });
       const filters = root.querySelector('[class*="filters"]')!, f = bounds(filters), inputs = Array.from(filters.querySelectorAll("input,button,select")).filter((e)=>e.getBoundingClientRect().width>0).map(bounds), focused = document.activeElement!, focus = bounds(focused), style = getComputedStyle(focused), outset = Math.max(0,parseFloat(style.outlineWidth)+parseFloat(style.outlineOffset)), pane = root.closest(".project-milestone-panel")!, workspaceTabs = document.querySelector(".project-primary-tabs")!;
       const otherControls = Array.from(root.querySelectorAll("button,input,select,summary")).filter((e) => !e.closest("table") && e.checkVisibility() && e.getBoundingClientRect().width > 0).map((e) => { const owner = e.closest("label,article,[class*=sectionHeading],[class*=grandTotal],[class*=multiSummary],[class*=filters],[class*=advanced]") ?? e.parentElement!; return { tag:e.tagName,label:e.getAttribute("aria-label") ?? e.textContent?.trim().slice(0,100),ownerTag:owner.tagName,ownerClass:owner.className,control:bounds(e),owner:bounds(owner) }; });
@@ -90,7 +97,7 @@ test("#463 readonly full-state/F separation, keyboard and five-width geometry", 
       expect(table.buttonCount).toBeGreaterThan(0);
       expect(table.ownerOverflowX).toBe("auto");
     }
-    expect(geometry.tables[0].hiddenDisclosureButtons).toBeGreaterThan(0);
+    expect(geometry.tables[0].identityDisclosureCount).toBe(0);
     expect(geometry.tables[0].headerBounds[0].width).toBeGreaterThanOrEqual(260);
     expect(geometry.tables[0].width).toBeGreaterThanOrEqual(1052);
     metrics.push({ width,popup,...geometry }); await page.screenshot({ path:test.info().outputPath("issue-463", `dashboard-stage-table-${width}.png`),fullPage:false });
