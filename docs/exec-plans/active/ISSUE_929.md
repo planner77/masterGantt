@@ -49,7 +49,7 @@
 
 - 변경 전 브라우저 출처 `8cd64e01c3a0fbd5ac3e95c8a5cbc2910d0ad1f5`의 제품과 lockfile은 기준 main과 같다. 관측 helper와 테스트만 추가한 보관용 source다. 변경 후의 승인 근거는 최종 SHA의 실제 runner 및 [UI 정책 선언](../../ui-policy/ISSUE_929.json)으로 검산한다.
 - #896의 합성 v2 PNG, geometry 및 안전한 fixture subset을 각 테스트의 output에 보존한다. 보관본은 Chromium/Playwright, locale/viewport, 고정 캡처 시각, fixture hash와 selector별 좌표를 함께 비교한다. 폼은 표의 가시행과 이름 열을 N/A로 두고 입력 및 본문 폭을 기록한다. 공정·WorkArea·설비 트리의 전후 수치는 #931 허용 범위의 증거를 사용한다.
-- [프로젝트 화면 설명](../../PROJECT_UX.md), [변경 이력](../../../CHANGELOG.md) 및 [실패 원장](../../ISSUE_929_FAILURE_ANALYSIS.md)을 갱신했다. API·DB·보안·스케줄러·교환의 계약 문서는 기존 동작을 사용하므로 N/A다. 전역 토큰과 원래 정책 수치는 기존 가이드에서 유지한다.
+- [프로젝트 화면 설명](../../PROJECT_UX.md), [변경 이력](../../../CHANGELOG.md) 및 [실패 원장](../../ISSUE_929_FAILURE_ANALYSIS.md)을 갱신했다. API·DB·보안·스케줄러·교환의 계약 문서는 기존 동작을 사용하므로 N/A다. 전역 토큰과 원래 정책 수치는 기존 가이드에서 유지한다. P01의 제거된 설명 문구는 미사용 번역 키로 등록해 기존 전역 번역 이력에 연결한다.
 
 ### 변경 전후 대표 실측
 

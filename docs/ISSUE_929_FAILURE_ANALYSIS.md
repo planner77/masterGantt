@@ -25,3 +25,7 @@
 ## F929-006 — 역사 산출물 경로의 영향 선택 조정
 
 `fa3566b7`의 첫 정확 소스 검사를 2026-11-30T06:14:28.769Z에 중단했다. 선택 검토에서 감사 대상 A03의 선택 보조 #455가 역사 캡처를 쓰고 기존 식별자 표시를 가정하는 것을 확인해 현행 A03의 `project-master-admin.spec.ts`로 범위를 고정했다. 7개 정적 단계가 통과했고 Unit부터 미완료다. 직접 소비자인 프로젝트 생성 초안 테스트는 선정에 유지하고 같은 화면·단언의 PNG만 `testInfo.outputPath`로 옮겼다. LOCAL:929/929-final02/fast.
+
+## F929-007 — 제거한 프로젝트 설명의 번역 사용처 목록
+
+`0d2cff44e7b0294f044261d4685c8ad2b9c63cf2`의 fast에서 컴파일·정적 검사와 Unit/Integration 4,125건이 통과했고 1건이 실패했다. 역사 benchmark 3건은 기존 SKIP이다. [#892 i18n manifest](https://github.com/planner77/masterGantt/issues/892)의 미사용 목록이 P01에서 제거한 설명 키를 누락했다. 기존 번역과 이력에 접근할 수 있도록 키를 `unused-app-messages.ts`에 추가한다. 원본 검사 중 source와 환경은 불변이었다. build·Docker·영향 Chromium은 이 실행에서 미실행이다. LOCAL:929/929-final03/fast.

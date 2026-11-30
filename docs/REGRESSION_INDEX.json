@@ -26779,6 +26779,72 @@
           ]
         }
       ]
+    },
+    {
+      "id": "F929-007",
+      "issue": 929,
+      "ledger": "docs/ISSUE_929_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        892,
+        927,
+        928
+      ],
+      "domain": "i18n",
+      "layer": "unit",
+      "keywords": [
+        "unused app messages",
+        "translation override",
+        "P01"
+      ],
+      "cause": "프로젝트 목록 반복 설명을 제거하며 미사용 등록 누락",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/lib/i18n-overrides.test.ts",
+          "case": "#892 fixed UI manifest",
+          "historical": false
+        }
+      ],
+      "residualRisk": "수정 source의 실제 공통·영향·Docker 및 승인 검산 필요",
+      "events": [
+        {
+          "id": "f929-007-fast",
+          "at": "2026-11-30T06:18:30.908Z",
+          "timeNote": "로컬 fast 종료 시각",
+          "stage": "UNIT",
+          "status": "FAIL",
+          "sourceSha": "0d2cff44e7b0294f044261d4685c8ad2b9c63cf2",
+          "fixSourceSha": null,
+          "sourceFingerprint": "0f070928eb46e31d53c7ddc6cb9046314ffe6084af21e4e6b967c6a948ac6ecd",
+          "sourceNote": "고정 main의 로컬 실행",
+          "environment": "local-929",
+          "environmentVersion": "Node22.14.0/npm11.10.0",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=fast",
+            "--issue=929"
+          ],
+          "exit": 1,
+          "expected": "정적 소스와 미사용 번역 키 목록 일치",
+          "actual": "4125 PASS/1 FAIL/3 SKIP, P01 제거 문구의 미사용 등록 누락",
+          "input": "정적 번역 manifest와 공개 설명 키",
+          "classification": "TRANSLATION_KEY_LIFECYCLE",
+          "recovery": "기존 키·값은 보관하고 미사용 목록에 추가",
+          "residualRisk": "수정 source의 실제 공통·영향·Docker 및 승인 검산 필요",
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_929_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
