@@ -29,3 +29,7 @@
 ## F929-007 — 제거한 프로젝트 설명의 번역 사용처 목록
 
 `0d2cff44e7b0294f044261d4685c8ad2b9c63cf2`의 fast에서 컴파일·정적 검사와 Unit/Integration 4,125건이 통과했고 1건이 실패했다. 역사 benchmark 3건은 기존 SKIP이다. [#892 i18n manifest](https://github.com/planner77/masterGantt/issues/892)의 미사용 목록이 P01에서 제거한 설명 키를 누락했다. 기존 번역과 이력에 접근할 수 있도록 키를 `unused-app-messages.ts`에 추가한다. 원본 검사 중 source와 환경은 불변이었다. build·Docker·영향 Chromium은 이 실행에서 미실행이다. LOCAL:929/929-final03/fast.
+
+## F929-008 — 프로젝트 행 메뉴의 이전 세 항목 단언
+
+`b08e399863ff167af5205afa663c57c5232e15f4`의 영향 Chromium에서 `project-create-and-read.spec.ts`가 메뉴 항목 3개를 기대했고 실제 4개였다. 기준 main의 #928 행 메뉴에 식별 정보가 들어 있다. 기존 4폭 메뉴 위치·키보드·초점 단언을 유지하고 식별 정보 Dialog에서 정확한 Project ID 조회와 복귀를 검사한다. 분리 진단의 외부 테스트 서버 연결 실패는 exit 1로 보존했다. 격리 포트를 준비한 재실행은 실제 HTTP·SQLite 두 케이스 PASS이며 정확 소스 전체 검증은 별도다. LOCAL:929/929-final04/targeted, LOCAL:929/create-repro02.

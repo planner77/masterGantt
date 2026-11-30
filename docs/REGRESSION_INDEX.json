@@ -26845,6 +26845,73 @@
           ]
         }
       ]
+    },
+    {
+      "id": "F929-008",
+      "issue": 929,
+      "ledger": "docs/ISSUE_929_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        927,
+        928
+      ],
+      "domain": "ui-density",
+      "layer": "chromium",
+      "keywords": [
+        "UX-13",
+        "project list",
+        "row menu",
+        "focus"
+      ],
+      "cause": "#928의 식별 정보 추가 뒤 이전 세 항목 기대가 남음",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/e2e/project-create-and-read.spec.ts",
+          "case": "실제 생성, 행 명령의 정확 원문·링크 복사와 삭제",
+          "historical": false
+        }
+      ],
+      "residualRisk": "교정 후 최종 정확 소스 전체 영향 검사 필요",
+      "events": [
+        {
+          "id": "f929-008-chromium",
+          "at": "2026-11-30T07:03:19.044515+00:00",
+          "timeNote": "최초 공용 Chromium trace 생성 시각",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "b08e399863ff167af5205afa663c57c5232e15f4",
+          "fixSourceSha": null,
+          "sourceFingerprint": "f0cc91b6320bb0f23db96ecc024ce7d45e08daf5038fa10c239bb0c8347c128a",
+          "sourceNote": "같은 작업 폴더와 HEAD의 로컬 브라우저 snapshot",
+          "environment": "local-929",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Playwright1.63.0/Chromium153",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=targeted",
+            "--issue=929"
+          ],
+          "exit": null,
+          "exitNote": "최초 개별 사례 FAIL, 전체 runner는 관측 시점에 실행 중",
+          "expected": "현행 4개 행 명령과 기존 위치·키보드·원문 계약",
+          "actual": "오래된 테스트 단언 expected 3 / received 4",
+          "input": "실제 HTTP/SQLite 합성 프로젝트의 행 메뉴",
+          "classification": "STALE_PRESENTATION_ASSERTION",
+          "recovery": "현행 항목과 End·Escape 및 요청 원문 확인, 분리 2 PASS",
+          "residualRisk": "교정 후 최종 정확 소스 전체 영향 검사 필요",
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_929_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

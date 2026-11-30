@@ -89,19 +89,29 @@ test("생성·목록·직접 읽기·실제 링크 복사와 매번 비밀번호
     expect(menuBox!.y).toBeGreaterThanOrEqual(0);
     expect(menuBox!.y + menuBox!.height).toBeLessThanOrEqual(900);
     const menuItems = responsiveMenu.getByRole("menuitem");
-    await expect(menuItems).toHaveCount(3);
+    await expect(menuItems).toHaveCount(4);
     await expect(menuItems.nth(0)).toHaveText("프로젝트 복사");
+    await expect(menuItems.nth(2)).toHaveText("식별 정보");
+    await expect(menuItems.nth(3)).toHaveText("삭제");
     await expect(menuItems.nth(0)).toBeFocused();
     await page.keyboard.press("ArrowDown");
     await expect(menuItems.nth(1)).toBeFocused();
     await page.keyboard.press("End");
-    await expect(menuItems.nth(2)).toBeFocused();
+    await expect(menuItems.nth(3)).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(responsiveMenu).toHaveCount(0);
     await expect(listActionTrigger).toBeFocused();
   }
 
   await page.setViewportSize({ width: 1440, height: 900 });
+  await listActionTrigger.click();
+  await page.getByRole("menuitem", { name: "식별 정보", exact: true }).click();
+  const identity = page.getByRole("dialog", { name, exact: true });
+  await expect(identity.getByLabel("Project ID", { exact: true })).toHaveValue(new URL(directUrl).pathname.split("/").at(-1)!);
+  await page.keyboard.press("Escape");
+  await expect(identity).toHaveCount(0);
+  await expect(listActionTrigger).toBeFocused();
+
   await listActionTrigger.click();
   let listMenu = page.getByRole("menu", { name: `${name} 프로젝트 작업`, exact: true });
   await expect(listMenu).toBeVisible();
