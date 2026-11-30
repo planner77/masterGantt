@@ -1289,7 +1289,7 @@ export function ProjectLogisticsManagement({
       {placement ? <WorkspaceDialog title={t({
         addType: "설비 유형 추가", deleteType: "유형 배치 제거",
         linkEquipment: "기존 설비 공유 연결", unlinkEquipment: "이 구역 연결 해제",
-      }[placement.action])} busy={isSubmitting} restoreFocusRef={placement.trigger}
+      }[placement.action])} busy={isSubmitting} restoreFocusRef={placement.trigger} controlledEscape
         onClose={() => { if (!isSubmitting) setPlacement(null); }}>
         <form className={`${styles.dialogForm} ${styles.masterPlacement}`} onSubmit={savePlacement}>
           <p className={styles.placementPath}>{sharing ? <strong>{t("연결 대상")} </strong> : null}

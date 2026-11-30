@@ -420,6 +420,7 @@ test("#932 shares and unlinks the existing equipment UUID even with a direct Tas
   const equipment = (await mutate("/logistics/equipment", {
     name: "공유 시험 설비", code: "SYN-FLEET", processId: null, equipmentType: "amr",
     managementUnit: "fleet", quantity: 10, model: "FLEET-10", workAreaLinks: areaLinks, processCatalogRevision,
+    translations: { vi: "Thiết bị vận chuyển linh kiện giữa khu vực lắp ráp, kiểm tra và bàn giao trong ca sản xuất" },
   })).logistics.equipment[0];
   const unit = (await mutate("/logistics/equipment", {
     name: "공유 시험 설비", code: "SYN-UNIT", processId: processB, equipmentType: "amr", model: "UNIT-1", managementUnit: "unit", quantity: 1,
@@ -560,6 +561,33 @@ test("#932 shares and unlinks the existing equipment UUID even with a direct Tas
   expect(afterUnlink.equipment.find(item => item.id === equipment.id)?.workAreaLinks).toHaveLength(2);
   expect(afterUnlink.taskEquipmentLinks).toEqual(original.taskEquipmentLinks);
 
+  await search.fill(unit.id);
+  const unitRow = tree.getByRole("treeitem", { name: unit.name, exact: true });
+  await expect(unitRow).toHaveCount(1);
+  await unitRow.press("Shift+F10");
+  await menu.getByRole("menuitem", { name: "이 구역 연결 해제", exact: true }).click();
+  await unlink.getByRole("button", { name: "확인", exact: true }).click();
+  await expect(unlink).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "선택 경로" }).getByRole("button", { name: "WorkArea 미지정" })).toBeVisible();
+  expect((await read()).equipment.find(item => item.id === unit.id)).toMatchObject({ quantity: 1, workAreaLinks: [] });
+
+  // A real concurrent revision change invalidates the existing draft.
+  await openShare();
+  await pickerSearch.fill(equipment.id);
+  await link.getByRole("radio", { name: /FLEET-10/ }).check();
+  const snapshotResponse = await page.request.get(endpoint);
+  revision = (await snapshotResponse.json() as ProjectSnapshotResponse).data.project.revision;
+  await mutate("/logistics/processes", { name: "동시 변경 공정" });
+  const staleResponse = page.waitForResponse(response => response.url() === `${endpoint}/logistics/equipment/${equipment.id}` &&
+    response.request().method() === "PATCH");
+  await share.click();
+  expect((await staleResponse).status()).toBe(412);
+  await expect(link.getByRole("radio", { name: /FLEET-10/ })).toBeChecked();
+  await expect(share).toBeDisabled();
+  await expect(link.getByRole("alert").filter({ hasText: /변경|갱신/ }).first()).toBeVisible();
+  await link.getByRole("button", { name: "취소", exact: true }).click();
+  expect((await read()).equipment.find(item => item.id === equipment.id)?.workAreaLinks).toHaveLength(2);
+
   const profile = async (actor: Page, coarse: boolean) => {
     // First open both menus from the native tree, then exercise each locale in the
     // same authenticated fixture with its own pointer and viewport.
@@ -577,9 +605,13 @@ test("#932 shares and unlinks the existing equipment UUID even with a direct Tas
       for (const width of [390, 768, 1024, 1440, 1920]) {
         await actor.setViewportSize({ width, height: 900 });
         const documentWidth = await actor.evaluate(() => document.documentElement.scrollWidth);
+        const rowHeight = (await actor.locator('[role="treeitem"]').first().boundingBox())!.height;
         const inputHeight = (await input.boundingBox())!.height;
         const submitHeight = (await trigger.boundingBox())!.height;
         expect(documentWidth).toBeLessThanOrEqual(width + 1);
+        expect(rowHeight).toBe(coarse ? 44 : 34);
+        const dialogOverflow = await dialog.evaluate(element => element.scrollWidth - element.clientWidth);
+        expect(dialogOverflow).toBeLessThanOrEqual(1);
         expect(inputHeight).toBeGreaterThanOrEqual(44);
         expect(submitHeight).toBeGreaterThanOrEqual(44);
         await captureSyntheticUiEvidence(actor, info, {
@@ -589,6 +621,10 @@ test("#932 shares and unlinks the existing equipment UUID even with a direct Tas
           checks: [
             { ac: "AC06", designRef: "DESIGN.md", measurement: "document overflow", expected: 0,
               actual: Math.max(0, documentWidth - width), tolerance: 1, outcome: "PASS" },
+            { ac: "AC06", designRef: "DESIGN.md", measurement: "tree row height", expected: coarse ? 44 : 34,
+              actual: rowHeight, tolerance: 0, outcome: "PASS" },
+            { ac: "AC06", designRef: "DESIGN.md", measurement: "dialog overflow", expected: 0,
+              actual: Math.max(0, dialogOverflow), tolerance: 1, outcome: "PASS" },
             { ac: "AC06", designRef: "DESIGN.md", measurement: "dialog control minimum height deficit", expected: 0,
               actual: Math.max(0, 44 - Math.min(inputHeight, submitHeight)), tolerance: 0, outcome: "PASS" },
           ],

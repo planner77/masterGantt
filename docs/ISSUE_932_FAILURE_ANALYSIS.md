@@ -25,3 +25,11 @@ Owner가 선택지 2를 승인했다. Task 직접 연결만 WorkArea 변경 보�
 ## F932-004 — 공유 연결 대화상자의 최초 검색 포커스
 
 후보 `4f4f5bdf`, 2026-11-30 KST, PLAYWRIGHT, exit 1. 실제 dialog가 열리고 검색 입력은 렌더됐지만 기본 포커스는 검색으로 이동하지 않았다. React의 autoFocus는 닫힌 native dialog에 mount하는 시점에 시도되므로 WorkspaceDialog의 `showModal()`을 위한 DOM `autofocus`를 기존 dialog 패턴으로 지정했다. 원본 로그/trace는 LOCAL:932/browser-matrix.log 및 해당 진단 checkout에 있다.
+
+## F932-005 — 검색 입력의 Escape가 native dialog보다 먼저 소비됨
+
+후보 `27c325fe`, 2026-11-30 KST, PLAYWRIGHT, exit 1. 신규 흐름은 공유 추가/해제와 Task 보존, 원본 삭제 거부 및 첫 5폭 측정까지 실행했다. 내용이 있는 searchbox에서 Escape가 검색만 지우고 dialog를 닫지 않았다. 기존 WorkspaceDialog의 controlledEscape로 Escape를 dialog가 소유하고 pending일 때 잠금을 유지하도록 고쳤다. 원본은 LOCAL:932/browser-focus.log에 보존했다.
+
+## F932-006 — Vitest 별칭으로 신규 트리 단위 검사가 수집되지 않음
+
+2026-11-30 KST, UNIT, `npm test -- tests/features/logistics/project-master-tree.test.ts`, exit 1. Vitest 설정의 런타임 import에서 Next의 `@/` alias를 사용할 수 없었다. 기존 logistics helper와 같이 상대 런타임 경로를 사용해 실행했고 같은 파일 2건이 통과했다.

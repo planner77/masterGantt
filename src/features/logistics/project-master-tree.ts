@@ -1,6 +1,6 @@
 import type { EquipmentDto, ProcessDto, ProjectLogisticsDto } from "@/contracts/logistics";
 import type { ProjectWorkAreaDto } from "@/contracts/process-catalog";
-import { displayName } from "@/lib/i18n";
+import { displayName } from "../../lib/i18n";
 import type { AppLocale } from "@/lib/i18n/locales";
 
 type EquipmentType = NonNullable<ProjectWorkAreaDto["equipmentTypes"]>[number];
