@@ -240,6 +240,12 @@
       "clause": "UX-14",
       "test": "tests/e2e/milestone-stage-dashboard.spec.ts",
       "artifact": ".prepr-reports/929-ui/ui-evidence-d02-ko-fine-1440.json"
+    },
+    {
+      "ac": "AC04",
+      "clause": "UX-13",
+      "test": "tests/e2e/milestone-stage-dashboard.spec.ts",
+      "artifact": ".prepr-reports/929-ui/ui-evidence-d02-ko-fine-1440.json"
     }
   ]
 }

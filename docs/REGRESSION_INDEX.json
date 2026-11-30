@@ -26581,6 +26581,134 @@
           ]
         }
       ]
+    },
+    {
+      "id": "F929-004",
+      "issue": 929,
+      "ledger": "docs/ISSUE_929_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        927,
+        928
+      ],
+      "domain": "ui-density",
+      "layer": "ui-evidence",
+      "keywords": [
+        "UX-13",
+        "UX-14",
+        "Chromium"
+      ],
+      "cause": "UX-13과 UX-14의 증거 연결 중 UX-13 항목 누락",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/e2e/milestone-stage-dashboard.spec.ts",
+          "case": "실제 SQLite 단계 표와 정확 원본",
+          "historical": false
+        }
+      ],
+      "residualRisk": "수정 소스의 실제 Gate와 비교 재실행 필요",
+      "events": [
+        {
+          "id": "f929-004-fast",
+          "at": "2026-11-30T06:11:01.486Z",
+          "timeNote": "로컬 실행 기록",
+          "stage": "LOCAL_PREP",
+          "status": "BLOCKED",
+          "sourceSha": "43d430e6e2ab5d9a1230ccd713029b7adb14b8cb",
+          "fixSourceSha": null,
+          "sourceFingerprint": "beb7bb0cc5c9ea781b732405ad3ea45f7519f26aba6090a62d1636211c24968e",
+          "sourceNote": "고정 main의 로컬 실행",
+          "environment": "local-929",
+          "environmentVersion": "Node22.14.0/npm11.10.0",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=fast",
+            "--issue=929"
+          ],
+          "exit": 1,
+          "expected": "동일 합성 입력과 필수 UX 증거",
+          "actual": "정적 7단계 PASS, Unit 중단과 build 미실행",
+          "input": "합성 D02 Milestone",
+          "classification": "EVIDENCE_MAPPING",
+          "recovery": "실제 SQLite Milestone의 기존 원문 요청과 초점 복귀를 증거로 연결",
+          "residualRisk": "수정 소스의 실제 Gate와 비교 재실행 필요",
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_929_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F929-005",
+      "issue": 929,
+      "ledger": "docs/ISSUE_929_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        927,
+        928
+      ],
+      "domain": "ui-density",
+      "layer": "ui-evidence",
+      "keywords": [
+        "UX-13",
+        "UX-14",
+        "Chromium"
+      ],
+      "cause": "같은 D02 합성 업무 집합의 UUID 기반 행 순서 차이",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/e2e/milestone-stage-dashboard.spec.ts",
+          "case": "실제 SQLite 단계 표와 정확 원본",
+          "historical": false
+        }
+      ],
+      "residualRisk": "수정 소스의 실제 Gate와 비교 재실행 필요",
+      "events": [
+        {
+          "id": "f929-005-comparison",
+          "at": "2026-11-30T06:12:12.002907+00:00",
+          "timeNote": "로컬 실행 기록",
+          "stage": "VISUAL",
+          "status": "BLOCKED",
+          "sourceSha": "431785a28799399acab5607d56ce11f9b818634f",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "고정 main의 로컬 실행",
+          "environment": "local-929",
+          "environmentVersion": "Node22.14.0/npm11.10.0",
+          "command": [
+            "node",
+            "compare-evidence.mjs"
+          ],
+          "exit": 1,
+          "expected": "동일 합성 입력과 필수 UX 증거",
+          "actual": "두 수집의 D02 fixture hash 차이, 비교 중단",
+          "input": "합성 D02 Milestone",
+          "classification": "FIXTURE_ORDER",
+          "recovery": "A/B/합류/수동/완료를 안정 순서로 추출하고 B 이름 폭 비교",
+          "residualRisk": "수정 소스의 실제 Gate와 비교 재실행 필요",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_929_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

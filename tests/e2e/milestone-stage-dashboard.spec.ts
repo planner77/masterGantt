@@ -1,3 +1,4 @@
+import { expectRawIdentifier } from "./helpers/identifier-details";
 import { observeDensity } from "./helpers/issue-929-density";
 import { openWorkspaceView } from "./helpers/workspace-navigation";
 import { expect, test, isolatedApplicationOptions } from "./fixtures/isolated-application";
@@ -137,12 +138,23 @@ test("#463 실제 SQLite Editor→Grid→단계 KPI·공수·물류·Resource dr
   const logisticsPanel = page.locator("#project-panel-logistics");
   await expect(logisticsPanel.getByRole("heading", { name: "관련 Milestone — Milestone 전체 상태 기준", exact: true })).toBeVisible();
   await observeDensity(page, logisticsPanel, testInfo, {
-    id: "D02", fixture: "issue-463-milestone-stages", fixtureData: full.rows.map(({ name, status, stageGate }) => ({ name, status, members: stageGate.memberCount, completed: stageGate.completedMemberCount })), body: "[class*=stageTable] tbody tr",
-    rows: "[class*=stageTable] tbody tr", name: "[class*=stageTable] tbody td:first-child",
-    scroll: "[class*=stageTableOwner]",
+    id: "D02", fixture: "issue-463-milestone-stages",
+    fixtureData: [a, b, join, manual, completed].map(task => {
+      const stage = full.rows.find(row => row.milestoneTaskId === task.taskId)!;
+      return { name: stage.name, status: stage.status, members: stage.stageGate.memberCount, completed: stage.stageGate.completedMemberCount };
+    }),
+    body: "table[class*=stageTable]", rows: "[class*=stageTable] tbody tr",
+    name: `tr[data-milestone-task-id="${b.taskId}"] td:first-child`, scroll: "[class*=stageTableOwner]",
   });
   const relatedStage = logisticsPanel.getByRole("region", { name: "Milestone 전체 상태 표 가로 스크롤", exact: true }).locator(`tr[data-milestone-task-id="${b.taskId}"]`);
   await expect(relatedStage).toContainText("Ready"); await expect(relatedStage).toContainText("1 / 1");
+  await expect(relatedStage).not.toContainText(b.taskId);
+  const cause = relatedStage.getByRole("button", { name: /전체 원인 확인/ });
+  await cause.click();
+  const causes = logisticsPanel.getByRole("region", { name: /전체 Milestone 원인/ });
+  await expectRawIdentifier(causes, "작업 ID", b.taskId);
+  await causes.getByRole("button", { name: "원인 닫기" }).click();
+  await expect(cause).toBeFocused();
   expect((await getBrowserSnapshot()).data.project.revision).toBe(snapshot.data.project.revision);
   await testInfo.attach("actual-canonical-stage-snapshot", { body: JSON.stringify({ projectPublicId: publicId, projectRevision: full.projectRevision, catalogRevision: full.catalogRevision, stageIds: full.rows.map((stage) => stage.milestoneTaskId), assignmentIds: partial.effort.assignmentIds, workloadRange: partial.workloadRange, fullJoin: fullJoin.stageGate, grandTotalMd: partial.effort.plannedMd, bucketTotals: partial.effort.buckets.map((bucket) => ({ milestoneTaskId: bucket.milestoneTaskId, plannedMd: bucket.plannedMd })) }, null, 2), contentType: "application/json" });
 
