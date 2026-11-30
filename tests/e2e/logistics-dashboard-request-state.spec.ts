@@ -229,7 +229,7 @@ for (const width of [390, 768, 1024, 1440, 1920]) {
       panel.closest("#project-panel-logistics")?.scrollTo(0, 0);
     });
     await observeDensity(page, view, testInfo, {
-      id: "D01", fixture: "logistics-kpi-long-process", body: "[class*=kpiGrid]",
+      id: "D01", fixture: "logistics-kpi-long-process", fixtureData: { horizon: 40, process: await view.locator("[role=tabpanel]:not([hidden]) tbody td").first().textContent() }, body: "[class*=kpiGrid]",
       content: "[role=tabpanel]:not([hidden]) table", toolbar: "[class*=filterBar]",
       rows: "[role=tabpanel]:not([hidden]) tbody tr", name: "[role=tabpanel]:not([hidden]) tbody td:first-child",
       scroll: "[role=tabpanel]:not([hidden])",
@@ -287,7 +287,7 @@ for (const locale of ["en", "vi"] as const) {
       expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
       await expectKpiActions(view, 44);
       await observeDensity(page, view, info, {
-        id: "D01", fixture: "logistics-kpi-long-process", body: "[class*=kpiGrid]",
+        id: "D01", fixture: "logistics-kpi-long-process", fixtureData: { horizon: 40, process: await view.locator("[role=tabpanel]:not([hidden]) tbody td").first().textContent() }, body: "[class*=kpiGrid]",
         content: "[role=tabpanel]:not([hidden]) table", toolbar: "[class*=filterBar]",
         rows: "[role=tabpanel]:not([hidden]) tbody tr", name: "[role=tabpanel]:not([hidden]) tbody td:first-child",
         scroll: "[role=tabpanel]:not([hidden])",

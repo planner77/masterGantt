@@ -19,7 +19,7 @@ test("Issue #490: 기본 정보·보안·읽기 전용 인증의 다섯 폭과 n
   await page.setViewportSize({ width: 1440, height: 900 });
   await expect(dialog.locator("#metadata-name")).toBeVisible();
   await observeDensity(page, dialog, info, {
-    id: "P03", fixture: "issue-490-long-project-settings", body: "#metadata-name",
+    id: "P03", fixture: "issue-490-long-project-settings", fixtureData: { name: longName490, description: longDescription490 }, body: "#metadata-name",
     content: "#metadata-description", toolbar: "[role=tablist]", form: "[role=tabpanel]:not([hidden]) form",
   });
   const firstTab=dialog.getByRole("tab",{name:"기본 정보",exact:true});

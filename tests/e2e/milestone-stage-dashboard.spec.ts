@@ -137,7 +137,7 @@ test("#463 실제 SQLite Editor→Grid→단계 KPI·공수·물류·Resource dr
   const logisticsPanel = page.locator("#project-panel-logistics");
   await expect(logisticsPanel.getByRole("heading", { name: "관련 Milestone — Milestone 전체 상태 기준", exact: true })).toBeVisible();
   await observeDensity(page, logisticsPanel, testInfo, {
-    id: "D02", fixture: "issue-463-milestone-stages", body: "[class*=stageTable] tbody tr",
+    id: "D02", fixture: "issue-463-milestone-stages", fixtureData: full.rows.map(({ name, status, stageGate }) => ({ name, status, members: stageGate.memberCount, completed: stageGate.completedMemberCount })), body: "[class*=stageTable] tbody tr",
     rows: "[class*=stageTable] tbody tr", name: "[class*=stageTable] tbody td:first-child",
     scroll: "[class*=stageTableOwner]",
   });

@@ -4,6 +4,7 @@ import { captureSyntheticUiEvidence } from "./ui-evidence";
 interface DensityScreen {
   id: string;
   fixture: string;
+  fixtureData: unknown;
   body: string;
   toolbar?: string;
   form?: string;
@@ -65,13 +66,18 @@ export async function observeDensity(page: Page, host: Locator, info: TestInfo, 
   const locations = [{ name: "body", locator: host.locator(screen.body).first() }];
   if (screen.toolbar) locations.push({ name: "toolbar", locator: host.locator(screen.toolbar).first() });
   if (screen.content) locations.push({ name: "content", locator: host.locator(screen.content).first() });
-  await captureSyntheticUiEvidence(page, info, {
-    issue: 929, acceptanceCriteria: ["AC02", "AC03", "AC04"], state, locale,
-    fixture: screen.fixture, fixtureData: { scenario: screen.fixture, screen: screen.id },
-    flow: { id: state, steps: ["wait for the existing synthetic flow to render", "measure the visible body and controls", "check document overflow"], outcome: "PASS" },
-    checks: [{ ac: "AC04", designRef: "docs/UI_UX_GUIDELINES.md", measurement: "document overflow", expected: 0, actual: facts.documentOverflow, outcome: "PASS" }],
-    elements: locations,
-  });
+  await page.clock.setFixedTime(new Date("2026-11-30T03:00:00Z"));
+  try {
+    await captureSyntheticUiEvidence(page, info, {
+      issue: 929, acceptanceCriteria: ["AC02", "AC03", "AC04"], state, locale,
+      fixture: screen.fixture, fixtureData: screen.fixtureData,
+      flow: { id: state, steps: ["wait for the synthetic data to render", "measure the body and controls", "check document overflow"], outcome: "PASS" },
+      checks: [{ ac: "AC04", designRef: "docs/UI_UX_GUIDELINES.md", measurement: "document overflow", expected: 0, actual: facts.documentOverflow, outcome: "PASS" }],
+      elements: locations,
+    });
+  } finally {
+    await page.clock.setFixedTime(new Date());
+  }
   await info.attach(`density-${state}`, { body: JSON.stringify(facts), contentType: "application/json" });
   return facts;
 }

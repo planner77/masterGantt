@@ -167,7 +167,7 @@ for (const width of [320, 390, 768, 1024, 1440, 1600, 1920]) {
 
     await captureUi(page, testInfo, `create-blank-${width}`);
     await observeDensity(page, page.locator("#panel-blank"), testInfo, {
-      id: "P02", fixture: "blank-project-with-master-catalog", body: "#project-name",
+      id: "P02", fixture: "blank-project-with-master-catalog", fixtureData: projectMasterCatalog, body: "#project-name",
       content: "#project-description", form: "form",
     });
     await page.getByRole("tab", { name: "템플릿에서 만들기", exact: true }).click();

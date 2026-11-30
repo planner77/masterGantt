@@ -39,7 +39,7 @@ test.describe("Issue #84 프로젝트 목록 검색·필터", () => {
     const facts = await captureUi(page, testInfo, "list-populated-1440");
     expect(facts.tables).toHaveLength(1); assertPopulatedTable(facts.tables[0], 2);
     await observeDensity(page, page.locator(".project-list-page"), testInfo, {
-      id: "P01", fixture: "two-searchable-projects", body: "tbody tr", toolbar: "[role=search]",
+      id: "P01", fixture: "two-searchable-projects", fixtureData: { projects: ["AMR Alpha", "Stocker Beta"], owners: ["Automation Team", "Storage Team"], descriptions: ["Vietnam logistics", "Korea stocker"] }, body: "tbody tr", toolbar: "[role=search]",
       rows: "tbody tr", name: "tbody tr td:first-child", scroll: "div[class*=tableWrap]",
     });
     const initialGets = collectionGets;

@@ -516,7 +516,7 @@ test("#869 Issue list owns vertical scrolling and editor keeps title above the s
     await page.screenshot({ path: `output/playwright/issue-869/${process.env.CAPTURE_ISSUE_869}-list.png`, fullPage: true });
   }
   await observeDensity(page, workspace, test.info(), {
-    id: "I01", fixture: "issue-869-hundred-issues", body: "tbody tr",
+    id: "I01", fixture: "issue-869-hundred-issues", fixtureData: records.map(({ title, reporterName, assigneeName, occurredOn, status }) => ({ title, reporterName, assigneeName, occurredOn, status })), body: "tbody tr",
     toolbar: "[role=search]", rows: "tbody tr", name: "tbody td:first-child", scroll: "[class*=tableScroller]",
   });
   const scroller = workspace.getByRole("region", { name: /Issue 목록/ });
@@ -594,7 +594,7 @@ test("#869 Issue list owns vertical scrolling and editor keeps title above the s
       await captureUiPolicyObservation(editor, "I02", test.info());
       await editor.getByTestId("project-issue-editor-body").evaluate(body => body.scrollTo(0, 0));
       await observeDensity(page, editor, test.info(), {
-        id: "I02", fixture: "issue-869-editor-empty-relations", body: "#project-issue-description-label",
+        id: "I02", fixture: "issue-869-editor-empty-relations", fixtureData: { title: await editor.locator("#project-issue-title").inputValue(), scope: "none" }, body: "#project-issue-description-label",
         content: "#project-issue-description", form: "form", scroll: '[data-editor-body="issue"]',
       });
       const taskField = editor.locator("#project-issue-task");
