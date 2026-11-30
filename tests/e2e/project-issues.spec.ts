@@ -1,3 +1,4 @@
+import { observeDensity } from "./helpers/issue-929-density";
 import { captureUiPolicyObservation } from "./helpers/identifier-details";
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
@@ -514,6 +515,10 @@ test("#869 Issue list owns vertical scrolling and editor keeps title above the s
   if (process.env.CAPTURE_ISSUE_869) {
     await page.screenshot({ path: `output/playwright/issue-869/${process.env.CAPTURE_ISSUE_869}-list.png`, fullPage: true });
   }
+  await observeDensity(page, workspace, test.info(), {
+    id: "I01", fixture: "issue-869-hundred-issues", body: "tbody tr",
+    toolbar: "[role=search]", rows: "tbody tr", name: "tbody td:first-child", scroll: "[class*=tableScroller]",
+  });
   const scroller = workspace.getByRole("region", { name: /Issue 목록/ });
   for (const size of [20, 50, 100, 10]) {
     await workspace.locator("#project-issue-page-size").selectOption(String(size));
@@ -587,6 +592,11 @@ test("#869 Issue list owns vertical scrolling and editor keeps title above the s
       expect(geometry.documentOverflow, `${locale}/${width}`).toBeLessThanOrEqual(1);
       expect(geometry.escapedControls).toBe(0);
       await captureUiPolicyObservation(editor, "I02", test.info());
+      await editor.getByTestId("project-issue-editor-body").evaluate(body => body.scrollTo(0, 0));
+      await observeDensity(page, editor, test.info(), {
+        id: "I02", fixture: "issue-869-editor-empty-relations", body: "#project-issue-description-label",
+        content: "#project-issue-description", form: "form", scroll: '[data-editor-body="issue"]',
+      });
       // Bound keyboard traversal by the live tab stops, including the MDX toolbar.
       // Record identities only: draft text and password values never enter diagnostics.
       await editor.locator("#project-issue-title").focus();

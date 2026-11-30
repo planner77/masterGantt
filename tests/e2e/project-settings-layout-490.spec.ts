@@ -1,3 +1,4 @@
+import { observeDensity } from "./helpers/issue-929-density";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { setup } from "./fixtures/task-editor-density";
@@ -15,6 +16,12 @@ test("Issue #490: 기본 정보·보안·읽기 전용 인증의 다섯 폭과 n
   const dialog=page.getByRole("dialog",{name:"프로젝트 설정",exact:true});
   await expect(dialog.getByLabel("설명",{exact:true})).toHaveValue(longDescription490);
   await capture490(page,info,"general-long");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(dialog.locator("#metadata-name")).toBeVisible();
+  await observeDensity(page, dialog, info, {
+    id: "P03", fixture: "issue-490-long-project-settings", body: "#metadata-name",
+    content: "#metadata-description", toolbar: "[role=tablist]", form: "[role=tabpanel]:not([hidden]) form",
+  });
   const firstTab=dialog.getByRole("tab",{name:"기본 정보",exact:true});
   const displayTab=dialog.getByRole("tab",{name:"화면 표시",exact:true});
   const securityTab=dialog.getByRole("tab",{name:"편집·보안",exact:true});

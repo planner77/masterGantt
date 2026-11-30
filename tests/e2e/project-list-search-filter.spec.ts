@@ -1,3 +1,4 @@
+import { observeDensity } from "./helpers/issue-929-density";
 import { randomUUID } from "node:crypto";
 import { expect, test, isolatedApplicationOptions } from "./fixtures/isolated-application";
 
@@ -37,6 +38,10 @@ test.describe("Issue #84 프로젝트 목록 검색·필터", () => {
     await expect(alphaRow.locator("td").nth(3)).toHaveText("미지정");
     const facts = await captureUi(page, testInfo, "list-populated-1440");
     expect(facts.tables).toHaveLength(1); assertPopulatedTable(facts.tables[0], 2);
+    await observeDensity(page, page.locator(".project-list-page"), testInfo, {
+      id: "P01", fixture: "two-searchable-projects", body: "tbody tr", toolbar: "[role=search]",
+      rows: "tbody tr", name: "tbody tr td:first-child", scroll: "div[class*=tableWrap]",
+    });
     const initialGets = collectionGets;
 
     const search = page.getByLabel("프로젝트명, 소유자 또는 설명 검색");

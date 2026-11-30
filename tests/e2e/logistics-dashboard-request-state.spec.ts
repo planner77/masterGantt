@@ -1,3 +1,4 @@
+import { observeDensity } from "./helpers/issue-929-density";
 import { captureUiPolicyObservation } from "./helpers/identifier-details";
 import { toResourcePublicV2 } from "../../src/contracts/resource-public-v2";
 import { mkdir } from "node:fs/promises";
@@ -223,6 +224,15 @@ for (const width of [390, 768, 1024, 1440, 1920]) {
     await expect(processes).toBeFocused();
     await expect(view.getByRole("tabpanel", { name: /^공정별 현황/ })).toContainText("매우긴공정명");
     await captureUiPolicyObservation(view, "D01", testInfo, 0);
+    await view.locator('[role=tabpanel]:not([hidden])').evaluate(panel => {
+      panel.closest("#project-panel-logistics")?.scrollTo(0, 0);
+    });
+    await observeDensity(page, view, testInfo, {
+      id: "D01", fixture: "logistics-kpi-long-process", body: "[class*=kpiGrid]",
+      content: "[role=tabpanel]:not([hidden]) table", toolbar: "[class*=filterBar]",
+      rows: "[role=tabpanel]:not([hidden]) tbody tr", name: "[role=tabpanel]:not([hidden]) tbody td:first-child",
+      scroll: "[role=tabpanel]:not([hidden])",
+    });
     expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
     await page.screenshot({ path: test.info().outputPath(`issue-267/long-data-${width}.png`) });
     await captureUi(page, testInfo, `logistics-long-${width}`);

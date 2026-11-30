@@ -1,3 +1,4 @@
+import { observeDensity } from "./helpers/issue-929-density";
 import { openWorkspaceView } from "./helpers/workspace-navigation";
 import { expect, test, isolatedApplicationOptions } from "./fixtures/isolated-application";
 import type { ProjectSnapshotResponse, ProjectTaskDto, TaskMutationResponse } from "../../src/contracts/projects";
@@ -135,6 +136,11 @@ test("#463 실제 SQLite Editor→Grid→단계 KPI·공수·물류·Resource dr
   await openWorkspaceView(page, "kpi");
   const logisticsPanel = page.locator("#project-panel-logistics");
   await expect(logisticsPanel.getByRole("heading", { name: "관련 Milestone — Milestone 전체 상태 기준", exact: true })).toBeVisible();
+  await observeDensity(page, logisticsPanel, testInfo, {
+    id: "D02", fixture: "issue-463-milestone-stages", body: "[class*=stageTable] tbody tr",
+    rows: "[class*=stageTable] tbody tr", name: "[class*=stageTable] tbody td:first-child",
+    scroll: "[class*=stageTableOwner]",
+  });
   const relatedStage = logisticsPanel.getByRole("region", { name: "Milestone 전체 상태 표 가로 스크롤", exact: true }).locator(`tr[data-milestone-task-id="${b.taskId}"]`);
   await expect(relatedStage).toContainText("Ready"); await expect(relatedStage).toContainText("1 / 1");
   expect((await getBrowserSnapshot()).data.project.revision).toBe(snapshot.data.project.revision);

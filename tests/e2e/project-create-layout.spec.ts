@@ -1,3 +1,4 @@
+import { observeDensity } from "./helpers/issue-929-density";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { captureUi } from "./helpers/ui-geometry";
@@ -165,6 +166,10 @@ for (const width of [320, 390, 768, 1024, 1440, 1600, 1920]) {
     }
 
     await captureUi(page, testInfo, `create-blank-${width}`);
+    await observeDensity(page, page.locator("#panel-blank"), testInfo, {
+      id: "P02", fixture: "blank-project-with-master-catalog", body: "#project-name",
+      content: "#project-description", form: "form",
+    });
     await page.getByRole("tab", { name: "템플릿에서 만들기", exact: true }).click();
     const templateForm = page.locator("#panel-template .template-instantiate-container > form.project-form");
     await expect(templateForm).toBeVisible();
