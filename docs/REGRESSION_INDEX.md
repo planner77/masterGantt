@@ -397,3 +397,5 @@ F930-004의 checkout 실행 권한과 Chromium 스냅샷 fingerprint 차단을 [
 [F930-008](ISSUE_930_FAILURE_ANALYSIS.md#f930-008--issue-ui-적용성-선언-누락으로-admission-차단)은 공통·영향·Docker 통과 뒤 UI 적용성 선언 누락으로 차단된 admission과 새 검증을 연결한다.
 
 [F930-009](ISSUE_930_FAILURE_ANALYSIS.md#f930-009--docker의-node-헤더-체크섬-다운로드-연결-시간-초과)은 Docker native 의존 입력의 공식 체크섬 연결 실패를 #751 경계와 연결한다.
+
+[F930-010](ISSUE_930_FAILURE_ANALYSIS.md#f930-010--ghcr-게시-사전검증의-인증-파일명-불일치)은 첫 미게시 사전조건과 같은 검증 OCI의 실제 digest 게시 복구를 연결한다.

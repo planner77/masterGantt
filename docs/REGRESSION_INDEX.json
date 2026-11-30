@@ -27786,6 +27786,117 @@
           ]
         }
       ]
+    },
+    {
+      "id": "F930-010",
+      "issue": 930,
+      "ledger": "docs/ISSUE_930_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        909,
+        930
+      ],
+      "domain": "manual-publication",
+      "layer": "GHCR authentication precondition",
+      "keywords": [
+        "config.json",
+        "0600",
+        "registryWriteAttempted=false",
+        "exact OCI"
+      ],
+      "cause": "로컬 인증 파일의 이름이 검증 publisher가 요구하는 config.json과 달랐다.",
+      "tests": [
+        {
+          "path": "tests/scripts/local-publish.test.ts",
+          "case": "Publisher private auth config validation and exact digest publication"
+        }
+      ],
+      "residualRisk": "실제 registry digest의 제품 source와 문서 후속 source를 별도로 귀속한다.",
+      "events": [
+        {
+          "stage": "GHCR_PUSH",
+          "sourceSha": "5bc1807692e9d04777818250d50b1adbf3a21b9f",
+          "fixSourceSha": null,
+          "sourceFingerprint": "579afcd50d64a44934267c6b861e2ecf2db19bae3da657f25e7f38d91de3a102",
+          "environment": "LOCAL #930 공식 GHCR publisher 및 exact digest synthetic runtime",
+          "environmentVersion": "Node 22.14.0, npm 11.10.0, Docker 29.8.0, ORAS 1.3.6",
+          "expected": "승인된 인증 config, 이전 검증 OCI의 create-only SHA 태그와 실제 digest Pull/runtime",
+          "input": "정확 main source에 대한 검증 OCI와 소유자 전용 GHCR 인증 경로",
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "id": "F930-010-local-publish-auth-basename-blocked",
+          "at": "2026-11-30T13:03:51.754Z",
+          "status": "BLOCKED",
+          "imageDigest": null,
+          "command": [
+            "bash",
+            "<private>/release-launch.sh",
+            "unique-publish"
+          ],
+          "exit": 1,
+          "sourceNote": "실제 main 반영 뒤 같은 source의 첫 GHCR 시도, registryWriteAttempted=false",
+          "actual": "config.json 이름 계약을 만족하지 않아 사전조건 BLOCKED. 태그와 registry 쓰기 없음.",
+          "classification": "LOCAL_GHCR_AUTH_CONFIG_FILENAME",
+          "recovery": "소유자 전용 0600 config.json으로 동일 credential 전달. 기존 auth와 Git source는 바꾸지 않음.",
+          "residualRisk": "기존 미게시와 새 읽기/쓰기·smoke 결과를 구분한다.",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:930/unique-publish.log"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_930_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "stage": "GHCR_PUSH",
+          "sourceSha": "5bc1807692e9d04777818250d50b1adbf3a21b9f",
+          "fixSourceSha": null,
+          "sourceFingerprint": "579afcd50d64a44934267c6b861e2ecf2db19bae3da657f25e7f38d91de3a102",
+          "environment": "LOCAL #930 공식 GHCR publisher 및 exact digest synthetic runtime",
+          "environmentVersion": "Node 22.14.0, npm 11.10.0, Docker 29.8.0, ORAS 1.3.6",
+          "expected": "승인된 인증 config, 이전 검증 OCI의 create-only SHA 태그와 실제 digest Pull/runtime",
+          "input": "정확 main source에 대한 검증 OCI와 소유자 전용 GHCR 인증 경로",
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "id": "F930-010-local-publish-verified",
+          "at": "2026-11-30T13:07:16.499Z",
+          "status": "PASS",
+          "imageDigest": "sha256:5be0b1689bc3c6ccae60aaed117fc743d15767da72cc313f29ddffacf5f8f05c",
+          "verification": {
+            "sourceSha": "5bc1807692e9d04777818250d50b1adbf3a21b9f",
+            "environment": "LOCAL #930 공식 GHCR publisher 및 exact digest synthetic runtime",
+            "imageDigest": "sha256:5be0b1689bc3c6ccae60aaed117fc743d15767da72cc313f29ddffacf5f8f05c",
+            "backupId": null
+          },
+          "command": [
+            "bash",
+            "<private>/release-launch-02.sh",
+            "unique-publish"
+          ],
+          "exit": 0,
+          "sourceNote": "같은 exact source와 검증 OCI의 고유 SHA Push 및 실제 registry digest 검증",
+          "actual": "registry 고유 SHA 태그 VERIFIED, OCI graph와 digest runtime/API/SQLite PASS.",
+          "classification": "LOCAL_GHCR_AUTH_CONFIG_RECOVERED",
+          "recovery": "검증 OCI를 그대로 복사해 digest 보존. 첫 미게시 영수증도 보존.",
+          "residualRisk": "정식 SemVer와 latest는 별도 실제 readback, 운영 배포 증거 없음.",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:930/unique-publish-02.log"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_930_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

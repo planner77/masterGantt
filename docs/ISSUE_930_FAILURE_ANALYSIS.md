@@ -69,3 +69,9 @@
 `21fcf959f9d6a8cf9f56ebadc0e9d9665856ce13`에서 공통 4,126 PASS·기존 3 SKIP·production build, 영향 Unit 189 PASS·Chromium 84 PASS와 스냅샷 검산을 확인했다. Docker Buildx의 `npm ci`가 `better-sqlite3`의 native build 중 Node 26.8.2 헤더 tar HTTP 200 뒤 공식 `SHASUMS256.txt`에 연결할 때 10초 timeout으로 exit 1이었다. 빌더 정리는 통과했고 해당 회차의 이미지 smoke와 admission은 NOT TESTED다. 원본 Buildx 로그와 실패 보고서는 `LOCAL:930/policy-docker`에 보존한다. [#751의 동일 다운로드 경계](ISSUE_751_FAILURE_ANALYSIS.md).
 
 호스트 재조회에서 공식 체크섬을 확인했다. 같은 Node 26.8.2의 이전 로컬 검증 runtime으로 격리 bridge의 공식 체크섬 파일과 헤더를 다시 요청해 모두 HTTP 200과 SHA-256 일치를 확인했다. 이 진단은 새 source의 Docker gate를 대체할 수 없다. 다음 정확 source 검증에서 Docker를 먼저 실행하며 Dockerfile, Node 버전과 체크섬 검사는 변경하지 않는다. `LOCAL:930/node26-docker-connectivity.log`.
+
+## F930-010 — GHCR 게시 사전검증의 인증 파일명 불일치
+
+`5bc1807692e9d04777818250d50b1adbf3a21b9f`는 영향 Unit 189 PASS·Chromium 84 PASS, 공통 Unit/Integration 4,126 PASS·기존 benchmark 3 SKIP·build, OCI/Docker·API·SQLite 재시작, UI N_A와 admission을 실제 통과해 main에 fast-forward했다. 첫 고유 태그 게시 호출에서 로컬 GHCR 인증 파일명이 승인된 `config.json` 형식에 맞지 않아 BLOCKED됐다. registry write 시도와 태그 생성은 없었다. 인증 파일 내용을 공개하지 않고 저장소 밖 소유자 전용 경로에 같은 인증을 `config.json` 및 0600으로 구성했다.
+
+같은 source·도구 환경으로 재실행해 원래 검증한 OCI의 고유 SHA 태그를 게시했다. Registry index `sha256:5be0b1689bc3c6ccae60aaed117fc743d15767da72cc313f29ddffacf5f8f05c`, 실제 digest graph와 Docker Pull, API·SQLite smoke, source와 환경 불변을 확인했다. 원본 BLOCKED와 후속 VERIFIED 영수증을 각각 `LOCAL:930/unique-publish.log`와 `LOCAL:930/unique-publish-02.log`에 보존한다. 이 문서 후속의 이미지 게시 범위는 N_A로, 제품 이미지의 정확한 source는 위 SHA다. 정식 버전·latest의 실제 결과는 [#930 최종 기록](https://github.com/planner77/masterGantt/issues/930)과 연결한다.
