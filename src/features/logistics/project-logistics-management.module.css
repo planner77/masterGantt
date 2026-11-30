@@ -553,3 +553,33 @@
 .masterPlacement :is(button, select) {
   min-height: 44px;
 }
+
+.placementPath { overflow-wrap: anywhere; }
+.linkPicker { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.linkPicker legend { margin-bottom: .5rem; font-weight: 650; }
+.linkPicker input[type="search"] { width: 100%; min-height: 44px; }
+.linkCandidates {
+  margin: .5rem 0 0;
+  padding: .2rem;
+  max-height: min(19rem, 36dvh);
+  overflow: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: .4rem;
+}
+.linkCandidates label {
+  display: flex;
+  align-items: flex-start;
+  gap: .55rem;
+  min-height: 44px;
+  padding: .5rem;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.linkCandidates li + li { border-top: 1px solid var(--border); }
+.linkCandidates label:focus-within { outline: 2px solid var(--focus-ring, currentColor); outline-offset: -2px; }
+.linkCandidates label:has(:checked) { background: color-mix(in srgb, currentColor 7%, transparent); }
+.linkCandidates input { flex: none; margin-block-start: .25rem; }
+.linkCandidates small { display: block; color: var(--text-muted); }
+.linkCandidates small:empty { display: none; }

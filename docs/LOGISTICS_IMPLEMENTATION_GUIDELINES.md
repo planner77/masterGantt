@@ -113,3 +113,7 @@ Issue 기록은 PLAN/STATUS/EXCEPTION/DECISION_REQUIRED/RESUME/FINAL의 기존 �
 ## Issue #931 공정·설비 관리 인계
 
 구역 유형의 추가·제거는 Project Origin, edit session, If-Match와 같은 쓰기 transaction을 사용한다. 설비 생성·편집·구역 연결을 기존 설비 원본 명령에 위임한다. 워크스페이스 탐색 상태와 배치는 [Work Packet](exec-plans/active/ISSUE_931.md)을 따른다.
+
+## Issue #932 설비 공유 연결 구현
+
+원본 UUID와 트리 경로를 분리한다. 실경로의 owner는 WorkArea 링크의 공정·구역 짝으로 확인한다. 링크만 수정할 때 원본 PATCH에 전체 최신 관계 집합, Project If-Match, processCatalogRevision을 전달한다. 신규 사용처에서 동일 프로젝트·활성 유형·실제 편집 가능한 구역인지 확인하고 기존 링크·원본·Task 관계를 보존한다. [API](API.md#issue-725--target-없는-공정workarea-직접-문맥).

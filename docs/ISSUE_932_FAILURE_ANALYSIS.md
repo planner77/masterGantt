@@ -1,0 +1,19 @@
+# Issue #932 실패·재검증 원장
+
+[Work Packet](exec-plans/active/ISSUE_932.md). 착수 기준 `3b4992979758eda5ebf0374c72962ff27bb3cb8c`.
+
+## F932-001 — Task 참조 설비의 WorkArea 변경과 AC04 충돌
+
+2026-11-30 KST, LOCAL_PREP, BLOCKED. 분류는 요구/기존 계약 충돌이다. SQLite 합성 설비·Task fixture에서 현재 직접 Task 참조 후 WorkArea를 변경하면 409 `EQUIPMENT_WORK_AREA_IN_USE`이며 ordinary field와 Project revision도 유지된다. 기존 Target 참조에도 같은 409 보호가 적용된다. AC04의 성공 후 Task 관계 보존을 기존 API 동작 그대로 실현할 수 없다.
+
+기준 source에서 `npm test -- tests/server/process-catalog/process-context-service.test.ts tests/server/process-catalog/project-work-areas.test.ts tests/server/templates/logistics-template-graph.test.ts`는 3파일 60 PASS, exit 0. 이는 현재 409가 회귀로 보호됨을 확인한 기준 검사다. 변경 source 검증은 미실행이다.
+
+Owner가 AC04의 409 유지 또는 Task만 예외 허용 범위를 결정하면 동일 원장에 계약 결정과 회귀 실행을 추가한다. 참조 삭제, stale/권한, Task/Issue·KPI/일정·Copy/Template 영향은 변경 후에도 검증 대상이다.
+
+### F932-001 후속 계약 결정
+
+Owner가 선택지 2를 승인했다. Task 직접 연결만 WorkArea 변경 보호 대상에서 제거하고 기존 Target membership 및 원본 영구 삭제 보호를 각각 유지한다. 같은 endpoint와 transaction으로 링크를 변경하며 Task UUID 관계를 읽어 전후를 비교한다.
+
+## F932-002 — WorkArea 배열의 UUID 정렬과 테스트 입력 순서 차이
+
+2026-11-30 KST, UNIT, 최초 구현 중 `npm test -- tests/server/process-catalog/process-context-service.test.ts tests/lib/i18n-phase-c.test.ts`, exit 1, 22 PASS / 1 FAIL. PATCH 응답은 200이었고 같은 두 링크가 보존됐다. fixture는 입력 순서를 기대했지만 기존 DTO는 공정·구역 UUID 기준으로 정렬한다. 회귀에서 집합과 개수를 함께 단언하여 순서만 제외한다. 원본 ID·수량·Task 비교는 유지한다.

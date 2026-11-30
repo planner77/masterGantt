@@ -103,3 +103,10 @@
 .filters select { width: 100%; }
 .filters label { display: inline-flex; align-items: center; gap: .3rem; min-height: 40px; max-width: 10rem; }
 @media (pointer: coarse) { .filters label { min-height: 44px; } }
+
+.placementIcon { width: 1em; height: 1em; vertical-align: -.12em; }
+.menu > button > .placementIcon { margin-inline-end: .5rem; }
+.usagePaths { padding: 0; list-style: none; }
+.usagePaths .itemLink { min-height: 40px; }
+.usagePaths .itemLink[aria-current] { font-weight: 650; }
+@media (pointer: coarse) { .usagePaths .itemLink { min-height: 44px; } }

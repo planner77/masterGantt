@@ -5,19 +5,17 @@ import { createPortal } from "react-dom";
 import { ContextHelp } from "@/components/ui/context-help";
 import { WorkspaceDialog } from "@/components/workspace-dialog";
 import { IdentifierDetails } from "@/components/identifier-details";
-import type { LogisticsActiveTypeCatalogResponse, ProjectLogisticsDto } from "@/contracts/logistics";
-import type { ProjectWorkAreaDto } from "@/contracts/process-catalog";
+import type { ProjectLogisticsDto } from "@/contracts/logistics";
 import { useI18n } from "@/lib/i18n/provider";
 import { isVisibleFocusTarget } from "@/features/milestones/milestone-management-model";
-import { buildMasterTree, masterNodeScope, type MasterNode } from "./project-master-tree";
+import { type buildMasterTree, masterNodeAncestry as ancestry, masterNodeScope, masterPathLabel, type MasterNode } from "./project-master-tree";
 import styles from "./project-master-management.module.css";
 
 export type MasterAction = "addProcess" | "editProcess" | "deleteProcess" | "addArea" | "editArea" | "deleteArea" |
   "addType" | "deleteType" | "addEquipment" | "editEquipment" | "deleteEquipment" | "roles" | "linkEquipment" | "unlinkEquipment";
 
 type Command = { action: MasterAction; label: string };
-type Catalog = LogisticsActiveTypeCatalogResponse["data"]["equipmentTypes"];
-type Drill = { kind: "process" | "equipment" | "workArea"; id: string; processId?: string; token: number; trigger?: HTMLElement };
+type Drill = { kind: "process" | "equipment" | "workArea"; id: string; processId?: string; waitForUsage?: boolean; token: number; trigger?: HTMLElement };
 
 function masterCommands(node: MasterNode, editable: boolean, busy: boolean): Command[] {
   if (!editable || busy) return [];
@@ -35,8 +33,8 @@ function masterCommands(node: MasterNode, editable: boolean, busy: boolean): Com
     case "type": {
       const area = node.parent?.area;
       return [
-        ...(!node.type?.active || node.parent?.inactive || (area && !area.editable) ? [] : [{ action: "addEquipment", label: "설비 추가" }] as const),
-        ...(area?.editable && !node.parent?.inactive && node.type?.active ? [{ action: "linkEquipment", label: "기존 설비 연결" }] as const : []),
+        ...(!node.type?.active || node.parent?.inactive || (area && !area.editable) ? [] : [{ action: "addEquipment", label: "신규 설비 등록" }] as const),
+        ...(area?.editable && area.source === "project" && !node.parent?.inactive && node.type?.active ? [{ action: "linkEquipment", label: "기존 설비 공유 연결" }] as const : []),
         ...(area?.editable && !node.children.length && node.type ? [{ action: "deleteType", label: "유형 배치 제거" }] as const : []),
       ];
     }
@@ -45,28 +43,27 @@ function masterCommands(node: MasterNode, editable: boolean, busy: boolean): Com
     case "equipment": return [
       { action: "editEquipment", label: "설비 수정 및 구역 연결 편집" },
       { action: "roles", label: "담당 리소스" },
-      ...(node.parent?.parent?.area ? [{ action: "unlinkEquipment", label: "이 구역 연결 해제" }] as const : []),
+      ...(node.parent?.parent?.area?.editable ? [{ action: "unlinkEquipment", label: "이 구역 연결 해제" }] as const : []),
       { action: "deleteEquipment", label: "설비 원본 삭제" },
     ];
   }
 }
 
-function ancestry(node: MasterNode) {
-  const items: MasterNode[] = [];
-  for (let current: MasterNode | null = node; current; current = current.parent) items.unshift(current);
-  return items;
+function PlacementIcon({ action }: { action: "addEquipment" | "linkEquipment" }) {
+  return <svg className={styles.placementIcon} viewBox="0 0 24 24" aria-hidden="true"
+    fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    {action === "addEquipment" ? <path d="M12 5v14M5 12h14" /> :
+      <><path d="M10 13a5 5 0 0 0 7 .5l3-3a5 5 0 0 0-7-7l-1.7 1.7" />
+        <path d="M14 11a5 5 0 0 0-7-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" /></>}
+  </svg>;
 }
 
-export function ProjectMasterManagement({ publicId, active, editable, busy, logistics, areas, catalog, catalogReady, drill, onAction, contextReady, contextError, onRetry }: {
-  publicId: string; active: boolean; editable: boolean; busy: boolean; logistics: ProjectLogisticsDto; areas: readonly ProjectWorkAreaDto[];
-  catalog: Catalog; catalogReady: boolean; drill: Drill | null; contextReady: boolean; contextError: boolean; onRetry: () => void;
+export function ProjectMasterManagement({ publicId, active, editable, busy, logistics, tree, catalogReady, drill, onAction, contextReady, contextError, onRetry }: {
+  publicId: string; active: boolean; editable: boolean; busy: boolean; logistics: ProjectLogisticsDto;
+  tree: ReturnType<typeof buildMasterTree>; catalogReady: boolean; drill: Drill | null; contextReady: boolean; contextError: boolean; onRetry: () => void;
   onAction: (action: MasterAction, node: MasterNode, trigger: HTMLElement) => void;
 }) {
   const { t, locale, formatNumber } = useI18n();
-  const tree = useMemo(() => buildMasterTree(logistics, areas, catalog.map(type => ({ ...type, active: true })), locale, {
-    root: t("프로젝트 전체"), unassignedProcess: t("공정 미지정 설비"),
-    unassignedArea: t("WorkArea 미지정"), unavailableType: t("설비 유형 확인 필요"),
-  }), [logistics, areas, catalog, locale, t]);
   const [selection, setSelection] = useState("root");
   const [focusKey, setFocusKey] = useState("root");
   const [expanded, setExpanded] = useState(() => new Set(["root"]));
@@ -170,7 +167,7 @@ export function ProjectMasterManagement({ publicId, active, editable, busy, logi
     setFocusKey(key);
     requestAnimationFrame(() => rowRefs.current.get(key)?.focus());
   }
-  function choose(node: MasterNode, reveal = false) {
+  function choose(node: MasterNode, reveal = false, focusTree = false) {
     setSelection(node.key);
     setFocusKey(node.key);
     setDetail(true);
@@ -181,15 +178,20 @@ export function ProjectMasterManagement({ publicId, active, editable, busy, logi
         if (!node.equipment.active) setIncludeInactive(true);
       }
       setExpanded(previous => new Set([...previous, ...ancestry(node).slice(0, -1).map(item => item.key)]));
-      requestAnimationFrame(() => rowRefs.current.get(node.key)?.scrollIntoView({ block: "nearest" }));
+      requestAnimationFrame(() => {
+        const row = rowRefs.current.get(node.key);
+        row?.scrollIntoView({ block: "nearest" });
+        if (focusTree && isVisibleFocusTarget(row)) row.focus({ preventScroll: true });
+      });
     }
     if (window.matchMedia("(max-width: 760px)").matches) requestAnimationFrame(() => heading.current?.focus());
   }
 
   useEffect(() => {
-    if (!active || !drill || appliedDrill.current === drill.token || restoredKey !== storageKey) return;
+    if (!active || !drill || appliedDrill.current === drill.token || restoredKey !== storageKey ||
+      (drill.waitForUsage && !contextReady)) return;
     const target = drill.kind === "process" ? tree.processes.get(drill.id)
-      : drill.kind === "equipment" ? tree.equipmentPaths.get(drill.id)?.[0]
+      : drill.kind === "equipment" ? tree.equipmentUsage.get(drill.id)?.paths[0] ?? tree.equipmentPaths.get(drill.id)?.[0]
       : [...tree.areaPaths.values()].find(node => node.area?.id === drill.id && (!drill.processId || node.area?.processId === drill.processId));
     const origin = drill.trigger;
     if (!target) return;
@@ -207,14 +209,14 @@ export function ProjectMasterManagement({ publicId, active, editable, busy, logi
       setExpanded(previous => new Set([...previous, ...ancestors]));
       requestAnimationFrame(() => {
         const focused = document.activeElement;
-        if (focused instanceof HTMLElement && focused !== document.body && focused !== origin && isVisibleFocusTarget(focused)) return;
+        if (!drill.waitForUsage && focused instanceof HTMLElement && focused !== document.body && focused !== origin && isVisibleFocusTarget(focused)) return;
         const row = rowRefs.current.get(target.key);
         if (isVisibleFocusTarget(row)) row.focus();
         else if (isVisibleFocusTarget(heading.current)) heading.current.focus();
       });
     });
     return () => cancelAnimationFrame(frame);
-  }, [active, drill, tree, restoredKey, storageKey]);
+  }, [active, drill, tree, contextReady, restoredKey, storageKey]);
 
   useEffect(() => {
     if (!menu) return;
@@ -271,9 +273,11 @@ export function ProjectMasterManagement({ publicId, active, editable, busy, logi
   }
 
   const equipment = selected.equipment;
+  const usage = equipment && contextReady ? tree.equipmentUsage.get(equipment.id) : undefined;
   const menuNode = menu && tree.nodes.get(menu.node.key);
   const menuCommands = menuNode ? masterCommands(menuNode, editable, busy).filter(({ action }) =>
-    (contextReady || !["addArea", "editArea", "deleteArea", "addType", "deleteType", "linkEquipment", "unlinkEquipment"].includes(action)) &&
+    (contextReady || (!["addArea", "editArea", "deleteArea", "addType", "deleteType", "linkEquipment", "unlinkEquipment"].includes(action) &&
+      (action !== "addEquipment" || !menuNode.parent?.area))) &&
     (catalogReady || !["addType", "linkEquipment"].includes(action))) : [];
   const subject = menuNode?.equipment ?? menuNode?.process ?? menuNode?.area ?? menuNode?.type;
   return <div className={styles.workspace} hidden={!active} data-detail={detail} style={{ "--tree-width": `${width}px` } as React.CSSProperties}>
@@ -305,8 +309,11 @@ export function ProjectMasterManagement({ publicId, active, editable, busy, logi
         {rows.map(({ node, depth }) => {
           const branch = node.children.length > 0;
           const open = !!search || expanded.has(node.key);
+          const usage = node.equipment && contextReady ? tree.equipmentUsage.get(node.equipment.id) : undefined;
+          const shared = usage?.complete && usage.processCount >= 2 && usage.paths.includes(node);
           return <div key={node.key} className={styles.row} style={{ "--indent": `${Math.min(depth - 1, 10) * 13}px` } as React.CSSProperties}>
             <div role="treeitem" aria-level={depth} aria-selected={selected === node} aria-expanded={branch ? open : undefined}
+              aria-description={shared ? t("공유 설비") : undefined}
               tabIndex={currentFocus === node.key ? 0 : -1} className={styles.item}
               ref={element => { if (element) rowRefs.current.set(node.key, element); else rowRefs.current.delete(node.key); }}
               onKeyDown={event => treeKey(event, node)} onClick={() => choose(node)}
@@ -316,6 +323,7 @@ export function ProjectMasterManagement({ publicId, active, editable, busy, logi
                 {branch ? open ? "▾" : "▸" : ""}
               </span>
               <span className={styles.itemName} title={node.label}>{node.label}</span>
+              {shared ? <span title={t("공유 설비")} aria-hidden="true"><PlacementIcon action="linkEquipment" /></span> : null}
               {node.inactive ? <span className={styles.tag}>{t("비활성")}</span> : null}
               {node.area?.source === "legacy" ? <span className={styles.tag}>{t("읽기 전용")}</span> : null}
             </div>
@@ -367,12 +375,10 @@ export function ProjectMasterManagement({ publicId, active, editable, busy, logi
           <div><dt>{t("관리 단위")}</dt><dd>{equipment.managementUnit === "unit" ? t("개별") : t("Fleet")}</dd></div>
           <div><dt>{t("수량")}</dt><dd>{formatNumber(equipment.quantity)}</dd></div>
           <div><dt>{t("주 관리 공정")}</dt><dd>{equipment.processId ? tree.processes.get(equipment.processId)?.label ?? t("공정 참조 확인 필요") : t("미지정")}</dd></div>
-          <div><dt>{t("연결 WorkArea")}</dt><dd>{tree.equipmentPaths.get(equipment.id)?.flatMap(item => {
-            const area = item.parent?.parent;
-            return area?.area ? [<button type="button" key={area.key} className={styles.itemLink} onClick={() => choose(area, true)}>
-              {area.parent?.label} / {area.label}
-            </button>] : [];
-          })}</dd></div>
+          {usage?.complete && usage.processCount >= 2 ?
+            <div><dt>{t("사용 상태")}</dt><dd>{t("공유 설비 · {count}개 공정", { count: formatNumber(usage.processCount) })}</dd></div> : null}
+          {usage?.complete && usage.processCount === 1 && usage.paths.length > 1 ?
+            <div><dt>{t("사용 상태")}</dt><dd>{t("한 공정 내 {count}개 구역", { count: formatNumber(usage.paths.length) })}</dd></div> : null}
           <div><dt>{t("담당 리소스")}</dt><dd>{equipment.resourceRoles.map(role => `${role.resourceName} (${role.role})`).join(", ") || "—"}</dd></div>
           <div><dt>{t("설명")}</dt><dd>{equipment.description || "—"}</dd></div>
           {logistics.taskEquipmentLinks ? <div><dt>{t("직접 연결 작업")}</dt>
@@ -380,6 +386,17 @@ export function ProjectMasterManagement({ publicId, active, editable, busy, logi
           </div> : null}
         </> : null}
       </dl> : null}
+      {equipment ? <section className={styles.children}>
+        <h3>{t("설비 사용처")}</h3>
+        {!usage?.complete ? <p>{t("설비 사용처를 확인할 수 없습니다.")}</p> :
+          !usage.paths.length ? <p>{t("미연결")}</p> : null}
+        {usage?.paths.length ? <ul className={styles.usagePaths}>
+          {usage.paths.map(item => <li key={item.key}>
+            <button type="button" className={styles.itemLink} aria-current={selected === item ? "location" : undefined}
+              onClick={() => choose(item, true, true)}>{masterPathLabel(item.parent!.parent!)}</button>
+          </li>)}
+        </ul> : null}
+      </section> : null}
       {contextReady && (selected.kind === "root" || selected.kind === "process" || selected.kind === "area") && scope.types.length ?
         <details className={styles.children}>
           <summary>{t("유형별 설비 현황")}</summary>
@@ -416,7 +433,10 @@ export function ProjectMasterManagement({ publicId, active, editable, busy, logi
           (index + (event.key === "ArrowUp" ? -1 : 1) + items.length) % items.length]?.focus();
       }}>
       {menuCommands.map(({ action, label }) => <button role="menuitem" type="button" tabIndex={-1} key={action}
-        onClick={() => { setMenu(null); menu.trigger.focus(); onAction(action, menuNode, menu.trigger); }}>{t(label)}</button>)}
+        onClick={() => { setMenu(null); menu.trigger.focus(); onAction(action, menuNode, menu.trigger); }}>
+        {((action === "addEquipment" && menuNode.kind === "type") || action === "linkEquipment") ? <PlacementIcon action={action} /> : null}
+        {t(label)}
+      </button>)}
       {menuNode.children.length ? <button role="menuitem" type="button" tabIndex={-1}
         onClick={() => { toggle(menuNode.key); setMenu(null); menu.trigger.focus(); }}>{t(expanded.has(menuNode.key) ? "가지 접기" : "가지 펼치기")}</button> : null}
       {subject ? <button type="button" role="menuitem" tabIndex={-1} onClick={() => {

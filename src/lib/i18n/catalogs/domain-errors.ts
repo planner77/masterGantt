@@ -724,9 +724,9 @@ export const domainErrorsMessages = {
     "en": "Could not retrieve work areas. This is not treated as zero results. Select Refresh.",
     "vi": "Không thể truy xuất khu vực làm việc. Không xem đây là kết quả bằng 0. Hãy chọn Làm mới."
   },
-  "작업 또는 기존 연결에서 참조 중인 설비의 WorkArea 연결은 변경할 수 없습니다. 기존 연결과 입력한 초안은 유지됩니다.": {
-    "en": "WorkArea links cannot be changed for equipment referenced by tasks or existing links. Existing links and your draft are preserved.",
-    "vi": "Không thể thay đổi liên kết WorkArea của thiết bị được tác vụ hoặc liên kết hiện có tham chiếu. Liên kết hiện có và bản nháp được giữ nguyên."
+  "기존 Target에서 참조 중인 설비의 WorkArea 연결은 변경할 수 없습니다. 기존 연결과 입력한 초안은 유지됩니다.": {
+    en: "Area links cannot be changed while an existing Target references this equipment. Existing links and your draft are kept.",
+    vi: "Không thể thay đổi liên kết khu vực khi Target hiện có tham chiếu thiết bị này. Các liên kết hiện có và bản nháp được giữ nguyên."
   },
   "작업 배정 또는 책임 역할에서 사용 중이므로 등록을 해제할 수 없습니다. 기존 사용을 먼저 정리해 주세요.": {
     "en": "Registration cannot be removed while used by task assignments or responsibility roles. Resolve existing usage first.",

@@ -796,7 +796,11 @@ export class LogisticsService {
         const resolved = contexts.validateEquipmentWorkAreas(projectId, input.workAreaLinks ?? input.workAreaIds, retained);
         const previous = contexts.validateEquipmentWorkAreas(projectId, retained.map(({processId,workAreaId})=>({processId,workAreaId})), retained);
         const changed = JSON.stringify([...previous].sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b)))) !== JSON.stringify([...resolved].sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b))));
-        if (changed && (this.logisticsRepo.countTaskEquipmentLinks(projectId,current.id) > 0 || this.database.prepare("SELECT 1 FROM logistics_target_members WHERE project_id=? AND equipment_id=? LIMIT 1").get(projectId,current.id))) throw new ProcessContextError(409,"EQUIPMENT_WORK_AREA_IN_USE");
+        // Direct Task links reference the equipment record independently of its WorkAreas.
+        // Retain the compatibility guard for existing Target membership.
+        if (changed && this.database.prepare("SELECT 1 FROM logistics_target_members WHERE project_id=? AND equipment_id=? LIMIT 1").get(projectId, current.id)) {
+          throw new ProcessContextError(409, "EQUIPMENT_WORK_AREA_IN_USE");
+        }
         contexts.replaceEquipment(projectId, current.id, resolved);
       }
       writeDisplayNameTranslations(this.database, "project_equipment", current.id, parseDisplayNameTranslations(input.translations, () => { throw new LogisticsValidationError(["Invalid display-name translations."]); }));

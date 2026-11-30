@@ -152,15 +152,46 @@ describe('Issue #725 typed process/WorkArea SQLite and HTTP',()=>{
   f.catalog.replaceTaskContext(f.auth,f.revision(),task.publicId,input);const revision=f.revision();
   const repeated=f.catalog.replaceTaskContext(f.auth,revision,task.publicId,input);expect(repeated.data.operation.changed).toBe(false);expect(f.revision()).toBe(revision);
  });
- it('blocks used equipment WorkArea changes with Task and Target references and rolls back ordinary fields',()=>{
-  const f=setup(),e=f.createEquipment(),task=f.task();
-  f.logistics.replaceTaskLogisticsLinks(f.auth,f.revision(),task.publicId,{equipmentLinks:[{equipmentId:e.id,scope:'self'}],systemLinks:[]});
-  const before=f.logistics.getLogisticsDto(f.project.id),revision=f.revision();
-  expect(()=>f.logistics.updateEquipment(f.auth,revision,e.id,{name:'rollback',workAreaLinks:[],processCatalogRevision:f.contexts.revision()})).toThrowError(expect.objectContaining({status:409,code:'EQUIPMENT_WORK_AREA_IN_USE'}));
-  expect(f.revision()).toBe(revision);expect(f.logistics.getLogisticsDto(f.project.id)).toEqual(before);
-  f.logistics.replaceTaskLogisticsLinks(f.auth,f.revision(),task.publicId,{equipmentLinks:[],systemLinks:[]});
-  const targets=new LogisticsTargetService(f.db,{clock:()=>now});targets.create(f.auth,f.revision(),{code:'TARGET',name:'Target',scope:'process',projectProcessId:f.processes[0].id,members:[{kind:'equipment',entityId:e.id}]});
-  expect(()=>f.logistics.updateEquipment(f.auth,f.revision(),e.id,{workAreaLinks:[f.areaLinks[0]],processCatalogRevision:f.contexts.revision()})).toThrowError(expect.objectContaining({code:'EQUIPMENT_WORK_AREA_IN_USE'}));
+ it('allows WorkArea links to change while preserving direct Task references and canonical equipment', async () => {
+  const f = setup(), equipment = f.createEquipment([f.areaLinks[0]]), task = f.task();
+  f.logistics.replaceTaskLogisticsLinks(f.auth, f.revision(), task.publicId, {
+   equipmentLinks: [{ equipmentId: equipment.id, scope: 'self' }], systemLinks: [],
+  });
+  const initial = f.logistics.getLogisticsDto(f.project.id);
+  const revision = f.revision();
+  for (const links of [[f.areaLinks[0], f.areaLinks[2]], [f.areaLinks[2]], []]) {
+   const response = await handleUpdateEquipment(f.request({
+    workAreaLinks: links, processCatalogRevision: f.contexts.revision(),
+   }, { method: 'PATCH' }), f.project.publicId, equipment.id, f.logisticsDependencies);
+   expect(response.status).toBe(200);
+   const snapshot = f.logistics.getLogisticsDto(f.project.id);
+   expect(snapshot.equipment).toHaveLength(1);
+   expect(snapshot.equipment[0]).toMatchObject({
+    id: equipment.id, quantity: 10, processId: equipment.processId,
+   });
+   expect(snapshot.equipment[0].workAreaLinks).toEqual(expect.arrayContaining(links));
+   expect(snapshot.equipment[0].workAreaLinks).toHaveLength(links.length);
+   expect(snapshot.taskEquipmentLinks).toEqual(initial.taskEquipmentLinks);
+  }
+  expect(f.revision()).toBe(revision + 3);
+  expect(() => f.logistics.deleteEquipment(f.auth, f.revision(), equipment.id, true))
+   .toThrowError(expect.objectContaining({ code: 'EQUIPMENT_IN_USE' }));
+ });
+ it('blocks existing Target equipment WorkArea changes and rolls back ordinary fields', () => {
+  const f = setup(), equipment = f.createEquipment([f.areaLinks[0]]);
+  const targets = new LogisticsTargetService(f.db, { clock: () => now });
+  targets.create(f.auth, f.revision(), {
+   code: 'TARGET', name: 'Target', scope: 'process', projectProcessId: f.processes[0].id,
+   members: [{ kind: 'equipment', entityId: equipment.id }],
+  });
+  const before = f.logistics.getLogisticsDto(f.project.id), revision = f.revision();
+  for (const workAreaLinks of [[...f.areaLinks], []]) {
+   expect(() => f.logistics.updateEquipment(f.auth, revision, equipment.id, {
+    name: 'rollback', workAreaLinks, processCatalogRevision: f.contexts.revision(),
+   })).toThrowError(expect.objectContaining({ status: 409, code: 'EQUIPMENT_WORK_AREA_IN_USE' }));
+   expect(f.revision()).toBe(revision);
+   expect(f.logistics.getLogisticsDto(f.project.id)).toEqual(before);
+  }
  });
  it('keeps common Task explicit zero when multi-process System membership changes',()=>{
   const f=setup(),task=f.task();

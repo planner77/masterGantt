@@ -125,6 +125,11 @@
       "issue": 930,
       "primaryIssue": 930,
       "ledger": "docs/ISSUE_930_FAILURE_ANALYSIS.md"
+    },
+    {
+      "issue": 932,
+      "primaryIssue": 932,
+      "ledger": "docs/ISSUE_932_FAILURE_ANALYSIS.md"
     }
   ],
   "failures": [
@@ -27895,6 +27900,74 @@
               "reference": "docs/ISSUE_930_FAILURE_ANALYSIS.md"
             }
           ]
+        }
+      ]
+    },
+    {
+      "id": "F932-001",
+      "issue": 932,
+      "ledger": "docs/ISSUE_932_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        725,
+        762,
+        931,
+        932
+      ],
+      "domain": "equipment-work-area",
+      "layer": "REUSE_REVIEW / SQLite service",
+      "keywords": [
+        "EQUIPMENT_WORK_AREA_IN_USE",
+        "Task",
+        "Target",
+        "WorkArea",
+        "AC04"
+      ],
+      "cause": "AC04의 WorkArea 해제 후 Task 보존과 현재 참조 중 관계 변경을 거부하는 409 보호가 충돌한다.",
+      "tests": [
+        {
+          "path": "tests/server/process-catalog/process-context-service.test.ts",
+          "case": "blocks used equipment WorkArea changes with Task and Target references and rolls back ordinary fields"
+        }
+      ],
+      "residualRisk": "Task 참조 설비의 변경 범위는 Owner 결정 대기다.",
+      "events": [
+        {
+          "id": "F932-001-reuse-blocked",
+          "at": "2026-11-30T13:28:17Z",
+          "stage": "LOCAL_PREP",
+          "status": "BLOCKED",
+          "sourceSha": "3b4992979758eda5ebf0374c72962ff27bb3cb8c",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "착수 clean HEAD에서 수행한 좁은 기준 검사이며 최종 admission 지문은 미수집.",
+          "environment": "로컬 격리 worktree의 합성 SQLite",
+          "environmentVersion": "Node 22.14.0, npm 11.10.0",
+          "command": [
+            "npm",
+            "test",
+            "--",
+            "tests/server/process-catalog/process-context-service.test.ts",
+            "tests/server/process-catalog/project-work-areas.test.ts",
+            "tests/server/templates/logistics-template-graph.test.ts"
+          ],
+          "exit": 0,
+          "expected": "새 AC04에서는 구역 연결 해제 뒤 원본과 Task 관계를 보존한다.",
+          "input": "합성 프로젝트에서 설비를 직접 Task 및 기존 Target에서 참조하는 기존 회귀 fixture.",
+          "actual": "기준 검사 3파일 60 PASS. 사용 중 WorkArea 변경은 기존 의도대로 409이며 관계와 revision을 유지한다.",
+          "classification": "REQUIREMENT_CONFLICT",
+          "recovery": "Owner와 AC04 범위 결정 후 기존 회귀를 유지하거나 새 동작 검증으로 대체한다.",
+          "residualRisk": "최종 source 제품/Chromium/Docker 검증 미실행.",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_932_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A"
         }
       ]
     }

@@ -399,3 +399,7 @@ F930-004의 checkout 실행 권한과 Chromium 스냅샷 fingerprint 차단을 [
 [F930-009](ISSUE_930_FAILURE_ANALYSIS.md#f930-009--docker의-node-헤더-체크섬-다운로드-연결-시간-초과)은 Docker native 의존 입력의 공식 체크섬 연결 실패를 #751 경계와 연결한다.
 
 [F930-010](ISSUE_930_FAILURE_ANALYSIS.md#f930-010--ghcr-게시-사전검증의-인증-파일명-불일치)은 첫 미게시 사전조건과 같은 검증 OCI의 실제 digest 게시 복구를 연결한다.
+
+## Issue #932 설비 공유 연결
+
+[F932-001](ISSUE_932_FAILURE_ANALYSIS.md#f932-001--task-참조-설비의-workarea-변경과-ac04-충돌)은 Task·기존 Target에서 참조하는 설비의 WorkArea 변경 시 409와 전체 롤백을 보호하는 기존 회귀를 AC04 검토에 연결한다. 기준 SQLite 검사는 통과했으며 [Work Packet](exec-plans/active/ISSUE_932.md)에 Owner 결정 대기와 새 검증 범위를 기록했다.

@@ -22,6 +22,16 @@ export interface MasterNode {
 
 const path = (parent: MasterNode, kind: Kind, id = "") => `${parent.key}/${kind}:${encodeURIComponent(id)}`;
 
+export function masterNodeAncestry(node: MasterNode) {
+  const items: MasterNode[] = [];
+  for (let current: MasterNode | null = node; current; current = current.parent) items.unshift(current);
+  return items;
+}
+
+export function masterPathLabel(node: MasterNode) {
+  return masterNodeAncestry(node).slice(1).map(item => item.label).join(" / ");
+}
+
 export function buildMasterTree(
   logistics: ProjectLogisticsDto, areas: readonly ProjectWorkAreaDto[], catalog: readonly EquipmentType[],
   locale: AppLocale, labels: { root: string; unassignedProcess: string; unassignedArea: string; unavailableType: string },
@@ -32,6 +42,13 @@ export function buildMasterTree(
   const processes = new Map<string, MasterNode>();
   const areaPaths = new Map<string, MasterNode>();
   const equipmentPaths = new Map<string, MasterNode[]>();
+  const equipmentUsage = new Map<string, { paths: MasterNode[]; processCount: number; complete: boolean }>();
+  const legacyLinks = new Map<string, NonNullable<EquipmentDto["workAreaLinks"]>>();
+  for (const { equipmentId, processId, workAreaId } of logistics.equipmentWorkAreas ?? []) {
+    const links = legacyLinks.get(equipmentId) ?? [];
+    links.push({ processId, workAreaId });
+    legacyLinks.set(equipmentId, links);
+  }
   const types = new Map(catalog.map(type => [type.code, type]));
   for (const area of areas) for (const type of area.equipmentTypes ?? []) types.set(type.code, type);
   let invalid = false;
@@ -95,17 +112,32 @@ export function buildMasterTree(
     const paths = equipmentPaths.get(equipment.id) ?? [];
     paths.push(node);
     equipmentPaths.set(equipment.id, paths);
+    return node;
   }
 
   const noProcess = append(root, "unassignedProcess", labels.unassignedProcess);
   for (const process of processes.values()) append(process, "unassignedArea", labels.unassignedArea);
   for (const equipment of logistics.equipment) {
-    const links = equipment.workAreaLinks ?? logistics.equipmentWorkAreas?.filter(link => link.equipmentId === equipment.id) ?? [];
+    const links = equipment.workAreaLinks ?? legacyLinks.get(equipment.id) ?? [];
+    const usagePaths: MasterNode[] = [];
+    const processIds = new Set<string>();
+    const seenAreas = new Set<string>();
+    let complete = equipment.workAreaLinks !== undefined || logistics.equipmentWorkAreas !== undefined;
     for (const link of links) {
       const area = areaPaths.get(JSON.stringify([link.processId, link.workAreaId]));
-      if (area) appendEquipment(area, equipment);
-      else invalid = true;
+      if (!area || area.area?.diagnostics?.includes("classification_mismatch")) {
+        invalid = true;
+        complete = false;
+      }
+      if (!area || seenAreas.has(area.key)) continue;
+      seenAreas.add(area.key);
+      const path = appendEquipment(area, equipment);
+      if (!area.area?.diagnostics?.includes("classification_mismatch")) {
+        usagePaths.push(path);
+        processIds.add(link.processId);
+      }
     }
+    equipmentUsage.set(equipment.id, { paths: usagePaths, processCount: processIds.size, complete });
     if (equipment.processId === null) appendEquipment(noProcess, equipment);
     else if (!links.length) {
       const process = processes.get(equipment.processId);
@@ -115,7 +147,7 @@ export function buildMasterTree(
     }
   }
 
-  return { root, nodes, processes, areaPaths, equipmentPaths, invalid };
+  return { root, nodes, processes, areaPaths, equipmentPaths, equipmentUsage, invalid };
 }
 
 export function masterNodeScope(node: MasterNode) {

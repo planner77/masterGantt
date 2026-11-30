@@ -29,7 +29,8 @@ import type {
 } from "@/contracts/logistics";
 import type { ProcessContextResponse } from "@/contracts/process-catalog";
 import { ProjectMasterManagement, type MasterAction } from "./project-master-management";
-import type { MasterNode } from "./project-master-tree";
+import { buildMasterTree, masterPathLabel, type MasterNode } from "./project-master-tree";
+import { EquipmentLinkPicker, placementWorkArea } from "./equipment-link-picker";
 import { ProjectWorkareaManagement, type WorkareaCommand } from "./project-workarea-management";
 import { projectWorkareaOptions, validProjectWorkareas } from "./project-workarea-options";
 import { LogisticsTypeField } from "./logistics-type-field";
@@ -204,6 +205,14 @@ export function ProjectLogisticsManagement({
   const [includeInactive, setIncludeInactive] = useLogisticsViewState(activeSubTab, false);
   const [typeCatalog, setTypeCatalog] = useState<LogisticsActiveTypeCatalogResponse["data"] | null>(null);
   const [typeCatalogState, setTypeCatalogState] = useState<"loading" | "ready" | "error">("loading");
+  const masterContextReady = areaStatus === "ready" && workareaContext?.projectRevision === revision;
+  const masterTree = useMemo(() => hideSubviewNavigation && unifiedMaster ? buildMasterTree(
+    logistics, workareaContext?.projectWorkAreas ?? emptyAreas,
+    (typeCatalog?.equipmentTypes ?? emptyEquipmentTypes).map(type => ({ ...type, active: true })), locale, {
+      root: t("프로젝트 전체"), unassignedProcess: t("공정 미지정 설비"),
+      unassignedArea: t("WorkArea 미지정"), unavailableType: t("설비 유형 확인 필요"),
+    },
+  ) : null, [hideSubviewNavigation, unifiedMaster, logistics, workareaContext?.projectWorkAreas, typeCatalog, locale, t]);
   const typeCatalogRequest = useRef<AbortController | null>(null);
   const requestTypeCatalog = useCallback(async (controller: AbortController) => {
     const response = await fetch("/api/logistics-catalog/types", { credentials: "same-origin", cache: "no-store", signal: controller.signal });
@@ -268,8 +277,10 @@ export function ProjectLogisticsManagement({
 
   const [placement, setPlacement] = useState<{
     action: "addType" | "deleteType" | "linkEquipment" | "unlinkEquipment";
-    node: MasterNode; revision: number; trigger: HTMLElement; value: string;
+    node: MasterNode; revision: number; catalogRevision: number | undefined;
+    trigger: { current: HTMLElement }; value: string;
   } | null>(null);
+  const placementPending = useRef(false);
   const [equipmentRolesModal, setEquipmentRolesModal] = useState<{
     open: boolean;
     equipment?: EquipmentDto;
@@ -461,6 +472,7 @@ export function ProjectLogisticsManagement({
         setErrorMessage("편집 권한이 만료되었습니다. 상단의 편집 잠금 해제를 다시 진행해 주세요.");
       } else if (res.status === 412) {
         const err = json as { error?: { code?: string } };
+        if (err?.error?.code === "PROCESS_CATALOG_REVISION_MISMATCH") retryAreas.current();
         setErrorMessage(err?.error?.code === "PROCESS_CATALOG_REVISION_MISMATCH"
           ? "공정 기준정보가 변경되었습니다. WorkArea 목록을 다시 조회하고 연결을 확인한 뒤 저장해 주세요."
           : "다른 사용자에 의해 프로젝트가 갱신되었습니다. 최신 정보를 불러온 뒤 다시 시도해 주세요.");
@@ -479,7 +491,7 @@ export function ProjectLogisticsManagement({
         } else if (code === "EQUIPMENT_CODE_ALREADY_EXISTS") {
           setErrorMessage("이미 동일한 설비 코드가 존재합니다. 다른 코드를 사용해 주세요.");
         } else if (code === "EQUIPMENT_WORK_AREA_IN_USE") {
-          setErrorMessage("작업 또는 기존 연결에서 참조 중인 설비의 WorkArea 연결은 변경할 수 없습니다. 기존 연결과 입력한 초안은 유지됩니다.");
+          setErrorMessage("기존 Target에서 참조 중인 설비의 WorkArea 연결은 변경할 수 없습니다. 기존 연결과 입력한 초안은 유지됩니다.");
         } else if (code === "EQUIPMENT_IN_USE") {
           setErrorMessage("작업, Issue, 기존 연결 또는 담당 역할에서 사용 중인 설비는 영구 삭제할 수 없습니다.");
         } else if (code === "SYSTEM_CODE_ALREADY_EXISTS") {
@@ -579,7 +591,7 @@ export function ProjectLogisticsManagement({
   function handleMasterAction(action: MasterAction, node: MasterNode, trigger: HTMLElement) {
     if (!editable || busy || isSubmitting || workareaLocked) return;
     setErrorMessage(null);
-    const area = node.area ?? node.parent?.area ?? node.parent?.parent?.area;
+    const area = placementWorkArea(node);
     const process = node.process ?? logistics.processes.find(item => item.id === area?.processId) ??
       (node.kind === "unassignedArea" ? node.parent?.process : node.parent?.parent?.process);
     switch (action) {
@@ -624,32 +636,73 @@ export function ProjectLogisticsManagement({
       case "deleteType":
       case "linkEquipment":
       case "unlinkEquipment":
-        setPlacement({ action, node, revision, trigger, value: node.type?.code ?? "" });
+        setPlacement({ action, node, revision, catalogRevision: workareaContext?.processCatalogRevision,
+          trigger: { current: trigger }, value: action === "deleteType" ? node.type?.code ?? "" : "" });
         break;
     }
   }
 
+  const placementNode = masterTree?.nodes.get(placement?.node.key ?? "");
+  const placementArea = placementWorkArea(placementNode);
+  const placementStale = !!placement && (placement.revision !== revision ||
+    placement.catalogRevision !== workareaContext?.processCatalogRevision);
+  const sharing = placement?.action === "linkEquipment";
+  const placementReady = masterContextReady && workareaContext?.permission === "edit" &&
+    !!placementArea?.editable && placementArea.source === "project" && !placementStale &&
+    (!sharing || (typeCatalogState === "ready" && !placementNode?.parent?.inactive &&
+      !!placementNode?.type?.active && placementArea.equipmentTypes?.some(type =>
+        type.active && type.code === placementNode.type?.code)));
+  const [linkCandidates, connectedEquipment] = useMemo(() => {
+    const candidates: EquipmentDto[] = [];
+    const connected: EquipmentDto[] = [];
+    if (sharing && placementArea && placementNode?.type) {
+      for (const equipment of logistics.equipment) {
+        if (!equipment.active || equipment.equipmentType !== placementNode.type.code) continue;
+        const usage = masterTree?.equipmentUsage.get(equipment.id);
+        if (usage?.paths.some(path => placementWorkArea(path)?.id === placementArea.id)) connected.push(equipment);
+        else if (usage?.complete && usage.paths.length < 200) candidates.push(equipment);
+      }
+    }
+    return [candidates, connected];
+  }, [logistics.equipment, masterTree, placementArea, placementNode?.type, sharing]);
+  const canSavePlacement = !!placement && placementReady && editable && !busy && !isSubmitting && !workareaLocked &&
+    (sharing ? linkCandidates.some(item => item.id === placement.value) : placement.action !== "addType" || !!placement.value);
+
   async function savePlacement(event: FormEvent) {
     event.preventDefault();
-    if (!placement || !editable || busy || isSubmitting || placement.revision !== revision) return;
-    const { action, node, value } = placement;
-    const area = node.area ?? node.parent?.area ?? node.parent?.parent?.area;
-    if (!area) return;
+    if (!placement || !placementArea || !canSavePlacement || placementPending.current) return;
+    const { action, value } = placement;
+    const area = placementArea;
     const base = `/api/projects/${encodeURIComponent(publicId)}/logistics`;
-    if (action === "addType" || action === "deleteType") {
-      const endpoint = `${base}/work-areas/${encodeURIComponent(area.id)}/equipment-types`;
-      if (value && await executeMutation(endpoint, action === "addType" ? "POST" : "DELETE", { code: value })) setPlacement(null);
-      return;
+    placementPending.current = true;
+    try {
+      if (action === "addType" || action === "deleteType") {
+        const endpoint = `${base}/work-areas/${encodeURIComponent(area.id)}/equipment-types`;
+        if (await executeMutation(endpoint, action === "addType" ? "POST" : "DELETE", { code: value })) setPlacement(null);
+        return;
+      }
+      const equipment = action === "unlinkEquipment" ? placementNode?.equipment : linkCandidates.find(item => item.id === value);
+      if (!equipment || placement.catalogRevision === undefined) return;
+      const existing = equipment.workAreaLinks ?? logistics.equipmentWorkAreas?.filter(link => link.equipmentId === equipment.id)
+        .map(({ processId, workAreaId }) => ({ processId, workAreaId }));
+      if (!existing) return;
+      const matches = (link: { processId: string; workAreaId: string }) =>
+        link.processId === area.processId && link.workAreaId === area.id;
+      if (existing.some(matches) !== (action === "unlinkEquipment")) return;
+      const workAreaLinks = action === "unlinkEquipment" ? existing.filter(link => !matches(link))
+        : [...existing, { processId: area.processId, workAreaId: area.id }];
+      const ok = await executeMutation(`${base}/equipment/${encodeURIComponent(equipment.id)}`, "PATCH", {
+        workAreaLinks, processCatalogRevision: placement.catalogRevision,
+      });
+      if (ok) {
+        setPlacement(null);
+        if (action === "unlinkEquipment") {
+          setMasterDrill({ kind: "equipment", id: equipment.id, token: ++drillNumber.current, waitForUsage: true });
+        }
+      }
+    } finally {
+      placementPending.current = false;
     }
-    const equipment = action === "unlinkEquipment" ? node.equipment : logistics.equipment.find(item => item.id === value);
-    if (!equipment) return;
-    const existing = equipment.workAreaLinks ?? [];
-    const workAreaLinks = action === "unlinkEquipment"
-      ? existing.filter(link => link.processId !== area.processId || link.workAreaId !== area.id)
-      : [...existing, { processId: area.processId, workAreaId: area.id }];
-    const processCatalogRevision = workareaContext?.processCatalogRevision;
-    if (workareaContext?.projectRevision !== revision || processCatalogRevision === undefined) return;
-    if (await executeMutation(`${base}/equipment/${encodeURIComponent(equipment.id)}`, "PATCH", { workAreaLinks, processCatalogRevision })) setPlacement(null);
   }
 
   return (
@@ -826,13 +879,11 @@ export function ProjectLogisticsManagement({
 
       {kpiOrigin && activeSubTab !== "dashboard" ? <button type="button" className={styles.subTabButton} onClick={returnToKpi}>{t("KPI로 돌아가기")}</button> : null}
 
-      {hideSubviewNavigation && active && unifiedMaster ? <ProjectMasterManagement publicId={publicId} active editable={editable}
-        busy={busy || isSubmitting || workareaLocked || !!placement} logistics={logistics}
-        catalog={typeCatalog?.equipmentTypes ?? emptyEquipmentTypes}
+      {active && masterTree ? <ProjectMasterManagement publicId={publicId} active editable={editable}
+        busy={busy || isSubmitting || workareaLocked || !!placement} logistics={logistics} tree={masterTree}
         catalogReady={typeCatalogState === "ready"}
-        areas={workareaContext?.projectWorkAreas ?? emptyAreas}
         drill={masterDrill}
-        contextReady={areaStatus === "ready" && workareaContext?.projectRevision === revision}
+        contextReady={masterContextReady}
         contextError={areaStatus === "error"} onRetry={() => retryAreas.current()}
         onAction={handleMasterAction} /> : null}
       {unifiedMaster && workAreaOpenRequest && !editable ? <button type="button" className="secondary-button" onClick={onWbsEntityRequestHandled}>{t("원래 계층 조회로 돌아가기")}</button> : null}
@@ -1237,11 +1288,12 @@ export function ProjectLogisticsManagement({
 
       {placement ? <WorkspaceDialog title={t({
         addType: "설비 유형 추가", deleteType: "유형 배치 제거",
-        linkEquipment: "기존 설비 연결", unlinkEquipment: "이 구역 연결 해제",
-      }[placement.action])} busy={isSubmitting} restoreFocusRef={{ current: placement.trigger }}
+        linkEquipment: "기존 설비 공유 연결", unlinkEquipment: "이 구역 연결 해제",
+      }[placement.action])} busy={isSubmitting} restoreFocusRef={placement.trigger}
         onClose={() => { if (!isSubmitting) setPlacement(null); }}>
         <form className={`${styles.dialogForm} ${styles.masterPlacement}`} onSubmit={savePlacement}>
-          <p>{[placement.node.parent?.label, placement.node.label].filter(Boolean).join(" / ")}</p>
+          <p className={styles.placementPath}>{sharing ? <strong>{t("연결 대상")} </strong> : null}
+            {masterPathLabel(placementNode ?? placement.node)}</p>
           {placement.action === "addType" ? <label className={styles.fieldLabel}>{t("설비 유형")}
             <select className={styles.fieldSelect} value={placement.value} required
               onChange={event => setPlacement({ ...placement, value: event.target.value })}>
@@ -1249,21 +1301,21 @@ export function ProjectLogisticsManagement({
               {typeCatalog?.equipmentTypes.filter(type => !placement.node.children.some(node => node.type?.code === type.code)).map(type =>
                 <option key={type.code} value={type.code}>{displayName(type, locale)}</option>)}
             </select></label> : null}
-          {placement.action === "linkEquipment" ? <label className={styles.fieldLabel}>{t("설비")}
-            <select className={styles.fieldSelect} value={placement.value} required
-              onChange={event => setPlacement({ ...placement, value: event.target.value })}>
-              <option value="">{t("선택")}</option>
-              {logistics.equipment.filter(equipment => equipment.active && equipment.equipmentType === placement.node.type?.code &&
-                !placement.node.children.some(node => node.equipment?.id === equipment.id)).map(equipment =>
-                  <option key={equipment.id} value={equipment.id}>{logisticsName(equipment, logistics.equipment, locale)}</option>)}
-            </select></label> : null}
+          {sharing && masterTree ? <EquipmentLinkPicker tree={masterTree} candidates={linkCandidates} connected={connectedEquipment}
+            value={placement.value} onSelect={value => setPlacement({ ...placement, value })}
+            disabled={!editable || !placementReady || busy || isSubmitting} /> : null}
           {placement.action === "unlinkEquipment" ? <p>{t("연결 해제는 설비 원본이나 수량을 삭제하지 않습니다.")}</p> : null}
-          {placement.revision !== revision ? <p role="alert">{t("기준 정보가 변경되었습니다. 취소 후 사용처를 다시 확인하세요.")}</p> : null}
+          {placementStale ? <p role="alert">{t("기준 정보가 변경되었습니다. 취소 후 사용처를 다시 확인하세요.")}</p> :
+            !editable || workareaContext?.permission === "readonly" ? <p role="alert">{t("읽기 전용")}</p> :
+            areaStatus === "error" || (sharing && typeCatalogState === "error") ? <p role="alert">{t("설비 사용처를 확인할 수 없습니다.")}</p> :
+            !masterContextReady || (sharing && typeCatalogState === "loading") ?
+              <p role="status">{t("작업 구역 목록을 확인하는 중이거나 사용할 수 없습니다.")}</p> :
+              !placementReady ? <p role="alert">{t("이 구역에는 연결을 변경할 수 없습니다.")}</p> : null}
           {errorMessage ? <p role="alert">{errorMessage}</p> : null}
           <div className={styles.dialogActions}>
             <button className="secondary-button" type="button" disabled={isSubmitting} onClick={() => setPlacement(null)}>{t("취소")}</button>
-            <button className="primary-button" type="submit" disabled={!editable || busy || isSubmitting || revision !== placement.revision ||
-              ((placement.action === "addType" || placement.action === "linkEquipment") && !placement.value)}>{t("확인")}</button>
+            <button className="primary-button" type="submit" disabled={!canSavePlacement}>
+              {t(isSubmitting ? "저장 중…" : sharing ? "공유 연결" : "확인")}</button>
           </div>
         </form>
       </WorkspaceDialog> : null}
@@ -1436,7 +1488,7 @@ export function ProjectLogisticsManagement({
       {/* 9. Delete Confirmation Dialog */}
       {deleteConfirmModal.open ? (
         <WorkspaceDialog
-          title={t("삭제 확인")}
+          title={t(deleteConfirmModal.entityKind === "equipment" ? "설비 원본 삭제" : "삭제 확인")}
           busy={isSubmitting}
           onClose={() => setDeleteConfirmModal({ open: false, entityKind: "process", id: "", name: "" })}
         >
@@ -1447,6 +1499,8 @@ export function ProjectLogisticsManagement({
             </p>
             <p style={{ color: "var(--text-muted)", fontSize: "0.85rem" }}>
               {t("이 작업은 원본 항목을 삭제합니다. 작업 연결 해제와는 다릅니다. 다른 항목과 연계되어 있거나 사용 중이면 삭제할 수 없으며, 대신 비활성화를 사용해 주세요.")}</p>
+            {deleteConfirmModal.entityKind === "equipment" ? <p>{t("원본을 삭제하면 모든 구역에서 이 설비를 사용할 수 없게 됩니다.")}</p> : null}
+            {errorMessage ? <p role="alert">{errorMessage}</p> : null}
             <div className={styles.dialogActions}>
               <button
                 className="secondary-button"
@@ -1761,7 +1815,7 @@ function EquipmentDialog({
 
   return (
     <WorkspaceDialog
-      title={mode === "create" ? t("설비 추가") : t("설비 수정")}
+      title={mode === "create" ? t(seed?.type ? "신규 설비 등록" : "설비 추가") : t("설비 수정")}
       controlledEscape
       busy={pending}
       onClose={requestClose}

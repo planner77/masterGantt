@@ -288,7 +288,7 @@ test("#931 통합 탐색 · 빈 유형 · 교차 구역 Fleet · 실제 HTTP 저
   await expect(tree.getByText(equipmentId, { exact: true })).toHaveCount(0);
   await tree.getByRole("treeitem", { name: "원자재 이송 Fleet" }).first().click();
   await expect(page.getByRole("heading", { name: "원자재 이송 Fleet" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "코팅 공정 / 코팅 A구역" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "전극 공정 / 코팅 공정 / 코팅 A구역" })).toBeVisible();
   const equipmentHeading = page.getByRole("heading", { name: "원자재 이송 Fleet" });
   const selectedEquipment = tree.getByRole("treeitem", { name: "원자재 이송 Fleet", selected: true });
   await selectedEquipment.press("Shift+F10");
@@ -334,8 +334,8 @@ test("#931 통합 탐색 · 빈 유형 · 교차 구역 Fleet · 실제 HTTP 저
     });
   }
   await page.setViewportSize({ width: 1440, height: 900 });
-  await runMasterAction(page, /Stocker/, "설비 추가");
-  const equipmentEditor = page.getByRole("dialog", { name: "설비 추가", exact: true });
+  await runMasterAction(page, /Stocker/, "신규 설비 등록");
+  const equipmentEditor = page.getByRole("dialog", { name: "신규 설비 등록", exact: true });
   const parentLink = equipmentEditor.getByRole("checkbox", { name: /코팅 A구역/ });
   await expect(parentLink).toBeChecked();
   await expect(parentLink).toBeDisabled();
@@ -380,4 +380,184 @@ test("#931 통합 탐색 · 빈 유형 · 교차 구역 Fleet · 실제 HTTP 저
     await touch.close();
   }
 
+});
+
+test("#932 shares and unlinks the existing equipment UUID even with a direct Task reference", async ({ page, browser, isolatedApplication: origin }, info) => {
+  test.setTimeout(180_000);
+  const headers = { Origin: origin };
+  const created = await page.request.post(`${origin}/api/projects`, {
+    headers, data: { name: "Shared equipment example", description: "", ownerName: "E2E", editPassword: "EditPwd1234!" },
+  });
+  expect(created.status()).toBe(201);
+  const project = (await created.json() as CreateProjectResponse).data.project;
+  const endpoint = `${origin}/api/projects/${project.publicId}`;
+  let revision = project.revision;
+  async function mutate(path: string, data: unknown, method = "POST") {
+    const response = await page.request.fetch(`${endpoint}${path}`, {
+      method, headers: { ...headers, "If-Match": `"${revision}"` }, data,
+    });
+    expect(response.ok(), await response.text()).toBe(true);
+    const result = (await response.json()).data;
+    revision = result.project.revision;
+    return result;
+  }
+  async function read() {
+    const response = await page.request.get(endpoint);
+    expect(response.status()).toBe(200);
+    return (await response.json() as ProjectSnapshotResponse).data.logistics!;
+  }
+  const processA = (await mutate("/logistics/processes", { name: "조립" })).operation.targetPublicId;
+  const processB = (await mutate("/logistics/processes", { name: "검사" })).operation.targetPublicId;
+  const areaA = (await mutate(`/logistics/processes/${processA}/work-areas`, { name: "조립 A구역" })).operation.targetPublicId;
+  const areaA2 = (await mutate(`/logistics/processes/${processA}/work-areas`, { name: "조립 B구역" })).operation.targetPublicId;
+  const areaB = (await mutate(`/logistics/processes/${processB}/work-areas`, { name: "검사 A구역" })).operation.targetPublicId;
+  const context = await page.request.get(`${endpoint}/logistics/process-context`);
+  expect(context.status()).toBe(200);
+  const { processCatalogRevision } = (await context.json() as ProcessContextResponse).data;
+  const areaLinks = [{ processId: processA, workAreaId: areaA }, { processId: processA, workAreaId: areaA2 }];
+  const equipment = (await mutate("/logistics/equipment", {
+    name: "공유 시험 설비", code: "SYN-FLEET", processId: null, equipmentType: "amr",
+    managementUnit: "fleet", quantity: 10, model: "FLEET-10", workAreaLinks: areaLinks, processCatalogRevision,
+  })).logistics.equipment[0];
+  const unit = (await mutate("/logistics/equipment", {
+    name: "공유 시험 설비", code: "SYN-UNIT", processId: processB, equipmentType: "amr", model: "UNIT-1", managementUnit: "unit", quantity: 1,
+  })).logistics.equipment.find((item: { code: string }) => item.code === "SYN-UNIT");
+  await mutate("/logistics/equipment", {
+    name: "활성 유형 제외 예제", code: "SYN-OTHER", equipmentType: "stocker", model: "STOCKER-01", managementUnit: "unit", quantity: 1,
+  });
+  await mutate("/logistics/equipment", {
+    name: "비활성 예제", code: "SYN-INACTIVE", equipmentType: "amr", active: false, managementUnit: "unit", quantity: 1,
+  });
+  await mutate(`/logistics/work-areas/${areaB}/equipment-types`, { code: "amr" });
+  const tasks = (await mutate("/tasks", { name: "원본 설비 참조", type: "task", start: "2026-11-30", duration: 1, progress: 0 })).tasks;
+  const taskId = tasks.find((task: { name: string }) => task.name === "원본 설비 참조").taskId;
+  await mutate(`/tasks/${taskId}/logistics-links`, { equipmentLinks: [{ equipmentId: equipment.id, scope: "self" }], systemLinks: [] }, "PUT");
+  const original = await read();
+  const url = `${origin}/projects/${project.publicId}?screen=master.logistics`;
+  await page.goto(url);
+  const tree = page.getByRole("tree");
+  const search = page.getByRole("searchbox", { name: "이름, 코드 또는 ID 검색" });
+  const buttonName = "기존 설비 공유 연결";
+  const menu = page.getByRole("menu", { name: "항목 작업" });
+  const link = page.getByRole("dialog", { name: buttonName });
+  const pickerSearch = link.getByRole("searchbox");
+  const share = link.getByRole("button", { name: "공유 연결", exact: true });
+  const equipmentRows = tree.getByRole("treeitem", { name: equipment.name, exact: true });
+  await search.fill(equipment.id);
+  await expect(equipmentRows).toHaveCount(3);
+  await expect(equipmentRows.and(tree.locator('[aria-description]'))).toHaveCount(0);
+  await equipmentRows.first().click();
+  await expect(page.getByText("한 공정 내 2개 구역", { exact: true })).toBeVisible();
+  await search.clear();
+
+  const openShare = async () => {
+    await page.getByRole("button", { name: "모두 펼치기" }).click();
+    const area = tree.getByRole("treeitem", { name: "검사 A구역", exact: true });
+    await area.press("ArrowRight");
+    await expect(tree.getByRole("treeitem", { name: "AMR", exact: true }).and(tree.locator(":focus"))).toBeVisible();
+    await page.keyboard.press("Shift+F10");
+    await expect(menu.getByRole("menuitem", { name: "신규 설비 등록", exact: true })).toBeVisible();
+    await menu.getByRole("menuitem", { name: buttonName, exact: true }).click();
+    await expect(pickerSearch).toBeFocused();
+  };
+  await openShare();
+  await expect(link.getByText("검사 / 검사 A구역 / AMR")).toBeVisible();
+  await expect(link.getByRole("radio")).toHaveCount(2);
+  await expect(link.getByText("SYN-UNIT", { exact: false })).toBeVisible();
+  await expect(link.getByText(equipment.id, { exact: false })).toHaveCount(0);
+  await expect(share).toBeDisabled();
+  await pickerSearch.fill("no-match");
+  await expect(link.getByRole("status").filter({ hasText: "검색 결과가 없습니다." })).toBeVisible();
+  await pickerSearch.fill(equipment.id);
+  await link.getByRole("radio", { name: /FLEET-10/ }).check();
+  await expect(link.getByText(/조립 \/ 조립 A구역/)).toBeVisible();
+
+  let release!: () => void;
+  const gate = new Promise<void>(resolve => { release = resolve; });
+  let writes = 0;
+  let hold = true;
+  const mutation = `**/api/projects/${project.publicId}/logistics/equipment/${equipment.id}`;
+  await page.route(mutation, async route => {
+    if (route.request().method() !== "PATCH") return route.continue();
+    writes += 1;
+    if (hold) await gate;
+    await route.continue();
+  });
+  try {
+    const response = page.waitForResponse(value => value.url() === `${endpoint}/logistics/equipment/${equipment.id}` && value.request().method() === "PATCH");
+    await share.click();
+    await expect(link.getByRole("button", { name: "저장 중…" })).toBeDisabled();
+    await page.keyboard.press("Escape");
+    await expect(link).toBeVisible();
+    release();
+    expect((await response).status()).toBe(200);
+    await expect(link).toHaveCount(0);
+  } finally { hold = false; release(); }
+  expect(writes).toBe(1);
+  const updated = await read();
+  expect(updated.equipment.find(item => item.id === equipment.id)).toMatchObject({ processId: null, quantity: 10 });
+  expect(updated.equipment.find(item => item.id === equipment.id)?.workAreaLinks).toEqual(expect.arrayContaining([
+    ...areaLinks, { processId: processB, workAreaId: areaB },
+  ]));
+  expect(updated.equipment.map(item => item.id)).toEqual(original.equipment.map(item => item.id));
+  expect(updated.taskEquipmentLinks).toEqual(original.taskEquipmentLinks);
+
+  await openShare();
+  await pickerSearch.fill(equipment.id);
+  await expect(link.getByText("이 구역에 이미 연결된 설비입니다.")).toBeVisible();
+  await pickerSearch.fill(unit.id);
+  await link.getByRole("radio", { name: /UNIT-1/ }).check();
+  await share.click();
+  await expect(link).toHaveCount(0);
+  const unitAfter = (await read()).equipment.find(item => item.id === unit.id);
+  expect(unitAfter).toMatchObject({ quantity: 1, workAreaLinks: [{ processId: processB, workAreaId: areaB }] });
+
+  await search.fill(equipment.id);
+  const sharedRows = equipmentRows.and(tree.locator('[aria-description="공유 설비"]'));
+  await expect(sharedRows).toHaveCount(3);
+  await sharedRows.first().click();
+  await expect(page.getByText("공유 설비 · 2개 공정", { exact: true })).toBeVisible();
+  const usageLink = page.getByRole("button", { name: "검사 / 검사 A구역", exact: true });
+  await usageLink.click();
+  const selected = sharedRows.and(tree.locator('[aria-selected="true"]'));
+  await expect(search).toHaveValue("");
+  await expect(selected).toBeFocused();
+  await expect(usageLink).toHaveAttribute("aria-current", "location");
+  await captureSyntheticUiEvidence(page, info, {
+    issue: 932, acceptanceCriteria: ["AC03", "AC06"], state: "shared-usage",
+    fixture: "issue-932-shared-equipment", fixtureData: { areas: 3, processCount: 2, quantity: 10 }, locale: "ko",
+    flow: { id: "reveal-usage", steps: ["filter by UUID", "select an alias", "reveal another usage path"], outcome: "PASS" },
+    checks: [{ ac: "AC06", designRef: "DESIGN.md", measurement: "mouse tree row", expected: 34, actual: (await selected.boundingBox())!.height, tolerance: 1, outcome: "PASS" }],
+    elements: [{ name: "selected-equipment", locator: selected }, { name: "usage-link", locator: usageLink }],
+  });
+
+  await selected.press("Shift+F10");
+  await menu.getByRole("menuitem", { name: "설비 원본 삭제" }).click();
+  const removeOriginal = page.getByRole("dialog", { name: "설비 원본 삭제" });
+  await removeOriginal.getByRole("button", { name: "삭제", exact: true }).click();
+  await expect(removeOriginal.getByRole("alert")).toBeVisible();
+  await removeOriginal.getByRole("button", { name: "취소", exact: true }).click();
+  await expect(selected).toBeFocused();
+
+  await selected.press("Shift+F10");
+  await menu.getByRole("menuitem", { name: "이 구역 연결 해제" }).click();
+  const unlink = page.getByRole("dialog", { name: "이 구역 연결 해제" });
+  await unlink.getByRole("button", { name: "확인", exact: true }).click();
+  await expect(unlink).toHaveCount(0);
+  await expect(page.getByText("한 공정 내 2개 구역", { exact: true })).toBeVisible();
+  const afterUnlink = await read();
+  expect(afterUnlink.equipment.find(item => item.id === equipment.id)?.workAreaLinks).toEqual(expect.arrayContaining(areaLinks));
+  expect(afterUnlink.equipment.find(item => item.id === equipment.id)?.workAreaLinks).toHaveLength(2);
+  expect(afterUnlink.taskEquipmentLinks).toEqual(original.taskEquipmentLinks);
+
+  const touch = await browser.newContext({ hasTouch: true, viewport: { width: 390, height: 900 } });
+  try {
+    const touchPage = await touch.newPage();
+    await touchPage.goto(url);
+    await touchPage.getByRole("button", { name: "모두 펼치기" }).tap();
+    const areaAction = touchPage.getByRole("button", { name: /검사 A구역 · 항목 작업/ });
+    await areaAction.tap();
+    await expect(touchPage.getByRole("menu").getByRole("menuitem", { name: buttonName })).toHaveCount(0);
+    expect(await touchPage.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
+  } finally { await touch.close(); }
 });

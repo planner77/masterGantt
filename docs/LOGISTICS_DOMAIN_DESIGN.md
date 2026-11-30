@@ -307,3 +307,7 @@ Issue는 기존 Project Equipment UUID와 글로벌 Equipment Type code를 선�
 ## Issue #931 작업 구역의 설비 유형 배치
 
 `work_area_equipment_types`는 실제 프로젝트 WorkArea와 글로벌 유형의 관계다. 기존 설비 연결과 동기화되며 마지막 설비 연결 해제 뒤에도 빈 유형을 유지할 수 있다. 가상 미지정 그룹과 legacy 구역은 조회에서 파생한다. 설비 원본, 주 관리 공정, 물리 수량과 각 WorkArea 연결의 책임을 보존한다. 한 범위에서 공유 설비는 한 번 집계한다.
+
+## Issue #932 설비 사용처
+
+다중 공정 사용은 설비 원본의 유효 WorkArea 링크에서 Project-local 공정 ID의 고유 집합으로 계산한다. 주 관리 공정0..1과 가상 경로는 공유 판정에 영향을 주지 않는다. 구역 소계는 겹칠 수 있으며 상위 범위에서 동일 설비 UUID의 물리 수량은 한 번 센다. Task·Issue의 참조는 설비 원본 UUID를 유지한다. 기존 Target에 포함된 설비의 WorkArea 변경 보호는 유지한다.
