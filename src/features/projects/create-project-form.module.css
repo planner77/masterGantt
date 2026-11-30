@@ -1,0 +1,15 @@
+.createForm :global(.project-create-section) + :global(.project-create-section) {
+  padding-top: 0.75rem;
+}
+
+@media (width > 64rem) {
+  .createForm :global(.project-create-basic-grid) {
+    grid-template-columns: minmax(18rem, 1fr) minmax(14rem, 22rem) minmax(9rem, 12rem);
+  }
+}
+
+@media (44rem < width <= 64rem) {
+  .createForm :global(.project-create-basic-grid) {
+    grid-template-columns: minmax(0, 1fr) minmax(14rem, 20rem);
+  }
+}

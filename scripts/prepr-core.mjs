@@ -179,6 +179,24 @@ const RULES = [
     reason: "#928 기본 관리자 목록의 기술 정보·안정 코드 편집 및 실제 캘린더 자료 저장",
   },
   {
+    id: "project-entry-layout", risk: "MEDIUM",
+    re: /^src\/(?:app\/page\.tsx|components\/project-list\.module\.css|features\/projects\/(?:create-project-form|project-settings-dialog)\.(?:tsx|module\.css))$/,
+    browser: ["project-list-search-filter", "project-create-layout", "project-create-and-read", "new-project-draft-preservation", "project-settings-layout-490", "project-settings-dialog-layout", "i18n-master-data"],
+    reason: "프로젝트 목록·생성·설정의 실제 조회/초안/저장과 반응형 편집·검색",
+  },
+  {
+    id: "logistics-kpi-layout", risk: "MEDIUM",
+    re: /^src\/features\/logistics\/project-logistics-dashboard\.module\.css$/,
+    browser: ["logistics-dashboard-request-state", "milestone-stage-dashboard", "schedule-views"],
+    reason: "KPI 조회·관련 Milestone 표·일정 drill 및 좁은 폭의 레이아웃",
+  },
+  {
+    id: "issue-929-density-evidence", risk: "MEDIUM",
+    re: /^tests\/e2e\/helpers\/issue-929-density\.ts$/,
+    browser: ["project-list-search-filter", "project-create-layout", "project-settings-layout-490", "project-issues", "logistics-dashboard-request-state", "milestone-stage-dashboard"],
+    reason: "업무 화면 합성 밀도 증거를 수집하는 실제 Playwright import 경로",
+  },
+  {
     id: "issue-931-master-logistics", risk: "HIGH",
     re: /^(?:db\/migrations\/0043_work_area_equipment_types\.sql|src\/(?:components\/identifier-details\.tsx|contracts\/process-catalog\.ts|features\/logistics\/(?:logistics-type-field\.tsx|project-(?:master-management\.(?:tsx|module\.css)|master-tree\.ts|workarea-management\.tsx|process-management\.tsx))|lib\/i18n\/catalogs\/master-logistics\.ts))$/,
     unitPaths: ["tests/server/db/database.test.ts", "tests/server/process-catalog/project-work-areas.test.ts", "tests/server/projects/edit-authorization-handlers.test.ts", "tests/server/templates/logistics-template-graph.test.ts", "tests/server/projects/project-copy-logistics.test.ts", "tests/features/project-workspace-navigation.test.ts", "tests/lib/i18n-phase-c.test.ts"],

@@ -41,3 +41,6 @@
 - AC03. 영향 5폭, KO/EN/VI, 마우스·키보드·합성 터치와 empty/loading/error/readonly/edit/pending을 기존 영향 spec에서 확인한다.
 - AC04. 기존 host 및 semantic token 사용, 업무 의미·선택/권한·scroll·이름 계약을 함께 확인한다.
 - AC05. `verify:prepr` fast/targeted/docker/admit, [UI 정책 선언](../../ui-policy/ISSUE_929.json), [Regression Index](../../REGRESSION_INDEX.md), live Actions/rules/권한 및 레지스트리 readback에 연결한다. Native 125%, 실기기, AT, 별도 Owner UAT와 전수 상태×언어×입력 조합은 별도 미실행으로 기록한다.
+
+
+초기 영향 선택에서 미매핑인 프로젝트 진입 화면, KPI CSS 및 관측 helper는 실제 Chromium 소비자를 기존 선택기에 연결했다. 변경을 생성 화면 전용 CSS Module로 옮겨 전역 CSS 입출력의 검증 경계를 유지한다.

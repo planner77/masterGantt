@@ -15,6 +15,8 @@ import type {
 import { PROJECT_STATUS_OPTIONS } from "./project-status";
 import { ProjectMasterSelectFields, useProjectMasterSelectionCatalog } from "./project-master-select-fields";
 
+import styles from "./create-project-form.module.css";
+
 const MINIMUM_PASSWORD_LENGTH = 1;
 const MAXIMUM_PASSWORD_LENGTH = 12;
 const MAXIMUM_OWNER_LENGTH = 100;
@@ -155,7 +157,7 @@ export function CreateProjectForm({ onBeginSubmission, onEndSubmission }: Submis
   }
 
   return (
-    <form className="project-form project-create-form" noValidate onSubmit={submit}>
+    <form className={`project-form project-create-form ${styles.createForm}`} noValidate onSubmit={submit}>
       <section
         aria-labelledby="project-create-basic-heading"
         className="project-create-section project-create-basic-section"
