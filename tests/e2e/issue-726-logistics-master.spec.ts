@@ -94,8 +94,11 @@ test("#726 Target0 master 설비·시스템 생성, 유형 실패 복구, Fleet�
   expect(readLegacyFixtureCounts(origin,f.publicId)).toEqual({targets:0,members:0,bindings:0,selectedMembers:0});
   await page.reload();
   await openWorkspaceView(page, "equipment");
+  await expect(page.getByText("작업 구역 목록을 확인하는 중이거나 사용할 수 없습니다.", { exact: true })).toHaveCount(0);
+  const tree = page.getByRole("tree", { name: "공정·설비 탐색" });
   await page.getByRole("button", { name: "모두 펼치기", exact: true }).click();
-  const equipmentRows = page.getByRole("treeitem", { name: "A 운반로봇", exact: true });
+  await expect(tree.getByRole("treeitem", { name: /^A 작업구역/ })).toBeVisible();
+  const equipmentRows = tree.getByRole("treeitem", { name: "A 운반로봇", exact: true });
   await expect(equipmentRows).toHaveCount(2);
   const path = page.getByRole("navigation", { name: "선택 경로" });
   for (const [level, parent] of [[5, "A 작업구역"], [4, "공정 미지정 설비"]] as const) {

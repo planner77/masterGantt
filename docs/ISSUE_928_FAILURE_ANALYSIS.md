@@ -33,3 +33,7 @@
 같은 후보의 Docker OCI와 격리 기동·API/SQLite 재시작은 PASS였다. 첫 공통 실행은 Unit 4,126 PASS/opt-in 3 SKIP 후 이전 생성 .next cache에서 BLOCKED였다. cache를 비공개로 옮긴 공통 재시도는 병행 중인 브라우저 출력의 삭제 경합 때문에 lint ENOENT로 실패했다. 독립 검사를 순차 수행하며 실패한 원본을 새 통과의 근거로 사용하지 않는다. LOCAL:928/928-final/fast, fast-retry, docker.
 
 교정 단언을 적용한 분리 실행에서 #890과 #717의 5폭·터치 캡처, #454 코드 검색 후 저장·활성 전환, 시스템 삭제 확인이 통과했다. #454 너비 검사는 긴 유형명 overflow를 추가로 검출했다. 코드 열 CSS 정리 중 이름 셀이 상태 셀의 줄바꿈 금지를 상속하게 된 것이 원인이었다. 이름 셀의 기존 줄바꿈을 복구하고 기존 containment 단언을 유지해 #454 두 유형·5폭·dialog 검사를 분리 재실행 1 PASS로 확인했다. 세 결과는 집중 검증이며 최종 admission과 별개다.
+
+## F928-005 — 읽기 전용 Milestone과 통합 트리 준비 시점
+
+`ae8c5343`의 공통 검사 및 build는 PASS, 영향 Unit 542 PASS였다. Chromium은 읽기 전용 #717과 실제 #726에서 FAIL한 뒤 Manager가 중단했다. 43 PASS, 2 FAIL, 1 중단, 233 미실행이다. #717의 읽기 전용 분기에서 이전 행의 disclosure를 조회하며 시간 초과했다. #726은 WorkArea context 도착 전 모두 펼치기를 눌러 일부 노드만 펼쳐졌고, API가 보존한 동일 설비 두 경로 중 하나만 화면에 나타났다. 새 원인 확인 경로와 구역 조회를 기다린 뒤의 기존 더보기 흐름으로 교정했다. 동일 시나리오의 생산 코드·timeout·재시도와 canonical 데이터 단언은 유지했다. 두 실제 SQLite 사례의 분리 재검증은 2 PASS다. LOCAL:928/consumer-probe.

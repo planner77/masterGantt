@@ -362,3 +362,5 @@ F927-009의 실제 SCOPED 구조 재검증 PASS를 append했으며 최종 문서
 초기 격리 차단과 날짜 표의 이전 열 개수 단언 교정은 [#928 실패 원장](ISSUE_928_FAILURE_ANALYSIS.md)에 남긴다.
 
 #928 F928-004에는 전체 Chromium의 캡처·이전 UI 단언·의존성 snapshot 차단과 분리 재현을 기록한다. [실패와 검증](ISSUE_928_FAILURE_ANALYSIS.md#f928-004--전체-chromium-실패-및-dependency-snapshot-차단).
+
+#928 F928-005는 읽기 전용 Milestone의 원문 요청 경로와 #931 통합 트리의 WorkArea 준비를 기존 SQLite 시나리오에 연결한다. [실패와 재검증](ISSUE_928_FAILURE_ANALYSIS.md#f928-005--읽기-전용-milestone과-통합-트리-준비-시점).

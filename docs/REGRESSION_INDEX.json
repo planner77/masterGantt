@@ -26292,6 +26292,79 @@
           ]
         }
       ]
+    },
+    {
+      "id": "F928-005",
+      "issue": 928,
+      "ledger": "docs/ISSUE_928_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        927,
+        931
+      ],
+      "domain": "identifier-presentation",
+      "layer": "chromium",
+      "keywords": [
+        "UX-13",
+        "UX-14",
+        "identifier",
+        "Chromium"
+      ],
+      "cause": "Milestone 읽기 전용의 이전 disclosure와 비동기 WorkArea 준비 전 트리 확장",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/e2e/issue-717-identity-persistence.spec.ts",
+          "case": "실제 HTTP·SQLite에서 동명 Milestone 편집·삭제와 읽기 전용 복사",
+          "historical": false
+        },
+        {
+          "path": "tests/e2e/issue-726-logistics-master.spec.ts",
+          "case": "실제 Fleet에서 공정 미지정 및 연결 WorkArea 두 경로",
+          "historical": false
+        }
+      ],
+      "residualRisk": "교정한 정확 source에서 영향 Chromium과 admission 필요",
+      "events": [
+        {
+          "id": "f928-005-targeted",
+          "at": "2026-11-30T03:32:37.054Z",
+          "timeNote": "원본 로컬 보고 또는 trace 종료 시각",
+          "stage": "PLAYWRIGHT",
+          "status": "BLOCKED",
+          "sourceSha": "ae8c534338157c83ee373e3b859f27130dcd7b61",
+          "fixSourceSha": null,
+          "sourceFingerprint": "0681df2e0fcc2af55cd6baf2e8aed1aea53724d952cbfe432998951e97de2d0d",
+          "sourceNote": "고정 baseline의 exact source",
+          "environment": "local-928",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Playwright1.63.0",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=targeted",
+            "--base=d4ed55b4d6527d1fb705a68000c1252d944936d2",
+            "--issue=928",
+            "--report-dir=.prepr-reports/928-final/targeted"
+          ],
+          "exit": 1,
+          "expected": "읽기 전용 원문 접근과 동일 설비 두 경로 유지",
+          "actual": "43 PASS/2 FAIL/1 중단/233 미실행",
+          "input": "동명 Milestone과 Fleet의 합성 실제 SQLite 자료",
+          "classification": "STALE_UI_ENTRY_POINT_AND_ASYNC_READINESS",
+          "recovery": "기존 원인 조회 단계와 WorkArea 준비를 기다린 뒤 조작, 분리 2 PASS",
+          "residualRisk": "교정한 정확 source에서 영향 Chromium과 admission 필요",
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_928_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
