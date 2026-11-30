@@ -644,6 +644,7 @@ export function ProjectLogisticsManagement({
 
   const placementNode = masterTree?.nodes.get(placement?.node.key ?? "");
   const placementArea = placementWorkArea(placementNode);
+  const placementTypeCode = placementNode?.type?.code;
   const placementStale = !!placement && (placement.revision !== revision ||
     placement.catalogRevision !== workareaContext?.processCatalogRevision);
   const sharing = placement?.action === "linkEquipment";
@@ -651,20 +652,20 @@ export function ProjectLogisticsManagement({
     !!placementArea?.editable && placementArea.source === "project" && !placementStale &&
     (!sharing || (typeCatalogState === "ready" && !placementNode?.parent?.inactive &&
       !!placementNode?.type?.active && placementArea.equipmentTypes?.some(type =>
-        type.active && type.code === placementNode.type?.code)));
+        type.active && type.code === placementTypeCode)));
   const [linkCandidates, connectedEquipment] = useMemo(() => {
     const candidates: EquipmentDto[] = [];
     const connected: EquipmentDto[] = [];
-    if (sharing && placementArea && placementNode?.type) {
+    if (sharing && placementArea && placementTypeCode) {
       for (const equipment of logistics.equipment) {
-        if (!equipment.active || equipment.equipmentType !== placementNode.type.code) continue;
+        if (!equipment.active || equipment.equipmentType !== placementTypeCode) continue;
         const usage = masterTree?.equipmentUsage.get(equipment.id);
         if (usage?.paths.some(path => placementWorkArea(path)?.id === placementArea.id)) connected.push(equipment);
         else if (usage?.complete && usage.paths.length < 200) candidates.push(equipment);
       }
     }
     return [candidates, connected];
-  }, [logistics.equipment, masterTree, placementArea, placementNode?.type, sharing]);
+  }, [logistics.equipment, masterTree, placementArea, placementTypeCode, sharing]);
   const canSavePlacement = !!placement && placementReady && editable && !busy && !isSubmitting && !workareaLocked &&
     (sharing ? linkCandidates.some(item => item.id === placement.value) : placement.action !== "addType" || !!placement.value);
 

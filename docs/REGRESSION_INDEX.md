@@ -405,3 +405,5 @@ F930-004의 checkout 실행 권한과 Chromium 스냅샷 fingerprint 차단을 [
 [F932-001](ISSUE_932_FAILURE_ANALYSIS.md#f932-001--task-참조-설비의-workarea-변경과-ac04-충돌)은 Task·기존 Target에서 참조하는 설비의 WorkArea 변경 시 409와 전체 롤백을 보호하는 기존 회귀를 AC04 검토에 연결한다. 기준 SQLite 검사는 통과했으며 [Work Packet](exec-plans/active/ISSUE_932.md)에 Owner 결정 대기와 새 검증 범위를 기록했다.
 
 [F932-002](ISSUE_932_FAILURE_ANALYSIS.md#f932-002--workarea-배열의-uuid-정렬과-테스트-입력-순서-차이)–[F932-006](ISSUE_932_FAILURE_ANALYSIS.md#f932-006--vitest-별칭으로-신규-트리-단위-검사가-수집되지-않음)은 구역 링크 집합, 실제 유형명, dialog 초기 포커스와 Escape, 단위 검사 수집 경계를 연결한다. [UX-13/14](ui-policy/ISSUE_932.json)의 근거는 #762의 같은 source 합성 Chromium 산출물이다.
+
+[F932-007](ISSUE_932_FAILURE_ANALYSIS.md#f932-007--공통-lint의-공유-후보-memo-의존성-불일치)와 [F932-008](ISSUE_932_FAILURE_ANALYSIS.md#f932-008--기존-고정-번역-키와-새-공유-상태-키-충돌)은 공유 후보 계산의 React Compiler 계약과 #892 고정 UI 카탈로그 충돌 목록을 실제 재검증에 연결한다.

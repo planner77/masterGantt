@@ -28299,6 +28299,132 @@
           "remoteCi": "N/A"
         }
       ]
+    },
+    {
+      "id": "F932-007",
+      "issue": 932,
+      "ledger": "docs/ISSUE_932_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        892,
+        932
+      ],
+      "domain": "equipment-work-area",
+      "layer": "React Compiler memo 의존성",
+      "keywords": [
+        "React Compiler memo 의존성",
+        "WorkArea"
+      ],
+      "cause": "공통 lint exit 1. React Compiler 의존성 추론과 후보 memo 배열이 다르다.",
+      "tests": [
+        {
+          "path": "tests/e2e/issue-762-process-workareas.spec.ts",
+          "case": "#932 shares and unlinks the existing equipment UUID even with a direct Task reference"
+        }
+      ],
+      "residualRisk": "수정 source의 동일 Gate를 다시 수행한다.",
+      "events": [
+        {
+          "id": "F932-007-first",
+          "at": null,
+          "timeNote": "2026-11-30 KST. 정제한 원시 보고 참조.",
+          "stage": "STATIC",
+          "status": "FAIL",
+          "sourceSha": "8ed3b8fe6d4ec616ef521ce1913e6b1dfc9ab937",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "정확한 HEAD의 정제한 결과. 전체 지문은 로컬 보고에 보존한다.",
+          "environment": "로컬 격리 합성 검증",
+          "environmentVersion": "Node 22.14.0 npm 11.10.0",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=fast",
+            "--issue=932",
+            "--base=3b4992979758eda5ebf0374c72962ff27bb3cb8c"
+          ],
+          "exit": 1,
+          "expected": "공통 lint 및 영향 단위 검사가 성공한다.",
+          "input": "#932 공유 연결 후보",
+          "actual": "공통 lint exit 1. React Compiler 의존성 추론과 후보 memo 배열이 다르다.",
+          "classification": "PRODUCT_UI",
+          "recovery": "유형 코드를 별도 값으로 추출한다.",
+          "residualRisk": "수정 source의 공통/영향 Gate 재실행 필요.",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_932_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A"
+        }
+      ]
+    },
+    {
+      "id": "F932-008",
+      "issue": 932,
+      "ledger": "docs/ISSUE_932_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        892,
+        932
+      ],
+      "domain": "equipment-work-area",
+      "layer": "고정 UI 번역 충돌",
+      "keywords": [
+        "고정 UI 번역 충돌",
+        "WorkArea"
+      ],
+      "cause": "영향 단위 검사 742 PASS / 1 FAIL. 기존 카탈로그 키와 충돌했다.",
+      "tests": [
+        {
+          "path": "tests/lib/i18n-overrides.test.ts",
+          "case": "matches static source, preserves merge precedence and explicitly checks reviewed collisions"
+        }
+      ],
+      "residualRisk": "수정 source의 동일 Gate를 다시 수행한다.",
+      "events": [
+        {
+          "id": "F932-008-first",
+          "at": null,
+          "timeNote": "2026-11-30 KST. 정제한 원시 보고 참조.",
+          "stage": "UNIT",
+          "status": "FAIL",
+          "sourceSha": "8ed3b8fe6d4ec616ef521ce1913e6b1dfc9ab937",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "정확한 HEAD의 정제한 결과. 전체 지문은 로컬 보고에 보존한다.",
+          "environment": "로컬 격리 합성 검증",
+          "environmentVersion": "Node 22.14.0 npm 11.10.0",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=targeted",
+            "--issue=932",
+            "--base=3b4992979758eda5ebf0374c72962ff27bb3cb8c"
+          ],
+          "exit": 1,
+          "expected": "공통 lint 및 영향 단위 검사가 성공한다.",
+          "input": "#932 공유 연결 후보",
+          "actual": "영향 단위 검사 742 PASS / 1 FAIL. 기존 카탈로그 키와 충돌했다.",
+          "classification": "PRODUCT_UI",
+          "recovery": "공정 사용 상태 전용 키를 사용한다.",
+          "residualRisk": "수정 source의 공통/영향 Gate 재실행 필요.",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_932_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A"
+        }
+      ]
     }
   ]
 }

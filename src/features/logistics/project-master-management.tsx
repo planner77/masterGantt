@@ -84,6 +84,7 @@ export function ProjectMasterManagement({ publicId, active, editable, busy, logi
   const rowRefs = useRef(new Map<string, HTMLElement>());
   const navigationId = useId();
   const detailId = useId();
+  const sharedDescriptionId = useId();
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
@@ -282,6 +283,7 @@ export function ProjectMasterManagement({ publicId, active, editable, busy, logi
   const subject = menuNode?.equipment ?? menuNode?.process ?? menuNode?.area ?? menuNode?.type;
   return <div className={styles.workspace} hidden={!active} data-detail={detail} style={{ "--tree-width": `${width}px` } as React.CSSProperties}>
     <aside className={styles.navigation} id={navigationId} aria-label={t("공정·설비 탐색")}>
+      <span id={sharedDescriptionId} hidden>{t("공유 설비")}</span>
       <div className={styles.tools}>
         <div className={styles.searchTools}>
           <input type="search" aria-label={t("이름, 코드 또는 ID 검색")} placeholder={t("이름, 코드 또는 ID 검색")} value={query} onChange={event => setQuery(event.target.value)} />
@@ -314,7 +316,7 @@ export function ProjectMasterManagement({ publicId, active, editable, busy, logi
           const shared = usage?.complete && usage.processCount >= 2 && usage.paths.includes(node);
           return <div key={node.key} className={styles.row} style={{ "--indent": `${Math.min(depth - 1, 10) * 13}px` } as React.CSSProperties}>
             <div role="treeitem" aria-level={depth} aria-selected={selected === node} aria-expanded={branch ? open : undefined}
-              aria-description={shared ? t("공유 설비") : undefined}
+              aria-describedby={shared ? sharedDescriptionId : undefined}
               tabIndex={currentFocus === node.key ? 0 : -1} className={styles.item}
               ref={element => { if (element) rowRefs.current.set(node.key, element); else rowRefs.current.delete(node.key); }}
               onKeyDown={event => treeKey(event, node)} onClick={() => choose(node)}
@@ -377,9 +379,9 @@ export function ProjectMasterManagement({ publicId, active, editable, busy, logi
           <div><dt>{t("수량")}</dt><dd>{formatNumber(equipment.quantity)}</dd></div>
           <div><dt>{t("주 관리 공정")}</dt><dd>{equipment.processId ? tree.processes.get(equipment.processId)?.label ?? t("공정 참조 확인 필요") : t("미지정")}</dd></div>
           {usage?.complete && usage.processCount >= 2 ?
-            <div><dt>{t("사용 상태")}</dt><dd>{t("공유 설비 · {count}개 공정", { count: formatNumber(usage.processCount) })}</dd></div> : null}
+            <div><dt>{t("공정 사용 상태")}</dt><dd>{t("공유 설비 · {count}개 공정", { count: formatNumber(usage.processCount) })}</dd></div> : null}
           {usage?.complete && usage.processCount === 1 && usage.paths.length > 1 ?
-            <div><dt>{t("사용 상태")}</dt><dd>{t("한 공정 내 {count}개 구역", { count: formatNumber(usage.paths.length) })}</dd></div> : null}
+            <div><dt>{t("공정 사용 상태")}</dt><dd>{t("한 공정 내 {count}개 구역", { count: formatNumber(usage.paths.length) })}</dd></div> : null}
           <div><dt>{t("담당 리소스")}</dt><dd>{equipment.resourceRoles.map(role => `${role.resourceName} (${role.role})`).join(", ") || "—"}</dd></div>
           <div><dt>{t("설명")}</dt><dd>{equipment.description || "—"}</dd></div>
           {logistics.taskEquipmentLinks ? <div><dt>{t("직접 연결 작업")}</dt>

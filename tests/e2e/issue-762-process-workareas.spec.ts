@@ -448,7 +448,7 @@ test("#932 shares and unlinks the existing equipment UUID even with a direct Tas
   const equipmentRows = tree.getByRole("treeitem", { name: equipment.name, exact: true });
   await search.fill(equipment.id);
   await expect(equipmentRows).toHaveCount(3);
-  await expect(equipmentRows.and(tree.locator('[aria-description]'))).toHaveCount(0);
+  await expect(equipmentRows.and(tree.locator('[aria-describedby]'))).toHaveCount(0);
   await equipmentRows.first().click();
   await expect(page.getByText("한 공정 내 2개 구역", { exact: true })).toBeVisible();
   await search.clear();
@@ -524,8 +524,9 @@ test("#932 shares and unlinks the existing equipment UUID even with a direct Tas
   expect(unitAfter).toMatchObject({ quantity: 1, workAreaLinks: [{ processId: processB, workAreaId: areaB }] });
 
   await search.fill(equipment.id);
-  const sharedRows = equipmentRows.and(tree.locator('[aria-description="공유 설비"]'));
+  const sharedRows = equipmentRows.and(tree.locator('[aria-describedby]'));
   await expect(sharedRows).toHaveCount(3);
+  await expect(sharedRows.first()).toHaveAccessibleDescription("공유 설비");
   await sharedRows.first().click();
   await expect(page.getByText("공유 설비 · 2개 공정", { exact: true })).toBeVisible();
   const usageLink = page.getByRole("button", { name: "검사 / 검사 A구역", exact: true });

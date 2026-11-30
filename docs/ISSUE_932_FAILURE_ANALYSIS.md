@@ -37,3 +37,11 @@ Owner가 선택지 2를 승인했다. Task 직접 연결만 WorkArea 변경 보�
 ### 집중 재검증
 
 `25cc87b8`에서 `npm run test:e2e -- --project=chromium --workers=1 --retries=0 tests/e2e/issue-762-process-workareas.spec.ts --grep '#932'`가 1 PASS, exit 0이었다. 같은 fixture에서 Task 참조 보존, 공유 추가·해제와 마지막 연결, 삭제 보호, 실제 stale 412, pending Escape 잠금, 검색창 초기 포커스, 30개 화면 크기·언어·입력 조합과 읽기 전용 터치를 검사했다. 최초 실패와 별도 후보의 집중 PASS를 같은 최종 admission으로 합산하지 않는다.
+
+## F932-007 — 공통 lint의 공유 후보 memo 의존성 불일치
+
+후보 `8ed3b8fe`, 2026-11-30 KST, STATIC. `verify-prepr --mode=fast --issue=932`의 lint exit 1. React Compiler가 후보 산출의 의존성을 노드 전체로 추론했다. 필요한 유형 코드만 먼저 꺼내 사용하도록 고쳤다. 공유 트리 설명도 표준 `aria-describedby`로 연결하고 브라우저에서 접근성 설명을 확인한다. [로컬 근거] LOCAL:932/fast01.log.
+
+## F932-008 — 기존 고정 번역 키와 새 공유 상태 키 충돌
+
+후보 `8ed3b8fe`, 2026-11-30 KST, UNIT. `verify-prepr --mode=targeted --issue=932`의 단위 검사에서 742 PASS / 1 FAIL과 종료를 기록했다. #892의 기존 키 충돌 목록에 공유 상세의 새 `사용 상태` 키가 추가되었다. 용도가 구체적인 `공정 사용 상태`를 사용해 기존 카탈로그 우선순위를 유지한다. 최초 targeted는 공통 lint 실패를 검토하며 중단했고 Chromium 단계는 미실행이다. [로컬 근거] LOCAL:932/targeted01.log.
