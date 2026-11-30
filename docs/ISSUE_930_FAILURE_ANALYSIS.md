@@ -63,3 +63,9 @@
 `8b6cd5e92dde976afaa74cb0e22646b4e1f90cdb`에서 공통 4,126 PASS와 기존 benchmark 3 SKIP, production build, 영향 Unit 189 PASS, Chromium 84 PASS, 스냅샷 검산과 Docker/실제 API/SQLite 재시작이 모두 통과했다. 그 source의 최종 `admit`는 `docs/ui-policy/ISSUE_930.json` 누락으로 BLOCKED됐다. 해당성 schema, 이유와 결과의 세 항목을 요구했다. 실제 실패와 모든 검사 보고서는 유지한다. `LOCAL:930/clean-admit`.
 
 #930은 브라우저 spec·문서와 버전 메타데이터만 변경한다. UI 적용성의 구체적인 N_A를 [Issue 선언](ui-policy/ISSUE_930.json)에 추가한다. 기존 제품의 영향 브라우저 검증은 계속 필수다. 처음의 신선한 검증을 선언이 포함된 새 source에 승계하지 않고 같은 환경에서 공통·영향·Docker·admit를 모두 재실행한다.
+
+## F930-009 — Docker의 Node 헤더 체크섬 다운로드 연결 시간 초과
+
+`21fcf959f9d6a8cf9f56ebadc0e9d9665856ce13`에서 공통 4,126 PASS·기존 3 SKIP·production build, 영향 Unit 189 PASS·Chromium 84 PASS와 스냅샷 검산을 확인했다. Docker Buildx의 `npm ci`가 `better-sqlite3`의 native build 중 Node 26.8.2 헤더 tar HTTP 200 뒤 공식 `SHASUMS256.txt`에 연결할 때 10초 timeout으로 exit 1이었다. 빌더 정리는 통과했고 해당 회차의 이미지 smoke와 admission은 NOT TESTED다. 원본 Buildx 로그와 실패 보고서는 `LOCAL:930/policy-docker`에 보존한다. [#751의 동일 다운로드 경계](ISSUE_751_FAILURE_ANALYSIS.md).
+
+호스트 재조회에서 공식 체크섬을 확인했다. 같은 Node 26.8.2의 이전 로컬 검증 runtime으로 격리 bridge의 공식 체크섬 파일과 헤더를 다시 요청해 모두 HTTP 200과 SHA-256 일치를 확인했다. 이 진단은 새 source의 Docker gate를 대체할 수 없다. 다음 정확 source 검증에서 Docker를 먼저 실행하며 Dockerfile, Node 버전과 체크섬 검사는 변경하지 않는다. `LOCAL:930/node26-docker-connectivity.log`.

@@ -27691,6 +27691,101 @@
           ]
         }
       ]
+    },
+    {
+      "id": "F930-009",
+      "issue": 930,
+      "ledger": "docs/ISSUE_930_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        751,
+        908
+      ],
+      "domain": "local-verification",
+      "layer": "Docker native dependency build",
+      "keywords": [
+        "better-sqlite3",
+        "node-gyp",
+        "Node headers",
+        "SHASUMS256.txt",
+        "ConnectTimeoutError"
+      ],
+      "cause": "공식 Node 헤더는 성공했으나 같은 릴리스의 체크섬 서버 연결이 제한 시간 안에 열리지 않아 native configure가 종료됐다.",
+      "tests": [
+        {
+          "path": "tests/scripts/prepr-docker.test.ts",
+          "case": "exact source Docker/OCI evidence and local runtime smoke"
+        },
+        {
+          "path": "tests/scripts/issue-751-native-node-headers.test.ts",
+          "case": "Native node headers and official SHASUMS256 integrity boundary"
+        }
+      ],
+      "residualRisk": "후속 read-only HTTP/해시 성공은 실제 Buildx 단계와 runtime을 대신하지 못한다.",
+      "events": [
+        {
+          "id": "F930-009-policy-docker-node-checksum-connect-timeout",
+          "at": "2026-11-30T12:15:44.560Z",
+          "stage": "DOCKER",
+          "status": "FAIL",
+          "sourceSha": "21fcf959f9d6a8cf9f56ebadc0e9d9665856ce13",
+          "fixSourceSha": null,
+          "sourceFingerprint": "97f145144dd63094ff533fde9ba2bc16be60525b2790e8bf4f2bb356389a8739",
+          "sourceNote": "확정 clean source Docker 실제 build, 별도 동일 source fast/targeted PASS",
+          "environment": "LOCAL #930 Buildx Linux AMD64 공식 Node 26 bookworm digest",
+          "environmentVersion": "Node 26.8.2, node-gyp 12.4.0, better-sqlite3 13.0.3, Docker 29.8.0",
+          "command": [
+            "docker",
+            "buildx",
+            "build",
+            "--builder",
+            "mastergantt-prepr-39d340c6-ef1",
+            "--platform=linux/amd64",
+            "--provenance=mode=max",
+            "--attest=type=sbom,generator=docker.io/docker/buildkit-syft-scanner@sha256:873a7458c3c8ac8e32c7b796c10e1600b07b963d2aa000a72a2d97aaaa2d6315",
+            "--metadata-file",
+            "<checkout>/.prepr-reports/930-policy-docker/buildkit-metadata.json",
+            "--label",
+            "org.opencontainers.image.revision=21fcf959f9d6a8cf9f56ebadc0e9d9665856ce13",
+            "--label",
+            "org.opencontainers.image.source=https://github.com/planner77/masterGantt",
+            "--file",
+            "deploy/docker/Dockerfile",
+            "--build-arg",
+            "VERSION=1.1.3",
+            "--output",
+            "type=oci,dest=<checkout>/.prepr-reports/930-policy-docker/buildkit-image.oci.tar,compression=gzip,force-compression=true",
+            "--tag",
+            "mastergantt-prepr-39d340c6-ef1:check",
+            "."
+          ],
+          "exit": 1,
+          "expected": "공식 헤더와 SHA-256을 확인한 native SQLite OCI 빌드와 실제 smoke",
+          "actual": "헤더 tar HTTP 200 뒤 체크섬 파일 ConnectTimeoutError 10000ms, isolated builder cleanup 성공, runtime/admit NOT TESTED. 독립 bridge 재조회 200/200 및 SHA-256 일치.",
+          "input": "정확 source Docker context와 공식 Node 26.8.2 헤더/체크섬",
+          "classification": "EXTERNAL_DEPENDENCY_CONNECT_TIMEOUT",
+          "recovery": "공식 입력의 호스트·격리 bridge 재검증. 기존 이미지 build와 checksum을 유지하며 동일 최종 source 필수 모드의 Docker를 먼저 다시 실행.",
+          "residualRisk": "외부 의존 연결의 단발 실패는 다시 발생할 수 있다.",
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:930/policy-docker.log"
+            },
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:930/node26-docker-connectivity.log"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_930_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
