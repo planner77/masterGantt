@@ -28425,6 +28425,71 @@
           "remoteCi": "N/A"
         }
       ]
+    },
+    {
+      "id": "F932-009",
+      "issue": 932,
+      "ledger": "docs/ISSUE_932_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        726,
+        932
+      ],
+      "domain": "equipment-work-area",
+      "layer": "기존 Chromium HTTP 계약",
+      "keywords": [
+        "Task 직접 연결",
+        "EQUIPMENT_WORK_AREA_IN_USE",
+        "200"
+      ],
+      "cause": "Owner가 Task 직접 참조의 WorkArea 변경 200을 승인했으나 기존 fixture가 409를 단언했다.",
+      "tests": [
+        {
+          "path": "tests/e2e/issue-726-task-logistics.spec.ts",
+          "case": "#726 Target0에서 기존 Task에 원본 설비·System 직접 연결, 중복 제출 방지, reload·Summary 상속"
+        }
+      ],
+      "residualRisk": "수정 후보에서 동일 Chromium 영향 검사를 다시 수행한다.",
+      "events": [
+        {
+          "id": "F932-009-legacy-409-expectation",
+          "at": null,
+          "timeNote": "2026-11-30 KST. 실제 실행 시각과 trace는 로컬 보고에 보존.",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "09b46bd6ba0793fd64a1d35ed5492d3576445db3",
+          "fixSourceSha": null,
+          "sourceFingerprint": "f452c43b788dc8c53e5270d83a7cfd827eda50f9e1567c15a9a09636b632749c",
+          "sourceNote": "공통 검사와 동일한 fixed HEAD. 브라우저는 로컬 snapshot.",
+          "environment": "로컬 Chromium 및 격리 합성 SQLite",
+          "environmentVersion": "Node 22.14.0, Playwright 1.63.0",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=targeted",
+            "--issue=932",
+            "--base=3b4992979758eda5ebf0374c72962ff27bb3cb8c"
+          ],
+          "exit": null,
+          "exitNote": "개별 409 단언 FAIL 뒤 runner를 중단했다. 실행 전체 BLOCKED.",
+          "expected": "기존 Target0 테스트가 PATCH 409를 기대했다.",
+          "input": "직접 Task 참조만 있는 설비의 구역 추가 요청.",
+          "actual": "실제 200. #726 기존 테스트의 예상 상태 값에서 실패. 48 PASS / 1 FAIL 뒤 실행 중단.",
+          "classification": "STALE_TEST_CONTRACT",
+          "recovery": "Task와 원본 보존을 포함한 새 승인 200을 검증한다. Target 전용 409는 유지한다.",
+          "residualRisk": "같은 source의 최종 영향 검사 필요.",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_932_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A"
+        }
+      ]
     }
   ]
 }

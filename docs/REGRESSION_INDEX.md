@@ -407,3 +407,5 @@ F930-004의 checkout 실행 권한과 Chromium 스냅샷 fingerprint 차단을 [
 [F932-002](ISSUE_932_FAILURE_ANALYSIS.md#f932-002--workarea-배열의-uuid-정렬과-테스트-입력-순서-차이)–[F932-006](ISSUE_932_FAILURE_ANALYSIS.md#f932-006--vitest-별칭으로-신규-트리-단위-검사가-수집되지-않음)은 구역 링크 집합, 실제 유형명, dialog 초기 포커스와 Escape, 단위 검사 수집 경계를 연결한다. [UX-13/14](ui-policy/ISSUE_932.json)의 근거는 #762의 같은 source 합성 Chromium 산출물이다.
 
 [F932-007](ISSUE_932_FAILURE_ANALYSIS.md#f932-007--공통-lint의-공유-후보-memo-의존성-불일치)와 [F932-008](ISSUE_932_FAILURE_ANALYSIS.md#f932-008--기존-고정-번역-키와-새-공유-상태-키-충돌)은 공유 후보 계산의 React Compiler 계약과 #892 고정 UI 카탈로그 충돌 목록을 실제 재검증에 연결한다.
+
+[F932-009](ISSUE_932_FAILURE_ANALYSIS.md#f932-009--726-기존-task-브라우저-검사에-이전-409-단언이-남음)은 #726 Target0의 실제 HTTP 200과 Task 관계 및 설비 원본 보존을 검증한다. 기존 Target 전용 409 및 인가·revision 실패는 별도 실제 검사로 유지한다.

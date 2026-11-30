@@ -45,3 +45,9 @@ Owner가 선택지 2를 승인했다. Task 직접 연결만 WorkArea 변경 보�
 ## F932-008 — 기존 고정 번역 키와 새 공유 상태 키 충돌
 
 후보 `8ed3b8fe`, 2026-11-30 KST, UNIT. `verify-prepr --mode=targeted --issue=932`의 단위 검사에서 742 PASS / 1 FAIL과 종료를 기록했다. #892의 기존 키 충돌 목록에 공유 상세의 새 `사용 상태` 키가 추가되었다. 용도가 구체적인 `공정 사용 상태`를 사용해 기존 카탈로그 우선순위를 유지한다. 최초 targeted는 공통 lint 실패를 검토하며 중단했고 Chromium 단계는 미실행이다. [로컬 근거] LOCAL:932/targeted01.log.
+
+## F932-009 — #726 기존 Task 브라우저 검사에 이전 409 단언이 남음
+
+후보 `09b46bd6`, 2026-11-30 KST. 공통 검사, 영향 Unit 743건 및 Docker/SQLite가 통과했다. 영향 Chromium 제48번 #726의 실제 PATCH는 새 승인 계약의 200이었고 이전 테스트의 409 단언에서 FAIL했다. 첫 49건 중 48 PASS / 1 FAIL까지 관측한 뒤 Chromium 실행을 중단했다. 전체 targeted는 BLOCKED이며 나머지 케이스는 미실행이다. LOCAL:932/targeted02.log 및 #726의 원본 trace를 보존한다.
+
+동일 #726 흐름에서 실제 PATCH 200, Project revision 1회 증가, 설비 UUID·수량·주 관리 공정·Task/Summary 관계 보존을 단언한다. 기존 Origin403, revision412, session401의 전체 무변경 검사는 유지한다. 기존 Target의 409는 ProcessContext의 별도 검사에 남긴다.

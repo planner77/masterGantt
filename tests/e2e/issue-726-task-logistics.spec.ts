@@ -155,15 +155,20 @@ test("#726 Target0에서 기존 Task에 원본 설비·System 직접 연결, 중
     await unauthenticated.close();
   }
   const linkedEquipment = originals.equipment.find(row => row.code === "AMR-A")!;
-  const conflict = await page.request.patch(`${f.api}/logistics/equipment/${linkedEquipment.id}`, { headers, data: {
-    processCatalogRevision: f.catalog.data.processCatalogRevision,
-    workAreaLinks: [{ processId: f.processIds[0], workAreaId: f.catalog.data.workAreas.find(row => row.code === "WA-A")!.id }],
+  const workAreaLinks = [{ processId: f.processIds[0], workAreaId: f.catalog.data.workAreas.find(row => row.code === "WA-A")!.id }];
+  const placement = await page.request.patch(`${f.api}/logistics/equipment/${linkedEquipment.id}`, { headers, data: {
+    processCatalogRevision: f.catalog.data.processCatalogRevision, workAreaLinks,
   } });
-  expect(conflict.status()).toBe(409);
-  const conflictBody = await conflict.json();
-  expect(conflictBody.error.code).toBe("EQUIPMENT_WORK_AREA_IN_USE");
-  evidence.push({ boundary: "linked-equipment-workarea-change", status: conflict.status(), code: conflictBody.error.code });
-  await unchanged();
+  expect(placement.status()).toBe(200);
+  const afterPlacement = await f.snapshot();
+  expect(afterPlacement.data.project.revision).toBe(beforeRejectedWrites.data.project.revision + 1);
+  expect(afterPlacement.data.tasks).toEqual(beforeRejectedWrites.data.tasks);
+  expect(await readLinks(f.task.taskId)).toEqual(beforeChildLinks);
+  expectOriginals(afterPlacement.data.logistics!, beforeRejectedWrites.data.logistics!);
+  expect(afterPlacement.data.logistics!.equipment.find(row => row.id === linkedEquipment.id)).toMatchObject({
+    id: linkedEquipment.id, processId: linkedEquipment.processId, quantity: linkedEquipment.quantity, workAreaLinks,
+  });
+  evidence.push({ boundary: "linked-equipment-workarea-change", status: placement.status() });
   await test.info().attach("issue-726-real-http-write-boundaries", { contentType: "application/json", body: Buffer.from(JSON.stringify(evidence, null, 2)) });
 });
 
