@@ -598,7 +598,7 @@ test("#869 Issue list owns vertical scrolling and editor keeps title above the s
         content: "#project-issue-description", form: "form", scroll: '[data-editor-body="issue"]',
       });
       const taskField = editor.locator("#project-issue-task");
-      const equipment = editor.locator("fieldset").filter({ has: editor.getByTestId("issue-equipment-count") }).first();
+      const equipment = editor.locator("fieldset").filter({ has: page.getByTestId("issue-equipment-count") }).first();
       const taskBounds = (await taskField.boundingBox())!;
       const equipmentBounds = (await equipment.boundingBox())!;
       if (width >= 768) expect(equipmentBounds.x).toBeGreaterThanOrEqual(taskBounds.x + taskBounds.width);

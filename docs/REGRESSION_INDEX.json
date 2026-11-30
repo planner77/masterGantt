@@ -115,6 +115,11 @@
       "issue": 928,
       "primaryIssue": 928,
       "ledger": "docs/ISSUE_928_FAILURE_ANALYSIS.md"
+    },
+    {
+      "issue": 929,
+      "primaryIssue": 929,
+      "ledger": "docs/ISSUE_929_FAILURE_ANALYSIS.md"
     }
   ],
   "failures": [
@@ -26361,6 +26366,85 @@
             {
               "kind": "DOCUMENT",
               "reference": "docs/ISSUE_928_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F929-001",
+      "issue": 929,
+      "ledger": "docs/ISSUE_929_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        927,
+        928
+      ],
+      "domain": "ui-density",
+      "layer": "local-admission",
+      "keywords": [
+        "UX-14",
+        "impact selection",
+        "browser evidence"
+      ],
+      "cause": "실제 신·구 소비자의 영향 매핑 누락",
+      "historyOnly": false,
+      "tests": [
+        {
+          "path": "tests/e2e/project-create-layout.spec.ts",
+          "case": "프로젝트 생성 섹션과 좁은 폭 입력 reflow",
+          "historical": false
+        },
+        {
+          "path": "tests/e2e/logistics-dashboard-request-state.spec.ts",
+          "case": "KPI 긴 제목과 연관 일정 드릴",
+          "historical": false
+        },
+        {
+          "path": "tests/e2e/project-settings-layout-490.spec.ts",
+          "case": "기본 정보 탭의 상태별 폭과 저장",
+          "historical": false
+        }
+      ],
+      "residualRisk": "영향 실행과 정확 소스 검증은 별도",
+      "events": [
+        {
+          "id": "f929-001-selection",
+          "at": "2026-11-30T05:56:16.796Z",
+          "timeNote": "로컬 선택 보고 종료 시각",
+          "stage": "LOCAL_PREP",
+          "status": "NOT TESTED",
+          "sourceSha": "dbef326dda08f1db761561f94abb3fa336e8c1f1",
+          "fixSourceSha": "58718abe4bb4a6d0719c8f78512217b87f6e40a6",
+          "sourceFingerprint": "bc29330f2bc19cd328824d5e1859f0937c3fb4472d223124b931247deebba9ae",
+          "sourceNote": "고정 main의 dry-run 소스",
+          "environment": "local-929",
+          "environmentVersion": "Node22.14.0/npm11.10.0",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=targeted",
+            "--base=265493fb8faa42423f8726c92ecff8f39d70f7dd",
+            "--issue=929",
+            "--risk=HIGH",
+            "--dry-run",
+            "--report-dir=.prepr-reports/929-selection"
+          ],
+          "exit": 0,
+          "expected": "직접 및 인접 브라우저 테스트의 영향 매핑",
+          "actual": "6개 경로 미매핑으로 선택 BLOCKED, 테스트 미실행",
+          "input": "프로젝트·KPI 스타일과 밀도 관측 helper",
+          "classification": "IMPACT_SELECTION_MAPPING",
+          "recovery": "P02 전용 모듈과 실제 소비자 매핑; 재선정 READY",
+          "residualRisk": "영향 실행과 정확 소스 검증은 별도",
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_929_FAILURE_ANALYSIS.md"
             }
           ]
         }
