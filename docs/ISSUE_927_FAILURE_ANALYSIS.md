@@ -73,3 +73,7 @@ F927-007 후속 문서 편집 중 구조 validator exit1/FAIL(205 failures/398 e
 F927-009 경로 검사 재실행은207 failures/409 events에서 새 entry의 테스트명을 `issue-ledger.test.ts`로 오기해 exit1/FAIL했다. 실제 `issue-ledger-verifier.test.ts`로 정정하고 이 두 번째 문서 입력 FAIL도 별도 event로 보존했다.
 
 교정 뒤 구조 validator는207 failures/410 events·append-only PASS/exit0였다. 미커밋 문서의 SCOPED 결과로 기록하며 publicationEvidence=false이고 최종 exact source 검증을 대체하지 않는다.
+
+### F927-005 후속 — #930의 Chromium 가로채기 해제 대조
+
+[#930 원장](ISSUE_930_FAILURE_ANALYSIS.md)에서 원래 trace의 새 details 요청 발신 시점과 `unroute()` 구간을 대조했다. Chromium 153에서 해제 경합 중 HTTP POST가 서버에 도착하지 않는 upstream 결함을 합성 대조로 재현했다. 원본 #734 재현과 영향 검증의 판정은 #930에 기록한다.

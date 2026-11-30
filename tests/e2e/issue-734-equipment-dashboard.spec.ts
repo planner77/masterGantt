@@ -302,17 +302,39 @@ test("#734 stale와 pending 보고서에서 원본 명령 차단·새 Task 저�
   const row = root(page).locator(`tr[data-dimension="equipment"][data-entity-id="${f.equipment.id}"]`); await row.getByRole("button", { name: "상세", exact: true }).click();
   const detail = root(page).getByRole("region", { name: "계층 원본 상세", exact: true }); await detail.getByRole("button", { name: `${f.task.name} Task 원본`, exact: true }).click();
   const editor = page.getByRole("dialog", { name: "작업 정보", exact: true }), name = "설비 경로 작업 저장"; await editor.getByLabel("작업명", { exact: true }).fill(name);
-  const pattern = `**/api/projects/${f.publicId}/resource-dashboard/views`; let release!: () => void, held = false; const gate = new Promise<void>(resolve => { release = resolve; });
-  await page.route(pattern, async route => { if (route.request().postDataJSON().projection?.kind !== "report") return route.continue(); const response = await route.fetch(); held = true; await gate; await route.fulfill({ response }); });
+  const pattern = `**/api/projects/${f.publicId}/resource-dashboard/views`;
+  let releaseReport!: () => void;
+  const reportGate = new Promise<void>(resolve => { releaseReport = resolve; });
+  let holdReport = true;
+  let reportHeld = false;
+  let rejectScope = false;
+  // Keep interception active for this page. Removing it as the refreshed
+  // report opens details can drop that POST in Chromium 153 (#930).
+  await page.route(pattern, async route => {
+    const kind = route.request().postDataJSON().projection?.kind;
+    if (kind === "scope" && rejectScope) {
+      await route.fulfill({ status: 409, json: { error: { code: "REPORT_STALE", message: "의도한 stale 음성 검증" } } });
+    } else if (kind === "report" && holdReport) {
+      const response = await route.fetch();
+      reportHeld = true;
+      await reportGate;
+      await route.fulfill({ response });
+    } else {
+      await route.continue();
+    }
+  });
   const write = page.waitForResponse(response => response.request().method() === "PATCH" && new URL(response.url()).pathname === `/api/projects/${f.publicId}/tasks/${f.task.taskId}`), refreshed = nextReport(page);
   try {
-    await editor.getByRole("button", { name: "저장", exact: true }).click(); expect((await write).status()).toBe(200); await expect.poll(() => held).toBe(true); await expect(root(page)).toHaveAttribute("data-ready", "false"); await expect(row.getByRole("button", { name: "원본", exact: true })).toBeDisabled();
-  } finally { release(); }
-  const after = (await (await refreshed).json()).data as WbsViewReportDto; await page.unroute(pattern);
+    await editor.getByRole("button", { name: "저장", exact: true }).click(); expect((await write).status()).toBe(200); await expect.poll(() => reportHeld).toBe(true); await expect(root(page)).toHaveAttribute("data-ready", "false"); await expect(row.getByRole("button", { name: "원본", exact: true })).toBeDisabled();
+  } finally {
+    holdReport = false;
+    releaseReport();
+  }
+  const after = (await (await refreshed).json()).data as WbsViewReportDto;
   expect(after.snapshotId).not.toBe(before.snapshotId); expect(after.spec).toEqual(before.spec); await expect(root(page)).toHaveAttribute("data-ready", "true"); await expect(detail.getByRole("button", { name: `${name} Task 원본`, exact: true })).toBeFocused();
   await detail.press("Escape");
-  await page.route(pattern, route => route.request().postDataJSON().projection?.kind === "scope" ? route.fulfill({ status: 409, json: { error: { code: "REPORT_STALE", message: "의도한 stale 음성 검증" } } }) : route.continue());
-  await row.getByRole("button", { name: "원본", exact: true }).click(); await expect(root(page)).toHaveAttribute("data-wbs-state", "stale"); await expect(row.getByRole("button", { name: "원본", exact: true })).toBeDisabled(); await expect(page.getByRole("dialog")).toHaveCount(0); await page.unroute(pattern);
+  rejectScope = true;
+  await row.getByRole("button", { name: "원본", exact: true }).click(); await expect(root(page)).toHaveAttribute("data-wbs-state", "stale"); await expect(row.getByRole("button", { name: "원본", exact: true })).toBeDisabled(); await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
 test("#734 유형 OR 필터와 controls·Task association 출처는 서로 추론하지 않는다", async ({ page, isolatedApplication: origin, observeIsolatedApi }) => {

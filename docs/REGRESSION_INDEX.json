@@ -120,6 +120,11 @@
       "issue": 929,
       "primaryIssue": 929,
       "ledger": "docs/ISSUE_929_FAILURE_ANALYSIS.md"
+    },
+    {
+      "issue": 930,
+      "primaryIssue": 930,
+      "ledger": "docs/ISSUE_930_FAILURE_ANALYSIS.md"
     }
   ],
   "failures": [
@@ -25036,6 +25041,53 @@
             "imageDigest": "sha256:c96b9eb28991bf09e73c63c24e26b5ea4bf009c2b0d505bf63f4645e2ff34804",
             "backupId": "mg-927-20261129T153327Z-6d6fac8b"
           }
+        },
+        {
+          "at": "2026-11-30T09:33:55.484Z",
+          "stage": "PLAYWRIGHT",
+          "sourceSha": "64db52acc86a4dc30008e78725dc8a32140894e7",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "environmentVersion": "Node 22.14.0, Playwright 1.63.0, Chromium 153.0.8010.12",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "id": "F927-005-930-cdp-reproduction",
+          "status": "PASS",
+          "sourceNote": "현재 main checkout에 설치한 동일 Playwright/Chromium으로 원본 F927-005의 전송 가설을 조사한 보조 실험이며 제품/업무 fixture의 실행 승인 근거는 아님",
+          "environment": "LOCAL #930 격리 Chromium/CDP와 loopback HTTP",
+          "command": [
+            "node",
+            "<private>/cdp-fetch-disable.cjs",
+            "blob",
+            "overlap",
+            "8"
+          ],
+          "exit": 0,
+          "expected": "해제 경합 구간에서 Chromium 요청이 멈추고 서버에 전달되지 않는지 확인",
+          "actual": "Chromium 153에서 pending 8/8, 서버 수신·Fetch.requestPaused·Network.loadingFailed 각 0. 해제 순서 대조 8/8 응답, Chromium 158 대조 8/8 응답.",
+          "input": "로컬 합성 HTTP 기점과 Blob POST",
+          "classification": "CHROMIUM_CDP_DETACH_DURING_REQUEST_PREPARATION",
+          "recovery": "#930에서 실제 UI/JSON 상관관계를 조사하고 #734의 회귀 구간에 단일 page route 수명을 두었다.",
+          "residualRisk": "합성 Blob 결과를 #734 원래 UI 증상의 재현 또는 최종 source 검증으로 승계하지 않음.",
+          "verification": {
+            "sourceSha": "64db52acc86a4dc30008e78725dc8a32140894e7",
+            "environment": "LOCAL #930 격리 Chromium/CDP와 loopback HTTP",
+            "imageDigest": null,
+            "backupId": null
+          },
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:930/cdp-blob-overlap.log"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_930_FAILURE_ANALYSIS.md"
+            }
+          ]
         }
       ]
     },
@@ -26908,6 +26960,80 @@
             {
               "kind": "DOCUMENT",
               "reference": "docs/ISSUE_929_FAILURE_ANALYSIS.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F930-001",
+      "issue": 930,
+      "ledger": "docs/ISSUE_930_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        927,
+        734
+      ],
+      "domain": "browser-test-diagnostics",
+      "layer": "Chromium/Playwright binding",
+      "keywords": [
+        "renderer binding",
+        "SyntaxError",
+        "diagnostic source",
+        "F927-005"
+      ],
+      "cause": "진단용 CDP binding이 Playwright 자체 JS binding listener에서 일반 payload로 처리됨.",
+      "tests": [
+        {
+          "path": "tests/e2e/issue-734-equipment-dashboard.spec.ts",
+          "case": "stale와 pending 보고서에서 원본 명령 차단·새 Task 저장 후 선택 복귀"
+        }
+      ],
+      "residualRisk": "수정 전후 browser probe는 SCOPED이고 원래 test/admission의 판정을 바꾸지 않는다.",
+      "events": [
+        {
+          "at": "2026-11-30T09:33:55.484Z",
+          "stage": "PLAYWRIGHT",
+          "sourceSha": "64db52acc86a4dc30008e78725dc8a32140894e7",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "environmentVersion": "Node 22.14.0, Playwright 1.63.0, Chromium 153.0.8010.12",
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "id": "F930-001-initial-renderer-binding",
+          "status": "FAIL",
+          "sourceNote": "진단용 Playwright preload를 추가한 별도 실험",
+          "environment": "LOCAL #930 원 source와 renderer binding probe",
+          "command": [
+            "npx",
+            "--no-install",
+            "playwright",
+            "test",
+            "--config=<private>/original-scoped.config.ts",
+            "--project=chromium",
+            "--workers=1",
+            "--retries=0",
+            "--repeat-each=4",
+            "tests/e2e/issue-734-equipment-dashboard.spec.ts",
+            "--grep=stale와 pending"
+          ],
+          "exit": 1,
+          "expected": "원래 Task 저장 조건에서 renderer/CDP 이벤트를 관측",
+          "actual": "진단 binding payload 파싱 SyntaxError와 stale 단계 실패. 앞선 details는 200·finished였음.",
+          "input": "기존 합성 업무 fixture와 진단용 renderer binding",
+          "classification": "DIAGNOSTIC_INSTRUMENTATION",
+          "recovery": "Playwright binding handler가 진단 이름을 건너뛰도록 private probe 경계를 수정.",
+          "residualRisk": "같은 이름의 일반 페이지 binding을 추가할 때 runner 계약과 충돌 가능.",
+          "evidence": [
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:930/protocol-binding-string"
+            },
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_930_FAILURE_ANALYSIS.md"
             }
           ]
         }
