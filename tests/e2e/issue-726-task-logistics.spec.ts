@@ -163,7 +163,9 @@ test("#726 Target0에서 기존 Task에 원본 설비·System 직접 연결, 중
   const afterPlacement = await f.snapshot();
   expect(afterPlacement.data.project.revision).toBe(beforeRejectedWrites.data.project.revision + 1);
   expect(afterPlacement.data.tasks).toEqual(beforeRejectedWrites.data.tasks);
-  expect(await readLinks(f.task.taskId)).toEqual(beforeChildLinks);
+  expect(await readLinks(f.task.taskId)).toEqual({
+    ...beforeChildLinks, projectRevision: afterPlacement.data.project.revision,
+  });
   expectOriginals(afterPlacement.data.logistics!, beforeRejectedWrites.data.logistics!);
   expect(afterPlacement.data.logistics!.equipment.find(row => row.id === linkedEquipment.id)).toMatchObject({
     id: linkedEquipment.id, processId: linkedEquipment.processId, quantity: linkedEquipment.quantity, workAreaLinks,

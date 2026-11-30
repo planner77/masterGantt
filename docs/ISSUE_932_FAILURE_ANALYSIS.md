@@ -51,3 +51,7 @@ Owner가 선택지 2를 승인했다. Task 직접 연결만 WorkArea 변경 보�
 후보 `09b46bd6`, 2026-11-30 KST. 공통 검사, 영향 Unit 743건 및 Docker/SQLite가 통과했다. 영향 Chromium 제48번 #726의 실제 PATCH는 새 승인 계약의 200이었고 이전 테스트의 409 단언에서 FAIL했다. 첫 49건 중 48 PASS / 1 FAIL까지 관측한 뒤 Chromium 실행을 중단했다. 전체 targeted는 BLOCKED이며 나머지 케이스는 미실행이다. LOCAL:932/targeted02.log 및 #726의 원본 trace를 보존한다.
 
 동일 #726 흐름에서 실제 PATCH 200, Project revision 1회 증가, 설비 UUID·수량·주 관리 공정·Task/Summary 관계 보존을 단언한다. 기존 Origin403, revision412, session401의 전체 무변경 검사는 유지한다. 기존 Target의 409는 ProcessContext의 별도 검사에 남긴다.
+
+## F932-010 — #726 성공 응답 뒤 Task 조회의 정상 revision 증가
+
+후보 `91cd7fbf`의 #726/#932 집중 Chromium은 1 PASS / 1 FAIL, exit 1이었다. #932는 통과했다. #726의 PATCH는 200이었고 Task 직접·상속 관계 차이는 없었다. 조회 응답 envelope의 `projectRevision`만 14→15로 바뀌었으며 고정된 구 revision과 비교한 fixture가 실패했다. 전체 Task snapshot·관계 배열·원본 UUID와 수량을 계속 비교하고 envelope에는 이미 확인한 새 revision을 기대한다. 이 후보의 병행 공통/Docker는 취소했다. LOCAL:932/browser-approved-contract.log, LOCAL:932/fast03.log, LOCAL:932/docker02.log.

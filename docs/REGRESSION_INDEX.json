@@ -28490,6 +28490,76 @@
           "remoteCi": "N/A"
         }
       ]
+    },
+    {
+      "id": "F932-010",
+      "issue": 932,
+      "ledger": "docs/ISSUE_932_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        726,
+        932
+      ],
+      "domain": "equipment-work-area",
+      "layer": "Chromium 응답 revision",
+      "keywords": [
+        "projectRevision",
+        "Task 관계 보존",
+        "PATCH 200"
+      ],
+      "cause": "현재 Task 조회의 envelope는 변경된 Project revision을 반환한다.",
+      "tests": [
+        {
+          "path": "tests/e2e/issue-726-task-logistics.spec.ts",
+          "case": "#726 Target0에서 기존 Task에 원본 설비·System 직접 연결, 중복 제출 방지, reload·Summary 상속"
+        }
+      ],
+      "residualRisk": "같은 source의 모든 최종 Gate를 수행한다.",
+      "events": [
+        {
+          "id": "F932-010-first",
+          "at": null,
+          "timeNote": "2026-11-30 KST의 로컬 진단, 정제한 trace 참조.",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "91cd7fbf4dc34a7086d5bea4a483728577470766",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "집중 실행에는 최종 admission 지문이 없다.",
+          "environment": "로컬 Chromium/SQLite 합성 fixture",
+          "environmentVersion": "Node 22.14.0, Playwright 1.63.0",
+          "command": [
+            "npm",
+            "run",
+            "test:e2e",
+            "--",
+            "--project=chromium",
+            "--workers=1",
+            "--retries=0",
+            "tests/e2e/issue-726-task-logistics.spec.ts",
+            "tests/e2e/issue-762-process-workareas.spec.ts",
+            "--grep",
+            "Target0에서 기존 Task|#932"
+          ],
+          "exit": 1,
+          "expected": "Task/관계를 보존하고 현재 응답의 Project revision을 반영한다.",
+          "input": "PATCH 200 뒤 Task 관계 조회.",
+          "actual": "관계 배열은 같고 projectRevision의 14→15만 다르다. #932 1 PASS, #726 1 FAIL.",
+          "classification": "TEST_EXPECTATION",
+          "recovery": "Task 관계의 나머지 응답이 동일하며 envelope는 새 revision이기를 단언한다.",
+          "residualRisk": "수정 동일 source의 최종 검증 필요.",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_932_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A"
+        }
+      ]
     }
   ]
 }

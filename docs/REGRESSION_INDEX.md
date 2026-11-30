@@ -409,3 +409,5 @@ F930-004의 checkout 실행 권한과 Chromium 스냅샷 fingerprint 차단을 [
 [F932-007](ISSUE_932_FAILURE_ANALYSIS.md#f932-007--공통-lint의-공유-후보-memo-의존성-불일치)와 [F932-008](ISSUE_932_FAILURE_ANALYSIS.md#f932-008--기존-고정-번역-키와-새-공유-상태-키-충돌)은 공유 후보 계산의 React Compiler 계약과 #892 고정 UI 카탈로그 충돌 목록을 실제 재검증에 연결한다.
 
 [F932-009](ISSUE_932_FAILURE_ANALYSIS.md#f932-009--726-기존-task-브라우저-검사에-이전-409-단언이-남음)은 #726 Target0의 실제 HTTP 200과 Task 관계 및 설비 원본 보존을 검증한다. 기존 Target 전용 409 및 인가·revision 실패는 별도 실제 검사로 유지한다.
+
+[F932-010](ISSUE_932_FAILURE_ANALYSIS.md#f932-010--726-성공-응답-뒤-task-조회의-정상-revision-증가)은 원본 관계를 변경하지 않은 저장 뒤 조회 응답 revision을 최신 값으로 확인한다.
