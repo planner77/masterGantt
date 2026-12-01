@@ -211,6 +211,12 @@ const RULES = [
     reason: "공용 카탈로그 폐기, 직접 WorkArea의 권한·정확 소유와 편집, 0044 원본 보존 및 실제 HTTP·SQLite 재조회",
   },
   {
+    id: "issue-933-direct-excel-filter-labels", risk: "MEDIUM",
+    re: /^src\/features\/projects\/project-excel-export-button\.tsx$/,
+    browser: ["resource-excel-export-ui", "resource-excel-export-dashboard", "resource-excel-export-api", "issue-736-resource-dashboard"],
+    reason: "직접 공정 범위의 Resource Excel 표시와 정확 snapshot 및 실제 다운로드",
+  },
+  {
     id: "issue-933-master-overview", risk: "HIGH",
     re: /^src\/features\/logistics\/project-master-overview\.tsx$/,
     unitPaths: ["tests/features/logistics/project-master-tree.test.ts"],
