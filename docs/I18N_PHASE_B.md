@@ -89,3 +89,8 @@ Phase B의 “Phase C 예정/후속”은 당시 검증 범위를 설명하는 �
 ## Issue #931 통합 탐색의 표시명
 
 공정, WorkArea, 설비 유형, 설비는 해당 원본의 ko/en/vi 관리형 표시명과 원문 fallback을 사용한다. locale 변경으로 노드의 경로 키를 재생성하지 않는다.
+
+
+## Issue #933 공정·설비 관리
+
+공정·설비 신규 등록은 dialog가 열린 시점의 locale을 원본 이름 입력에 고정한다. 다른 두 언어만 선택 번역 필드로 제공하며 명시 입력만 기존 translations writer로 저장한다. 비어 있는 locale은 원본 이름을 표시한다. 기존 편집은 원본과 기존 세 언어 번역을 별도로 편집한다. [Work Packet](exec-plans/active/ISSUE_933.md).

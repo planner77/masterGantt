@@ -130,6 +130,11 @@
       "issue": 932,
       "primaryIssue": 932,
       "ledger": "docs/ISSUE_932_FAILURE_ANALYSIS.md"
+    },
+    {
+      "issue": 933,
+      "primaryIssue": 933,
+      "ledger": "docs/ISSUE_933_FAILURE_ANALYSIS.md"
     }
   ],
   "failures": [
@@ -28875,6 +28880,318 @@
             {
               "kind": "DOCUMENT",
               "reference": "docs/ISSUE_932_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A"
+        }
+      ]
+    },
+    {
+      "id": "F933-001",
+      "issue": 933,
+      "ledger": "docs/ISSUE_933_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        931,
+        932,
+        933
+      ],
+      "domain": "master-tree",
+      "layer": "트리 개요 단위 테스트",
+      "keywords": [
+        "overview",
+        "dedup",
+        "tree order"
+      ],
+      "cause": "하위 공정의 부모 우선 삽입을 검사의 추정 순서가 반영하지 않았다.",
+      "tests": [
+        {
+          "path": "tests/features/logistics/project-master-tree.test.ts",
+          "case": "counts canonical records once and summarizes each actual process path independently"
+        }
+      ],
+      "residualRisk": "최종 source에서 전체 회귀와 admission이 필요하다.",
+      "events": [
+        {
+          "id": "F933-001-observed",
+          "at": null,
+          "timeNote": "2026-12-01 09:26 KST. 실제 테스트 출력에 시작 시각이 기록됐다.",
+          "stage": "UNIT",
+          "status": "FAIL",
+          "sourceSha": "b3377736f15cc0fce69fd10008dbe402bbe5a510",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "main 기준 로컬 수정 후보. 정확 지문은 미수집이며 게시 근거로 재사용할 수 없다.",
+          "environment": "격리 로컬 Worktree와 합성 fixture",
+          "environmentVersion": "Node 22.14.0, npm 11.10.0, Playwright 1.63.0",
+          "command": [
+            "npm",
+            "test",
+            "--",
+            "tests/features/logistics/project-master-tree.test.ts",
+            "tests/lib/i18n-translation-write-field.test.ts"
+          ],
+          "exit": 1,
+          "expected": "실제 트리 순서와 합성 집계가 oracle과 일치한다.",
+          "input": "공유 Fleet과 비활성 단품, 공정 두 서브트리.",
+          "actual": "7 PASS / 1 FAIL. 기존 트리 삽입 순서와 oracle의 행 순서가 달랐다.",
+          "classification": "TEST_EXPECTATION",
+          "recovery": "기존 트리 순서를 기준으로 테스트를 교정한다.",
+          "residualRisk": "최종 동일 source의 전체 영향 검증이 필요하다.",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_933_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A"
+        },
+        {
+          "id": "F933-001-recheck",
+          "at": null,
+          "timeNote": "2026-12-01 09:27 KST. 실제 테스트 출력에 시작 시각이 기록됐다.",
+          "stage": "UNIT",
+          "status": "PASS",
+          "sourceSha": "b3377736f15cc0fce69fd10008dbe402bbe5a510",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "main 기준 로컬 수정 후보. 정확 지문은 미수집이며 게시 근거로 재사용할 수 없다.",
+          "environment": "격리 로컬 Worktree와 합성 fixture",
+          "environmentVersion": "Node 22.14.0, npm 11.10.0, Playwright 1.63.0",
+          "command": [
+            "npm",
+            "test",
+            "--",
+            "tests/features/logistics/project-master-tree.test.ts",
+            "tests/lib/i18n-translation-write-field.test.ts"
+          ],
+          "exit": 0,
+          "expected": "실제 트리 순서와 합성 집계가 oracle과 일치한다.",
+          "input": "동일 합성 Fleet/구역 fixture와 번역 writer.",
+          "actual": "2파일 8 PASS.",
+          "classification": "TEST_EXPECTATION",
+          "recovery": "공정 행 기대 순서를 교정하고 유형은 코드 순으로 비교했다.",
+          "residualRisk": "최종 동일 source의 전체 영향 검증이 필요하다.",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_933_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "verification": {
+            "sourceSha": "b3377736f15cc0fce69fd10008dbe402bbe5a510",
+            "environment": "격리 로컬 Worktree와 합성 fixture",
+            "imageDigest": null,
+            "backupId": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "F933-002",
+      "issue": 933,
+      "ledger": "docs/ISSUE_933_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        931,
+        932,
+        933
+      ],
+      "domain": "equipment-work-area",
+      "layer": "신규 설비 등록 Chromium",
+      "keywords": [
+        "WorkArea",
+        "locale-first",
+        "checkbox",
+        "#931"
+      ],
+      "cause": "기존 #931 테스트의 신규 설비 등록 assertion이 D2에서 제거한 checkbox를 조회했다.",
+      "tests": [
+        {
+          "path": "tests/e2e/issue-762-process-workareas.spec.ts",
+          "case": "#931 통합 탐색 · 빈 유형 · 교차 구역 Fleet · 실제 HTTP 저장"
+        }
+      ],
+      "residualRisk": "최종 source에서 전체 회귀와 admission이 필요하다.",
+      "events": [
+        {
+          "id": "F933-002-observed",
+          "at": null,
+          "timeNote": "2026-12-01 09:27–09:30 KST. 시작과 종료 관측 범위다.",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "b3377736f15cc0fce69fd10008dbe402bbe5a510",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "main 기준 로컬 수정 후보. 정확 지문은 미수집이며 게시 근거로 재사용할 수 없다.",
+          "environment": "격리 로컬 Worktree와 합성 fixture",
+          "environmentVersion": "Node 22.14.0, npm 11.10.0, Playwright 1.63.0",
+          "command": [
+            "npm",
+            "run",
+            "test:e2e",
+            "--",
+            "tests/e2e/issue-762-process-workareas.spec.ts",
+            "--output",
+            "<isolated-results>"
+          ],
+          "exit": 1,
+          "expected": "실제 신규 설비가 대상 구역에 한 번 저장된다.",
+          "input": "직접 구역과 빈 유형에 진입하는 #931 합성 fixture.",
+          "actual": "4 PASS / 1 FAIL. 폐기된 체크박스 locator를 찾을 수 없었다.",
+          "classification": "TEST_EXPECTATION",
+          "recovery": "읽기 전용 소속과 실제 POST 링크 검증으로 교정한다.",
+          "residualRisk": "최종 동일 source의 전체 영향 검증이 필요하다.",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_933_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A"
+        }
+      ]
+    },
+    {
+      "id": "F933-003",
+      "issue": 933,
+      "ledger": "docs/ISSUE_933_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        931,
+        932,
+        933
+      ],
+      "domain": "equipment-work-area",
+      "layer": "설비 등록 문맥 mock",
+      "keywords": [
+        "permission",
+        "catalog retry",
+        "#726"
+      ],
+      "cause": "#726의 stateful process-context 응답 fixture에 실제 API의 edit/readonly 권한이 빠졌다.",
+      "tests": [
+        {
+          "path": "tests/e2e/project-logistics-management.spec.ts",
+          "case": "#726 설비 유형 조회 중·실패·빈 목록은 이유와 초안을 유지하고 readonly는 추가를 숨긴다"
+        }
+      ],
+      "residualRisk": "최종 source에서 전체 회귀와 admission이 필요하다.",
+      "events": [
+        {
+          "id": "F933-003-observed",
+          "at": null,
+          "timeNote": "2026-12-01 09:41 KST. 종료 관측 시각.",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "b3377736f15cc0fce69fd10008dbe402bbe5a510",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "main 기준 로컬 수정 후보. 정확 지문은 미수집이며 게시 근거로 재사용할 수 없다.",
+          "environment": "격리 로컬 Worktree와 합성 fixture",
+          "environmentVersion": "Node 22.14.0, npm 11.10.0, Playwright 1.63.0",
+          "command": [
+            "npm",
+            "run",
+            "test:e2e",
+            "--",
+            "tests/e2e/issue-762-process-workareas.spec.ts",
+            "tests/e2e/issue-726-logistics-master.spec.ts",
+            "tests/e2e/issue-725-process-workareas.spec.ts",
+            "tests/e2e/project-logistics-management.spec.ts",
+            "tests/e2e/logistics-target-authoring.spec.ts",
+            "--output",
+            "<isolated-results>"
+          ],
+          "exit": 1,
+          "expected": "실제 표준 응답 및 UI 역할에서 실측/단언을 완료한다.",
+          "input": "격리 합성 프로젝트와 Chromium.",
+          "actual": "36 PASS / 1 FAIL. 유형 정상 응답 후에도 권한 미확인으로 저장이 잠겼다.",
+          "classification": "TEST_FIXTURE",
+          "recovery": "실제 응답의 권한과 직접 구역 배열을 합성 fixture에 적용한다.",
+          "residualRisk": "최종 동일 source의 전체 영향 검증이 필요하다.",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_933_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A"
+        }
+      ]
+    },
+    {
+      "id": "F933-004",
+      "issue": 933,
+      "ledger": "docs/ISSUE_933_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        931,
+        932,
+        933
+      ],
+      "domain": "equipment-work-area",
+      "layer": "기준 이미지 computed typography",
+      "keywords": [
+        "baseline",
+        "typography",
+        "menu"
+      ],
+      "cause": "권한에 따라 달라지는 공정 추가 메뉴를 계산 글꼴 기준 대상으로 선택했다.",
+      "tests": [
+        {
+          "path": "tests/e2e/issue-762-process-workareas.spec.ts",
+          "case": "#933 root overview and locale-first registration retain canonical values"
+        }
+      ],
+      "residualRisk": "최종 source에서 전체 회귀와 admission이 필요하다.",
+      "events": [
+        {
+          "id": "F933-004-observed",
+          "at": null,
+          "timeNote": "2026-12-01 09:38 KST. 실제 격리 기준선 수집의 최초 실패.",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "b3377736f15cc0fce69fd10008dbe402bbe5a510",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "main 기준 로컬 수정 후보. 정확 지문은 미수집이며 게시 근거로 재사용할 수 없다.",
+          "environment": "격리 로컬 Worktree와 합성 fixture",
+          "environmentVersion": "Node 22.14.0, npm 11.10.0, Playwright 1.63.0",
+          "command": [
+            "node",
+            "--import",
+            "tsx",
+            "-"
+          ],
+          "exit": 1,
+          "expected": "실제 표준 응답 및 UI 역할에서 실측/단언을 완료한다.",
+          "input": "격리 합성 프로젝트와 Chromium.",
+          "actual": "기준 이미지의 합성 Chromium에서 Add process locator 30000ms 초과.",
+          "classification": "TEST_EXPECTATION",
+          "recovery": "읽기 전용에서도 나타나는 실제 첫 메뉴 항목으로 바꿔 30개 기준 조합의 실측을 확보했다.",
+          "residualRisk": "최종 동일 source의 전체 영향 검증이 필요하다.",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_933_FAILURE_ANALYSIS.md"
             }
           ],
           "evidenceScope": "SCOPED",

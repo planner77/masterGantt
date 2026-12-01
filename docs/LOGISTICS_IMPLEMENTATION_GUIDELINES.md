@@ -117,3 +117,8 @@ Issue 기록은 PLAN/STATUS/EXCEPTION/DECISION_REQUIRED/RESUME/FINAL의 기존 �
 ## Issue #932 설비 공유 연결 구현
 
 원본 UUID와 트리 경로를 분리한다. 실경로의 owner는 WorkArea 링크의 공정·구역 짝으로 확인한다. 링크만 수정할 때 원본 PATCH에 전체 최신 관계 집합, Project If-Match, processCatalogRevision을 전달한다. 신규 사용처에서 동일 프로젝트·활성 유형·실제 편집 가능한 구역인지 확인하고 기존 링크·원본·Task 관계를 보존한다. [API](API.md#issue-725--target-없는-공정workarea-직접-문맥).
+
+
+## Issue #933 공정·설비 관리
+
+실제 편집 가능한 WorkArea에서 신규 설비 등록은 기존 create transaction에 해당 소유 쌍과 catalog revision을 전달한다. 가상 경로의 신규 등록은 빈 링크를 전달한다. 일반 속성 수정은 링크 필드를 생략한다. #932의 관계 변경 명령과 0043의 유형 배치 trigger를 사용한다. [Work Packet](exec-plans/active/ISSUE_933.md).

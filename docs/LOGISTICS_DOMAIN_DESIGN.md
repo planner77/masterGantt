@@ -311,3 +311,8 @@ Issue는 기존 Project Equipment UUID와 글로벌 Equipment Type code를 선�
 ## Issue #932 설비 사용처
 
 다중 공정 사용은 설비 원본의 유효 WorkArea 링크에서 Project-local 공정 ID의 고유 집합으로 계산한다. 주 관리 공정0..1과 가상 경로는 공유 판정에 영향을 주지 않는다. 구역 소계는 겹칠 수 있으며 상위 범위에서 동일 설비 UUID의 물리 수량은 한 번 센다. Task·Issue의 참조는 설비 원본 UUID를 유지한다. 기존 Target에 포함된 설비의 WorkArea 변경 보호는 유지한다.
+
+
+## Issue #933 공정·설비 관리
+
+프로젝트 전체 개요는 canonical 설비 ID당 원본 및 수량을 한 번 집계한다. 공정 서브트리의 실제 사용 경로는 공유 원본을 포함하며 공정별 소계는 겹칠 수 있다. 주 관리 공정 미지정과 실제 구역 미연결은 별도 상태다. #932의 실제 구역 공정 수로 공유 여부를 계산한다. [Work Packet](exec-plans/active/ISSUE_933.md).

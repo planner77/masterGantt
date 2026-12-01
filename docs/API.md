@@ -2039,3 +2039,8 @@ locale별 `draftSignatures`/`publishedSignatures`는 저장된 각 값의 소스
 ## Issue #931 WorkArea의 설비 유형
 
 `GET /api/projects/{publicId}/logistics/process-context`의 직접 구역에 `equipmentTypes`를 추가한다. 각 항목은 글로벌 유형 code, name, active와 선택 번역을 담는다. `POST` 및 `DELETE /api/projects/{publicId}/logistics/work-areas/{workAreaId}/equipment-types`의 JSON 본문은 `{"code":"amr"}` 형식이다. Project edit session, Origin, `If-Match`가 필요하다. 추가는 201, 제거는 200과 변경 snapshot을 반환한다. 중복 또는 연결된 설비가 있으면 409, stale revision이면 412, 비활성 신규 배치면 422를 반환한다.
+
+
+## Issue #933 공정·설비 관리
+
+공정·설비 관리의 새 등록에서는 실제 직접 WorkArea 소속 한 건 또는 빈 `workAreaLinks`와 검증된 `processCatalogRevision`으로 기존 설비 POST 계약을 사용한다. 일반 설비 속성 PATCH는 `workAreaLinks`와 호환 `workAreaIds`를 생략한다. 관계 변경은 #932의 기존 PATCH 계약에서 처리한다. [Work Packet](exec-plans/active/ISSUE_933.md).

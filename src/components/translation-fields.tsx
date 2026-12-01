@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { useI18n } from "../lib/i18n/provider";
+import { LOCALE_LABELS, SUPPORTED_LOCALES, type AppLocale } from "../lib/i18n/locales";
 import styles from "./translation-fields.module.css";
 import { WorkspaceDialog } from "./workspace-dialog";
 
@@ -10,24 +11,32 @@ export type DisplayNameTranslations = Partial<Record<"ko" | "en" | "vi", string>
 export type TranslationDraftSnapshot = Readonly<{ revision: number; translations: DisplayNameTranslations }>;
 
 /** Optional display names never replace the canonical name used by writes/exports. */
-export function TranslationFields({ value, onChange, disabled = false, autoFocus = false }: {
+export function TranslationFields({ value, onChange, disabled = false, autoFocus = false, primaryLocale }: {
   value: DisplayNameTranslations;
   onChange: (value: DisplayNameTranslations) => void;
   disabled?: boolean;
   autoFocus?: boolean;
+  primaryLocale?: AppLocale;
 }) {
   const { t } = useI18n();
   const id = useId();
-  return <fieldset disabled={disabled} className={styles.fields}>
+  const locales = SUPPORTED_LOCALES.filter(locale => locale !== primaryLocale);
+  const fields = <fieldset disabled={disabled} className={styles.fields}>
     <legend>{t("언어별 표시명 (선택)")}</legend>
     <p id={`${id}-hint`} className={styles.hint}>{t("비워 두면 원본 이름을 표시합니다. 다른 언어 번역은 사용하지 않습니다.")}</p>
     <div className={styles.grid}>
-      {([ ["ko", "한국어"], ["en", "English"], ["vi", "Tiếng Việt"] ] as const).map(([locale, label]) =>
-        <label key={locale} htmlFor={`${id}-${locale}`} className={styles.field}>{label}
+      {locales.map(locale =>
+        <label key={locale} htmlFor={`${id}-${locale}`} className={styles.field}>{LOCALE_LABELS[locale]}
           <input autoFocus={autoFocus && locale === "ko"} id={`${id}-${locale}`} lang={locale} maxLength={200} value={value[locale] ?? ""} aria-describedby={`${id}-hint`} onChange={event => onChange({ ...value, [locale]: event.target.value })} />
         </label>)}
     </div>
   </fieldset>;
+  if (!primaryLocale) return fields;
+  const written = locales.filter(locale => value[locale]?.trim()).length;
+  return <details className={styles.disclosure}>
+    <summary>{t("다른 언어 이름 (선택)")}{written ? ` (${written}/${locales.length})` : ""}</summary>
+    {fields}
+  </details>;
 }
 
 /** An explicit save/cancel boundary for master tables without a name-edit dialog. */

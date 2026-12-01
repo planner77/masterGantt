@@ -307,7 +307,8 @@ test.describe("Issue #186 물류 구성 탭 및 관리 화면 (LG-03)", () => {
     await page.route(`**/api/projects/${publicId}/logistics/process-context`, route => route.fulfill({ json: { data: {
       projectRevision: fixture.project.revision,
       processCatalogRevision: 1,
-      workAreas: [], occurrences: [], mappings: [],
+      permission: fixture.sessionEditable ? "edit" : "readonly",
+      projectWorkAreas: [], workAreas: [], occurrences: [], mappings: [],
     } } }));
     try {
       await page.goto(`/projects/${publicId}`);
@@ -393,7 +394,7 @@ test.describe("Issue #186 물류 구성 탭 및 관리 화면 (LG-03)", () => {
     });
     await page.goto(`/projects/${publicId}`);
     await openWorkspaceView(page, "equipment");
-    await runMasterAction(page, "1번 자동창고 스토커", "설비 수정 및 구역 연결 편집");
+    await runMasterAction(page, "1번 자동창고 스토커", "설비 수정");
     const dialog = page.getByRole("dialog", { name: "설비 수정", exact: true });
     const process = dialog.getByRole("combobox", { name: "주 관리 공정 (선택)", exact: true });
     const name = dialog.getByRole("textbox", { name: "설비명", exact: false });
@@ -432,7 +433,7 @@ test.describe("Issue #186 물류 구성 탭 및 관리 화면 (LG-03)", () => {
     });
     await page.goto(`/projects/${publicId}`);
     await openWorkspaceView(page, "equipment");
-    await runMasterAction(page, "1번 자동창고 스토커", "설비 수정 및 구역 연결 편집");
+    await runMasterAction(page, "1번 자동창고 스토커", "설비 수정");
     const dialog = page.getByRole("dialog", { name: "설비 수정", exact: true });
     const process = dialog.getByRole("combobox", { name: "주 관리 공정 (선택)", exact: true });
     const name = dialog.getByRole("textbox", { name: "설비명", exact: false });

@@ -1,0 +1,63 @@
+# #933 공정·설비 관리 Work Packet
+
+- [Issue #933 및 AC01–09](https://github.com/planner77/masterGantt/issues/933). 기준 main `b3377736f15cc0fce69fd10008dbe402bbe5a510`, 작업 branch `local/issue-933`, 제품 1.2.0, Next 16.4.6, SVAR Core 2.7.3, Node 22.14.0/npm 11.10.0. 기준 lock SHA-256 `f3b11f8f27723df3d180c9d82348e5aa40b148da55a8161bbe00f618533b6495`.
+- LOCAL_ONLY / SINGLE. Manager가 계획·코드·테스트·문서·검증 및 운영을 담당한다. `qa_method=OWNER_MANAGED_LOCAL`, 독립 QA 미실행. HIGH로 분류한다. DB 폐기, 공유 설비 관계, 공정·Task 참조, 데이터 교환과 전역 업무 Typography가 영향 범위다.
+- Owner 요청 범위는 분석, 설계, 구현, 검증, 문서, 정상 main 반영, 수동 GHCR 정식 태그와 `latest`, 로컬 운영 적용, 수동 Issue 종료, 불필요한 작업 폴더 정리다. D1-C의 구체적 파괴적 전환 계획은 승인과 실제 리허설을 확인한다. 정식 SemVer는 D1 폐기 호환성을 검토한 뒤 확정한다. 운영 데이터와 비공개 환경은 공개 산출물에 포함하지 않는다.
+- 선행 [#932 완료 근거](https://github.com/planner77/masterGantt/issues/932#issuecomment-7295446761). Task의 직접 설비 참조와 원본을 보존하며 실제 구역 공유를 변경한다. 기존 Target membership 보호와 사용 중 설비 삭제 보호를 유지한다. 현 운영은 #932의 digest로 healthy다.
+
+## 재사용 및 검증 계획
+
+- `REUSE_DECISION=EXTEND`. Issue에서 승인한 기존 `buildMasterTree`/`masterNodeScope`/`equipmentUsage`, Project context, WorkArea 링크, SQLite 0043 배치 trigger, 컨텍스트 메뉴, `WorkspaceDialog`와 번역 쓰기 helper를 사용한다. `KEEP_UNIQUE`는 #932 사용처 명령, 직접 업무 관계와 실패 증거다. `RETIRE`는 D2 연결 편집기, 검증과 승인을 마친 D1 전용 구조에만 적용한다.
+- AC01. 탐색의 필터를 검색과 비활성 선택으로 줄인다. root 메뉴의 펼침/접힘과 좁은 화면 탐색·상세 전환은 기존 트리 상태를 사용한다. 검색 조상 표시와 일반 펼침을 독립적으로 보존한다.
+- AC02. root 전체 개요의 원본 수량은 canonical 원본 ID를 기준으로 검산하고 구역·배치 유형과 공정별 실제 경로에는 기존 scope를 사용한다. 전체와 소계의 범위를 명시하고 조회 불완전은 대시가 나타나도록 한다. #932 공유 판정을 재사용한다.
+- AC04. #929 19개 작업면 목록에 일정과 에디터를 추가하여 업무 본문, 제목/보조, 메뉴/dialog, 편집기 역할을 점검한다. 기존 system family, 14px 업무 기준과 20px 줄 높이를 공유하고 각 화면의 밀도 예외는 DESIGN에 연결한다. 미검증 조합을 기록한다.
+- AC05/06. 등록의 기본 언어는 dialog를 여는 순간 고정한다. 이름은 원본 저장, 선택한 다른 언어만 기존 translations helper를 사용한다. 신규의 1개 구역 링크와 revision은 기존 create transaction에 전달하고 일반 수정에는 관계 필드를 보내지 않는다. 변경한 설비 유형의 배치는 기존 SQLite trigger가 동기화한다. #932 공유/해제와 사용처 이동이 편집기의 역할을 넘겨받는다.
+- `TEST_LIFECYCLE_REVIEW=EXTEND/KEEP_UNIQUE`. #762/#931/#932의 실제 HTTP/SQLite Chromium, `project-logistics-management.spec.ts`, 트리 projection과 번역 helper, #929/#927 UI 증거, 기존 DB/Template/Copy/교환/작업·Issue·일정 및 대시보드 소비자를 확장한다. 390/768/1024/1440/1920px × ko/en/vi × fine/coarse를 현행 harness로 검증한다. 실제 장치, native 125%, AT 및 별도 Owner UAT는 미실행이다. 동작을 폐기할 때도 기존 원장과 관련 테스트의 음성·호환 검증 목적을 추적한다.
+- 공통/영향/Docker/복구/UI/admission은 최종 동일 SHA와 환경 결과를 사용한다. 최초 조사로 GitHub Actions 비활성, main `deletion`·`non_fast_forward`, push 권한을 확인했다. Push 직전 나머지 보호 조건과 최신 main을 실시간으로 재확인한다.
+
+## D1 운영 조사와 설계 경계
+
+- #932 운영 앱 1.2.0에서 SQLite 연결을 `readonly` 및 `query_only`로 열었다. migration ledger 43, `foreign_key_check` 위반 0이다. 공용 공정 유형·표준·현장 공정·공용 구역·매핑·설비/Task 레거시 구역 링크·legacy Target/Task binding의 데이터 및 해당 저장 템플릿의 매핑/구역 참조는 모두 0건이었다. 공용 revision singleton은 존재한다. 이 확인에서 쓰기나 운영 파일 복사는 수행하지 않았다.
+- migration 0025/0028/0030/0036/0043에서 공용 기준정보, 구역과 매핑, 관련 번역, FK·trigger를 조사한다. 직접 `project_work_areas`, `equipment_project_work_areas`, `task_project_work_area_links`, `work_area_equipment_types`, Task marker/직접 공정은 유지 대상이다. `process-context` 응답, 권한과 revision을 사용하는 Task·설비·WorkArea, 공정 분류, 외래 키가 공용 매핑을 참조하는 보존 Target, JSON template/Copy/Export와 WBS drill은 전환 전 소비자 검산 대상이다.
+- 폐기 직전 운영 참조 0을 다시 점검하고 이전 exact digest와 암호화 Online Backup의 호환 복원을 격리 환경에서 확인한다. 의미가 확인되지 않은 레거시 데이터의 조건부 중단과 원본 보존이 필요하다. 이름을 이용한 자동 매핑은 사용하지 않는다. 과거 migration과 실패 원장을 보존한다. 현재 운영에서 DDL과 복원은 미실행이다.
+
+### D1 소비자별 전환 설계
+
+| 담당 구조 | 확인한 소비자 | 전환 규칙 |
+| --- | --- | --- |
+| `process_types`, `product_standard_processes`, `site_product_processes`, 공용 `work_areas` 및 0036 번역 | `ProcessCatalogAdmin`, `/api/process-catalog/admin`, project context options, `project-master` 분류 제한 | 전용 UI/라우트·권한 인벤토리·전용 번역 owner 제거 후보. BU/product/site의 분류와 관리자 세션은 독립 계약으로 유지한다. 유효 공용 마스터 자체에 업무 보존 의미가 있는 경우 승인된 보관/이관 근거가 먼저 필요하다. |
+| `project_process_occurrence_mappings`, `equipment_work_areas`, `task_work_area_links` | `ProcessCatalogService`, `ProjectWorkAreaRepository`, `ProcessContextRepository`, WBS 원본 drill·Task Editor·설비 Tree | 기존 UUID 및 정확 프로젝트·공정 소유 쌍을 대조한다. 단일 명시 소유와 기존 직접 데이터가 충돌하지 않는 경우에 한해 직접 WorkArea와 관계로 옮길 수 있다. 공유 occurrence, 기본 구역, 분류 밖 또는 비활성의 암묵 의미가 있는 경우 검산 가능한 승인 매핑이 필요하다. 관계의 scope 및 Task explicit-empty/null을 보존한다. |
+| `process_catalog_state.revision`과 `/logistics/process-context` | 직접 WorkArea·Task·설비 등록/공유 변경, API permission 및 Project revision | 현행 revision 검증과 session/Origin/If-Match를 유지하는 직접 응답 및 revision 소유를 확정한다. 레거시 filter 응답과 관리 write만 폐기 대상이다. |
+| `logistics_targets`, `logistics_target_members`, `task_target_bindings`, binding members | 원본 사용 보호, 보존 Task/Target 읽기·정제, WBS/KPI/Excel, Copy, Template | 전용 공용 카탈로그 FK를 제거하기 전에 상호 참조와 `DEFERRABLE` anchor, 프로젝트별 unique/FK, type/quantity 및 삭제 보호를 재검증한다. 작업/원본 보호의 보존 결정이 전용 공용 설정 폐기보다 우선한다. process scope의 occurrence/기본 구역 의미가 있는 경우 자동 추정하지 않고 중단한다. |
+| 저장 템플릿 `content_json`과 JSON/Excel 전송 | `logistics-template-graph-core`, `project-copy-service-core`, `project-context-transfer-core`, import/export guard 및 WBS projection | 신규 snapshot 직접 경로를 사용한다. 기존 지원 포맷의 관계를 보존하거나 legacy 참조의 구체 사유를 내고 오류로 반환한다. 저장 템플릿 내부 값과 전체 참조 집합도 0 검산에 포함한다. |
+
+분리 순서는 직접 응답/운영자 승인 매핑 → SQL 전환 및 관계·수량·번역·Task scope oracle 검산 → 직접 화면/교환 회귀 → 전용 UI/route 제거 → 전용 FK·trigger 및 저장 구조 정리다. 신규 migration만 사용한다. fixture별 검증에는 fresh/참조 0, legacy-only, mixed, 같은 occurrence 공유, 동명, 현재 분류 밖/비활성, 누락·충돌, 실패 후 전체 rollback, 재시작/두 번째 마이그레이션, 이전 exact image와 해당 백업 복원을 포함한다. 운영 전환 직전에는 production db 연결의 참조 0을 다시 확인한다. 읽기 전용 조사에서는 유효 데이터가 있는 다른 설치 환경의 규칙을 확정할 근거가 없다.
+
+### #929 작업면 Typography 영향 검토 범위
+
+| 작업면 | 기존 역할 및 적용 방향 | 브라우저 검증 범위 |
+| --- | --- | --- |
+| P01 목록, P02 생성, P03 설정 | 공통 action은 동일 토큰. #929 이름 우선·폼 밀도와 제목/설명 역할 유지. | #929 프로젝트·설정 시나리오 재확인 필요 |
+| I01 목록, I02 등록·수정 | action 공통 토큰. Issue 제목/ID와 Markdown 본문의 역할 유지. | #869/#923 목록·폼/MDX 재확인 필요 |
+| D01 KPI, D02 Milestone | 공통 action 토큰. KPI 값 강조, 좁은 표의 이름/시간·수치 계층 유지. | #929/#463/#717 브라우저 재확인 필요 |
+| D03 공정·WorkArea, D04 설비, D05 물류 시스템, D06 리소스 | 공통 action 토큰. 대시보드의 기간/조건과 KPI 수치 계층 유지. | #733–736 영향 재확인 필요 |
+| M03 시스템, M04 리소스 | 공통 dialog/버튼 소비. 기존 밀도의 시스템/리소스 표와 본문 구조 유지. | 시스템과 인접 역할 검증 필요 |
+| M05 공정·설비 | 트리/menu 14px/20px 기준, 설비 wide/native form 추가. 기존 행 밀도 34/44px. | #762의 #931/#932/#933 합성 시나리오 |
+| A01 리소스·그룹, A02 물류 유형, A03 프로젝트 기준정보, A04 국가 캘린더, A05 다국어 | 동일 공통 action·dialog 토큰 소비. 기존 ID 요청 접근과 보조 정보/표 계층 유지. | #929 각 관리자 시나리오 재확인 필요 |
+| 일정 Grid/Chart, Task 본문, MDXEditor | SVAR 및 어댑터의 일정 행·시간축, 본문 서식의 역할별 예외. 공통 dialog 보조 제어 영향 검산. | 기존 SVAR/Task와 Markdown 편집 흐름 재확인 필요 |
+
+이번 로컬 후보 문서는 DESIGN, PROJECT_UX, UI_UX_GUIDELINES, LOGISTICS_DOMAIN_DESIGN/IMPLEMENTATION_GUIDELINES, I18N_PHASE_B/C, REQUIREMENTS, API, TARGET_RESOURCE_USER_GUIDE를 동기화한다. #720 `master.logistics`는 사용자 가이드의 `프로젝트 전체 개요와 등록 언어`에 연결한다. `/manual` 제품 화면은 #720 별도 범위다. D1이 필요한 DB_SCHEMA/ARCHITECTURE/Import·Export/Deployment의 최종 계약 개정은 이관/폐기 구현과 검증이 끝난 시점에 한다. 이 후보의 UI 변경에는 스키마와 교환 형식 변경이 없다.
+
+### 전환 스키마 격리 실험
+
+설치된 SQLite와 현재 `runMigrations`에 0043까지의 SQL과 임시 0044 설계 실험을 적용했다. 제품 소스의 migration 파일에는 반영하지 않았다. 0039에서 쓰는 `referenced-table-rebuild` 경계를 재사용하여 재구축 전의 FK 설정과 전체 `foreign_key_check`를 확인했다. 새 in-memory DB와 참조 없는 0043 DB의 전환, 재실행, 신규 schema 무결성, Task 유형과 Project/Equipment 삭제 trigger SQL 준비가 통과했다. legacy 공정 유형 1건을 넣은 경우 실험 guard가 기존 데이터 및 ledger43을 보존하며 거부했다. mixed 데이터의 의미 전환, API·Copy·Template 호환성, exact image DB 복원과 운영 배포는 이 실험에 포함되지 않는다. 실험의 임시 디렉터리는 종료 때 삭제했다. [SQLite 표 재구축과 무결성 검사](https://www.sqlite.org/lang_altertable.html#otheralter).
+
+### 운영 복원 준비와 승인 경계
+
+현재 운영 `1.2.0`의 exact source `b3377736f15cc0fce69fd10008dbe402bbe5a510`과 GHCR digest `sha256:d6fa3ff36f8ac918490b64bb7277e435a62c6add5035271a1d64c517390dee0c`를 확인했다. 2026-12-01에 SQLite Online Backup을 암호화하여 보관하고 기존 이미지 SQL과 backup ID `mg-933-20261201T003644Z`를 결속했다. 기존 exact 이미지와 격리 volume에서 복원, readiness, 프로젝트 API 조회, 재시작, SQLite integrity/FK를 확인했다. 평문 임시 파일과 격리 container 및 volume은 실행 뒤 정리됐다. 이 백업은 현재 검증 시점의 복구 근거이며 향후 실제 배포 시 새 백업과 candidate 호환성 검증이 필요하다. [D1-C 승인 요청](https://github.com/planner77/masterGantt/issues/933#issuecomment-7296572481).
+
+### 로컬 후보의 관측 결과
+
+- 기준 digest의 Chromium 30개 프로파일에서 기존 트리의 14px/20px과 선택 weight 650, 기존 portal 메뉴의 16px/24px과 weight 400을 확인했다. 결과는 `LOCAL:933/typography-baseline.json`에 있다. 새 업무 공통 토큰은 트리 14px/20px을 사용한다.
+- 초기 #931 집중 1건 기준선 PASS. 로컬 후보 단위 및 번역 테스트 2파일 8건 PASS. Chromium 5파일의 초기 교차 검사는 36 PASS/1 FAIL이었으며 실패한 유형 조회 mock을 실제 권한 계약에 맞게 교정했다. 실제 #933의 30개 M05 조합과 #931/#932/#785 및 실제 HTTP/SQLite 관계 테스트는 해당 회차에서 통과했다. [실패 원장](../../ISSUE_933_FAILURE_ANALYSIS.md)의 결과는 공개 승인에 사용할 exact source admission과 구분한다.
+- D1-C의 승인 및 scope별 migration 의미 확정, 제품의 D1 direct-model 전환, #929 전체 작업면의 최종 영향 검사와 exact source admission은 미완료다. 운영 전환과 정식 게시를 차단한다.

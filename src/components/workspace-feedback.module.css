@@ -22,13 +22,19 @@
   max-height: calc(100dvh - 2rem); box-sizing: border-box; overflow: auto;
   padding: 1.25rem; border: 1px solid var(--border); border-radius: 0.75rem;
   background: var(--card); color: var(--foreground); overflow-wrap: anywhere;
+  font-family: var(--font-ui-family);
+  font-size: var(--font-ui-size);
+  line-height: var(--font-ui-line-height);
 }
 .dialogWide {
   width: min(60rem, calc(100vw - 2rem));
 }
+.dialogScrollBody[open] { display: flex; flex-direction: column; overflow: hidden; }
+.dialogScrollBody > .dialogHeading { flex: none; margin-bottom: .5rem; }
+.dialogScrollBody > .dialogHeading > button { min-height: 44px; }
 .dialog::backdrop { background: #172b4440; }
 .dialogHeading { display: flex; align-items: start; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
-.dialogHeading h2 { margin: 0; font-size: 1.125rem; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.dialogHeading h2 { margin: 0; font-size: 1.125rem; line-height: 1.35; flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .dialogHeading > button { flex-shrink: 0; white-space: nowrap; }
 .errorList { list-style: none; padding: 0; display: grid; gap: 1rem; }
 .errorList li { display: grid; gap: 0.5rem; border-top: 1px solid var(--border); padding-top: 1rem; }

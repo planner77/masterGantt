@@ -90,3 +90,8 @@ C004 이후 Full #3526.1의 직접 Unit3실패는 승인 메시지 사전의 상
 ## Issue #931 공정·설비 관리 문구
 
 통합 탭, 항목 메뉴, 요약과 탐색 제어 문구는 `master-logistics` 카탈로그와 기존 공통 키를 사용한다. [UI 설계](PROJECT_UX.md#issue-931-공정설비-관리).
+
+
+## Issue #933 공정·설비 관리
+
+공정·설비 신규 등록의 안내 문구는 현재 locale로 바뀐다. dialog 내 기본 이름 locale, 선택 번역 입력, 초안과 선택은 등록 시작 시점의 값과 계속 연결된다. 화면 개요의 전체 및 공정별 소계는 동일한 원본 데이터를 locale 형식으로 표시한다. [Work Packet](exec-plans/active/ISSUE_933.md).

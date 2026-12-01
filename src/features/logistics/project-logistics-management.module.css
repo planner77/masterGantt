@@ -466,8 +466,11 @@
 /* Native selects contribute their full option width unless grid items can shrink. */
 .equipmentForm {
   grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
   min-width: 0;
+  min-height: 0;
   max-width: 100%;
+  gap: .5rem;
   overflow-wrap: anywhere;
 }
 
@@ -479,12 +482,16 @@
 .equipmentForm .fieldLabel,
 .equipmentForm .fieldInput,
 .equipmentForm .fieldSelect,
-.equipmentForm .fieldTextarea,
-.equipmentForm .workAreaOption span {
+.equipmentForm .fieldTextarea {
   min-width: 0;
   max-width: 100%;
   box-sizing: border-box;
 }
+
+.equipmentBody { overflow: auto; overscroll-behavior: contain; padding: .3rem; }
+.equipmentBody > p { margin-block: 0 .5rem; }
+.equipmentForm :is(.fieldInput, .fieldSelect, .dialogActions button) { min-height: 44px; }
+.equipmentForm .dialogActions { margin-top: 0; }
 
 @media (max-width: 768px) {
   .equipmentForm .formGrid {

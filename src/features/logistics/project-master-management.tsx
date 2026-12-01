@@ -8,7 +8,8 @@ import { IdentifierDetails } from "@/components/identifier-details";
 import type { ProjectLogisticsDto } from "@/contracts/logistics";
 import { useI18n } from "@/lib/i18n/provider";
 import { isVisibleFocusTarget } from "@/features/milestones/milestone-management-model";
-import { type buildMasterTree, masterNodeAncestry as ancestry, masterNodeScope, masterPathLabel, type MasterNode } from "./project-master-tree";
+import { type buildMasterTree, masterNodeAncestry as ancestry, masterNodeScope, masterPathLabel, projectMasterOverview, type MasterNode } from "./project-master-tree";
+import { ProjectMasterOverview } from "./project-master-overview";
 import styles from "./project-master-management.module.css";
 
 export type MasterAction = "addProcess" | "editProcess" | "deleteProcess" | "addArea" | "editArea" | "deleteArea" |
@@ -26,7 +27,7 @@ function masterCommands(node: MasterNode, editable: boolean, busy: boolean): Com
       { action: "editProcess", label: "수정" }, { action: "deleteProcess", label: "삭제" },
     ];
     case "area": return node.area?.editable ? [
-      ...(node.inactive ? [] : [{ action: "addType", label: "설비 유형 추가" }] as const),
+      ...(node.inactive ? [] : [{ action: "addType", label: "설비 유형 추가" }, { action: "addEquipment", label: "신규 설비 등록" }] as const),
       { action: "editArea", label: "수정" },
       ...(node.area.usageCount ? [] : [{ action: "deleteArea", label: "삭제" }] as const),
     ] : [];
@@ -41,7 +42,7 @@ function masterCommands(node: MasterNode, editable: boolean, busy: boolean): Com
     case "unassignedProcess":
     case "unassignedArea": return node.parent?.inactive ? [] : [{ action: "addEquipment", label: "설비 추가" }];
     case "equipment": return [
-      { action: "editEquipment", label: "설비 수정 및 구역 연결 편집" },
+      { action: "editEquipment", label: "설비 수정" },
       { action: "roles", label: "담당 리소스" },
       ...(node.parent?.parent?.area?.editable ? [{ action: "unlinkEquipment", label: "이 구역 연결 해제" }] as const : []),
       { action: "deleteEquipment", label: "설비 원본 삭제" },
@@ -68,7 +69,6 @@ export function ProjectMasterManagement({ publicId, active, editable, busy, logi
   const [focusKey, setFocusKey] = useState("root");
   const [expanded, setExpanded] = useState(() => new Set(["root"]));
   const [query, setQuery] = useState("");
-  const [processFilter, setProcessFilter] = useState("all");
   const [includeInactive, setIncludeInactive] = useState(false);
   const [detail, setDetail] = useState(false);
   const [width, setWidth] = useState(350);
@@ -93,7 +93,6 @@ export function ProjectMasterManagement({ publicId, active, editable, busy, logi
         if (typeof stored?.selection === "string") { setSelection(stored.selection); setFocusKey(stored.selection); }
         if (Array.isArray(stored?.expanded)) setExpanded(new Set(stored.expanded.filter((key: unknown) => typeof key === "string")));
         if (typeof stored?.query === "string") setQuery(stored.query);
-        if (typeof stored?.processFilter === "string") setProcessFilter(stored.processFilter);
         if (typeof stored?.includeInactive === "boolean") setIncludeInactive(stored.includeInactive);
         if (Number.isFinite(stored?.width)) setWidth(Math.max(240, Math.min(560, stored.width)));
         if (Number.isFinite(stored?.scroll)) setInitialScroll(stored.scroll);
@@ -114,7 +113,7 @@ export function ProjectMasterManagement({ publicId, active, editable, busy, logi
     const save = () => {
       try {
         localStorage.setItem(storageKey, JSON.stringify({
-          selection, expanded: [...expanded], query, processFilter, includeInactive, width, scroll: pane?.scrollTop ?? initialScroll,
+          selection, expanded: [...expanded], query, includeInactive, width, scroll: pane?.scrollTop ?? initialScroll,
         }));
       } catch { /* Browser history is optional. */ }
     };
@@ -122,7 +121,7 @@ export function ProjectMasterManagement({ publicId, active, editable, busy, logi
     save();
     pane?.addEventListener("scroll", saveScroll, { passive: true });
     return () => { clearTimeout(timer); pane?.removeEventListener("scroll", saveScroll); };
-  }, [active, restoredKey, storageKey, selection, expanded, query, processFilter, includeInactive, width, initialScroll]);
+  }, [active, restoredKey, storageKey, selection, expanded, query, includeInactive, width, initialScroll]);
 
   function resolveSelection() {
     let key = selection;
@@ -146,17 +145,19 @@ export function ProjectMasterManagement({ publicId, active, editable, busy, logi
   }, [tree, search, locale]);
   const rows: Array<{ node: MasterNode; depth: number }> = [];
   function visit(node: MasterNode, depth: number) {
-    if (node.equipment && ((!includeInactive && !node.equipment.active) ||
-      (processFilter !== "all" && (node.equipment.processId ?? "unassigned") !== processFilter))) return;
-    if (search && !matches.has(node.key)) return;
+    if (node.equipment && !includeInactive && !node.equipment.active) return;
+    if (search && node.kind !== "root" && !matches.has(node.key)) return;
     rows.push({ node, depth });
     if (search || expanded.has(node.key)) for (const child of node.children) visit(child, depth + 1);
   }
   visit(tree.root, 1);
   const currentFocus = rows.some(row => row.node.key === focusKey) ? focusKey : rows[0]?.node.key;
   const scope = useMemo(() => masterNodeScope(selected), [selected]);
+  const overview = useMemo(() => projectMasterOverview(tree, logistics, contextReady, catalogReady),
+    [tree, logistics, contextReady, catalogReady]);
 
   function toggle(key: string) {
+    if (expanded.has(key) && selected.key.startsWith(`${key}/`)) setSelection(key);
     setExpanded(previous => {
       const next = new Set(previous);
       if (next.has(key)) next.delete(key);
@@ -175,7 +176,6 @@ export function ProjectMasterManagement({ publicId, active, editable, busy, logi
     if (reveal) {
       setQuery("");
       if (node.equipment) {
-        setProcessFilter("all");
         if (!node.equipment.active) setIncludeInactive(true);
       }
       setExpanded(previous => new Set([...previous, ...ancestry(node).slice(0, -1).map(item => item.key)]));
@@ -204,7 +204,6 @@ export function ProjectMasterManagement({ publicId, active, editable, busy, logi
       setDetail(true);
       setQuery("");
       if (target.equipment) {
-        setProcessFilter("all");
         if (!target.equipment.active) setIncludeInactive(true);
       }
       setExpanded(previous => new Set([...previous, ...ancestors]));
@@ -221,7 +220,7 @@ export function ProjectMasterManagement({ publicId, active, editable, busy, logi
 
   useEffect(() => {
     if (!menu) return;
-    menuRef.current?.querySelector<HTMLElement>("[role=menuitem]")?.focus();
+    menuRef.current?.querySelector<HTMLElement>('[role^="menuitem"]')?.focus();
     const dismiss = (event: PointerEvent) => {
       if (!menuRef.current?.contains(event.target as Node)) setMenu(null);
     };
@@ -236,7 +235,7 @@ export function ProjectMasterManagement({ publicId, active, editable, busy, logi
 
   function openMenu(node: MasterNode, trigger: HTMLElement, point?: { x: number; y: number }) {
     const bounds = trigger.getBoundingClientRect();
-    setSelection(node.key);
+    if (node.kind !== "root") setSelection(node.key);
     setFocusKey(node.key);
     setMenu({ node, trigger, x: point?.x ?? bounds.left, y: point?.y ?? bounds.bottom });
   }
@@ -278,7 +277,7 @@ export function ProjectMasterManagement({ publicId, active, editable, busy, logi
   const menuNode = menu && tree.nodes.get(menu.node.key);
   const menuCommands = menuNode ? masterCommands(menuNode, editable, busy).filter(({ action }) =>
     (contextReady || (!["addArea", "editArea", "deleteArea", "addType", "deleteType", "linkEquipment", "unlinkEquipment"].includes(action) &&
-      (action !== "addEquipment" || !menuNode.parent?.area))) &&
+      (action !== "addEquipment" || (!menuNode.area && !menuNode.parent?.area)))) &&
     (catalogReady || !["addType", "linkEquipment"].includes(action))) : [];
   const subject = menuNode?.equipment ?? menuNode?.process ?? menuNode?.area ?? menuNode?.type;
   return <div className={styles.workspace} hidden={!active} data-detail={detail} style={{ "--tree-width": `${width}px` } as React.CSSProperties}>
@@ -293,19 +292,8 @@ export function ProjectMasterManagement({ publicId, active, editable, busy, logi
           </ContextHelp>
         </div>
         <div className={styles.filters}>
-          <select aria-label={t("공정 필터")} value={processFilter} onChange={event => setProcessFilter(event.target.value)}>
-            <option value="all">{t("전체 공정")}</option>
-            <option value="unassigned">{t("공정 미지정")}</option>
-            {[...tree.processes.values()].map(node => <option key={node.key} value={node.process!.id}>
-              {ancestry(node).slice(1).map(item => item.label).join(" / ")}
-            </option>)}
-          </select>
           <label><input type="checkbox" checked={includeInactive} onChange={event => setIncludeInactive(event.target.checked)} />
             {t("비활성 항목 포함")}</label>
-        </div>
-        <div className={styles.toolButtons}>
-          <button type="button" className="secondary-button" onClick={() => setExpanded(new Set(tree.nodes.keys()))}>{t("모두 펼치기")}</button>
-          <button type="button" className="secondary-button" onClick={() => setExpanded(new Set(["root"]))}>{t("모두 접기")}</button>
         </div>
       </div>
       <div ref={treeScroll} role="tree" aria-label={t("공정·설비 탐색")} className={styles.tree}>
@@ -334,7 +322,7 @@ export function ProjectMasterManagement({ publicId, active, editable, busy, logi
               aria-expanded={menuNode === node} aria-label={`${node.label} · ${t("항목 작업")}`} onClick={event => openMenu(node, event.currentTarget)}>⋯</button>
           </div>;
         })}
-        {!rows.length ? <p role="status">{t("검색 결과가 없습니다.")}</p> : null}
+        {search && !matches.size ? <p role="status">{t("검색 결과가 없습니다.")}</p> : null}
       </div>
     </aside>
     <div role="separator" tabIndex={0} aria-orientation="vertical" aria-controls={navigationId} aria-label={t("탐색 창 너비")}
@@ -353,13 +341,14 @@ export function ProjectMasterManagement({ publicId, active, editable, busy, logi
           <button type="button" key={node.key} onClick={() => choose(node, true)}>{node.label}</button>)}
       </nav> : null}
       <div className={styles.heading}>
-        <h2 ref={heading} tabIndex={-1} id={`${detailId}-heading`}>{selected.label}</h2>
+        <h2 ref={heading} tabIndex={-1} id={`${detailId}-heading`}>{selected.kind === "root" ? t("프로젝트 전체 개요") : selected.label}</h2>
         <button type="button" className="secondary-button" aria-haspopup="menu" aria-expanded={menuNode === selected}
           aria-label={t("항목 작업")} onClick={event => openMenu(selected, event.currentTarget)}>⋯</button>
       </div>
       {contextError || tree.invalid ? <p role="alert">{t("공정 또는 작업 구역 참조를 확인할 수 없습니다.")} <button type="button" className="secondary-button" onClick={onRetry}>{t("다시 조회")}</button></p> :
         !contextReady ? <p role="status">{t("작업 구역 목록을 확인하는 중이거나 사용할 수 없습니다.")}</p> : null}
-      {!equipment ? <dl className={styles.summary}>
+      {selected.kind === "root" ? <ProjectMasterOverview overview={overview} onReveal={node => choose(node, true, true)} /> : null}
+      {selected.kind !== "root" && !equipment ? <dl className={styles.summary}>
         <div><dt>{t("하위 공정")}</dt><dd>{formatNumber(scope.processes)}</dd></div>
         <div><dt>{t("작업 구역")}</dt><dd>{contextReady ? formatNumber(scope.areas.length) : "—"}</dd></div>
         <div><dt>{t("설비 유형")}</dt><dd>{contextReady ? formatNumber(scope.types.length) : "—"}</dd></div>
@@ -400,7 +389,7 @@ export function ProjectMasterManagement({ publicId, active, editable, busy, logi
           </li>)}
         </ul> : null}
       </section> : null}
-      {contextReady && (selected.kind === "root" || selected.kind === "process" || selected.kind === "area") && scope.types.length ?
+      {contextReady && (selected.kind === "process" || selected.kind === "area") && scope.types.length ?
         <details className={styles.children}>
           <summary>{t("유형별 설비 현황")}</summary>
           <table>
@@ -410,11 +399,11 @@ export function ProjectMasterManagement({ publicId, active, editable, busy, logi
             </tr>)}</tbody>
           </table>
         </details> : null}
-      {selected.children.length ? <section className={styles.children}>
+      {selected.kind !== "root" && (selected.children.length ? <section className={styles.children}>
         <h3>{selected.kind === "type" ? t("설비") : selected.kind === "area" ? t("설비 유형") : t("직접 하위 항목")}</h3>
         {selected.children.map(node => <button type="button" className={styles.itemLink} key={node.key} onClick={() => choose(node, true)}>{node.label}</button>)}
-      </section> : !equipment && contextReady ? <p>{t("등록된 하위 항목이 없습니다.")}</p> : null}
-      {contextReady && (selected.kind === "area" || selected.kind === "type" || selected.kind === "root" || selected.kind === "process") && scope.equipment.length ?
+      </section> : !equipment && contextReady ? <p>{t("등록된 하위 항목이 없습니다.")}</p> : null)}
+      {contextReady && (selected.kind === "area" || selected.kind === "type" || selected.kind === "process") && scope.equipment.length ?
         <section className={styles.children}><h3>{t("범위 내 설비")}</h3><p>{t("여러 구역에 연결된 설비는 범위에서 한 번 집계됩니다.")} {t("구역별 소계에는 같은 설비가 포함될 수 있습니다.")}</p>
           <table><thead><tr>{["설비명", "설비 유형", "모델", "수량"].map(label => <th key={label} scope="col">{t(label)}</th>)}</tr></thead>
             <tbody>{scope.equipment.map(node => <tr key={node.key}>
@@ -430,7 +419,7 @@ export function ProjectMasterManagement({ publicId, active, editable, busy, logi
         if (event.key === "Tab") { setMenu(null); menu.trigger.focus(); return; }
         if (!["ArrowUp", "ArrowDown", "Home", "End"].includes(event.key)) return;
         event.preventDefault();
-        const items = [...event.currentTarget.querySelectorAll<HTMLElement>("[role=menuitem]")];
+        const items = [...event.currentTarget.querySelectorAll<HTMLElement>('[role^="menuitem"]')];
         const index = items.indexOf(document.activeElement as HTMLElement);
         items[event.key === "Home" ? 0 : event.key === "End" ? items.length - 1 :
           (index + (event.key === "ArrowUp" ? -1 : 1) + items.length) % items.length]?.focus();
@@ -440,7 +429,23 @@ export function ProjectMasterManagement({ publicId, active, editable, busy, logi
         {((action === "addEquipment" && menuNode.kind === "type") || action === "linkEquipment") ? <PlacementIcon action={action} /> : null}
         {t(label)}
       </button>)}
-      {menuNode.children.length ? <button role="menuitem" type="button" tabIndex={-1}
+      {menuNode.kind === "root" ? <>
+        {menuCommands.length ? <div role="separator" className={styles.menuDivider} /> : null}
+        {(["모두 펼치기", "모두 접기"] as const).map((label, index) => <button type="button" role="menuitem" tabIndex={-1}
+          key={label} aria-disabled={!!search} title={search ? t("검색 중에는 결과 경로가 자동으로 펼쳐집니다.") : undefined}
+          onClick={() => {
+            if (search) return;
+            setExpanded(new Set(index === 0 ? tree.nodes.keys() : ["root"]));
+            if (index === 1 && selected.parent?.kind !== "root") setSelection("root");
+            setMenu(null);
+            menu.trigger.focus();
+          }}>{t(label)}</button>)}
+        <button type="button" role="menuitemcheckbox" aria-checked={includeInactive} tabIndex={-1}
+          onClick={() => { setIncludeInactive(!includeInactive); setMenu(null); menu.trigger.focus(); }}>
+          {includeInactive ? <span aria-hidden="true">✓ </span> : null}{t("비활성 항목 포함")}
+        </button>
+      </> : null}
+      {menuNode.kind !== "root" && menuNode.children.length && !search ? <button role="menuitem" type="button" tabIndex={-1}
         onClick={() => { toggle(menuNode.key); setMenu(null); menu.trigger.focus(); }}>{t(expanded.has(menuNode.key) ? "가지 접기" : "가지 펼치기")}</button> : null}
       {subject ? <button type="button" role="menuitem" tabIndex={-1} onClick={() => {
         setIdentifiers({

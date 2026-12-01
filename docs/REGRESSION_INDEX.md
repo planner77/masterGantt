@@ -415,3 +415,9 @@ F930-004의 checkout 실행 권한과 Chromium 스냅샷 fingerprint 차단을 [
 [F932-011](ISSUE_932_FAILURE_ANALYSIS.md#f932-011--선행-milestone-화면의-id-위치와-463-테스트-불일치)은 기준 main의 원문 식별 경로와 #463의 다섯 폭 회귀를 연결한다. [F932-012](ISSUE_932_FAILURE_ANALYSIS.md#f932-012--로컬-chromium-프로젝트-생성-제한에서-retry-after-상한-1초-초과)는 실제 생성 제한과 Retry-After 상한을 구분하며 보호 기준을 유지한다.
 
 [F932-013](ISSUE_932_FAILURE_ANALYSIS.md#f932-013--선행-resource-화면의-펼친-상세와-525-테스트-불일치)은 #525 읽기 전용 리소스 상세의 원문 코드·UUID와 기본 목록 비노출을 현재 #928 UI 경로에서 검증한다.
+
+## Issue #933 공정·설비 전체 개요와 등록
+
+[F933-001](ISSUE_933_FAILURE_ANALYSIS.md#f933-001--트리-소계-순서의-테스트-가정)은 고유 설비·실제 WorkArea·빈 유형과 기존 트리의 표시 순서 검증을, [F933-002](ISSUE_933_FAILURE_ANALYSIS.md#f933-002--931-설비-등록-테스트의-폐기-필드-단언)는 #931 등록 문맥과 구역 링크의 실제 POST 검증을 연결한다. [작업 범위와 D1 전환 분석](exec-plans/active/ISSUE_933.md).
+
+[F933-003](ISSUE_933_FAILURE_ANALYSIS.md#f933-003--설비-등록-권한이-빠진-유형-조회-mock)은 실제 context 권한과 합성 retry 흐름을, [F933-004](ISSUE_933_FAILURE_ANALYSIS.md#f933-004--기준-이미지-메뉴-계측-대상-로케이터)는 읽기 전용에서도 제공되는 메뉴의 Typography 기준 계측을 연결한다.

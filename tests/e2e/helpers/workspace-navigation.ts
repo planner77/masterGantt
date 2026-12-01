@@ -1,4 +1,6 @@
-import { type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { translate } from "../../../src/lib/i18n";
+import type { AppLocale } from "../../../src/lib/i18n/locales";
 
 type View = "schedule" | "milestones" | "resources" | "logistics" | "kpi" | "processes" | "equipment" | "systems" | "unified" | "targets" | "resource-master";
 const destinations: Record<View, readonly [string, string?]> = {
@@ -20,9 +22,23 @@ export function workspaceViewTab(page: Page, view: "milestones" | "resources" | 
   return page.getByRole("tablist", { name: `${section} 보기` }).getByRole("tab", { name: label!, exact: true });
 }
 
+export async function expandMasterTree(page: Page, locale: AppLocale = "ko", coarse = false) {
+  const label = (key: string) => translate(locale, key);
+  const tree = page.getByRole("tree", { name: label("공정·설비 탐색") });
+  const back = page.getByRole("button", { name: label("탐색으로 돌아가기"), exact: true });
+  if (await back.isVisible()) await back.click();
+  const root = tree.getByRole("treeitem", { name: label("프로젝트 전체"), exact: true });
+  if (coarse) await root.locator("..").getByRole("button").tap();
+  else await root.press("Shift+F10");
+  const command = page.getByRole("menuitem", { name: label("모두 펼치기"), exact: true });
+  await expect(command).toBeEnabled();
+  if (coarse) await command.tap();
+  else await command.click();
+  return tree;
+}
+
 export async function runMasterAction(page: Page, nodeName: string | RegExp, action: string) {
-  const tree = page.getByRole("tree", { name: "공정·설비 탐색" });
-  await page.getByRole("button", { name: "모두 펼치기", exact: true }).click();
+  const tree = await expandMasterTree(page);
   const node = tree.getByRole("treeitem", { name: nodeName, exact: typeof nodeName === "string" }).first();
   await node.focus();
   await node.press("Shift+F10");

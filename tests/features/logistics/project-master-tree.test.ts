@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { EquipmentDto, ProcessDto } from "@/contracts/logistics";
 import type { ProjectWorkAreaDto } from "@/contracts/process-catalog";
-import { buildMasterTree, masterNodeScope } from "../../../src/features/logistics/project-master-tree";
+import { buildMasterTree, masterNodeScope, projectMasterOverview } from "../../../src/features/logistics/project-master-tree";
 
 const timestamps = { createdAt: "", updatedAt: "" };
 const process = (id: string, parentProcessId: string | null = null): ProcessDto => ({
@@ -58,5 +58,43 @@ describe("equipment usage in the master tree", () => {
     expect(usage.paths.map(node => node.parent?.parent?.area?.processId)).toEqual(["a"]);
     expect(tree.equipmentUsage.get("invalid")).toEqual({ processCount: 0, paths: [], complete: false });
     expect(tree.invalid).toBe(true);
+  });
+});
+
+
+describe("project master overview", () => {
+  it("counts canonical records once and summarizes each actual process path independently", () => {
+    const logistics = {
+      processes: [process("parent"), process("a", "parent"), process("b")],
+      equipment: [
+        { ...fleet, workAreaLinks: [{ processId: "a", workAreaId: "a1" }, { processId: "b", workAreaId: "b1" }] },
+        { ...fleet, id: "inactive", processId: "b", quantity: 1, active: false, workAreaLinks: [] },
+      ],
+      systems: [],
+    };
+    const emptyType = { code: "stocker", name: "Stocker", active: true };
+    const unusedType = { code: "agv", name: "AGV", active: true };
+    const areas = [{ ...area("a1", "a"), equipmentTypes: [emptyType] }, area("b1", "b")];
+    const tree = buildMasterTree(logistics, areas, [...catalog, emptyType, unusedType], "en", labels);
+    const overview = projectMasterOverview(tree, logistics, true, true);
+    expect(overview).toMatchObject({ processes: 3, areas: 2, types: 2, equipment: 2, quantity: 11,
+      noPrimary: 1, noArea: 1, shared: 1, active: 1, inactive: 1 });
+    expect(overview.processRows.map(({ node, processes, areas, equipment, quantity }) => [node.label, processes, areas, equipment, quantity])).toEqual([
+      ["parent", 1, 1, 1, 10], ["b", 0, 1, 2, 11], ["No primary", null, null, 1, 10],
+    ]);
+    expect(overview.typeRows?.map(row => [row.node.typeCode, row.count, row.quantity]).sort()).toEqual([
+      ["amr", 2, 11], ["stocker", 0, 0],
+    ]);
+    expect(projectMasterOverview(tree, logistics, false, true)).toMatchObject({ equipment: 2, quantity: 11, areas: null, types: null, noArea: null, shared: null });
+    expect(projectMasterOverview(tree, logistics, true, false)).toMatchObject({ areas: 2, types: null, typeRows: null });
+  });
+
+  it("distinguishes a verified empty project from unresolved links and catalog data", () => {
+    const empty = { processes: [], equipment: [], systems: [] };
+    expect(projectMasterOverview(buildMasterTree(empty, [], catalog, "en", labels), empty, true, true)).toMatchObject({ areas: 0, types: 0, quantity: 0, noArea: 0 });
+    const invalid = { ...empty, equipment: [{ ...fleet, workAreaLinks: [{ processId: "missing", workAreaId: "unknown" }] }] };
+    expect(projectMasterOverview(buildMasterTree(invalid, [], catalog, "en", labels), invalid, true, true)).toMatchObject({ areas: null, types: null, quantity: 10, noArea: null, noPrimary: 1 });
+    const unknown = { ...empty, equipment: [{ ...fleet, equipmentType: "missing", workAreaLinks: [] }] };
+    expect(projectMasterOverview(buildMasterTree(unknown, [], catalog, "en", labels), unknown, true, true)).toMatchObject({ areas: 0, types: null, quantity: 10, noArea: 1 });
   });
 });

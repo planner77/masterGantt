@@ -16,6 +16,7 @@ export interface MasterNode {
   area?: ProjectWorkAreaDto;
   type?: EquipmentType;
   typeCode?: string;
+  typeUnavailable?: boolean;
   equipment?: EquipmentDto;
   inactive?: boolean;
 }
@@ -93,6 +94,7 @@ export function buildMasterTree(
     const node = append(parent, "type", label, code, `${label} ${type?.name ?? ""} ${code}`);
     node.type = type ?? { code, name: labels.unavailableType, active: false };
     node.typeCode = code;
+    node.typeUnavailable = !type;
     node.inactive = !!type && !type.active;
     return node;
   }
@@ -176,4 +178,46 @@ export function masterNodeScope(node: MasterNode) {
     quantity += item!.quantity;
   }
   return { processes, equipment: [...equipment.values()], types: [...typeTotals.values()], areas: [...areas.values()], quantity };
+}
+
+export function projectMasterOverview(
+  tree: ReturnType<typeof buildMasterTree>, logistics: ProjectLogisticsDto, contextReady: boolean, catalogReady: boolean,
+) {
+  const rootScope = masterNodeScope(tree.root);
+  const originals = new Map(logistics.equipment.map(item => [item.id, item]));
+  const uniqueOriginals = originals.size === logistics.equipment.length;
+  const equipment = [...originals.values()];
+  const quantity = equipment.reduce((total, item) => total + item.quantity, 0);
+  const validQuantity = Number.isSafeInteger(quantity) && equipment.every(item => Number.isSafeInteger(item.quantity) && item.quantity > 0);
+  const processCount = new Set(logistics.processes.map(process => process.id)).size;
+  const completePaths = contextReady && !tree.invalid && processCount === tree.processes.size &&
+    rootScope.equipment.length === originals.size && equipment.every(item => tree.equipmentUsage.get(item.id)?.complete);
+  const typesReady = completePaths && catalogReady && rootScope.types.every(({ node }) => !node.typeUnavailable);
+  const check = (matches: (item: (typeof equipment)[number]) => boolean) => equipment.filter(matches).length;
+
+  return {
+    processes: processCount === logistics.processes.length && processCount === tree.processes.size ? processCount : null,
+    areas: completePaths ? rootScope.areas.length : null,
+    types: typesReady ? rootScope.types.length : null,
+    equipment: uniqueOriginals ? originals.size : null,
+    quantity: uniqueOriginals && validQuantity ? quantity : null,
+    processRows: tree.root.children.map(node => {
+      const scope = masterNodeScope(node);
+      return {
+        node,
+        processes: completePaths && node.kind === "process" ? scope.processes : null,
+        areas: completePaths && node.kind === "process" ? scope.areas.length : null,
+        equipment: completePaths && uniqueOriginals ? scope.equipment.length : null,
+        quantity: completePaths && uniqueOriginals && validQuantity ? scope.quantity : null,
+      };
+    }),
+    typeRows: typesReady && uniqueOriginals ? rootScope.types.map(row => ({
+      ...row, quantity: validQuantity ? row.quantity : null,
+    })) : null,
+    noPrimary: uniqueOriginals ? check(item => item.processId === null) : null,
+    noArea: completePaths && uniqueOriginals ? check(item => tree.equipmentUsage.get(item.id)?.paths.length === 0) : null,
+    shared: completePaths && uniqueOriginals ? check(item => (tree.equipmentUsage.get(item.id)?.processCount ?? 0) >= 2) : null,
+    inactive: uniqueOriginals ? check(item => !item.active) : null,
+    active: uniqueOriginals ? check(item => item.active) : null,
+  };
 }

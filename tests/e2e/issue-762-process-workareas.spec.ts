@@ -4,7 +4,7 @@ import { readLegacyFixtureCounts } from "./fixtures/legacy-logistics-seed";
 import { expect, isolatedApplicationOptions, test } from "./fixtures/isolated-application";
 import { observedReadOnlyGet } from "./fixtures/isolated-application-diagnostics";
 import { chooseTaskInformation } from "./helpers/task-context-menu";
-import { openWorkspaceView, runMasterAction } from "./helpers/workspace-navigation";
+import { expandMasterTree, openWorkspaceView, runMasterAction } from "./helpers/workspace-navigation";
 import type { CreateProjectResponse, ProjectSnapshotResponse } from "../../src/contracts/projects";
 import type { Page } from "@playwright/test";
 import { translate } from "../../src/lib/i18n";
@@ -40,14 +40,14 @@ test("#762 분류·catalog·Target 없이 공정과 0..N 구역 CRUD·소비자�
   let dialog=page.getByRole("dialog",{name:"공정 추가",exact:true});
   const firstProcessName = "입고 및 장거리 반송 통합 공정 · Receiving operational boundary";
   const secondProcessName = "검사 공정 · 구역 미사용";
-  await dialog.getByLabel("공정명 *",{exact:true}).fill(firstProcessName);
+  await dialog.getByLabel("공정명 (한국어) *",{exact:true}).fill(firstProcessName);
   await dialog.getByRole("button",{name:"저장",exact:true}).click();
   await expect(dialog).toHaveCount(0);
   const process=(await snapshot()).logistics!.processes[0];
   expect(process.code).not.toBe("");
   await runMasterAction(page, "프로젝트 전체", "공정 추가");
   dialog=page.getByRole("dialog",{name:"공정 추가",exact:true});
-  await dialog.getByLabel("공정명 *",{exact:true}).fill(secondProcessName);
+  await dialog.getByLabel("공정명 (한국어) *",{exact:true}).fill(secondProcessName);
   await dialog.getByRole("button",{name:"저장",exact:true}).click();await expect(dialog).toHaveCount(0);
   const second=(await snapshot()).logistics!.processes.find(p=>p.id!==process.id)!;
   const tree = page.getByRole("tree", { name: "공정·설비 탐색" });
@@ -144,18 +144,35 @@ test("#762 direct 구역 Task·설비 소비자 저장 및 412/pending 초안 �
   result=await mutate(`/logistics/processes/${process.id}/work-areas`,{name:"A구역"});
   const response=await read(`${route}/logistics/process-context`);expect(response.status()).toBe(200);const context=(await response.json() as ProcessContextResponse).data;
   const area=context.projectWorkAreas![0];
-  await mutate("/logistics/equipment",{processId:process.id,code:"E-DIRECT",name:"직접 구역 설비",equipmentType:"amr",managementUnit:"fleet",quantity:10});
   const taskResult=await mutate("/tasks",{name:"구역 작업",type:"task",start:"2026-10-22",duration:2,progress:0});
   const task=taskResult.data.tasks.find((t:{name:string})=>t.name==="구역 작업");
   await page.goto(`${origin}/projects/${project.publicId}`);
   await openWorkspaceView(page,"equipment");
-  await runMasterAction(page, "직접 구역 설비", "설비 수정 및 구역 연결 편집");
-  let dialog=page.getByRole("dialog",{name:"설비 수정",exact:true});
-  await dialog.getByRole("checkbox",{name:/A구역/}).check();
-  await dialog.getByRole("button",{name:"저장",exact:true}).click();
-  await page.getByRole("dialog",{name:"공유 인스턴스 변경 확인",exact:true}).getByRole("button",{name:"공유 사용처 확인 후 원본 저장",exact:true}).click();
+  await runMasterAction(page, "A구역", "신규 설비 등록");
+  let dialog = page.getByRole("dialog", { name: "신규 설비 등록", exact: true });
+  await expect(dialog.getByText("소속 WorkArea: 조립 / A구역", { exact: true })).toBeVisible();
+  await expect(dialog.getByRole("textbox", { name: "설비명 (한국어) *", exact: true })).toBeFocused();
+  await dialog.getByLabel(/설비명/).fill("직접 구역 설비");
+  await dialog.getByLabel(/설비 코드/).fill("E-DIRECT");
+  await dialog.getByLabel(/설비 유형/).selectOption("amr");
+  await dialog.getByLabel("관리 단위").selectOption("fleet");
+  await dialog.getByRole("spinbutton", { name: /수량/ }).fill("10");
+  const createRequest = page.waitForRequest(request => request.method() === "POST" && request.url() === `${api}/logistics/equipment`);
+  await dialog.getByRole("button", { name: "저장", exact: true }).click();
+  expect((await createRequest).postDataJSON()).toMatchObject({ workAreaLinks: [{ processId: process.id, workAreaId: area.id }] });
   await expect(dialog).toHaveCount(0);
-  expect((await snapshot()).logistics!.equipment[0]).toMatchObject({quantity:10,workAreaLinks:[{processId:process.id,workAreaId:area.id}]});
+  await runMasterAction(page, "직접 구역 설비", "설비 수정");
+  dialog = page.getByRole("dialog", { name: "설비 수정", exact: true });
+  await expect(dialog.getByText(/소속 WorkArea|연결 WorkArea/)).toHaveCount(0);
+  await dialog.getByLabel("모델명", { exact: true }).fill("MODEL-UPDATED");
+  await dialog.getByRole("button", { name: "저장", exact: true }).click();
+  const editRequest = page.waitForRequest(request => request.method() === "PATCH" && request.url().startsWith(`${api}/logistics/equipment/`));
+  await page.getByRole("dialog", { name: "공유 인스턴스 변경 확인", exact: true }).getByRole("button", { name: "공유 사용처 확인 후 원본 저장", exact: true }).click();
+  const edit = (await editRequest).postDataJSON();
+  expect(edit).not.toHaveProperty("workAreaLinks");
+  expect(edit).not.toHaveProperty("workAreaIds");
+  await expect(dialog).toHaveCount(0);
+  expect((await snapshot()).logistics!.equipment[0]).toMatchObject({ model: "MODEL-UPDATED", quantity: 10, workAreaLinks: [{ processId: process.id, workAreaId: area.id }] });
   await openWorkspaceView(page,"schedule");
   await page.locator(".project-gantt-widget .wx-row",{hasText:"구역 작업"}).first().getByText("구역 작업",{exact:true}).click({button:"right"});
   await chooseTaskInformation(page);
@@ -269,7 +286,7 @@ test("#931 통합 탐색 · 빈 유형 · 교차 구역 Fleet · 실제 HTTP 저
   await expect(root).toBeVisible();
   await expect(page.locator("dd").filter({ hasText: /^10$/ })).toHaveCount(1);
   await info.attach("931-overview", { body: await page.screenshot(), contentType: "image/png" });
-  await page.getByRole("button", { name: "모두 펼치기" }).click();
+  await expandMasterTree(page);
   await expect(tree.getByRole("treeitem", { name: "원자재 이송 Fleet", exact: true })).toHaveCount(3);
   const area = tree.getByRole("treeitem", { name: "코팅 A구역", exact: true });
   await area.click();
@@ -340,9 +357,8 @@ test("#931 통합 탐색 · 빈 유형 · 교차 구역 Fleet · 실제 HTTP 저
   await page.setViewportSize({ width: 1440, height: 900 });
   await runMasterAction(page, /Stocker/, "신규 설비 등록");
   const equipmentEditor = page.getByRole("dialog", { name: "신규 설비 등록", exact: true });
-  const parentLink = equipmentEditor.getByRole("checkbox", { name: /코팅 A구역/ });
-  await expect(parentLink).toBeChecked();
-  await expect(parentLink).toBeDisabled();
+  await expect(equipmentEditor.getByText("소속 WorkArea: 코팅 공정 / 코팅 A구역", { exact: true })).toBeVisible();
+  await expect(equipmentEditor.getByRole("checkbox", { name: /코팅 A구역/ })).toHaveCount(0);
   const seededType = equipmentEditor.getByRole("combobox", { name: /설비 유형/ });
   await expect(seededType).toHaveValue("stocker");
   await expect(seededType).toBeDisabled();
@@ -457,7 +473,7 @@ test("#932 shares and unlinks the existing equipment UUID even with a direct Tas
 
   const openShare = async (actor: Page = page, locale: "ko" | "en" | "vi" = "ko", coarse = false) => {
     const label = (key: string) => translate(locale, key);
-    await actor.getByRole("button", { name: label("모두 펼치기"), exact: true }).click();
+    await expandMasterTree(actor, locale, coarse);
     const area = actor.getByRole("treeitem", { name: "검사 A구역", exact: true });
     await area.press("ArrowRight");
     const typeRow = actor.getByRole("treeitem", { name: /^AMR/ }).and(actor.locator(":focus"));
@@ -650,7 +666,7 @@ test("#932 shares and unlinks the existing equipment UUID even with a direct Tas
   try {
     const touchPage = await readOnly.newPage();
     await touchPage.goto(url);
-    await touchPage.getByRole("button", { name: "모두 펼치기" }).tap();
+    await expandMasterTree(touchPage, "ko", true);
     const area = touchPage.getByRole("treeitem", { name: "검사 A구역" });
     await area.press("ArrowRight");
     await touchPage.getByRole("treeitem", { name: /^AMR/ }).and(touchPage.locator(":focus"))
@@ -659,4 +675,163 @@ test("#932 shares and unlinks the existing equipment UUID even with a direct Tas
     await expect(touchPage.getByRole("menu").getByRole("menuitem", { name: buttonName })).toHaveCount(0);
     expect(await touchPage.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
   } finally { await readOnly.close(); }
+});
+
+test("#933 root overview and locale-first registration retain canonical values", async ({ page, browser, isolatedApplication: origin }, info) => {
+  test.setTimeout(120_000);
+  const headers = { Origin: origin };
+  const created = await page.request.post(`${origin}/api/projects`, { headers, data: {
+    name: "Project 933", description: "", ownerName: "E2E", editPassword: "EditPwd1234!",
+  } });
+  expect(created.status()).toBe(201);
+  const project = (await created.json() as CreateProjectResponse).data.project;
+  const api = `${origin}/api/projects/${project.publicId}`;
+  await page.goto(`${origin}/projects/${project.publicId}?screen=master.equipment`);
+  const locale = page.locator(".header-locale-selector select");
+  const setLocaleForOpenDialog = async (value: "ko" | "en" | "vi") => {
+    await page.evaluate(value => {
+      const key = "mastergantt.ui.locale";
+      localStorage.setItem(key, value);
+      window.dispatchEvent(new StorageEvent("storage", { key, newValue: value }));
+    }, value);
+  };
+  const summary = page.getByRole("definition").filter({ hasText: "0" });
+  await expect(page.getByRole("heading", { name: "프로젝트 전체 개요", exact: true })).toBeVisible();
+  await expect(summary).not.toHaveCount(0);
+  await expect(page.getByRole("combobox", { name: "공정 필터", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "모두 펼치기", exact: true })).toHaveCount(0);
+
+  await locale.selectOption("en");
+  const enTree = await expandMasterTree(page, "en");
+  const enRoot = enTree.getByRole("treeitem", { name: translate("en", "프로젝트 전체"), exact: true });
+  await enRoot.press("Shift+F10");
+  await page.getByRole("menuitem", { name: translate("en", "공정 추가"), exact: true }).click();
+  const process = page.getByRole("dialog");
+  const processName = process.getByRole("textbox", { name: "Process name (English) *", exact: true });
+  await expect(processName).toBeFocused();
+  await processName.fill("Assembly");
+  await expect(process.locator("details[open]")).toHaveCount(0);
+  await process.getByText("Names in other languages (optional)", { exact: true }).click();
+  await expect(process.locator('input[lang="en"]')).toHaveCount(1);
+  await process.getByLabel("한국어", { exact: true }).fill("조립");
+  await expect(process.getByLabel("Tiếng Việt", { exact: true })).toHaveValue("");
+  await setLocaleForOpenDialog("vi");
+  await expect(process.getByRole("textbox", { name: "Tên công đoạn (English) *", exact: true })).toHaveValue("Assembly");
+  await expect(process.getByLabel("한국어", { exact: true })).toHaveValue("조립");
+  const processResponse = page.waitForResponse(response => response.request().method() === "POST" && response.url() === `${api}/logistics/processes`);
+  await process.getByRole("button", { name: translate("vi", "저장"), exact: true }).click();
+  const savedProcess = await processResponse;
+  expect(savedProcess.status()).toBe(201);
+  expect(savedProcess.request().postDataJSON()).toMatchObject({ name: "Assembly", translations: { ko: "조립" } });
+  await expect(process).toHaveCount(0);
+  await expect(page.getByRole("treeitem", { name: "Assembly", exact: true })).toBeVisible();
+
+  await locale.selectOption("ko");
+  await expect(page.getByRole("treeitem", { name: "조립", exact: true })).toBeVisible();
+  await runMasterAction(page, "공정 미지정 설비", "설비 추가");
+  const equipment = page.getByRole("dialog", { name: "설비 추가", exact: true });
+  await expect(equipment.getByRole("textbox", { name: "설비명 (한국어) *", exact: true })).toBeFocused();
+  await expect(equipment.getByText(/소속 WorkArea/)).toHaveCount(0);
+  await equipment.getByLabel(/설비명/).fill("모터 원본");
+  await equipment.getByLabel(/설비 코드/).fill("MOTOR-933");
+  const equipmentResponse = page.waitForResponse(response => response.request().method() === "POST" && response.url() === `${api}/logistics/equipment`);
+  await equipment.getByRole("button", { name: "저장", exact: true }).click();
+  const savedEquipment = await equipmentResponse;
+  expect(savedEquipment.status()).toBe(201);
+  expect(savedEquipment.request().postDataJSON()).toMatchObject({ name: "모터 원본", processId: null, workAreaLinks: [] });
+  expect(savedEquipment.request().postDataJSON()).not.toHaveProperty("translations");
+  await expect(equipment).toHaveCount(0);
+  const tree = await expandMasterTree(page);
+  const root = tree.getByRole("treeitem", { name: "프로젝트 전체", exact: true });
+  await root.click();
+  const totals = page.locator('dl[aria-label="전체 기준정보 요약"]');
+  await expect(totals.locator("div").filter({ hasText: "설비 원본 수" }).locator("dd")).toHaveText("1");
+  await expect(totals.locator("div").filter({ hasText: "물리 수량" }).locator("dd")).toHaveText("1");
+  await expect(page.getByRole("heading", { name: "범위 내 설비", exact: true })).toHaveCount(0);
+  const search = page.getByRole("searchbox", { name: "이름, 코드 또는 ID 검색" });
+  await search.fill("MOTOR-933");
+  await expect(tree.getByRole("treeitem", { name: "모터 원본" })).toBeVisible();
+  await expect(totals.locator("div").filter({ hasText: "설비 원본 수" }).locator("dd")).toHaveText("1");
+  await root.press("Shift+F10");
+  const collapse = page.getByRole("menuitem", { name: "모두 접기", exact: true });
+  await expect(collapse).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await expect(root).toBeFocused();
+  await search.clear();
+  await root.press("Shift+F10");
+  const font = (element: HTMLElement) => {
+    const computed = getComputedStyle(element);
+    return [computed.fontFamily, computed.fontSize, computed.lineHeight];
+  };
+  expect(await collapse.evaluate(font)).toEqual(await root.evaluate(font));
+  await collapse.click();
+  await expect(tree.getByRole("treeitem", { name: "모터 원본" })).toHaveCount(0);
+  await page.getByRole("button", { name: "조립", exact: true }).click();
+  await expect(tree.getByRole("treeitem", { name: "조립", selected: true, exact: true })).toBeVisible();
+
+  const profile = async (actor: Page, coarse: boolean) => {
+    const actorLocale = actor.locator(".header-locale-selector select");
+    for (const language of ["ko", "en", "vi"] as const) {
+      const label = (key: string) => translate(language, key);
+      await actorLocale.selectOption(language);
+      for (const width of [390, 768, 1024, 1440, 1920]) {
+        await actor.setViewportSize({ width, height: 850 });
+        const actorTree = await expandMasterTree(actor, language, coarse);
+        const actorRoot = actorTree.getByRole("treeitem", { name: label("프로젝트 전체"), exact: true });
+        if (coarse) await actorRoot.locator("..").getByRole("button").tap();
+        else await actorRoot.press("Shift+F10");
+        const menuItem = actor.getByRole("menuitem", { name: label("모두 펼치기"), exact: true });
+        expect(await menuItem.evaluate(font)).toEqual(await actorRoot.evaluate(font));
+        expect(await menuItem.evaluate(font)).toEqual(expect.arrayContaining(["14px", "20px"]));
+        expect((await menuItem.boundingBox())!.height).toBeGreaterThanOrEqual(coarse ? 44 : 34);
+        const rowBounds = (await actorRoot.boundingBox())!;
+        expect(rowBounds.height).toBe(coarse ? 44 : 34);
+        await actor.keyboard.press("Escape");
+        const group = actorTree.getByRole("treeitem", { name: label("공정 미지정 설비"), exact: true });
+        if (coarse) await group.locator("..").getByRole("button").tap();
+        else await group.press("Shift+F10");
+        const add = actor.getByRole("menuitem", { name: label("설비 추가"), exact: true });
+        if (coarse) await add.tap();
+        else await add.click();
+        const dialog = actor.getByRole("dialog", { name: label("설비 추가"), exact: true });
+        const inputs = dialog.getByRole("textbox");
+        const name = inputs.first();
+        const code = inputs.nth(1);
+        const save = dialog.getByRole("button", { name: label("저장"), exact: true });
+        await expect(name).toBeFocused();
+        const [nameBox, codeBox, saveBox, dialogBox] = await Promise.all([name.boundingBox(), code.boundingBox(), save.boundingBox(), dialog.boundingBox()]);
+        expect(nameBox!.height).toBeGreaterThanOrEqual(44);
+        expect(saveBox!.height).toBeGreaterThanOrEqual(44);
+        if (width <= 768) expect(codeBox!.y).toBeGreaterThan(nameBox!.y);
+        else expect(codeBox!.x).toBeGreaterThan(nameBox!.x);
+        const overflow = await actor.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+        expect(overflow).toBeLessThanOrEqual(1);
+        expect(dialogBox!.width).toBeLessThanOrEqual(width);
+        expect(saveBox!.y + saveBox!.height).toBeLessThanOrEqual(850);
+        if (width === (coarse ? 390 : 1440) && language === (coarse ? "vi" : "ko")) {
+          await captureSyntheticUiEvidence(actor, info, {
+            issue: 933, acceptanceCriteria: ["AC04", "AC06"], state: coarse ? "registration-touch-vi-390" : "registration-mouse-ko-1440",
+            fixture: "issue-933-locale-registration", fixtureData: { coarse, language, width }, locale: language,
+            flow: { id: "equipment-registration-geometry", steps: ["open root menu", "compare tree and menu type", "measure equipment dialog"], outcome: "PASS" },
+            checks: [{ ac: "AC04", designRef: "DESIGN.md", measurement: "document overflow", expected: 0, actual: Math.max(0, overflow), tolerance: 1, outcome: "PASS" },
+              { ac: "AC06", designRef: "DESIGN.md", measurement: "input height deficit", expected: 0, actual: Math.max(0, 44 - nameBox!.height), tolerance: 0, outcome: "PASS" }],
+            elements: [{ name: "equipment-dialog", locator: dialog }, { name: "primary-name", locator: name }, { name: "save", locator: save }],
+          });
+        }
+        await info.attach(`933-typography-${coarse ? "touch" : "mouse"}-${language}-${width}`, {
+          contentType: "application/json", body: JSON.stringify({ width, language, coarse, font: await name.evaluate(font), rowY: rowBounds.y,
+            rowHeight: rowBounds.height, dialogWidth: dialogBox!.width, nameHeight: nameBox!.height, saveHeight: saveBox!.height, overflow }),
+        });
+        await actor.keyboard.press("Escape");
+        await expect(dialog).toHaveCount(0);
+      }
+    }
+  };
+  await profile(page, false);
+  const touch = await browser.newContext({ hasTouch: true, storageState: await page.context().storageState() });
+  try {
+    const touchPage = await touch.newPage();
+    await touchPage.goto(`${origin}/projects/${project.publicId}?screen=master.equipment`);
+    await profile(touchPage, true);
+  } finally { await touch.close(); }
 });

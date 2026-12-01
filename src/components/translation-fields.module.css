@@ -47,3 +47,7 @@
 @media (pointer: coarse), (any-pointer: coarse) {
   .compactTrigger.compactTrigger { flex-basis: 44px; width: 44px; height: 44px; }
 }
+
+.disclosure { grid-column: 1 / -1; min-width: 0; }
+.disclosure summary { min-height: 44px; padding-block: .65rem; cursor: pointer; }
+.disclosure summary:focus-visible { outline: var(--focus-outline); outline-offset: var(--focus-offset); }

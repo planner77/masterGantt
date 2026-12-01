@@ -198,28 +198,7 @@ test("#725 Target0 독립 공정·WorkArea 관리와 타 공정 E10 다중 연�
   await page.reload();
   await openWorkspaceView(page, "equipment");
   const equipmentName = /다공정 AMR Fleet/;
-  const edit = () => runMasterAction(page, equipmentName, "설비 수정 및 구역 연결 편집");
-  const contextPattern = `**/api/projects/${f.publicId}/logistics/process-context`;
-  await page.route(contextPattern, route => route.abort("failed"));
-  await edit();
-  const unavailable = page.getByRole("dialog", { name: "설비 수정", exact: true });
-  await expect(unavailable.getByRole("alert")).toContainText("WorkArea 목록을 확인할 수 없어 저장할 수 없습니다");
-  await expect(unavailable.getByRole("button", { name: "저장", exact: true })).toBeDisabled();
-  await unavailable.getByLabel("제조사", { exact: true }).fill("실패 중 보존 초안");
-  await page.unroute(contextPattern);
-  let releaseRead!: () => void;
-  const readGate = new Promise<void>(resolve => { releaseRead = resolve; });
-  await page.route(contextPattern, async route => { await readGate; await route.continue(); });
-  await unavailable.getByRole("button", { name: "WorkArea 목록 다시 조회", exact: true }).click();
-  await expect(unavailable.getByRole("status").filter({ hasText: "WorkArea 목록을 불러오는 중…" })).toHaveText("WorkArea 목록을 불러오는 중…");
-  await expect(unavailable.getByRole("button", { name: "저장", exact: true })).toBeDisabled();
-  releaseRead();
-  await expect(unavailable.getByRole("button", { name: "저장", exact: true })).toBeEnabled();
-  await expect(unavailable.getByLabel("제조사", { exact: true })).toHaveValue("실패 중 보존 초안");
-  await page.unroute(contextPattern);
-  await unavailable.getByRole("button", { name: "취소", exact: true }).click();
-  await unavailable.getByRole("button", { name: "변경 폐기", exact: true }).click();
-  await expect(unavailable).toHaveCount(0);
+  const edit = () => runMasterAction(page, equipmentName, "설비 수정");
   for (const width of [390, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 1000 });
     const tree = page.getByRole("tree", { name: "공정·설비 탐색" });
@@ -228,28 +207,30 @@ test("#725 Target0 독립 공정·WorkArea 관리와 타 공정 E10 다중 연�
     await assertViewport(page, width);
     const trigger = await edit();
     const dialog = page.getByRole("dialog", { name: "설비 수정", exact: true });
-    await expect(dialog.getByRole("group", { name: "연결 WorkArea (선택)", exact: true })).toContainText("선택 0개");
-    await expect(dialog.getByLabel("설비 코드 *", { exact: true })).toBeFocused();
+    await expect(dialog.getByRole("group", { name: "연결 WorkArea (선택)", exact: true })).toHaveCount(0);
+    const name = dialog.getByLabel("설비명 *", { exact: true });
+    await expect(name).toBeFocused();
     await assertViewport(page, width);
     await info.attach(`issue-725-equipment-${width}px`, { body: await dialog.screenshot(), contentType: "image/png" });
-    const checkbox = dialog.getByRole("checkbox", { name: /A 작업구역/ });
-    await checkbox.focus();
-    await page.keyboard.press("Space");
-    await expect(checkbox).toBeChecked();
+    await name.fill("보존 초안");
     await page.keyboard.press("Escape");
     await expect(dialog.getByText("저장하지 않은 설비 변경을 폐기할까요?", { exact: true })).toBeVisible();
     await dialog.getByRole("button", { name: "계속 편집", exact: true }).click();
-    await expect(checkbox).toBeChecked();
+    await expect(name).toHaveValue("보존 초안");
     await dialog.getByRole("button", { name: "취소", exact: true }).click();
     await dialog.getByRole("button", { name: "변경 폐기", exact: true }).click();
     await expect(dialog).toHaveCount(0);
     await expect(trigger).toBeFocused();
   }
+  const equipmentPath = `/logistics/equipment/${equipmentId}`;
+  const areaLinks = [{ processId: f.processIds[0], workAreaId: areaA.id }, { processId: f.processIds[1], workAreaId: areaB.id }];
+  await f.mutate(equipmentPath, { processCatalogRevision: catalog.data.processCatalogRevision, workAreaLinks: areaLinks }, "patch");
+  await page.reload();
+  await openWorkspaceView(page, "equipment");
   await edit();
   let dialog = page.getByRole("dialog", { name: "설비 수정", exact: true });
-  await dialog.getByRole("checkbox", { name: /A 작업구역/ }).check();
-  await dialog.getByRole("checkbox", { name: /공유 이름 구역.*B 공정/ }).check();
-  await expect(dialog.getByRole("group", { name: "연결 WorkArea (선택)", exact: true })).toContainText("선택 2개");
+  await expect(dialog.getByRole("group", { name: "연결 WorkArea (선택)", exact: true })).toHaveCount(0);
+  await dialog.getByLabel("제조사", { exact: true }).fill("원본 제조사");
   await page.setViewportSize({ width: 390, height: 1000 });
   await assertViewport(page, 390);
   await info.attach("issue-725-equipment-multi-390px", { body: await dialog.screenshot(), contentType: "image/png" });
@@ -258,14 +239,20 @@ test("#725 Target0 독립 공정·WorkArea 관리와 타 공정 E10 다중 연�
   const writeGate = new Promise<void>(resolve => { releaseWrite = resolve; });
   const writePattern = `**/api/projects/${f.publicId}/logistics/equipment/${equipmentId}`;
   let writeCount = 0;
-  await page.route(writePattern, async route => { writeCount++; await writeGate; await route.continue(); });
+  await page.route(writePattern, async route => {
+    writeCount++;
+    expect(route.request().postDataJSON()).not.toHaveProperty("workAreaLinks");
+    expect(route.request().postDataJSON()).not.toHaveProperty("workAreaIds");
+    await writeGate;
+    await route.continue();
+  });
   const impact = await submitEquipmentEdit(page, dialog);
   await expect.poll(() => writeCount).toBe(1);
   await expect(impact.getByRole("button", { name: "공유 사용처 확인 후 원본 저장", exact: true })).toBeDisabled();
   await expect(impact.getByRole("button", { name: "원본 변경 취소", exact: true })).toBeDisabled();
   await expect(dialog.getByRole("button", { name: "저장 중…", exact: true, includeHidden: true })).toBeDisabled();
   await expect(dialog.getByRole("button", { name: "취소", exact: true })).toBeDisabled();
-  await expect(dialog.getByRole("checkbox", { name: /A 작업구역/ })).toBeDisabled();
+  await expect(dialog.getByLabel("제조사", { exact: true })).toBeDisabled();
   releaseWrite();
   await expect(dialog).toHaveCount(0);
   await page.unroute(writePattern);
@@ -306,18 +293,14 @@ test("#725 Target0 독립 공정·WorkArea 관리와 타 공정 E10 다중 연�
   await openWorkspaceView(page, "equipment");
   await edit();
   dialog = page.getByRole("dialog", { name: "설비 수정", exact: true });
-  await expect(dialog.getByRole("checkbox", { name: /A 작업구역/ })).toBeChecked();
-  await expect(dialog.getByRole("checkbox", { name: /공유 이름 구역.*B 공정/ })).toBeChecked();
-  await dialog.getByRole("checkbox", { name: /A 작업구역/ }).uncheck();
+  await expect(dialog.getByLabel("제조사", { exact: true })).toHaveValue("원본 제조사");
+  await dialog.getByLabel("모델명", { exact: true }).fill("재시작 후 속성 수정");
   await submitVerifiedPostRestartEdit(dialog);
   await expect(dialog).toHaveCount(0);
+  expect((await logistics()).equipment[0].workAreaLinks).toEqual(expect.arrayContaining(areaLinks));
+  await f.mutate(equipmentPath, { processCatalogRevision: catalog.data.processCatalogRevision, workAreaLinks: [areaLinks[1]] }, "patch");
   expect((await logistics()).equipment[0].workAreaIds).toEqual([areaB.id]);
-  await edit();
-  dialog = page.getByRole("dialog", { name: "설비 수정", exact: true });
-  await dialog.getByRole("button", { name: "전체 연결 해제", exact: true }).click();
-  await expect(dialog.getByRole("group", { name: "연결 WorkArea (선택)", exact: true })).toContainText("선택 0개");
-  await submitVerifiedPostRestartEdit(dialog);
-  await expect(dialog).toHaveCount(0);
+  await f.mutate(equipmentPath, { processCatalogRevision: catalog.data.processCatalogRevision, workAreaLinks: [] }, "patch");
   saved = await logistics();
   expect(saved.equipment).toHaveLength(1);
   expect(saved.equipment[0]).toMatchObject({ id: equipmentId, quantity: 10, workAreaIds: [] });
@@ -357,7 +340,7 @@ test("#725 Target0 독립 공정·WorkArea 관리와 타 공정 E10 다중 연�
     await readonly.keyboard.press("Escape");
     await expect(readonlyEquipment).toBeFocused();
     await readonlyEquipment.press("Shift+F10");
-    await expect(readonly.getByRole("menuitem", { name: "설비 수정 및 구역 연결 편집" })).toHaveCount(0);
+    await expect(readonly.getByRole("menuitem", { name: "설비 수정" })).toHaveCount(0);
   } finally { await readonlyContext.close(); }
   await openWorkspaceView(page, "schedule");
   // Restart/reload intentionally replaces the page. In-page navigation remains stable.
@@ -409,31 +392,21 @@ test("#725 비활성 기본 구역과 중복 occurrence 매핑에서도 활성 �
   const equipmentId = created.data.logistics.equipment.find(row => row.code === "E-DUP")!.id;
   await page.reload();
   await openWorkspaceView(page, "equipment");
-  await runMasterAction(page, "공유 WorkArea 설비", "설비 수정 및 구역 연결 편집");
+  await runMasterAction(page, "공유 WorkArea 설비", "설비 수정");
   const dialog = page.getByRole("dialog", { name: "설비 수정", exact: true });
-  // Project-local process codes use PROC-<UUID> and the picker sorts mappings by code.
-  // DOM order is not the fixture's A/B creation order; select by the actual owner name.
-  const ownerA = dialog.getByRole("checkbox", { name: /활성 공유 구역.*A 공정/ });
-  const ownerB = dialog.getByRole("checkbox", { name: /활성 공유 구역.*B 공정/ });
-  await expect(ownerA).toHaveCount(1);
-  await expect(ownerB).toHaveCount(1);
-  await expect(ownerA).toBeEnabled();
-  await expect(ownerB).toBeEnabled();
-  // One physical WorkArea must have exactly one selected Project-process owner.
-  await ownerA.check();
-  await ownerB.check();
-  await expect(ownerA).not.toBeChecked();
-  await expect(ownerB).toBeChecked();
-  await expect(dialog.getByRole("group", { name: "연결 WorkArea (선택)", exact: true })).toContainText("선택 1개");
-  // Prove that the owner selected in the UI reaches the real HTTP mutation unchanged.
-  const updateRequestPromise = page.waitForRequest(request =>
-    request.method() === "PATCH" &&
-    new URL(request.url()).pathname === `/api/projects/${f.publicId}/logistics/equipment/${equipmentId}`);
-  await submitEquipmentEdit(page, dialog);
-  const updateRequest = await updateRequestPromise;
-  expect((updateRequest.postDataJSON() as { workAreaLinks: Array<{ processId: string; workAreaId: string }> }).workAreaLinks)
-    .toEqual([{ processId: f.processIds[1], workAreaId: sibling.id }]);
-  await expect(dialog).toHaveCount(0);
+  await expect(dialog.getByRole("group", { name: "연결 WorkArea (선택)", exact: true })).toHaveCount(0);
+  await dialog.getByRole("button", { name: "취소", exact: true }).click();
+  const equipmentPath = `/logistics/equipment/${equipmentId}`;
+  const current = (await f.snapshot()).data.project;
+  const linkA = { processId: f.processIds[0], workAreaId: sibling.id };
+  const linkB = { processId: f.processIds[1], workAreaId: sibling.id };
+  const duplicate = await page.request.patch(`${f.api}${equipmentPath}`, {
+    headers: { Origin: origin, "If-Match": `"${current.revision}"` },
+    data: { processCatalogRevision: context.processCatalogRevision, workAreaLinks: [linkA, linkB] },
+  });
+  expect(duplicate.status()).toBe(400);
+  expect((await duplicate.json()).error.code).toBe("PROCESS_CONTEXT_DUPLICATE");
+  await f.mutate(equipmentPath, { processCatalogRevision: context.processCatalogRevision, workAreaLinks: [linkB] }, "patch");
   const savedResponse = await page.request.get(`${f.api}/logistics`);
   expect(savedResponse.status()).toBe(200);
   const saved = (await savedResponse.json() as ProjectLogisticsResponse).data.logistics;

@@ -7,12 +7,13 @@ import { useContext, useEffect, useId, useLayoutEffect, useRef, type ReactNode, 
 import { WorkspaceMessageContext } from "./workspace-message-context";
 import styles from "./workspace-feedback.module.css";
 
-export function WorkspaceDialog({ title, children, onClose, onEscape, onAfterClose, busy = false, feedback = true, restoreFocusRef, size = "standard", controlledEscape = false }: Readonly<{
+export function WorkspaceDialog({ title, children, onClose, onEscape, onAfterClose, busy = false, feedback = true, restoreFocusRef, size = "standard", scrollBody = false, controlledEscape = false }: Readonly<{
   title: string; children: ReactNode; onClose: () => void; onEscape?: () => void; busy?: boolean; feedback?: boolean;
   /** Runs after native close and trigger restoration, including effect cleanup. */
   onAfterClose?: () => void;
   restoreFocusRef?: RefObject<HTMLElement | null>;
   size?: "standard" | "wide";
+  scrollBody?: boolean;
   controlledEscape?: boolean;
 }>) {
   const { t } = useI18n();
@@ -53,7 +54,7 @@ export function WorkspaceDialog({ title, children, onClose, onEscape, onAfterClo
     document.addEventListener("keydown", guardPendingEscape, true);
     return () => document.removeEventListener("keydown", guardPendingEscape, true);
   }, [busy]);
-  return <dialog ref={reference} className={`${styles.dialog} ${size === "wide" ? styles.dialogWide : ""}`} aria-labelledby={titleId}
+  return <dialog ref={reference} className={`${styles.dialog} ${size === "wide" ? styles.dialogWide : ""} ${scrollBody ? styles.dialogScrollBody : ""}`} aria-labelledby={titleId}
     onCancel={(event) => { event.preventDefault(); if (!busy) (onEscape ?? onClose)(); }}
     onKeyDown={(event) => {
       if (controlledEscape && event.key === "Escape" && !event.defaultPrevented) {

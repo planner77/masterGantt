@@ -2,7 +2,7 @@ import { writeFile } from "node:fs/promises";
 import { readLegacyFixtureCounts } from "./fixtures/legacy-logistics-seed";
 import { expect, isolatedApplicationOptions, test } from "./fixtures/isolated-application";
 import { createTargetProject, targetMasterPassword } from "./fixtures/target-project";
-import { openWorkspaceView, runMasterAction } from "./helpers/workspace-navigation";
+import { expandMasterTree, openWorkspaceView, runMasterAction } from "./helpers/workspace-navigation";
 import type { ProjectLogisticsResponse } from "../../src/contracts/logistics";
 
 test.use({ ...isolatedApplicationOptions, isolatedProjectMasterAdminPassword: targetMasterPassword });
@@ -15,6 +15,10 @@ test("#726 Target0 master 설비·시스템 생성, 유형 실패 복구, Fleet�
     expect(response.ok()).toBe(true);
     return (await response.json() as ProjectLogisticsResponse).data.logistics;
   };
+  await f.mutate(`/logistics/processes/${f.processIds[0]}/work-areas`, { name: "직접 A 작업구역" });
+  const contextResponse = await page.request.get(`${f.api}/logistics/process-context`);
+  expect(contextResponse.status()).toBe(200);
+  const area = (await contextResponse.json()).data.projectWorkAreas.find((item: { name: string }) => item.name === "직접 A 작업구역");
   const baseline = await f.snapshot();
   let failTypes = true;
   await page.route("**/api/logistics-catalog/types", async route => {
@@ -23,8 +27,8 @@ test("#726 Target0 master 설비·시스템 생성, 유형 실패 복구, Fleet�
   });
   await page.reload();
   await openWorkspaceView(page, "equipment");
-  await runMasterAction(page, "공정 미지정 설비", "설비 추가");
-  let dialog = page.getByRole("dialog", { name: "설비 추가", exact: true });
+  await runMasterAction(page, "직접 A 작업구역", "신규 설비 등록");
+  let dialog = page.getByRole("dialog", { name: "신규 설비 등록", exact: true });
   await dialog.getByRole("textbox", { name: "설비 코드", exact: false }).fill("AMRA");
   await dialog.getByRole("textbox", { name: "설비명", exact: false }).fill("A 운반로봇");
   await expect(dialog).toContainText("설비 유형 조회에 실패해 저장할 수 없습니다");
@@ -35,7 +39,8 @@ test("#726 Target0 master 설비·시스템 생성, 유형 실패 복구, Fleet�
   await dialog.getByRole("combobox", { name: "설비 유형", exact: false }).selectOption("amr");
   await dialog.getByRole("combobox", { name: "관리 단위", exact: true }).selectOption("fleet");
   await dialog.getByRole("spinbutton", { name: /수량/ }).fill("10");
-  await dialog.getByRole("checkbox", { name: /A 작업구역/ }).check();
+  await expect(dialog.getByText("소속 WorkArea: A 공정 / 직접 A 작업구역")).toBeVisible();
+  await dialog.getByRole("combobox", { name: "주 관리 공정 (선택)" }).selectOption("");
   for (const width of [390, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 1000 });
     const geometry = await dialog.evaluate(element => ({ document: document.documentElement.scrollWidth, viewport: window.innerWidth, left: element.getBoundingClientRect().left, right: element.getBoundingClientRect().right }));
@@ -47,7 +52,7 @@ test("#726 Target0 master 설비·시스템 생성, 유형 실패 복구, Fleet�
   await expect(dialog).toHaveCount(0);
   let saved = await logistics();
   expect(saved.equipment).toHaveLength(1);
-  expect(saved.equipment[0]).toMatchObject({ code: "AMRA", managementUnit: "fleet", quantity: 10, workAreaIds: [f.catalog.data.workAreas[0].id] });
+  expect(saved.equipment[0]).toMatchObject({ code: "AMRA", managementUnit: "fleet", quantity: 10, workAreaIds: [area.id] });
 
   await openWorkspaceView(page, "systems");
   for (const [code, type, scope] of [["ACS-A", "acs", "processes"], ["MCS", "mcs", "project"]]) {
@@ -96,12 +101,12 @@ test("#726 Target0 master 설비·시스템 생성, 유형 실패 복구, Fleet�
   await openWorkspaceView(page, "equipment");
   await expect(page.getByText("작업 구역 목록을 확인하는 중이거나 사용할 수 없습니다.", { exact: true })).toHaveCount(0);
   const tree = page.getByRole("tree", { name: "공정·설비 탐색" });
-  await page.getByRole("button", { name: "모두 펼치기", exact: true }).click();
-  await expect(tree.getByRole("treeitem", { name: /^A 작업구역/ })).toBeVisible();
+  await expandMasterTree(page);
+  await expect(tree.getByRole("treeitem", { name: /^직접 A 작업구역/ })).toBeVisible();
   const equipmentRows = tree.getByRole("treeitem", { name: "A 운반로봇", exact: true });
   await expect(equipmentRows).toHaveCount(2);
   const path = page.getByRole("navigation", { name: "선택 경로" });
-  for (const [level, parent] of [[5, "A 작업구역"], [4, "공정 미지정 설비"]] as const) {
+  for (const [level, parent] of [[5, "직접 A 작업구역"], [4, "공정 미지정 설비"]] as const) {
     const row = equipmentRows.and(page.locator(`[aria-level="${level}"]`));
     await expect(row).toBeVisible();
     await row.click();
@@ -117,7 +122,7 @@ test("#726 Target0 master 설비·시스템 생성, 유형 실패 복구, Fleet�
 });
 
 
-test("#917 공정 없이 설비 생성·재조회와 미지정 필터", async ({ page, isolatedApplication: origin, observeIsolatedApi }, testInfo) => {
+test("#917 공정 없이 설비 생성·재조회와 미지정 트리", async ({ page, isolatedApplication: origin, observeIsolatedApi }, testInfo) => {
   test.setTimeout(150_000);
   const f = await createTargetProject(page, origin, observeIsolatedApi, { noProcesses: true });
   await f.mutate(`/tasks/${f.task.taskId}`, {}, "delete");
@@ -139,12 +144,14 @@ test("#917 공정 없이 설비 생성·재조회와 미지정 필터", async ({
   });
   await runMasterAction(page, "공정 미지정 설비", "설비 추가");
   const dialog = page.getByRole("dialog", { name: "설비 추가", exact: true });
-  await expect(dialog.getByRole("alert")).toContainText("WorkArea 목록을 확인할 수 없어 저장할 수 없습니다");
+  await expect(dialog.getByRole("alert")).toContainText("등록 문맥이 변경되었거나 확인할 수 없습니다");
   await expect(dialog.getByRole("button", { name: "저장", exact: true })).toBeDisabled();
+  await dialog.getByRole("button", { name: "취소", exact: true }).click();
+  await expect(dialog).toHaveCount(0);
   failContext = false;
-  await dialog.getByRole("button", { name: "WorkArea 목록 다시 조회" }).click();
-  await expect(dialog.getByText("등록된 WorkArea가 없습니다. 미연결 상태로 저장할 수 있습니다.")).toBeVisible();
   await page.unroute("**/logistics/process-context");
+  await runMasterAction(page, "공정 미지정 설비", "설비 추가");
+  await expect(dialog.getByText(/소속 WorkArea/)).toHaveCount(0);
   const process = dialog.getByRole("combobox", { name: "주 관리 공정 (선택)" });
   await expect(process).toHaveValue("");
   await expect(process.locator("option").first()).toHaveText("공정 미지정");
@@ -165,13 +172,11 @@ test("#917 공정 없이 설비 생성·재조회와 미지정 필터", async ({
   expect(saved.equipment[0]).toMatchObject({ code: "NO-PROCESS", processId: null, managementUnit: "unit", quantity: 1 });
   const unitId = saved.equipment[0].id;
   await page.reload(); await openWorkspaceView(page, "equipment");
-  const filter = page.getByRole("combobox", { name: "공정 필터" });
-  await filter.selectOption("unassigned");
+  await expect(page.getByRole("combobox", { name: "공정 필터" })).toHaveCount(0);
   const unitName = "미지정 설비 LongEquipmentNameWithoutWhitespaceLongEquipmentNameWithoutWhitespace";
   const row = page.getByRole("treeitem", { name: unitName, exact: true });
-  await page.getByRole("button", { name: "모두 펼치기", exact: true }).click();
+  await expandMasterTree(page);
   await expect(row).toBeVisible();
-  await filter.selectOption("all"); await expect(row).toBeVisible();
   const selector = page.locator(".header-locale-selector select");
   for (const [locale, label] of [["en", "Equipment without a primary process"], ["vi", "Thiết bị chưa gán công đoạn chính"], ["ko", "공정 미지정 설비"]]) {
     await selector.selectOption(locale);
@@ -236,7 +241,7 @@ test("#917 공정 없이 설비 생성·재조회와 미지정 필터", async ({
   expect(fleet.id).toBeTruthy(); expect(fleet.id).not.toBe(unitId);
   await expect(fleetDialog).toHaveCount(0);
   await page.reload(); await openWorkspaceView(page, "equipment");
-  await page.getByRole("button", { name: "모두 펼치기", exact: true }).click();
+  await expandMasterTree(page);
   await expect(page.getByRole("treeitem", { name: "공정 없는 Fleet", exact: true })).toBeVisible();
   const reloaded = (await f.snapshot()).data;
   expect(reloaded.logistics!.processes).toHaveLength(0);
@@ -246,16 +251,12 @@ test("#917 공정 없이 설비 생성·재조회와 미지정 필터", async ({
   expect(reloaded.tasks).toEqual(baseline.tasks);
   expect(readLegacyFixtureCounts(origin, f.publicId)).toEqual({ targets: 0, members: 0, bindings: 0, selectedMembers: 0 });
 
-  // Search intersects both process filters, including canonical code and name.
   const search = page.getByRole("searchbox", { name: "이름, 코드 또는 ID 검색" });
-  const currentFilter = page.getByRole("combobox", { name: "공정 필터" });
   const fleetRow = page.getByRole("treeitem", { name: /^공정 없는 Fleet/ });
-  for (const selection of ["all", "unassigned"]) {
-    await currentFilter.selectOption(selection);
-    for (const query of ["공정 없는 Fleet", "NO-PROCESS-FLEET"]) {
-      await search.fill(query); await expect(fleetRow).toBeVisible();
-      await expect(row).toHaveCount(0);
-    }
+  for (const query of ["공정 없는 Fleet", "NO-PROCESS-FLEET"]) {
+    await search.fill(query);
+    await expect(fleetRow).toBeVisible();
+    await expect(row).toHaveCount(0);
   }
   await search.fill("");
   await f.mutate(`/logistics/equipment/${fleet.id}`, { active: false }, "patch");
@@ -299,7 +300,7 @@ test("#917 공정 없이 설비 생성·재조회와 미지정 필터", async ({
   const processId = created.data.logistics.processes.find(item => item.name === "새 공정")!.id;
   await page.reload(); await openWorkspaceView(page, "equipment");
   const editRow = row;
-  await runMasterAction(page, unitName, "설비 수정 및 구역 연결 편집");
+  await runMasterAction(page, unitName, "설비 수정");
   const edit = page.getByRole("dialog", { name: "설비 수정" });
   const editProcess = edit.getByRole("combobox", { name: "주 관리 공정 (선택)" });
   await editProcess.selectOption(processId);
@@ -311,12 +312,10 @@ test("#917 공정 없이 설비 생성·재조회와 미지정 필터", async ({
   await page.getByRole("dialog", { name: "공유 인스턴스 변경 확인" }).getByRole("button", { name: "공유 사용처 확인 후 원본 저장" }).click();
   await expect(edit).toHaveCount(0);
   expect((await f.snapshot()).data.logistics!.equipment.find(item => item.id === unitId)!.processId).toBe(processId);
-  await page.getByRole("combobox", { name: "공정 필터" }).selectOption("unassigned");
-  await expect(editRow).toHaveCount(0);
-  await page.getByRole("combobox", { name: "공정 필터" }).selectOption(processId);
-  await page.getByRole("button", { name: "모두 펼치기", exact: true }).click();
-  await expect(editRow).toBeVisible();
-  await runMasterAction(page, unitName, "설비 수정 및 구역 연결 편집");
+  await expandMasterTree(page);
+  await editRow.click();
+  await expect(page.getByRole("navigation", { name: "선택 경로" }).getByRole("button", { name: "새 공정" })).toBeVisible();
+  await runMasterAction(page, unitName, "설비 수정");
   await edit.getByRole("combobox", { name: "주 관리 공정 (선택)" }).selectOption("");
   await edit.getByRole("button", { name: "저장", exact: true }).click();
   await page.getByRole("dialog", { name: "공유 인스턴스 변경 확인" }).getByRole("button", { name: "공유 사용처 확인 후 원본 저장" }).click();

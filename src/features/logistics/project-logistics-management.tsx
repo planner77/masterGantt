@@ -1,5 +1,6 @@
 "use client";
 import { useI18n } from "../../lib/i18n/provider";
+import { LOCALE_LABELS } from "@/lib/i18n/locales";
 import { displayNameTranslationWriteField } from "@/lib/i18n/translation-write-field";
 import { displayName } from "../../lib/i18n";
 
@@ -27,12 +28,12 @@ import type {
   UpdateLogisticsSystemRequest,
   UpdateProcessRequest,
 } from "@/contracts/logistics";
-import type { ProcessContextResponse } from "@/contracts/process-catalog";
+import type { ProcessContextResponse, ProjectWorkAreaDto } from "@/contracts/process-catalog";
 import { ProjectMasterManagement, type MasterAction } from "./project-master-management";
 import { buildMasterTree, masterPathLabel, placementWorkArea, type MasterNode } from "./project-master-tree";
 import { EquipmentLinkPicker } from "./equipment-link-picker";
 import { ProjectWorkareaManagement, type WorkareaCommand } from "./project-workarea-management";
-import { projectWorkareaOptions, validProjectWorkareas } from "./project-workarea-options";
+import { validProjectWorkareas } from "./project-workarea-options";
 import { LogisticsTypeField } from "./logistics-type-field";
 import { taskContextLabels } from "./task-context-label";
 import type { ProjectDto } from "@/contracts/projects";
@@ -619,11 +620,12 @@ export function ProjectLogisticsManagement({
         }
         break;
       case "addEquipment":
+        if (area && (!masterContextReady || !area.active || !area.editable || area.source !== "project")) break;
         wbsEntityTrigger.current = trigger;
         setEquipmentModal({ open: true, mode: "create", seed: {
           processId: process?.id, type: node.type?.code,
           workAreaLinks: area ? [{ processId: area.processId, workAreaId: area.id }] : [],
-          path: [process && displayName(process, locale), area && displayName(area, locale), node.type && displayName(node.type, locale)].filter(Boolean).join(" / "),
+          area, catalogRevision: masterContextReady ? workareaContext?.processCatalogRevision : undefined,
         } });
         break;
       case "roles":
@@ -1572,6 +1574,8 @@ function ProcessDialog({
   onSubmit: (data: CreateProcessRequest | UpdateProcessRequest, markUncertain:()=>void) => Promise<void>;
 }) {
   const { t, locale } = useI18n();
+  const [primaryLocale] = useState(locale);
+  const creating = mode === "create";
   const [code, setCode] = useState(process?.code ?? "");
   const [name, setName] = useState(process?.name ?? "");
   const [translations, setTranslations] = useState<DisplayNameTranslations>({...process?.translations});
@@ -1616,9 +1620,8 @@ function ProcessDialog({
       onClose={requestClose}
     >
       <form className={styles.dialogForm} onSubmit={handleSubmit}>
-        {parent ? <p>{displayName(parent, locale)}</p> : null}
         <div className={styles.formGrid}>
-          <TranslationFields value={translations} onChange={setTranslations} disabled={busy} />
+          {!creating ? <TranslationFields value={translations} onChange={setTranslations} disabled={busy} /> : null}
           {mode === "edit" && manageIdentity ? <details className={styles.formFieldFull}>
             <summary>{t("식별 정보")}</summary>
             <label className={styles.fieldLabel}>
@@ -1647,17 +1650,6 @@ function ProcessDialog({
             </label>
           ) : null}
           <label className={styles.fieldLabel}>
-            {t("공정명 *")}<input
-              ref={nameInputRef}
-              className={styles.fieldInput}
-              required
-              disabled={busy}
-              placeholder={t("예: 입고 공정")}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-            />
-          </label>
-          <label className={styles.fieldLabel}>
             {t("상위 공정")}<select
               className={styles.fieldSelect}
               disabled={busy}
@@ -1671,6 +1663,19 @@ function ProcessDialog({
                 </option>
               ))}
             </select>
+          </label>
+          <label className={styles.fieldLabel}>
+            {creating ? t("공정명 ({language}) *", { language: LOCALE_LABELS[primaryLocale] }) : t("공정명 *")}<input
+              ref={nameInputRef}
+              className={styles.fieldInput}
+              required
+              lang={creating ? primaryLocale : undefined}
+              maxLength={200}
+              disabled={busy}
+              placeholder={t("예: 입고 공정")}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
           </label>
           <label className={styles.fieldLabel}>
             {t("정렬 순서")}<input
@@ -1691,6 +1696,7 @@ function ProcessDialog({
               />
               {t("활성 상태 (체크 해제 시 비활성화)")}</span>
           </label>
+          {creating ? <TranslationFields primaryLocale={primaryLocale} value={translations} onChange={setTranslations} disabled={busy} /> : null}
         </div>
         {errorMessage ? <p role="alert">{errorMessage}</p>:null}
         {revision!==draftRevision || !editable || uncertain ? <p role="alert">{t("최신 정보 또는 편집 권한을 확인해야 합니다. 초안을 보존했으며 저장을 잠갔습니다. 취소한 뒤 다시 열어 주세요.")}</p>:null}
@@ -1713,7 +1719,7 @@ function ProcessDialog({
 }
 
 type EquipmentSeed = {
-  processId?: string; type?: string; path: string;
+  processId?: string; type?: string; area?: ProjectWorkAreaDto; catalogRevision?: number;
   workAreaLinks: NonNullable<EquipmentDto["workAreaLinks"]>;
 };
 function EquipmentDialog({
@@ -1747,7 +1753,9 @@ function EquipmentDialog({
   onClose: () => void;
   onSubmit: (data: CreateEquipmentRequest | UpdateEquipmentRequest) => Promise<void>;
 }) {
-  const { t, locale, formatNumber } = useI18n();
+  const { t, locale } = useI18n();
+  const [primaryLocale] = useState(locale);
+  const creating = mode === "create";
   const [processId, setProcessId] = useState(equipment?.processId ?? seed?.processId ?? "");
   const [code, setCode] = useState(equipment?.code ?? "");
   const [name, setName] = useState(equipment?.name ?? "");
@@ -1761,19 +1769,15 @@ function EquipmentDialog({
   const [active, setActive] = useState(equipment ? equipment.active : true);
 
   const [draftRevision] = useState(revision);
-  const [workAreaLinks, setWorkAreaLinks] = useState<Array<{ processId: string; workAreaId: string }>>(equipment?.workAreaLinks ?? seed?.workAreaLinks ?? []);
-  const linkKey = (link: { processId: string; workAreaId: string }) => `${link.processId}:${link.workAreaId}`;
-  const selectedLinkKeys = workAreaLinks.map(linkKey);
-  const requiredLinkKeys = seed?.workAreaLinks.map(linkKey) ?? [];
   const [context, setContext] = useState<ProcessContextResponse["data"] | null>(null);
   const [contextState, setContextState] = useState<"loading" | "ready" | "error">("loading");
-  const [retry, setRetry] = useState(0);
   const [discardPrompt, setDiscardPrompt] = useState(false);
-  const [initialDraft] = useState(() => JSON.stringify({ processId, code, name, translations, equipmentType, managementUnit, quantity, manufacturer, model, description, active, workAreaLinks: [...selectedLinkKeys].sort() }));
-  const dirty = initialDraft !== JSON.stringify({ processId, code, name, translations, equipmentType, managementUnit, quantity, manufacturer, model, description, active, workAreaLinks: [...selectedLinkKeys].sort() });
+  const [initialDraft] = useState(() => JSON.stringify({ processId, code, name, translations, equipmentType, managementUnit, quantity, manufacturer, model, description, active }));
+  const dirty = initialDraft !== JSON.stringify({ processId, code, name, translations, equipmentType, managementUnit, quantity, manufacturer, model, description, active });
   const stale = draftRevision !== revision;
   const busy = pending || !editable || stale;
   useEffect(() => {
+    if (!creating) return;
     const controller = new AbortController();
     void (async () => {
       try {
@@ -1786,21 +1790,28 @@ function EquipmentDialog({
       } catch { if (!controller.signal.aborted) setContextState("error"); }
     })();
     return () => controller.abort();
-  }, [publicId, draftRevision, retry, onUnauthorized]);
+  }, [creating, publicId, draftRevision, onUnauthorized]);
   function requestClose() {
     if (pending) return;
     if (dirty) setDiscardPrompt(true);
     else onClose();
   }
-  const workAreaOptions = context ? projectWorkareaOptions(context, allProcesses, locale) : [];
+  const target = seed?.workAreaLinks[0];
+  const targetArea = target && context?.projectWorkAreas?.find(area => area.id === target.workAreaId && area.processId === target.processId);
+  const validTarget = !target || (targetArea?.source === "project" && targetArea.editable && targetArea.active &&
+    (!seed?.type || targetArea.equipmentTypes?.some(type => type.code === seed.type && type.active)));
+  const contextReady = !creating || (contextState === "ready" && context?.permission === "edit" && validTarget &&
+    (seed?.catalogRevision === undefined || context.processCatalogRevision === seed.catalogRevision));
+  const owner = target && allProcesses.find(process => process.id === target.processId);
+  const areaLabel = seed?.area && owner ? `${displayName(owner, locale)} / ${displayName(seed.area, locale)}` : null;
+  const canSave = !busy && contextReady && catalogState === "ready" && equipmentType && code.trim() && name.trim();
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (busy || contextState !== "ready" || catalogState !== "ready" || !equipmentType || !context || !code.trim() || !name.trim()) return;
+    if (!canSave || (creating && !context)) return;
     void onSubmit({
       processId: processId || null,
-      workAreaLinks,
-      processCatalogRevision: context.processCatalogRevision,
+      ...(creating && context ? { workAreaLinks: seed?.workAreaLinks ?? [], processCatalogRevision: context.processCatalogRevision } : {}),
       code: code.trim(),
       name: name.trim(),
       ...displayNameTranslationWriteField(equipment?.translations, translations),
@@ -1816,142 +1827,131 @@ function EquipmentDialog({
 
   return (
     <WorkspaceDialog
-      title={mode === "create" ? t(seed?.type ? "신규 설비 등록" : "설비 추가") : t("설비 수정")}
+      title={mode === "create" ? t(seed?.type || seed?.area ? "신규 설비 등록" : "설비 추가") : t("설비 수정")}
       controlledEscape
+      size="wide"
+      scrollBody
       busy={pending}
       onClose={requestClose}
       onEscape={() => discardPrompt ? setDiscardPrompt(false) : requestClose()}
     >
       <form className={`${styles.dialogForm} ${styles.equipmentForm}`} onSubmit={handleSubmit}>
-        {seed?.path ? <p>{seed.path}</p> : null}
-        {errorMessage ? <p role="alert">{errorMessage}</p> : null}
-        {stale ? <p role="alert">{t("프로젝트 정보가 변경되었습니다. 초안을 보존하고 있습니다. 취소 후 다시 열어 최신 정보를 확인해 주세요.")}</p> : !editable ? <p role="alert">{t("편집 권한을 확인해 주세요. 입력한 초안은 유지됩니다.")}</p> : null}
-        {discardPrompt ? <div role="alert" className={styles.errorBanner}><p>{t("저장하지 않은 설비 변경을 폐기할까요?")}</p><button className="secondary-button" type="button" autoFocus disabled={pending} onClick={() => setDiscardPrompt(false)}>{t("계속 편집")}</button><button className="secondary-button" type="button" disabled={pending} onClick={onClose}>{t("변경 폐기")}</button></div> : null}
-        <div className={styles.formGrid}>
-          <TranslationFields value={translations} onChange={setTranslations} disabled={busy} />
-          <label className={styles.fieldLabel}>
-            {t("주 관리 공정 (선택)")}<select
-              className={styles.fieldSelect}
-              disabled={busy}
-              value={processId}
-              onChange={(e) => setProcessId(e.target.value)}
-            >
-              <option value="">{t("공정 미지정")}</option>
-              {allProcesses.filter(p => p.active || p.id === equipment?.processId).map((p) => (
-                <option key={p.id} value={p.id}>
-                  {logisticsName(p, allProcesses, locale)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <fieldset className={`${styles.workAreaPicker} ${styles.formFieldFull}`} disabled={busy || contextState !== "ready"}>
-            <legend>{t("연결 WorkArea (선택)")}</legend>
-            <p className={styles.workAreaHint}>{t("선택")}{" "}{formatNumber(workAreaLinks.length)}{t("개 · 미연결도 정상입니다. 주 관리 공정과 다른 공정의 구역도 연결할 수 있습니다.")}</p>
-            <p className={styles.workAreaHint}>{t("연결 해제는 설비 원본이나 수량을 삭제하지 않습니다.")}</p>
-            {contextState === "loading" ? <p role="status">{t("WorkArea 목록을 불러오는 중…")}</p> : null}
-            {contextState === "error" ? <p role="alert">{t("WorkArea 목록을 확인할 수 없어 저장할 수 없습니다. 초안은 유지됩니다.")}</p> : null}
-            {contextState === "ready" ? <>
-              <button type="button" className="secondary-button" disabled={busy || workAreaLinks.length <= requiredLinkKeys.length} onClick={() => setWorkAreaLinks(links => links.filter(link => requiredLinkKeys.includes(linkKey(link))))}>{t("전체 연결 해제")}</button>
-              <div className={styles.workAreaOptions}>
-                {workAreaOptions.filter(area => area.active || selectedLinkKeys.includes(linkKey(area))).map(area => <label key={linkKey(area)} className={styles.workAreaOption}>
-                  <input type="checkbox" checked={selectedLinkKeys.includes(linkKey(area))} disabled={busy || requiredLinkKeys.includes(linkKey(area)) || (!area.active && !selectedLinkKeys.includes(linkKey(area)))} onChange={event => setWorkAreaLinks(links => event.target.checked ? [...links.filter(link => link.workAreaId !== area.workAreaId), { processId: area.processId, workAreaId: area.workAreaId }] : links.filter(link => linkKey(link) !== linkKey(area)))} />
-                  <span>{displayName(area, locale)} — {area.owner} {manageIdentity ? "" : `· ${area.code}`}{area.active ? "" : t(" (비활성)")}</span>
-                </label>)}
-                {workAreaLinks.filter(link => !workAreaOptions.some(area => linkKey(area) === linkKey(link))).map(link => <label key={linkKey(link)} className={styles.workAreaOption}><input type="checkbox" checked disabled={busy} onChange={() => setWorkAreaLinks(links => links.filter(value => linkKey(value) !== linkKey(link)))} /><span>{t("확인할 수 없는 WorkArea ·")} {manageIdentity ? "" : `${link.workAreaId} · ${link.processId}`}</span></label>)}
-              </div>
-              {!workAreaOptions.length && !workAreaLinks.length ? <p>{t("등록된 WorkArea가 없습니다. 미연결 상태로 저장할 수 있습니다.")}</p> : null}
-            </> : null}
-          </fieldset>
-          <button type="button" className="secondary-button" disabled={busy || contextState === "loading"} onClick={() => { setContextState("loading"); setRetry(value => value + 1); }}>{t("WorkArea 목록 다시 조회")}</button>
-          <LogisticsTypeField kind="설비" value={equipmentType} existingValue={equipment?.equipmentType} options={typeOptions} state={catalogState} busy={busy} lockSelection={!!seed?.type} maskInactiveCode={manageIdentity} onChange={setEquipmentType} onRetry={onRetryTypes} />
-          <label className={styles.fieldLabel}>
-            {t("설비 코드 *")}<input
-              className={styles.fieldInput}
-              required
-              autoFocus
-              ref={input => { input?.setAttribute("autofocus", ""); }}
-              disabled={busy}
-              placeholder={t("예: STK-01, AGV-F1")}
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-            />
-          </label>
-          <label className={styles.fieldLabel}>
-            {t("설비명 *")}<input
-              className={styles.fieldInput}
-              required
-              disabled={busy}
-              placeholder={t("예: 1번 스토커")}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-            />
-          </label>
-          <label className={styles.fieldLabel}>
-            {t("관리 단위")}<select
-              className={styles.fieldSelect}
-              disabled={busy}
-              value={managementUnit}
-              onChange={(e) => { const unit = e.target.value as ManagementUnit; setManagementUnit(unit); if (unit === "unit") setQuantity(1); }}
-            >
-              <option value="unit">{t("단품 (Unit)")}</option>
-              <option value="fleet">{t("군집 (Fleet)")}</option>
-            </select>
-          </label>
-          <label className={styles.fieldLabel}>
-            {t("수량 (대) · 단품은 1대")}<input
-              className={styles.fieldInput}
-              type="number"
-              min={1}
-              step={1}
-              required
-              disabled={busy || managementUnit === "unit"}
-              value={quantity}
-              onChange={(e) => setQuantity(Math.max(1, Number(e.target.value)))}
-            />
-          </label>
-          <label className={styles.fieldLabel}>
-            {t("제조사")}<input
-              className={styles.fieldInput}
-              disabled={busy}
-              placeholder={t("제조사명")}
-              value={manufacturer}
-              onChange={(e) => setManufacturer(e.target.value)}
-            />
-          </label>
-          <label className={styles.fieldLabel}>
-            {t("모델명")}<input
-              className={styles.fieldInput}
-              disabled={busy}
-              placeholder={t("모델명")}
-              value={model}
-              onChange={(e) => setModel(e.target.value)}
-            />
-          </label>
-          <label className={`${styles.fieldLabel} ${styles.formFieldFull}`}>
-            {t("설명")}<textarea
-              className={styles.fieldTextarea}
-              disabled={busy}
-              placeholder={t("설비 상세 설명")}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-            />
-          </label>
-          <label className={`${styles.fieldLabel} ${styles.formFieldFull}`}>
-            <span style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem" }}>
-              <input
-                type="checkbox"
+        <div className={styles.equipmentBody}>
+          {areaLabel ? <p>{t("소속 WorkArea: {path}", { path: areaLabel })}</p> : null}
+          {creating && contextState === "loading" ? <p role="status">{t("등록 문맥을 확인하는 중입니다.")}</p> : null}
+          {creating && contextState !== "loading" && !contextReady ? <p role="alert">{t("등록 문맥이 변경되었거나 확인할 수 없습니다. 닫은 뒤 최신 항목에서 다시 등록해 주세요.")}</p> : null}
+          {errorMessage ? <p role="alert">{errorMessage}</p> : null}
+          {stale ? <p role="alert">{t("프로젝트 정보가 변경되었습니다. 초안을 보존하고 있습니다. 취소 후 다시 열어 최신 정보를 확인해 주세요.")}</p> : !editable ? <p role="alert">{t("편집 권한을 확인해 주세요. 입력한 초안은 유지됩니다.")}</p> : null}
+          {discardPrompt ? <div role="alert" className={styles.errorBanner}><p>{t("저장하지 않은 설비 변경을 폐기할까요?")}</p><button className="secondary-button" type="button" autoFocus disabled={pending} onClick={() => setDiscardPrompt(false)}>{t("계속 편집")}</button><button className="secondary-button" type="button" disabled={pending} onClick={onClose}>{t("변경 폐기")}</button></div> : null}
+          <div className={styles.formGrid}>
+            <label className={styles.fieldLabel}>
+              {creating ? t("설비명 ({language}) *", { language: LOCALE_LABELS[primaryLocale] }) : t("설비명 *")}<input
+                className={styles.fieldInput}
+                required
+                autoFocus
+                ref={input => { input?.setAttribute("autofocus", ""); }}
+                lang={creating ? primaryLocale : undefined}
+                maxLength={200}
                 disabled={busy}
-                checked={active}
-                onChange={(e) => setActive(e.target.checked)}
+                placeholder={t("예: 1번 스토커")}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
               />
-              {t("활성 상태 (체크 해제 시 비활성화)")}</span>
-          </label>
+            </label>
+            <label className={styles.fieldLabel}>
+              {t("설비 코드 *")}<input
+                className={styles.fieldInput}
+                required
+                disabled={busy}
+                placeholder={t("예: STK-01, AGV-F1")}
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+              />
+            </label>
+            <LogisticsTypeField kind="설비" value={equipmentType} existingValue={equipment?.equipmentType} options={typeOptions} state={catalogState} busy={busy} lockSelection={!!seed?.type} maskInactiveCode={manageIdentity} onChange={setEquipmentType} onRetry={onRetryTypes} />
+            <label className={styles.fieldLabel}>
+              {t("주 관리 공정 (선택)")}<select
+                className={styles.fieldSelect}
+                disabled={busy}
+                value={processId}
+                onChange={(e) => setProcessId(e.target.value)}
+              >
+                <option value="">{t("공정 미지정")}</option>
+                {allProcesses.filter(p => p.active || p.id === equipment?.processId).map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {logisticsName(p, allProcesses, locale)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className={styles.fieldLabel}>
+              {t("관리 단위")}<select
+                className={styles.fieldSelect}
+                disabled={busy}
+                value={managementUnit}
+                onChange={(e) => { const unit = e.target.value as ManagementUnit; setManagementUnit(unit); if (unit === "unit") setQuantity(1); }}
+              >
+                <option value="unit">{t("단품 (Unit)")}</option>
+                <option value="fleet">{t("군집 (Fleet)")}</option>
+              </select>
+            </label>
+            <label className={styles.fieldLabel}>
+              {t("수량 (대) · 단품은 1대")}<input
+                className={styles.fieldInput}
+                type="number"
+                min={1}
+                step={1}
+                required
+                disabled={busy || managementUnit === "unit"}
+                value={quantity}
+                onChange={(e) => setQuantity(Math.max(1, Number(e.target.value)))}
+              />
+            </label>
+            <label className={styles.fieldLabel}>
+              {t("제조사")}<input
+                className={styles.fieldInput}
+                disabled={busy}
+                placeholder={t("제조사명")}
+                value={manufacturer}
+                onChange={(e) => setManufacturer(e.target.value)}
+              />
+            </label>
+            <label className={styles.fieldLabel}>
+              {t("모델명")}<input
+                className={styles.fieldInput}
+                disabled={busy}
+                placeholder={t("모델명")}
+                value={model}
+                onChange={(e) => setModel(e.target.value)}
+              />
+            </label>
+            <label className={`${styles.fieldLabel} ${styles.formFieldFull}`}>
+              {t("설명")}<textarea
+                className={styles.fieldTextarea}
+                disabled={busy}
+                placeholder={t("설비 상세 설명")}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+              />
+            </label>
+            <label className={`${styles.fieldLabel} ${styles.formFieldFull}`}>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem" }}>
+                <input
+                  type="checkbox"
+                  disabled={busy}
+                  checked={active}
+                  onChange={(e) => setActive(e.target.checked)}
+                />
+                {t("활성 상태 (체크 해제 시 비활성화)")}</span>
+            </label>
+            <TranslationFields primaryLocale={creating ? primaryLocale : undefined} value={translations} onChange={setTranslations} disabled={busy} />
+          </div>
+          {!code.trim() || !name.trim() ? <p className={styles.workAreaHint}>{t("저장하려면 설비 코드와 설비명을 입력해 주세요.")}</p> : null}
         </div>
-        {!code.trim() || !name.trim() ? <p className={styles.workAreaHint}>{t("저장하려면 설비 코드와 설비명을 입력해 주세요.")}</p> : null}
         <div className={styles.dialogActions}>
           <button className="secondary-button" type="button" disabled={pending} onClick={requestClose}>
             {t("취소")}</button>
-          <button className="primary-button" type="submit" disabled={busy || contextState !== "ready" || catalogState !== "ready" || !equipmentType || !code.trim() || !name.trim()}>
+          <button className="primary-button" type="submit" disabled={!canSave}>
             {pending ? t("저장 중…") : catalogState === "error" ? t("유형 조회 실패") : t("저장")}
           </button>
         </div>

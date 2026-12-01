@@ -118,3 +118,7 @@ App/MDX/SVAR manifest와 기존 충돌 우선순위, source drift·검증·ETag/
 ## Issue #932 설비 공유 연결
 
 `tests/e2e/issue-762-process-workareas.spec.ts`의 합성 HTTP/SQLite fixture에서 실제 공유 추가·해제, Task 참조 및 원본 UUID·수량, 412·권한·pending·삭제 보호, 사용처 reveal, ko/en/vi × 390/768/1024/1440/1920 × fine/coarse의 UX-13/14를 확인한다. 트리 단위 테스트는 동일 공정의 여러 구역과 고유 공정, legacy owner, 가상 경로, 불완전한 조회와 원본 수량을 다룬다. 기존 Task/Issue, 대시보드·일정 설비 View, Copy/Template 및 내보내기 테스트는 영향 검사에 포함한다. [Work Packet](exec-plans/active/ISSUE_932.md).
+
+## Issue #933 전체 개요와 공정·설비 신규 등록
+
+#762 실제 HTTP/SQLite Chromium과 기존 #931/#932의 공유 회귀를 확장한다. 프로젝트 전체의 고유 원본·수량 및 실제 공정별 경로의 oracle, 검색 독립성과 root 명령·정확한 reveal, 등록 locale·fallback 및 작업 구역 링크 POST/PATCH의 실제 의미를 검증한다. M05의 menu/tree typography 및 넓은/좁은 dialog는 5폭 × 3언어 × fine/coarse에서 검사한다. T00 및 관리/대시보드 19작업면의 공통 토큰 소비, D1 운영 의미와 복구 검증·실제 미실행 항목은 [Work Packet](exec-plans/active/ISSUE_933.md)과 [원장](ISSUE_933_FAILURE_ANALYSIS.md)에 기록한다.
