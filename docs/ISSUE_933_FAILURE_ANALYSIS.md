@@ -26,3 +26,8 @@
 
 - 2026-12-01 09:43 KST, LOCAL_PREP. 후보 `6e6946ae270d787b9e8b59755b9ef04d00a87e09`의 `npm run verify:prepr -- --mode=fast --issue=933 --base=b3377736f15cc0fce69fd10008dbe402bbe5a510`가 실제 검사 전에 BLOCKED. 선택 65, UNKNOWN 6, missing 0이고 source/fingerprint가 유지됐다. `globals.css`, 공통 번역 입력/dialog, 신규 root overview 생산자에 소비자 매핑이 없었다.
 - 기존 선택기에 실제 #929 작업 화면과 일정·Task/MDX, 공통 dialog 및 번역 입력, M05 단위·브라우저 소비자를 연결했다. 새 검사를 선택하고 UNKNOWN 차단을 유지한다. [로컬 관측](exec-plans/active/ISSUE_933.md).
+
+## F933-006 — 공통 검사 실행 중 SIGTERM
+
+- 2026-12-01 09:47 KST, LOCAL_PREP. `24c08233d0a9e069463badb679c1bf930b85f7fc`의 `verify:prepr --mode=fast` 재실행이 전체 Unit 단계 중 종료코드 143으로 중단됐다. 해당 회차의 전체 판정 보고서가 생성되지 않았다. 최초 원인은 미확정이고 부분 테스트 출력은 보존했다.
+- 동일 변경 source와 baseline, 설치 환경에서 새 보고서 경로로 재실행했다. 09:53 KST source stable, 공통 정적 검사·타입/린트, Unit/Integration 4,132 PASS·기존 벤치마크 3 SKIP와 production build가 성공했다. `LOCAL:933/prepr-fast-mapped.log`, `LOCAL:933/933-fast-retry/SUMMARY.md`.

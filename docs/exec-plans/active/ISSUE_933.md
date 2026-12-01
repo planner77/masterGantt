@@ -61,3 +61,12 @@
 - 기준 digest의 Chromium 30개 프로파일에서 기존 트리의 14px/20px과 선택 weight 650, 기존 portal 메뉴의 16px/24px과 weight 400을 확인했다. 결과는 `LOCAL:933/typography-baseline.json`에 있다. 새 업무 공통 토큰은 트리 14px/20px을 사용한다.
 - 초기 #931 집중 1건 기준선 PASS. 로컬 후보 단위 및 번역 테스트 2파일 8건 PASS. Chromium 5파일의 초기 교차 검사는 36 PASS/1 FAIL이었으며 실패한 유형 조회 mock을 실제 권한 계약에 맞게 교정했다. 실제 #933의 30개 M05 조합과 #931/#932/#785 및 실제 HTTP/SQLite 관계 테스트는 해당 회차에서 통과했다. [실패 원장](../../ISSUE_933_FAILURE_ANALYSIS.md)의 결과는 공개 승인에 사용할 exact source admission과 구분한다.
 - D1-C의 승인 및 scope별 migration 의미 확정, 제품의 D1 direct-model 전환, #929 전체 작업면의 최종 영향 검사와 exact source admission은 미완료다. 운영 전환과 정식 게시를 차단한다.
+
+### 동일 코드 후보 검증과 현재 상태
+
+코드 후보 `24c08233d0a9e069463badb679c1bf930b85f7fc`, source fingerprint `2d3f8002f65116ee19c2ff729517d231e7deb353e95a446cfdd2e1cc1ea6adaf`. 현재 문단은 실행 후 관측 기록이다.
+
+- `LOCAL:933/933-fast-retry/SUMMARY.md` 공통 검사 PASS. Unit/Integration 4,132 PASS / 기존 벤치마크 3 SKIP, typecheck/lint/production build와 505개 Markdown 문서 링크·원장 검산을 통과했다. `LOCAL:933/933-docker/SUMMARY.md` 동일 source 로컬 OCI 및 격리 API·권한·재시작 SQLite smoke와 무결성 PASS.
+- `LOCAL:933/exact-browser.log`에서 동일 코드 커밋의 #933과 F933-003 교정된 #726 두 사례 PASS. M05의 Chromium 390/768/1024/1440/1920 × ko/en/vi × fine/coarse 30개 조합에서 14px/20px 메뉴·트리, 행 34/44px, 이름/저장 44px, 문서 가로 overflow 0px를 확인했다. 등록 창 폭 예시 390px에서 356px, 1440px에서 960px다. `LOCAL:933/EXACT_BROWSER_UI_SUMMARY.md`에 v2 manifest 두 건의 SHA/PNG/측정 검산을 보관했다. native 125%, 실제 장치/AT 및 Owner UAT 미실행.
+- 영향 매핑 77파일과 UNKNOWN/missing 0을 확인했다. `LOCAL:933/933-admit/SUMMARY.md`에서 전체 영향 Chromium과 동일 source snapshot 결과·UI 정책 검토 누락을 차단했다. D1의 제품 소비자 전환 및 운영 승인도 남아 있다. `main`은 착수 SHA, 운영은 digest로 배포한 1.2.0의 healthy 상태, [Issue #933](https://github.com/planner77/masterGantt/issues/933)은 OPEN이다.
+- 검증 전용 detached worktree, 격리 복원 container/volume 및 임시 평문을 정리했다. 코드 후보와 검증·이관 설계는 `local/issue-933`에 보존한다.

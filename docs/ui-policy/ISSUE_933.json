@@ -20,9 +20,22 @@
       "input": "Chromium fine 및 coarse, ko/en/vi",
       "viewport": "390/768/1024/1440/1920px",
       "expected": "트리·메뉴 14px/20px, 행 fine34/coarse44px, 입력·저장44px 이상, 768px 이하 단열과 문서 overflow 1px 이내",
-      "actual": "30개 후보 조합을 실제 실행했고 기준 이미지 30개 조합을 비교했다. 20px 줄 높이 교정 후 최종 source 검증을 별도로 기록한다.",
-      "result": "NOT TESTED"
+      "actual": "코드 후보 24c08233의 30개 실제 조합에서 메뉴/트리 14px/20px, 행 34/44px, 이름·저장 44px 및 문서 overflow 0px를 확인했다.",
+      "result": "PASS"
     }
   ],
-  "evidence": []
+  "evidence": [
+    {
+      "ac": "AC04",
+      "clause": "UX-14",
+      "test": "tests/e2e/issue-762-process-workareas.spec.ts",
+      "artifact": ".prepr-reports/933-ui/ui-evidence-registration-mouse-ko-1440.json"
+    },
+    {
+      "ac": "AC04",
+      "clause": "UX-14",
+      "test": "tests/e2e/issue-762-process-workareas.spec.ts",
+      "artifact": ".prepr-reports/933-ui/ui-evidence-registration-touch-vi-390.json"
+    }
+  ]
 }

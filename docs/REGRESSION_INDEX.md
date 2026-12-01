@@ -423,3 +423,5 @@ F930-004의 checkout 실행 권한과 Chromium 스냅샷 fingerprint 차단을 [
 [F933-003](ISSUE_933_FAILURE_ANALYSIS.md#f933-003--설비-등록-권한이-빠진-유형-조회-mock)은 실제 context 권한과 합성 retry 흐름을, [F933-004](ISSUE_933_FAILURE_ANALYSIS.md#f933-004--기준-이미지-메뉴-계측-대상-로케이터)는 읽기 전용에서도 제공되는 메뉴의 Typography 기준 계측을 연결한다.
 
 [F933-005](ISSUE_933_FAILURE_ANALYSIS.md#f933-005--공통-typography-변경의-영향-매핑-누락)는 공통 Typography 및 신규 개요의 실제 소비자 선정과 로컬 검사 전에 차단된 첫 결과를 연결한다.
+
+[F933-006](ISSUE_933_FAILURE_ANALYSIS.md#f933-006--공통-검사-실행-중-sigterm)은 첫 공통 검사 중단과 동일 source 재실행의 실제 결과를 연결한다.
