@@ -13,7 +13,7 @@ describe("#933 replacement for shared-mapping compatibility", () => {
     const service = new ProcessCatalogService(f.db), masters = new ProjectMasterRepository(f.db);
     const areasBefore = service.context(f.project.publicId).data.projectWorkAreas;
     const bindingsBefore = loadTaskTargetBindingSnapshot(f.db,f.project.id);
-    expect(areasBefore).toHaveLength(1);
+    expect(areasBefore.map(area=>area.id).sort()).toEqual([...f.areas.keys()].map(f.id).sort());
     expect(masters.relationProjectUsage(f.bu.id,f.product.id,f.siteA.id)).toBe(1);
 
     expect(f.projectService.updateMetadata(f.auth,1,{siteEntityId:f.siteB.publicId}).data.project.siteEntity?.id).toBe(f.siteB.publicId);

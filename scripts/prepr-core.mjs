@@ -205,7 +205,7 @@ const RULES = [
   },
   {
     id: "issue-933-shared-process-retirement", risk: "HIGH",
-    re: /^(?:tests\/e2e\/fixtures\/isolated-application\.ts|src\/features\/(?:gantt\/task-process-context-editor\.tsx|logistics\/project-(?:process-management\.module\.css|workarea-management\.module\.css|workarea-options\.ts))|db\/migrations\/0044_retire_shared_process_catalog\.sql)$/,
+    re: /^(?:src\/features\/(?:gantt\/task-process-context-editor\.tsx|logistics\/project-(?:process-management\.module\.css|workarea-management\.module\.css|workarea-options\.ts))|db\/migrations\/0044_retire_shared_process_catalog\.sql)$/,
     unitPaths: ["tests/server/db/shared-process-retirement.test.ts", "tests/server/process-catalog/process-context-service.test.ts", "tests/server/process-catalog/process-catalog-handlers.test.ts", "tests/server/process-catalog/process-catalog-service.test.ts", "tests/server/process-catalog/process-catalog-compatibility.test.ts", "tests/features/logistics/project-workarea-options.test.ts"],
     browser: ["issue-725-process-workareas", "issue-726-task-logistics", "issue-730-view-composer", "issue-733-process-workarea-dashboard", "issue-734-equipment-dashboard", "issue-762-process-workareas", "resource-target-dashboard-api"],
     reason: "공용 카탈로그 폐기, 직접 WorkArea의 권한·정확 소유와 편집, 0044 원본 보존 및 실제 HTTP·SQLite 재조회",
