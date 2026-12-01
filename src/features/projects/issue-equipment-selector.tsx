@@ -104,7 +104,8 @@ export function IssueEquipmentSelector({ publicId, revision, initialTaskId, valu
   const currentPage = Math.min(page, Math.max(0, Math.ceil(count / pageSize) - 1));
   const start = currentPage * pageSize;
   let offset = 0;
-  const pageGroups = [];
+  type Group = (typeof groups)[number];
+  const pageGroups: (Group & { visibleChildren: Group["children"] })[] = [];
   for (const group of groups) {
     const groupStart = offset;
     offset += 1 + (group.expanded ? group.children.length : 0);

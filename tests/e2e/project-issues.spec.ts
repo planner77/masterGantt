@@ -800,7 +800,7 @@ test("#934 live relationship search preserves committed values and reaches every
   const create = root.getByRole("button", { name: "Issue 등록", exact: true });
   await page.setViewportSize({ width: 1440, height: 1000 });
   await create.click();
-  const editor = root.getByRole("dialog", { name: "Issue 등록" });
+  const editor = root.getByRole("dialog").filter({ has: page.locator("#project-issue-title") });
   const task = editor.locator("#project-issue-task");
   const results = editor.locator("#project-issue-task-picker");
   const equipmentInput = editor.locator("#issue-equipment-search");

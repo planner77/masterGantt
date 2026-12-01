@@ -21,3 +21,18 @@
 
 - LOCAL / 2026-12-01 / 작업 중 후보 / Chromium. #934 집중 1 PASS, 1 FAIL. 기존 options 조회가 dev mount에서 두 번 관측되어 고정 1회 단언에 실패했다.
 - 원인 분류 TEST_ORACLE. 초기 조회가 끝난 직후 실제 요청 수를 고정하고, 이후 입력·조회 결과의 탐색·선택·닫기에서 추가 요청이 0인지 검증한다. 초기 조회가 실제로 있었는지도 확인한다.
+
+## F934-005 — 베트남어 검증에서 한국어 dialog 이름 재사용
+
+- LOCAL / 2026-12-01 / 후보 `6a431632` / Chromium. 두 #934 케이스 중 밀도 1 PASS, 검색 흐름 1 FAIL. 베트남어로 전환한 후 한국어 dialog 이름을 고정한 locator가 입력을 찾지 못했다.
+- 원인 분류 TEST_LOCATOR. 언어 독립적인 편집 폼의 제목 입력과 dialog 역할로 같은 실제 폼을 식별한다. 베트남어 이름 검색과 한국어 복귀 및 접근성 검증은 유지한다.
+
+## F934-006 — 배치 기준 요소가 표시된 패널 높이를 포함
+
+- LOCAL / 2026-12-01 / 작업 중 후보 / Chromium. #934 두 케이스 중 1 PASS, 1 FAIL. 1440px 설비 결과의 anchored 단언이 inline으로 측정됐다.
+- 원인 분류 IMPLEMENTATION. 열림 직후 패널이 아직 흐름에 있을 때 공유 컨트롤 wrapper의 전체 bbox를 anchor로 읽었다. 결과 패널의 높이를 포함하지 않는 검색 입력의 bbox와 편집 본문 영역으로 placement를 판단한다.
+
+## F934-007 — 슬라이스한 설비 그룹 배열 타입 추론
+
+- LOCAL / 2026-12-01 / `6a431632` clean checkout. 공통 문서·의존성까지 통과 후 `verify-prepr --mode=fast`의 typecheck exit 2. TS7034, TS7005, TS7006으로 중단됐다.
+- 원인 분류 IMPLEMENTATION. 조건부 빈 배열 및 JSX closure가 범위 그룹의 초기 타입을 확정하지 못했다. 기존 그룹의 요소 타입과 하위 선택 배열을 명시한다. 이후 공통·영향·Docker 검증은 교정 commit에서 다시 실행한다.

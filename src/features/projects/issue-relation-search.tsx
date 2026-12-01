@@ -23,7 +23,6 @@ export function IssueRelationSearch({ id, label, browseLabel, open, disabled, va
   onSearch, onBrowse, onClose, children, summary }: Props) {
   const { t } = useI18n();
   const input = useRef<HTMLInputElement>(null);
-  const control = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const [fromBrowse, setFromBrowse] = useState(false);
   const composing = useRef(false);
@@ -34,7 +33,7 @@ export function IssueRelationSearch({ id, label, browseLabel, open, disabled, va
   useLayoutEffect(() => {
     if (!visible) return;
     const place = () => {
-      const trigger = control.current, result = panel.current;
+      const trigger = input.current, result = panel.current;
       const body = trigger?.closest<HTMLElement>('[data-editor-body="issue"]');
       if (!trigger || !result || !body) return;
       const anchor = trigger.getBoundingClientRect();
@@ -69,7 +68,7 @@ export function IssueRelationSearch({ id, label, browseLabel, open, disabled, va
     if (event.key === "Enter" && event.target === input.current) event.preventDefault();
   }}>
     <label className={styles.relationLabel} htmlFor={id}>{t(label)}</label>
-    <div className={styles.relationControl} ref={control}>
+    <div className={styles.relationControl}>
       <input id={id} ref={input} type="text" disabled={disabled} value={composition ?? value} maxLength={maxLength}
         autoComplete="off" aria-controls={visible ? panelId : undefined}
         onFocus={event => { if (!visible) event.currentTarget.select(); }}
