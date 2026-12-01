@@ -14,6 +14,21 @@ const syntheticUiPolicy = { schemaVersion: 1, issue: 908, applicability: "N_A", 
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const tests = inventory(root);
+describe("#933 master data UI impact mapping", () => {
+  it("selects the concrete master overview and shared typography consumers for #933", () => {
+    const changed = ["src/app/globals.css", "src/components/translation-fields.tsx", "src/components/translation-fields.module.css",
+      "src/components/workspace-dialog.tsx", "src/components/workspace-feedback.module.css",
+      "src/features/logistics/project-master-overview.tsx"];
+    const plan = selectImpact({ changed, tests, risk: "HIGH" });
+    expect(plan.state).toBe("READY");
+    expect(plan.selected.map(row => row.path)).toEqual(expect.arrayContaining([
+      "tests/e2e/issue-762-process-workareas.spec.ts", "tests/e2e/project-settings-layout-490.spec.ts",
+      "tests/e2e/project-task-editor-persistence.spec.ts", "tests/e2e/i18n-master-data.spec.ts",
+      "tests/e2e/country-calendar-admin.spec.ts", "tests/features/logistics/project-master-tree.test.ts",
+    ]));
+  });
+
+});
 describe("#925 logistics retirement impact mapping",()=>{
   it("selects every actual Milestone HTTP fixture importer instead of accepting an unknown or partial map",()=>{
     const consumers=tests.e2e.filter(path=>readFileSync(resolve(root,path),"utf8").includes("fixtures/milestone-dashboard"));

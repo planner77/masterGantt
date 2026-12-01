@@ -21,3 +21,8 @@
 
 - 2026-12-01 09:38 KST, LOCAL. 격리된 1.2.0 합성 fixture의 초기 Chromium 계측을 exact `Add process` 로케이터에서 중단했다. 조건부 편집 명령을 기준 요소로 사용했다.
 - 읽기 전용에서도 노출되는 실제 root 메뉴의 첫 항목을 계측했다. 30개 기준 조합의 실제 트리 14px/20px, 선택 weight 650, 메뉴 16px/24px, weight 400을 확인했다. 후보의 두 소비자를 트리 기준 14px/20px에 맞췄다. 원래 줄 높이와 역할별 제목 크기를 반영한다.
+
+## F933-005 — 공통 Typography 변경의 영향 매핑 누락
+
+- 2026-12-01 09:43 KST, LOCAL_PREP. 후보 `6e6946ae270d787b9e8b59755b9ef04d00a87e09`의 `npm run verify:prepr -- --mode=fast --issue=933 --base=b3377736f15cc0fce69fd10008dbe402bbe5a510`가 실제 검사 전에 BLOCKED. 선택 65, UNKNOWN 6, missing 0이고 source/fingerprint가 유지됐다. `globals.css`, 공통 번역 입력/dialog, 신규 root overview 생산자에 소비자 매핑이 없었다.
+- 기존 선택기에 실제 #929 작업 화면과 일정·Task/MDX, 공통 dialog 및 번역 입력, M05 단위·브라우저 소비자를 연결했다. 새 검사를 선택하고 UNKNOWN 차단을 유지한다. [로컬 관측](exec-plans/active/ISSUE_933.md).

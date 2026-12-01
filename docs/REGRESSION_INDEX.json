@@ -29201,6 +29201,75 @@
           "remoteCi": "N/A"
         }
       ]
+    },
+    {
+      "id": "F933-005",
+      "issue": 933,
+      "ledger": "docs/ISSUE_933_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        931,
+        932,
+        933
+      ],
+      "domain": "local-verification",
+      "layer": "공통 Typography 영향 분석",
+      "keywords": [
+        "UNKNOWN",
+        "prepr",
+        "typography",
+        "overview"
+      ],
+      "cause": "6개 신규/공통 UI 생산자의 실제 소비자 매핑이 없었다.",
+      "tests": [
+        {
+          "path": "tests/scripts/prepr-verifier.test.ts",
+          "case": "selects the concrete master overview and shared typography consumers for #933"
+        }
+      ],
+      "residualRisk": "최종 source에서 전체 회귀와 admission이 필요하다.",
+      "events": [
+        {
+          "id": "F933-005-observed",
+          "at": null,
+          "timeNote": "2026-12-01 09:43 KST. 로컬 보고서 종료 시각 범위.",
+          "stage": "LOCAL_PREP",
+          "status": "BLOCKED",
+          "sourceSha": "6e6946ae270d787b9e8b59755b9ef04d00a87e09",
+          "fixSourceSha": null,
+          "sourceFingerprint": "2653ea2e76ccd8fb2cb61e917286ef421c563b4152fa3640f4b596654d536383",
+          "sourceNote": "깨끗한 후보 source이며 전후 지문 일치.",
+          "environment": "격리 로컬 Worktree와 합성 fixture",
+          "environmentVersion": "Node 22.14.0, npm 11.10.0, Playwright 1.63.0",
+          "command": [
+            "npm",
+            "run",
+            "verify:prepr",
+            "--",
+            "--mode=fast",
+            "--issue=933",
+            "--base=b3377736f15cc0fce69fd10008dbe402bbe5a510",
+            "--report-dir=.prepr-reports/933-fast"
+          ],
+          "exit": 1,
+          "expected": "생산자와 실제 소비자 매핑을 검산하고 공통 검사를 실행한다.",
+          "input": "#933 로컬 후보 36개 변경 파일.",
+          "actual": "선택 65 / UNKNOWN 6 / missing 0. 내부 검사 시작 전 차단.",
+          "classification": "SELECTION_UNMAPPED",
+          "recovery": "기존 선택기에 직접/공통 UI와 인접 소비자 및 경계 테스트를 연결했다.",
+          "residualRisk": "최종 동일 source의 전체 영향 검증이 필요하다.",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_933_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A"
+        }
+      ]
     }
   ]
 }
