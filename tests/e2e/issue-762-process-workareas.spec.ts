@@ -65,7 +65,7 @@ test("#762 분류·catalog·Target 없이 공정과 0..N 구역 CRUD·소비자�
   }
   const readContext=async()=>{const response=await read(`${route}/logistics/process-context`);expect(response.status()).toBe(200);return(await response.json() as ProcessContextResponse).data;};
   let context=await readContext();
-  expect(context.selectionValid).toBe(false);expect(context.mappings).toEqual([]);
+  expect(context).not.toHaveProperty("mappings");
   expect(context.projectWorkAreas).toHaveLength(2);expect(context.projectWorkAreas!.every(a=>a.source==="project"&&a.occurrenceId===null&&a.processId===process.id)).toBe(true);
   expect(context.projectWorkAreas!.some(a=>a.processId===second.id)).toBe(false);
   const retired = await read(`${route}/logistics/targets`);
@@ -809,12 +809,15 @@ test("#933 root overview and locale-first registration retain canonical values",
         expect(dialogBox!.width).toBeLessThanOrEqual(width);
         expect(saveBox!.y + saveBox!.height).toBeLessThanOrEqual(850);
         if (width === (coarse ? 390 : 1440) && language === (coarse ? "vi" : "ko")) {
+          const visibleInternalId = await actor.getByText(project.publicId, { exact: true }).filter({visible:true}).count();
+          expect(visibleInternalId).toBe(0);
           await captureSyntheticUiEvidence(actor, info, {
-            issue: 933, acceptanceCriteria: ["AC04", "AC06"], state: coarse ? "registration-touch-vi-390" : "registration-mouse-ko-1440",
+            issue: 933, acceptanceCriteria: ["AC04", "AC06", "AC07"], state: coarse ? "registration-touch-vi-390" : "registration-mouse-ko-1440",
             fixture: "issue-933-locale-registration", fixtureData: { coarse, language, width }, locale: language,
-            flow: { id: "equipment-registration-geometry", steps: ["open root menu", "compare tree and menu type", "measure equipment dialog"], outcome: "PASS" },
+            flow: { id: "equipment-registration-geometry", steps: ["open root menu", "compare tree and menu type", "measure equipment dialog", "check hidden identifiers"], outcome: "PASS" },
             checks: [{ ac: "AC04", designRef: "DESIGN.md", measurement: "document overflow", expected: 0, actual: Math.max(0, overflow), tolerance: 1, outcome: "PASS" },
-              { ac: "AC06", designRef: "DESIGN.md", measurement: "input height deficit", expected: 0, actual: Math.max(0, 44 - nameBox!.height), tolerance: 0, outcome: "PASS" }],
+              { ac: "AC06", designRef: "DESIGN.md", measurement: "input height deficit", expected: 0, actual: Math.max(0, 44 - nameBox!.height), tolerance: 0, outcome: "PASS" },
+              { ac: "AC07", designRef: "DESIGN.md", measurement: "visible internal project UUID", expected: 0, actual: visibleInternalId, tolerance: 0, outcome: "PASS" }],
             elements: [{ name: "equipment-dialog", locator: dialog }, { name: "primary-name", locator: name }, { name: "save", locator: save }],
           });
         }

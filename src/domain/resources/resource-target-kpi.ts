@@ -45,7 +45,7 @@ export function projectResourceKpiTargets(prepared: PreparedResourceKpiSnapshot,
     if (dimension === "group") return row.assignment.groupIds.length ? row.assignment.groupIds : [null];
     const target = row.path ? logistics.byTarget.get(row.path.targetId)! : null;
     if (dimension === "target") return [target?.id ?? null];
-    if (dimension === "process") return [target?.occurrenceId ?? null];
+    if (dimension === "process") return [target?.occurrenceId ?? target?.projectProcessId ?? null];
     if (dimension === "processType") return [target?.projectProcessId ? logistics.byProcess.get(target.projectProcessId)?.processTypeId ?? null : null];
     if (dimension === "workArea") return [target?.workAreaId ?? null];
     if (dimension === "scope") return [target?.scope ?? null];

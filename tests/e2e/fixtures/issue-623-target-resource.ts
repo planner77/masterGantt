@@ -6,7 +6,6 @@ import { createTargetProject } from "./target-project";
 import { issue621ResourcePassword } from "./issue-621-target-project";
 import type { LogisticsTargetDto, LogisticsTargetMutationResponse } from "../../../src/contracts/logistics-targets";
 import type { ProjectMasterAdminResponse } from "../../../src/contracts/project-master";
-import type { ProcessCatalogResponse } from "../../../src/contracts/process-catalog";
 import type { ResourceDashboardDto, ResourceDashboardDetailsDto } from "../../../src/contracts/resource-dashboard";
 
 /** Cumulative real HTTP fixture; logical F0 codes map to canonical server UUIDs. */
@@ -25,22 +24,10 @@ export async function seedIssue623(page: Page, origin: string, observeApi: Obser
   await masterWrite("items", { category: "SITE_ENTITY", code: "SITE-B", name: "제2 사업장" });
   const siteB = masters.data.items.find(item => item.code === "SITE-B")!.id;
   await masterWrite("relations", { businessUnitId, productId, siteEntityId: siteB });
-  let processes = (await (await page.request.get(`${origin}/api/process-catalog/admin`)).json()) as ProcessCatalogResponse;
-  const processWrite = async (path: string, data: object) => {
-    const response = await page.request.post(`${origin}/api/process-catalog/admin/${path}`, { headers: { Origin: origin, "If-Match": `"${processes.data.processCatalogRevision}"` }, data });
-    expect(response.ok(), await response.text()).toBe(true); processes = await response.json();
-  };
-  await processWrite("standards", { code: "STD", name: "제품 표준 조립", productId, processTypeId: processes.data.types[0].id });
-  const standardId = processes.data.standards[0].id;
-  for (const siteEntityId of [siteA, siteB]) await processWrite("occurrences/apply-standard", { businessUnitId, productId, siteEntityId, standardIds: [standardId] });
-  const standards = processes.data.occurrences.filter(item => item.standardProcessId === standardId);
-  expect(standards.map(item => item.siteEntityId).sort()).toEqual([siteA, siteB].sort());
-  // A is a site addition with optional WorkArea; B uses the product standard.
-  await f.mutate(`/logistics/process-mappings/${f.processIds[1]}`, { processCatalogRevision: processes.data.processCatalogRevision, occurrenceId: standards.find(item => item.siteEntityId === siteA)!.id }, "put");
   const targets: LogisticsTargetDto[] = [];
   for (const [index, code] of (wide ? ["A", "B", "C", "D", "E"] : ["A", "B"]).entries()) {
     const sharedMcs = targets[0]?.members.find(member => member.code === "MCS-1");
-    const response = await f.seedLegacy("/logistics/targets", { code: `TARGET-${code}`, name: `기존 물류 연결 ${code} · 긴 물류 설비 통합 제어 이름`, scope: "process", projectProcessId: f.processIds[index % 2], ...(index === 0 ? { workAreaId: f.catalog.data.workAreas[0].id } : {}), members: [
+    const response = await f.seedLegacy("/logistics/targets", { code: `TARGET-${code}`, name: `기존 물류 연결 ${code} · 긴 물류 설비 통합 제어 이름`, scope: "process", projectProcessId: f.processIds[index % 2], ...(index === 0 ? { workAreaId: f.catalog.data.projectWorkAreas[0].id } : {}), members: [
       { kind: "equipment", create: { code: `AMR-${code}`, name: `AMR ${code}`, equipmentType: "amr", managementUnit: "fleet", quantity: index === 0 ? 10 : 5 } },
       { kind: "system", create: { code: `ACS-${code}`, name: `ACS ${code}`, systemType: "acs", scope: "project" } },
       sharedMcs ? { kind: "system", entityId: sharedMcs.entityId } : { kind: "system", create: { code: "MCS-1", name: "공유 MCS", systemType: "mcs", scope: "project" } },
@@ -79,5 +66,5 @@ export async function seedIssue623(page: Page, origin: string, observeApi: Obser
     expect(response.status(), await response.text()).toBe(200); return (await response.json()).data as ResourceDashboardDetailsDto;
   };
   await page.reload();
-  return { ...f, targets, person, acsTask, report, details, standards, siteA, siteB, standardId };
+  return { ...f, targets, person, acsTask, report, details, siteA, siteB };
 }

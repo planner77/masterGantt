@@ -6,6 +6,7 @@ import type Database from "better-sqlite3";
 import { afterEach, describe, expect, it } from "vitest";
 import { openDatabase } from "../../../src/server/db/core";
 import { runMigrations } from "../../../src/server/db/migrations";
+import { LogisticsRepository } from "../../../src/server/repositories/logistics-repository-core";
 import { ProjectRepository, EditSessionRepository } from "../../../src/server/repositories/project-repository-core";
 import { LogisticsService } from "../../../src/server/logistics/logistics-service-core";
 import { TaskFieldProjectService } from "../../../src/server/projects/task-field-project-service";
@@ -51,11 +52,10 @@ describe("#762 direct project-owned WorkAreas",()=>{
     const assembly=f.process("조립"),inspection=f.process("검사"),revision=f.revision(),catalogRevision=f.contexts.revision();
     for(const name of ["A구역","B구역"]) expect((await handleMutateWorkArea(f.request({name}),f.project.publicId,assembly.id,"create",f.dependencies)).status).toBe(201);
     const context=f.catalog.context(f.project.publicId).data;
-    expect(context.selectionValid).toBe(false);expect(context.projectWorkAreas).toHaveLength(2);
     expect(context.projectWorkAreas!.every(a=>a.processId===assembly.id&&a.source==="project"&&a.occurrenceId===null&&a.editable)).toBe(true);
     expect(context.projectWorkAreas!.some(a=>a.processId===inspection.id)).toBe(false);
     expect(f.revision()).toBe(revision+2);expect(f.contexts.revision()).toBe(catalogRevision);
-    for(const table of ["process_types","product_standard_processes","site_product_processes","work_areas","project_process_occurrence_mappings","logistics_targets"])expect(f.db.prepare(`SELECT COUNT(*) FROM ${table}`).pluck().get()).toBe(0);
+    expect(f.db.prepare("SELECT COUNT(*) FROM logistics_targets").pluck().get()).toBe(0);
     const snapshot=context.projectWorkAreas;f.db.close();const restarted=openDatabase({filename,migrationsDirectory});databases.push(restarted.database);
     expect(new ProjectWorkAreaRepository(restarted.database).list(f.project.id)).toEqual(snapshot);expect(restarted.migrations.applied).toEqual([]);
   });
@@ -151,9 +151,9 @@ describe("#762 direct project-owned WorkAreas",()=>{
     const directId=randomUUID(),repo=new ProjectWorkAreaRepository(f.database);
     repo.insert({publicId:directId,projectId:f.project.id,processId:f.processA.id,code:"DIRECT-A",name:"직접 구역",active:true,sortOrder:0,now:now.toISOString()});
     const area=repo.find(f.project.id,directId)!;
-    f.contexts.replaceEquipment(f.project.id,f.equipment[0].id,[{processId:f.processA.id,occurrenceId:null,workAreaId:area.id},f.areaB]);
+    f.contexts.replaceEquipment(f.project.id,f.equipment[0].id,[{processId:f.processA.id,workAreaId:area.id},f.areaB]);
     const t3=f.tasks.get("T3")!;
-    f.contexts.replaceTask(f.project.id,t3.id,{processLinks:[f.processA,f.processB].map(p=>({processId:p.id,scope:"self"})),workAreaLinks:[{processId:f.processA.id,occurrenceId:null,workAreaId:area.id,scope:"self"},{...f.areaB,scope:"self"}]});
+    f.contexts.replaceTask(f.project.id,t3.id,{processLinks:[f.processA,f.processB].map(p=>({processId:p.id,scope:"self"})),workAreaLinks:[{processId:f.processA.id,workAreaId:area.id,scope:"self"},{...f.areaB,scope:"self"}]});
     roots.forEach((root,index)=>{
       const current=query(root),prior=golden[index];
       expect(current.taskIds).toEqual(prior.taskIds);expect(current.assignmentIds).toEqual(prior.assignmentIds);expect(current.totals).toEqual(prior.totals);
@@ -170,28 +170,6 @@ describe("#762 direct project-owned WorkAreas",()=>{
     const node=report.children.find(n=>n.selector.id===f.processA.publicId)!.children.find(n=>n.selector.id===directId)!;
     expect(node.taskIds).toEqual([t3.publicId]);
     expect(sourceTables.map(table=>f.database.prepare(`SELECT * FROM ${table} ORDER BY rowid`).all())).toEqual(before);
-  });
-  it("adds an empty local schema over legacy data without cloning shared IDs or changing references",()=>{
-    const f=wbsDashboardViewsFixture("direct");databases.push(f.database);
-    const occurrence=f.database.prepare("SELECT * FROM site_product_processes WHERE id=?").get(f.areaA.occurrenceId) as {business_unit_id:number;product_id:number;site_entity_id:number};
-    const sharedProcess=f.logistics.insertProcess({publicId:randomUUID(),projectId:f.project.id,code:"SHARED",name:"shared alias",parentId:null,now:now.toISOString()});
-    f.database.prepare("INSERT INTO project_process_occurrence_mappings(project_id,project_process_id,occurrence_id,business_unit_id,product_id,site_entity_id,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)").run(f.project.id,sharedProcess.id,f.areaA.occurrenceId,occurrence.business_unit_id,occurrence.product_id,occurrence.site_entity_id,now.toISOString(),now.toISOString());
-    for(let i=0;i<100;i++)f.database.prepare("INSERT INTO work_areas(public_id,occurrence_id,code,name,created_at,updated_at) VALUES(?,?,?,?,?,?)").run(randomUUID(),f.areaA.occurrenceId,`EXTRA-${i}`,`legacy-${i}`,now.toISOString(),now.toISOString());
-    const allAliases=new ProjectWorkAreaRepository(f.database).list(f.project.id);
-    expect(allAliases.length).toBeGreaterThan(200);
-    expect(new Set(allAliases.map(row=>row.id)).size).toBeLessThan(allAliases.length);
-    const legacy=new ProjectWorkAreaRepository(f.database).list(f.project.id).filter(row=>row.id===f.areaId);
-    expect(legacy).toHaveLength(2);expect(legacy.every(row=>row.editable===false&&row.diagnostics?.includes("shared"))).toBe(true);expect(legacy.every(row=>Number.isInteger(row.usageCount))).toBe(true);
-    const tables=["project_processes","site_product_processes","work_areas","project_process_occurrence_mappings","task_work_area_links","equipment_work_areas","logistics_targets","logistics_target_members"];
-    const before=tables.map(table=>f.database.prepare(`SELECT * FROM ${table} ORDER BY rowid`).all());
-    // Reapply the exact legacy 0030 SQL against a historical manifest.
-    // Do not leave migration 31 in the ledger above a removed version 30.
-    const dir=mkdtempSync(join(tmpdir(),"issue-762-legacy-0030-"));dirs.push(dir);
-    const legacyMigrations=join(dir,"migrations");mkdirSync(legacyMigrations);
-    for(const file of readdirSync(migrationsDirectory).filter(file=>/^[0-9]{4}_.*[.]sql$/.test(file)&&Number(file.slice(0,4))<=30))copyFileSync(join(migrationsDirectory,file),join(legacyMigrations,file));
-    f.database.exec("DROP TRIGGER work_area_equipment_types_type_update; DROP TABLE work_area_equipment_types; DROP TRIGGER projects_project_work_area_delete; DROP TRIGGER task_process_links_project_area_scope_guard; DROP TABLE task_project_work_area_links; DROP TABLE equipment_project_work_areas; DROP TABLE project_work_areas; DELETE FROM schema_migrations WHERE version>=30");
-    const result=runMigrations(f.database,legacyMigrations);expect(result.applied).toEqual(["0030_project_work_areas.sql"]);
-    expect(tables.map(table=>f.database.prepare(`SELECT * FROM ${table} ORDER BY rowid`).all())).toEqual(before);expect(f.database.pragma("foreign_key_check")).toEqual([]);
   });
   it("rolls back additive migration SQL and ledger together on failure",()=>{
     const dir=mkdtempSync(join(tmpdir(),"work-area-migration-"));dirs.push(dir);const old=join(dir,"old");mkdirSync(old);
@@ -251,39 +229,42 @@ describe("#931 persisted WorkArea type placement", () => {
   });
 
   it("backfills only real WorkAreas without changing the equipment and surviving references", async () => {
-    const f = setup();
-    const process = f.process("Process");
-    const area = f.area(process.id);
-    f.logistics.createEquipment(f.auth, f.revision(), {
-      code: "ONE", name: "Equipment", equipmentType: "amr", managementUnit: "unit",
-      processCatalogRevision: f.contexts.revision(), workAreaLinks: [{ processId: process.id, workAreaId: area.id }],
-    });
     const dir = mkdtempSync(join(tmpdir(), "issue-931-upgrade-"));
     dirs.push(dir);
-    const filename = join(dir, "before.sqlite");
-    await f.db.backup(filename);
-    const { database } = openDatabase({ filename, migrationsDirectory });
-    databases.push(database);
-    database.exec(`
-      DROP TRIGGER work_area_equipment_types_type_update;
-      DROP TRIGGER work_area_equipment_types_link_insert;
-      DROP TABLE work_area_equipment_types;
-      DELETE FROM schema_migrations WHERE version=43;
-    `);
-    const before = new LogisticsService(database).getLogisticsDto(f.project.id);
-    const migrationName = "0043_work_area_equipment_types.sql";
-    const broken = join(dir, "broken");
+    const prior = join(dir, "through42"), broken = join(dir, "broken");
+    mkdirSync(prior);
     mkdirSync(broken);
-    for (const name of readdirSync(migrationsDirectory)) copyFileSync(join(migrationsDirectory, name), join(broken, name));
-    const { appendFileSync } = await import("node:fs");
-    appendFileSync(join(broken, migrationName), "\nINSERT INTO synthetic_missing_table VALUES (1);");
-    expect(() => runMigrations(database, broken)).toThrow();
+    const migrationName = "0043_work_area_equipment_types.sql";
+    for (const name of readdirSync(migrationsDirectory)) {
+      if (name.startsWith("0044_")) continue;
+      copyFileSync(join(migrationsDirectory,name),join(broken,name));
+      if (name !== migrationName) copyFileSync(join(migrationsDirectory,name),join(prior,name));
+    }
+    const {database} = openDatabase({filename:join(dir,"before.sqlite"),migrationsDirectory:prior});
+    databases.push(database);
+    const project = new ProjectRepository(database).insert({
+      publicId:randomUUID(),name:"Synthetic backfill",description:"",status:"planned",passwordKdf:"scrypt",
+      passwordSalt:Buffer.alloc(16),passwordHash:Buffer.alloc(32),scryptN:32768,scryptR:8,scryptP:3,scryptKeyLength:32,
+      calendarTimezone:"Asia/Seoul",createdAt:now.toISOString(),updatedAt:now.toISOString(),
+    });
+    const stamp=now.toISOString(), repo=new LogisticsRepository(database);
+    const process=repo.insertProcess({projectId:project.id,publicId:randomUUID(),code:"P",name:"Process",parentId:null,now:stamp});
+    const equipment=repo.insertEquipment({projectId:project.id,publicId:randomUUID(),processId:process.id,code:"ONE",name:"Equipment",equipmentType:"amr",managementUnit:"unit",quantity:1,now:stamp});
+    const areaId=randomUUID(), areas=new ProjectWorkAreaRepository(database);
+    areas.insert({publicId:areaId,projectId:project.id,processId:process.id,code:"AREA",name:"Area",active:true,sortOrder:0,now:stamp});
+    database.prepare("INSERT INTO equipment_project_work_areas VALUES(?,?,?,?)").run(project.id,equipment.id,process.id,areas.find(project.id,areaId)!.id);
+    const source = () => ["project_equipment","project_work_areas","equipment_project_work_areas"]
+      .map(table => database.prepare(`SELECT * FROM ${table} ORDER BY rowid`).all());
+    const before=source();
+    const {appendFileSync}=await import("node:fs");
+    appendFileSync(join(broken,migrationName),"\nINSERT INTO synthetic_missing_table VALUES (1);");
+    expect(() => runMigrations(database,broken)).toThrow();
     expect(database.prepare("SELECT MAX(version) FROM schema_migrations").pluck().get()).toBe(42);
     expect(database.prepare("SELECT 1 FROM sqlite_schema WHERE name='work_area_equipment_types'").get()).toBeUndefined();
-    expect(runMigrations(database, migrationsDirectory).applied).toEqual([migrationName]);
-    expect(new LogisticsService(database).getLogisticsDto(f.project.id)).toEqual(before);
-    expect(new ProjectWorkAreaRepository(database).list(f.project.id)[0].equipmentTypes?.map(type => type.code)).toEqual(["amr"]);
+    expect(runMigrations(database,migrationsDirectory).applied).toEqual([migrationName,"0044_retire_shared_process_catalog.sql"]);
+    expect(source()).toEqual(before);
+    expect(areas.list(project.id)[0].equipmentTypes?.map(type=>type.code)).toEqual(["amr"]);
     expect(database.pragma("foreign_key_check")).toEqual([]);
-    expect(runMigrations(database, migrationsDirectory).applied).toEqual([]);
+    expect(runMigrations(database,migrationsDirectory).applied).toEqual([]);
   });
 });

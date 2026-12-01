@@ -6,7 +6,6 @@ import { LocalizedText } from "../../components/localized-text";
 import { displayName } from "../../lib/i18n";
 import { useI18n } from "../../lib/i18n/provider";
 
-import { ProjectProcessManagement } from "@/features/logistics/project-process-management";
 import { ProjectIssueWorkspace } from "./project-issue-workspace";
 import type { IssueStatusFilter } from "@/contracts/project-issues";
 import { captureCopyViewport, type CanonicalMutationRequest, type CopyViewportContinuity } from "../gantt/viewport/copy-viewport-continuity";
@@ -461,7 +460,6 @@ function ProjectWorkspace({ publicId, projectUrl = null, ownerName, issueDefault
   const [editorAssignment, setEditorAssignment] = useState<{assignmentId:string; resourceId:string} | undefined>();
   const [kpiResourceOrigin, setKpiResourceOrigin] = useState<{ id: string; name: string; code: string | null; source: ResourceNavigationState; revision: number } | null>(null);
   const [kpiSourceRefreshKey, setKpiSourceRefreshKey] = useState(0);
-  const [legacyWorkAreaSequence,setLegacyWorkAreaSequence] = useState<number|null>(null);
   const [wbsEntityRequest, setWbsEntityRequest] = useState<{ dimension: WbsViewDimension; id: string; sequence: number; trigger: HTMLElement } | null>(null);
   const wbsEntityOrigin = useRef<ResourceNavigationState | null>(null);
   const projectTaskEditorReference = useRef<ProjectTaskEditorHandle>(null);
@@ -3857,21 +3855,6 @@ function ProjectWorkspace({ publicId, projectUrl = null, ownerName, issueDefault
         hidden={activeView !== "logistics"}
         className="project-workspace-panel project-logistics-panel"
       >
-        <ProjectProcessManagement active={activeScreen === "master.logistics"}
-          wbsWorkAreaOpenRequest={wbsEntityRequest?.dimension === "workArea" && legacyWorkAreaSequence === wbsEntityRequest.sequence ? wbsEntityRequest : null}
-          onWbsWorkAreaRequestHandled={finishWbsEntityRequest}
-          onNotice={message => notify("success", message, "공정 기준정보")}
-          publicId={publicId} revision={project.revision} editable={editing}
-          busy={busy || editorSession !== null || relationEditorRequest !== null || pendingTaskDelete !== null}
-          logistics={state.snapshot.data.logistics ?? { processes: [], equipment: [], systems: [] }}
-          onMutated={(newLogistics, newProject) => {
-            const current = confirmedSnapshotReference.current;
-            if (current) applySnapshot({ ...current, data: { ...current.data, project: newProject, logistics: newLogistics } });
-            notify("success", "공정 연결 변경 사항을 저장했습니다.", "공정 관리");
-          }}
-          onRequireRefresh={() => { void reloadCanonicalSnapshot(); }}
-          onUnauthorized={() => { setPermission("readonly"); setPermissionCheckState("complete"); }}
-        />
         <ProjectLogisticsManagement
           kpiSourceRefreshKey={kpiSourceRefreshKey}
           subview={logisticsSubview(logisticsScreen)} hideSubviewNavigation
@@ -3884,8 +3867,7 @@ function ProjectWorkspace({ publicId, projectUrl = null, ownerName, issueDefault
           }}
           perspective={lastUnifiedScreen === "dashboard.equipment" ? "equipment" : lastUnifiedScreen === "dashboard.system" ? "system" : "process"}
           onPerspectiveChange={view => { selectScreen(`dashboard.${view}`, false); }}
-          workAreaOpenRequest={wbsEntityRequest?.dimension === "workArea" && legacyWorkAreaSequence !== wbsEntityRequest.sequence ? wbsEntityRequest : null}
-          onLegacyWorkAreaRequest={setLegacyWorkAreaSequence}
+          workAreaOpenRequest={wbsEntityRequest?.dimension === "workArea" ? wbsEntityRequest : null}
           wbsEntityOpenRequest={wbsEntityRequest && ["equipment", "system", "process"].includes(wbsEntityRequest.dimension) ? wbsEntityRequest : null}
           onWbsEntityRequestHandled={finishWbsEntityRequest}
           projectContext={project}

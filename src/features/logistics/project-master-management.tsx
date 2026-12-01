@@ -316,7 +316,6 @@ export function ProjectMasterManagement({ publicId, active, editable, busy, logi
               <span className={styles.itemName} title={node.label}>{node.label}</span>
               {shared ? <span title={t("공유 설비")} aria-hidden="true"><PlacementIcon action="linkEquipment" /></span> : null}
               {node.inactive ? <span className={styles.tag}>{t("비활성")}</span> : null}
-              {node.area?.source === "legacy" ? <span className={styles.tag}>{t("읽기 전용")}</span> : null}
             </div>
             <button type="button" className={styles.rowMenu} tabIndex={currentFocus === node.key ? 0 : -1} aria-haspopup="menu"
               aria-expanded={menuNode === node} aria-label={`${node.label} · ${t("항목 작업")}`} onClick={event => openMenu(node, event.currentTarget)}>⋯</button>
@@ -359,7 +358,6 @@ export function ProjectMasterManagement({ publicId, active, editable, busy, logi
         {selected.process || selected.area || equipment || selected.type ? <div><dt>{t("상태")}</dt><dd>{selected.inactive ? t("비활성") : t("활성")}</dd></div> : null}
         {selected.area ? <><div><dt>{t("공정")}</dt><dd>{selected.parent?.label}</dd></div>
           <div><dt>{t("사용 건수")}</dt><dd>{formatNumber(selected.area.usageCount)}</dd></div></> : null}
-        {selected.area?.source === "legacy" ? <div><dt>{t("작업 구역")}</dt><dd>{t("기존 공유 구역 (읽기 전용)")}</dd></div> : null}
         {equipment ? <>
           <div><dt>{t("설비 유형")}</dt><dd>{selected.parent?.label}</dd></div>
           <div><dt>{t("모델")}</dt><dd>{equipment.model || "—"}</dd></div>

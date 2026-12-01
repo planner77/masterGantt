@@ -143,7 +143,7 @@ describe("SQLite connection and schema", () => {
     const before = state(original); original.close();
     const migrated = openDatabase({ filename, migrationsDirectory: sourceMigrations });
     try {
-      expect(migrated.migrations.applied).toEqual(["0022_task_milestone_memberships.sql", "0023_deprecate_task_assignment_roles.sql", "0024_project_master_relations.sql", "0025_process_catalog.sql","0026_logistics_targets.sql","0027_task_target_bindings.sql","0028_process_context.sql", "0029_project_resource_memberships.sql", "0030_project_work_areas.sql", "0031_project_visibility.sql", "0032_project_issues.sql", "0033_project_issue_credentials_soft_delete.sql", "0034_project_issue_business_status.sql", "0035_country_calendar_catalog.sql", "0036_display_name_translations.sql", "0037_project_workspace_tabs.sql", "0038_description_formats.sql", "0039_optional_equipment_process.sql", "0040_project_issue_equipment.sql", "0041_ui_translation_overrides.sql", "0042_retire_control_coordination.sql", "0043_work_area_equipment_types.sql"]);
+      expect(migrated.migrations.applied).toEqual(["0022_task_milestone_memberships.sql", "0023_deprecate_task_assignment_roles.sql", "0024_project_master_relations.sql", "0025_process_catalog.sql","0026_logistics_targets.sql","0027_task_target_bindings.sql","0028_process_context.sql", "0029_project_resource_memberships.sql", "0030_project_work_areas.sql", "0031_project_visibility.sql", "0032_project_issues.sql", "0033_project_issue_credentials_soft_delete.sql", "0034_project_issue_business_status.sql", "0035_country_calendar_catalog.sql", "0036_display_name_translations.sql", "0037_project_workspace_tabs.sql", "0038_description_formats.sql", "0039_optional_equipment_process.sql", "0040_project_issue_equipment.sql", "0041_ui_translation_overrides.sql", "0042_retire_control_coordination.sql", "0043_work_area_equipment_types.sql", "0044_retire_shared_process_catalog.sql"]);
       expect(state(migrated.database)).toEqual(before);
       expect(migrated.database.prepare("SELECT description_format FROM tasks ORDER BY id").pluck().all()).toEqual(["plain", "plain"]);
       expect(migrated.database.prepare("SELECT visibility FROM projects WHERE id = ?").pluck().get(projectId)).toBe("public");
@@ -190,7 +190,7 @@ describe("SQLite connection and schema", () => {
         "0025_process_catalog.sql",
         "0026_logistics_targets.sql",
         "0027_task_target_bindings.sql",
-        "0028_process_context.sql", "0029_project_resource_memberships.sql", "0030_project_work_areas.sql", "0031_project_visibility.sql", "0032_project_issues.sql", "0033_project_issue_credentials_soft_delete.sql", "0034_project_issue_business_status.sql", "0035_country_calendar_catalog.sql", "0036_display_name_translations.sql", "0037_project_workspace_tabs.sql", "0038_description_formats.sql", "0039_optional_equipment_process.sql", "0040_project_issue_equipment.sql", "0041_ui_translation_overrides.sql", "0042_retire_control_coordination.sql", "0043_work_area_equipment_types.sql",
+        "0028_process_context.sql", "0029_project_resource_memberships.sql", "0030_project_work_areas.sql", "0031_project_visibility.sql", "0032_project_issues.sql", "0033_project_issue_credentials_soft_delete.sql", "0034_project_issue_business_status.sql", "0035_country_calendar_catalog.sql", "0036_display_name_translations.sql", "0037_project_workspace_tabs.sql", "0038_description_formats.sql", "0039_optional_equipment_process.sql", "0040_project_issue_equipment.sql", "0041_ui_translation_overrides.sql", "0042_retire_control_coordination.sql", "0043_work_area_equipment_types.sql", "0044_retire_shared_process_catalog.sql",
       ]);
       expect(database.pragma("foreign_keys", { simple: true })).toBe(1);
       expect(database.pragma("journal_mode", { simple: true })).toBe("wal");
@@ -211,7 +211,6 @@ describe("SQLite connection and schema", () => {
         "country_calendar_dates",
         "edit_sessions",
         "equipment_project_work_areas",
-        "equipment_work_areas",
         "i18n_audit",
         "i18n_catalog_state",
         "i18n_overrides",
@@ -226,11 +225,6 @@ describe("SQLite connection and schema", () => {
         "logistics_target_members",
         "logistics_targets",
         "logistics_type_catalog_state",
-        "process_catalog_state",
-        "process_types",
-        "process_types_translations",
-        "product_standard_processes",
-        "product_standard_processes_translations",
         "project_equipment",
         "project_equipment_resource_roles",
         "project_equipment_translations",
@@ -245,13 +239,13 @@ describe("SQLite connection and schema", () => {
         "project_master_catalog_state",
         "project_master_items",
         "project_master_items_translations",
-        "project_process_occurrence_mappings",
         "project_processes",
         "project_processes_translations",
         "project_resource_memberships",
         "project_system_processes",
         "project_system_resource_roles",
         "project_templates",
+        "project_work_area_context_state",
         "project_work_areas",
         "project_work_areas_translations",
         "projects",
@@ -264,8 +258,6 @@ describe("SQLite connection and schema", () => {
         "resource_roles",
         "resources",
         "schema_migrations",
-        "site_product_processes",
-        "site_product_processes_translations",
         "task_assignments",
         "task_equipment_links",
         "task_milestone_memberships",
@@ -275,11 +267,8 @@ describe("SQLite connection and schema", () => {
         "task_system_links",
         "task_target_binding_members",
         "task_target_bindings",
-        "task_work_area_links",
         "tasks",
         "work_area_equipment_types",
-        "work_areas",
-        "work_areas_translations",
         "work_calendar_dates",
         "work_calendar_rules",
       ]);
@@ -296,8 +285,6 @@ describe("SQLite connection and schema", () => {
         "edit_sessions_project_expires_idx",
         "equipment_project_work_areas_area_idx",
         "equipment_resource_one_primary",
-        "equipment_work_areas_area_idx",
-        "equipment_work_areas_owner_idx",
         "i18n_audit_revision",
         "links_project_predecessor_idx",
         "links_project_successor_idx",
@@ -309,7 +296,6 @@ describe("SQLite connection and schema", () => {
         "logistics_targets_process_idx",
         "logistics_targets_project_scope_idx",
         "logistics_targets_work_area_idx",
-        "product_standard_processes_type_idx",
         "project_equipment_project_process_idx",
         "project_equipment_project_public_idx",
         "project_equipment_resource_roles_equipment_idx",
@@ -325,8 +311,6 @@ describe("SQLite connection and schema", () => {
         "project_issues_visible_status_idx",
         "project_master_admin_sessions_expiry_idx",
         "project_master_items_category_active_sort_idx",
-        "project_process_occurrence_mappings_occurrence_idx",
-        "project_process_occurrence_mappings_work_area_idx",
         "project_processes_project_parent_idx",
         "project_processes_project_sort_order_idx",
         "project_resource_memberships_resource_idx",
@@ -343,8 +327,6 @@ describe("SQLite connection and schema", () => {
         "resource_admin_sessions_expiry_idx",
         "resource_group_members_resource_idx",
         "resource_roles_role_resource_idx",
-        "site_product_processes_standard_idx",
-        "site_product_processes_type_idx",
         "system_resource_one_primary",
         "task_assignments_group_idx",
         "task_assignments_group_unique_idx",
@@ -361,8 +343,6 @@ describe("SQLite connection and schema", () => {
         "task_system_links_task_idx",
         "task_target_binding_member_usage_idx",
         "task_target_binding_target_idx",
-        "task_work_area_links_area_idx",
-        "task_work_area_links_owner_idx",
         "tasks_project_parent_idx",
         "tasks_project_sort_order_idx",
         "work_area_equipment_types_catalog_idx",
@@ -1095,7 +1075,6 @@ describe("project isolation and lifecycle", () => {
         "links",
         "edit_sessions",
         "equipment_project_work_areas",
-        "equipment_work_areas",
       ]) {
         expect(
           database.prepare(`SELECT count(*) FROM ${table}`).pluck().get(),

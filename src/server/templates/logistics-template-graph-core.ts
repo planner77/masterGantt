@@ -4,11 +4,9 @@ import { randomUUID } from "node:crypto";
 import type Database from "better-sqlite3";
 import type {
   ProjectTemplateSnapshot,
-  TemplateProcessMappingSnapshotItem,
   TemplateTargetSnapshotItem,
 } from "../../contracts/project-templates";
 import { ProjectWorkAreaRepository } from "../repositories/project-work-area-repository-core";
-import { ProcessCatalogRepository } from "../repositories/process-catalog-repository-core";
 
 export class LogisticsTemplateGraphError extends Error {
   readonly status = 409;
@@ -26,15 +24,15 @@ function reject(code: string, message: string): never {
 export function normalizeRetiredTemplateRelationships(snapshot: ProjectTemplateSnapshot): ProjectTemplateSnapshot {
   const graph = snapshot.logistics;
   if (!graph) return snapshot;
-  if (graph.schemaVersion !== undefined && ![2, 3, 4, 5, 6, 7, 8].includes(graph.schemaVersion))
+  if (graph.schemaVersion !== undefined && ![2, 3, 4, 5, 6, 7, 8, 9].includes(graph.schemaVersion))
     reject("TEMPLATE_LOGISTICS_VERSION_UNSUPPORTED", "Unsupported Template logistics version.");
   const strip = <T extends object>(row: T, fields: readonly string[]): T => {
     if (!row || typeof row !== "object" || Array.isArray(row))
       reject("TEMPLATE_LOGISTICS_REFERENCE_INVALID", "Invalid Template logistics row.");
     const result = { ...row } as Record<string, unknown>;
     for (const field of fields) {
-      if (graph.schemaVersion === 8 && Object.hasOwn(result, field))
-        reject("TEMPLATE_LOGISTICS_REFERENCE_INVALID", "Retired fields are not supported by Template version 8.");
+      if (graph.schemaVersion !== undefined && graph.schemaVersion >= 8 && Object.hasOwn(result, field))
+        reject("TEMPLATE_LOGISTICS_REFERENCE_INVALID", "Retired fields are not supported by Template version 8 or later.");
       delete result[field];
     }
     return result as T;
@@ -46,12 +44,9 @@ export function normalizeRetiredTemplateRelationships(snapshot: ProjectTemplateS
     systems: graph.systems.map(row => strip(row, ["layer", "coordinatedSystemCodes", "coordinatedSystemIds"])),
   } };
 }
-type RawMapping = {
-  process_code: string; occurrence_public_id: string; area_public_id: string | null;
-};
 type RawTarget = {
   id: number; code: string; name: string; scope: "process" | "project_common";
-  process_code: string | null; occurrence_public_id: string | null;
+  process_code: string | null;
   area_public_id: string | null; active: number; description: string;
 };
 type RawMember = {
@@ -60,28 +55,18 @@ type RawMember = {
 };
 
 /** Snapshot the graph inside the caller's already-authorized source transaction.
- * Only stable global occurrence/WorkArea public IDs cross projects; local members
- * use typed, project-unique instance codes as snapshot-local keys. */
+ * WorkArea IDs and typed member codes serve as snapshot-local keys. */
 export function snapshotLogisticsTemplateGraph(
   db: Database.Database, sourceProjectId: number,
-): { schemaVersion: 2 | 3 | 4 | 5 | 6 | 7 | 8; projectWorkAreas?: NonNullable<ProjectTemplateSnapshot["logistics"]>["projectWorkAreas"]; equipmentWorkAreas?: NonNullable<ProjectTemplateSnapshot["logistics"]>["equipmentWorkAreas"]; taskContexts?: NonNullable<ProjectTemplateSnapshot["logistics"]>["taskContexts"]; taskTargetBindings?: NonNullable<NonNullable<ProjectTemplateSnapshot["logistics"]>["taskTargetBindings"]>; processMappings: TemplateProcessMappingSnapshotItem[];
-     targets: TemplateTargetSnapshotItem[] } {
+): Pick<NonNullable<ProjectTemplateSnapshot["logistics"]>,
+    "schemaVersion" | "projectWorkAreas" | "equipmentWorkAreas" | "taskContexts" | "taskTargetBindings" | "targets"> {
   assertLegacyTransferIntegrity(db, sourceProjectId);
-  const mappings = db.prepare(
-    "SELECT p.code process_code, o.public_id occurrence_public_id, " +
-    "w.public_id area_public_id FROM project_process_occurrence_mappings m " +
-    "JOIN project_processes p ON p.project_id=m.project_id AND p.id=m.project_process_id " +
-    "JOIN site_product_processes o ON o.id=m.occurrence_id " +
-    "LEFT JOIN work_areas w ON w.id=m.work_area_id " +
-    "WHERE m.project_id=? ORDER BY p.code",
-  ).all(sourceProjectId) as RawMapping[];
   const targets = db.prepare(
     "SELECT t.id,t.code,t.name,t.scope,p.code process_code, " +
-    "o.public_id occurrence_public_id,w.public_id area_public_id,t.active,t.description " +
+    "w.public_id area_public_id,t.active,t.description " +
     "FROM logistics_targets t " +
     "LEFT JOIN project_processes p ON p.project_id=t.project_id AND p.id=t.project_process_id " +
-    "LEFT JOIN site_product_processes o ON o.id=t.occurrence_id " +
-    "LEFT JOIN work_areas w ON w.id=t.work_area_id " +
+    "LEFT JOIN project_work_areas w ON w.project_id=t.project_id AND w.process_id=t.project_process_id AND w.id=t.work_area_id " +
     "WHERE t.project_id=? ORDER BY t.code",
   ).all(sourceProjectId) as RawTarget[];
   const members = db.prepare(
@@ -99,14 +84,14 @@ export function snapshotLogisticsTemplateGraph(
   const resultTargets = targets.map((target): TemplateTargetSnapshotItem => {
     const rows = byTarget.get(target.id) ?? [];
     if (!rows.length) reject("TEMPLATE_LOGISTICS_REFERENCE_INVALID", "An existing archived logistics relation has no members.");
-    if (target.scope === "process" && (!target.process_code || !target.occurrence_public_id))
-      reject("TEMPLATE_LOGISTICS_REFERENCE_INVALID", "An existing process archived logistics relation has no mapping.");
+    if (target.scope === "process" && !target.process_code)
+      reject("TEMPLATE_LOGISTICS_REFERENCE_INVALID", "An existing process archived logistics relation has no Project process.");
     return {
       code: target.code,
       name: target.name,
       scope: target.scope,
       processCode: target.process_code,
-      occurrenceId: target.occurrence_public_id,
+      occurrenceId: null,
       workAreaId: target.area_public_id,
       active: target.active === 1,
       description: target.description,
@@ -119,15 +104,10 @@ export function snapshotLogisticsTemplateGraph(
   const contexts = snapshotProjectContexts(db, sourceProjectId);
   const projectWorkAreas = snapshotProjectWorkAreas(db, sourceProjectId);
   return {
-    schemaVersion: 8,
+    schemaVersion: 9,
     projectWorkAreas,
     ...contexts,
     taskTargetBindings: bindings,
-    processMappings: mappings.map((m) => ({
-      processCode: m.process_code,
-      occurrenceId: m.occurrence_public_id,
-      workAreaId: m.area_public_id,
-    })),
     targets: resultTargets,
   };
 }
@@ -137,11 +117,6 @@ type LocalMaps = {
   processes: Map<string, LocalInstance>;
   equipment: Map<string, LocalInstance>;
   systems: Map<string, LocalInstance>;
-};
-type Triple = {
-  business_unit_id: number | null;
-  product_id: number | null;
-  site_entity_id: number | null;
 };
 function requiredText(value: unknown): string {
   return typeof value === "string" && value.length > 0 ? value :
@@ -171,42 +146,20 @@ export function restoreLogisticsTemplateGraph(
       reject("TEMPLATE_LOGISTICS_VERSION_UNSUPPORTED", "Unversioned template graph must not contain archived logistics relation references.");
     return { processMappings: 0, targets: 0, warnings: [] };
   }
-  if ((graph.schemaVersion !== 2 && graph.schemaVersion !== 3 && graph.schemaVersion !== 4 && graph.schemaVersion !== 5 && graph.schemaVersion !== 6 && graph.schemaVersion !== 7 && graph.schemaVersion !== 8) || !Array.isArray(graph.processMappings) || !Array.isArray(graph.targets) ||
+  if (!Array.isArray(graph.targets) ||
       (graph.schemaVersion >= 3 ? !Array.isArray(graph.taskTargetBindings) : graph.taskTargetBindings !== undefined) ||
       (graph.schemaVersion >= 4 && (!Array.isArray(graph.equipmentWorkAreas) || !Array.isArray(graph.taskContexts))) ||
       (graph.schemaVersion >= 5 && !Array.isArray(graph.projectWorkAreas)))
     reject("TEMPLATE_LOGISTICS_VERSION_UNSUPPORTED", "Unsupported or incomplete Template graph version.");
 
-  const catalog = new ProcessCatalogRepository(db);
-  const triple = db.prepare(
-    "SELECT business_unit_id,product_id,site_entity_id FROM projects WHERE id=?",
-  ).get(projectId) as Triple | undefined;
-  if (!triple) reject("TEMPLATE_LOGISTICS_REFERENCE_INVALID", "Destination Project not found.");
-  const savedMappings = graph.processMappings;
-  const savedTargets = graph.targets;
-  const seenProcesses = new Set<string>();
-  const warnings: string[] = [];
-  for (const raw of savedMappings) {
-    if (!raw || typeof raw !== "object") reject("TEMPLATE_LOGISTICS_REFERENCE_INVALID", "Invalid process mapping.");
-    const processCode = requiredText(raw.processCode);
-    if (seenProcesses.has(processCode)) reject("TEMPLATE_LOGISTICS_REFERENCE_INVALID", "Duplicate Project process mapping.");
-    seenProcesses.add(processCode);
-    const process = local.processes.get(processCode);
-    const occurrence = catalog.find("occurrences", requiredText(raw.occurrenceId));
-    if (!process || !occurrence ||
-      triple!.business_unit_id !== occurrence.business_unit_id ||
-      triple!.product_id !== occurrence.product_id ||
-      triple!.site_entity_id !== occurrence.site_entity_id)
-      reject("TEMPLATE_LOGISTICS_REFERENCE_INVALID", "Template occurrence does not belong to the selected business unit, product and site.");
-    const area = raw.workAreaId === null ? null :
-      catalog.find("workAreas", requiredText(raw.workAreaId));
-    if (raw.workAreaId !== null && (!area || area.occurrence_id !== occurrence.id))
-      reject("TEMPLATE_LOGISTICS_REFERENCE_INVALID", "Template WorkArea belongs to another process occurrence.");
-    catalog.setMapping(projectId, process.id, occurrence, area ?? null, now);
-    if (!occurrence.active || (area && !area.active))
-      warnings.push("INACTIVE_PROCESS_REFERENCE:" + processCode);
-  }
+  if (graph.schemaVersion <= 8 ? !Array.isArray(graph.processMappings) : graph.processMappings !== undefined)
+    reject("TEMPLATE_LOGISTICS_VERSION_UNSUPPORTED", "Unsupported or incomplete Template graph version.");
+  if (graph.processMappings?.length)
+    reject("TEMPLATE_SHARED_PROCESS_RETIRED", "Template contains retired shared process mappings.");
 
+  const savedTargets = graph.targets;
+  const workAreas = graph.schemaVersion >= 5
+    ? restoreProjectWorkAreas(db,projectId,graph.projectWorkAreas!,local.processes,now) : undefined;
   const seenTargets = new Set<string>();
   for (const raw of savedTargets) {
     if (!raw || typeof raw !== "object") reject("TEMPLATE_LOGISTICS_REFERENCE_INVALID", "Invalid archived logistics relation.");
@@ -219,18 +172,19 @@ export function restoreLogisticsTemplateGraph(
     const processCode = nullableText(raw.processCode);
     const occurrenceId = nullableText(raw.occurrenceId);
     const workAreaId = nullableText(raw.workAreaId);
-    if ((isProcess && (!processCode || !occurrenceId)) ||
-        (!isProcess && (processCode !== null || occurrenceId !== null || workAreaId !== null)))
+    if (occurrenceId !== null)
+      reject("TEMPLATE_SHARED_PROCESS_RETIRED", "Template contains a retired shared process Target reference.");
+    if (isProcess ? !processCode || graph.schemaVersion < 9 : processCode !== null || workAreaId !== null)
       reject("TEMPLATE_LOGISTICS_REFERENCE_INVALID", "Invalid archived logistics relation process/common scope.");
     const process = processCode ? local.processes.get(processCode) : undefined;
-    const mapping = process ? catalog.mapping(projectId, process.id) : undefined;
-    const mappedOccurrence = occurrenceId === null ? null : catalog.find("occurrences", occurrenceId);
-    if (isProcess && (!process || !mapping || !mappedOccurrence ||
-      mapping.occurrence_id !== mappedOccurrence.id))
-      reject("TEMPLATE_LOGISTICS_REFERENCE_INVALID", "archived logistics relation process occurrence no longer matches the Template.");
-    const area = workAreaId ? catalog.find("workAreas", workAreaId) : undefined;
-    if (workAreaId && (!area || !mapping || area.occurrence_id !== mapping.occurrence_id))
-      reject("TEMPLATE_LOGISTICS_REFERENCE_INVALID", "archived logistics relation WorkArea is outside its process.");
+    if (isProcess && !process)
+      reject("TEMPLATE_LOGISTICS_REFERENCE_INVALID", "Archived logistics relation has no Project process.");
+    const areaPublicId = workAreaId === null ? undefined : workAreas?.get(workAreaId);
+    const area = areaPublicId === undefined ? undefined : db.prepare(
+      "SELECT id FROM project_work_areas WHERE project_id=? AND process_id=? AND public_id=?",
+    ).get(projectId,process?.id,areaPublicId) as {id:number} | undefined;
+    if (workAreaId !== null && !area)
+      reject("TEMPLATE_LOGISTICS_REFERENCE_INVALID", "Archived logistics relation WorkArea is outside its process.");
     if (typeof raw.name !== "string" || typeof raw.description !== "string" || typeof raw.active !== "boolean")
       reject("TEMPLATE_LOGISTICS_REFERENCE_INVALID", "Invalid archived logistics relation fields.");
     if (!Array.isArray(raw.members) || !raw.members.length || raw.members.length > 100)
@@ -263,9 +217,9 @@ export function restoreLogisticsTemplateGraph(
     }
     const inserted = db.prepare(
       "INSERT INTO logistics_targets(public_id,project_id,code,name,scope,project_process_id," +
-      "occurrence_id,work_area_id,active,description,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+      "work_area_id,active,description,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
     ).run(randomUUID(),projectId,targetCode,raw.name,raw.scope,process?.id??null,
-      mappedOccurrence?.id??null,area?.id??null,raw.active?1:0,raw.description,now,now);
+      area?.id??null,raw.active?1:0,raw.description,now,now);
     const targetId = Number(inserted.lastInsertRowid);
     const stmt = db.prepare(
       "INSERT INTO logistics_target_members(public_id,project_id,target_id,kind,equipment_id,system_id,created_at)" +
@@ -280,12 +234,10 @@ export function restoreLogisticsTemplateGraph(
     db.prepare("UPDATE logistics_targets SET anchor_member_id=? WHERE project_id=? AND id=?")
       .run(member.id,projectId,targetId);
   }
-  const workAreas = (graph.schemaVersion>=5)
-    ? restoreProjectWorkAreas(db,projectId,graph.projectWorkAreas!,local.processes,now) : undefined;
   if (graph.schemaVersion >= 3) restoreTaskTargetBindings(db, projectId, graph.taskTargetBindings!, tasks, now);
   if (graph.schemaVersion >= 4) restoreProjectContexts(db,projectId,{
     equipmentWorkAreas:graph.equipmentWorkAreas!,taskContexts:graph.taskContexts!,
   },{...local,tasks,workAreas});
   if (graph.schemaVersion<5) new ProjectWorkAreaRepository(db).list(projectId);
-  return {processMappings:savedMappings.length,targets:savedTargets.length,warnings};
+  return {processMappings:0,targets:savedTargets.length,warnings:[]};
 }

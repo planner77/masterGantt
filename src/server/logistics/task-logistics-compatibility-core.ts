@@ -69,8 +69,7 @@ export function assertLogisticsCompatibilityIntegrity(db: Database.Database, pro
     NOT EXISTS(SELECT 1 FROM projects p WHERE p.id=g.project_id) OR
     NOT EXISTS(SELECT 1 FROM logistics_target_members m WHERE m.project_id=g.project_id AND m.target_id=g.id AND m.id=g.anchor_member_id) OR
     (g.project_process_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM project_processes p WHERE p.project_id=g.project_id AND p.id=g.project_process_id)) OR
-    (g.project_process_id IS NOT NULL AND g.occurrence_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM project_process_occurrence_mappings p WHERE p.project_id=g.project_id AND p.project_process_id=g.project_process_id AND p.occurrence_id=g.occurrence_id)) OR
-    (g.occurrence_id IS NOT NULL AND g.work_area_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM work_areas w WHERE w.occurrence_id=g.occurrence_id AND w.id=g.work_area_id)))
+    (g.work_area_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM project_work_areas w WHERE w.project_id=g.project_id AND w.process_id=g.project_process_id AND w.id=g.work_area_id)))
     UNION ALL SELECT 1 FROM task_equipment_links l WHERE l.project_id=? AND (
     NOT EXISTS(SELECT 1 FROM tasks t WHERE t.project_id=l.project_id AND t.id=l.task_id) OR
     NOT EXISTS(SELECT 1 FROM project_equipment e WHERE e.project_id=l.project_id AND e.id=l.equipment_id))
@@ -90,11 +89,11 @@ export function loadTaskLogisticsCompatibility(db: Database.Database, projectId:
   const tasks = new Map((db.prepare("SELECT public_id id,name FROM tasks WHERE project_id=?").all(projectId) as {id:string;name:string}[]).map(row => [row.id,row.name]));
   const entities = new Map((db.prepare(`SELECT 'equipment' kind,public_id id,code,name,active FROM project_equipment WHERE project_id=?
     UNION ALL SELECT 'system' kind,public_id id,code,name,active FROM project_logistics_systems WHERE project_id=?`).all(projectId,projectId) as {kind:string;id:string;code:string;name:string;active:number}[]).map(row => [`${row.kind}:${row.id}`,row]));
-  const contexts = new Map((db.prepare(`SELECT g.public_id id,g.scope,p.public_id processId,p.name processName,o.public_id occurrenceId,w.public_id workAreaId,w.name workAreaName,g.work_area_id originalWorkAreaId
+  const contexts = new Map((db.prepare(`SELECT g.public_id id,g.scope,p.public_id processId,p.name processName,NULL occurrenceId,w.public_id workAreaId,w.name workAreaName,g.work_area_id originalWorkAreaId
     FROM logistics_targets g LEFT JOIN project_processes p ON p.project_id=g.project_id AND p.id=g.project_process_id
-    LEFT JOIN site_product_processes o ON o.id=g.occurrence_id LEFT JOIN work_areas w ON w.occurrence_id=g.occurrence_id AND w.id=g.work_area_id
+    LEFT JOIN project_work_areas w ON w.project_id=g.project_id AND w.process_id=g.project_process_id AND w.id=g.work_area_id
     WHERE g.project_id=?`).all(projectId) as {id:string;scope:"process"|"project_common";processId:string|null;processName:string|null;occurrenceId:string|null;workAreaId:string|null;workAreaName:string|null;originalWorkAreaId:number|null}[]).map(row=>{
-      if(row.scope==="process"&&(!row.processId||row.processName===null||!row.occurrenceId)||row.originalWorkAreaId!==null&&(!row.workAreaId||row.workAreaName===null)) throw new LogisticsCompatibilityError();
+      if(row.scope==="process"&&(!row.processId||row.processName===null)||row.originalWorkAreaId!==null&&(!row.workAreaId||row.workAreaName===null)) throw new LogisticsCompatibilityError();
       return [row.id,{scope:row.scope,process:row.processId===null?null:{id:row.processId,name:row.processName!},occurrenceId:row.occurrenceId,workArea:row.workAreaId===null?null:{id:row.workAreaId,name:row.workAreaName!}}];
     }));
   const links: TaskLogisticsCompatibilityLink[] = effective.effectiveMembers.flatMap(member => {

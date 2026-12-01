@@ -2,7 +2,6 @@ import { seedLegacyLogistics } from "./fixtures/legacy-logistics-seed";
 import type { APIResponse } from "@playwright/test";
 import type { LogisticsTargetDto, LogisticsTargetMutationResponse } from "../../src/contracts/logistics-targets";
 import type { ResourceDashboardDetailsDto, ResourceDashboardDto } from "../../src/contracts/resource-dashboard";
-import type { ProcessCatalogResponse } from "../../src/contracts/process-catalog";
 import type { TaskMutationResponse } from "../../src/contracts/projects";
 import { expect, isolatedApplicationOptions, test } from "./fixtures/isolated-application";
 import { createTargetProject, targetMasterPassword } from "./fixtures/target-project";
@@ -21,7 +20,7 @@ test("#620 실제 HTTP Target 교집합·공동담당 exact drill·readonly·변
   const target = async (code: string, index: number, shared?: string) => {
     const response = await f.seedLegacy("/logistics/targets", {
       code, name: `Target ${code}`, scope: "process", projectProcessId: f.processIds[index],
-      ...(index === 0 ? { workAreaId: f.catalog.data.workAreas[0].id } : {}),
+      ...(index === 0 ? { workAreaId: f.catalog.data.projectWorkAreas[0].id } : {}),
       members: [
         { kind: "equipment", create: { code: `AMR-${code}`, name: `AMR ${code}`, equipmentType: "amr", managementUnit: "fleet", quantity: index === 0 ? 10 : 5 } },
         { kind: "system", create: { code: `ACS-${code}`, name: `ACS ${code}`, systemType: "acs", scope: "project" } },
@@ -129,14 +128,12 @@ test("#620 실제 HTTP Target 교집합·공동담당 exact drill·readonly·변
     expect((await getReport({ workAreaIds: "unassigned" })).summary.effort.knownMd).toBe(4);
     const axisFilters: Record<string, string>[] = [
       { projectProcessIds: f.processIds[0] },
-      { processOccurrenceIds: a.occurrenceId! },
       { workAreaIds: a.workAreaId! },
       { targetScopes: "process", targetIds: a.id },
       { equipmentTypeCodes: "amr", targetIds: a.id },
       { systemTypeCodes: "acs", targetIds: a.id },
     ];
     for (const extra of axisFilters) expect((await getReport(extra)).summary.effort.knownMd).toBe(3);
-    expect((await getReport({ processTypeIds: f.catalog.data.types[0].id })).summary.effort.knownMd).toBe(4);
 
     const exactId = rows.rows.find(row => row.assignment?.resourceId === resourceIds[0])!.assignment!.assignmentId;
     const body = { sourceContext: selected.resourceScopeContext!, scope: { kind: "exactAssignments", assignmentIds: [exactId] }, filters: { from: "2026-10-14", to: "2026-10-15", mdPerMm: null, targetIds: [a.id] }, projection: { kind: "report" } };
@@ -206,9 +203,8 @@ test("#620 실제 HTTP Target 교집합·공동담당 exact drill·readonly·변
     const updated = await f.seedLegacy(`/logistics/targets/${a.id}`, { members, impactToken, confirmImpact: true }, "patch");
     a = (updated as LogisticsTargetMutationResponse).data.target as LogisticsTargetDto;
     current = await assertStale(current, "Target member addition");
-    const processCatalog = (await (await success(await page.request.get("/api/process-catalog/admin"))).json()) as ProcessCatalogResponse;
-    await success(await page.request.patch(`/api/process-catalog/admin/types/${f.catalog.data.types[0].id}`, { headers: { Origin: origin, "If-Match": `"${processCatalog.data.processCatalogRevision}"` }, data: { name: "Renamed process type" } }));
-    current = await assertStale(current, "Process master rename");
+    await f.mutate(`/logistics/processes/${f.processIds[0]}`, { name: "Renamed process" }, "patch");
+    current = await assertStale(current, "Project process rename");
     await restartIsolatedApplication();
     expect((await getReport({ targetIds: a.id })).snapshotId).toBe(current.snapshotId);
     await info.attach("target620-http-evidence", { contentType: "application/json", body: JSON.stringify({ originalSnapshot: selected.snapshotId, exactSnapshot: exactReport.snapshotId, currentSnapshot: current.snapshotId, exactAssignmentId: exactId, unassignedTaskId: unassigned.taskId, taskCount: before.data.tasks.length }) });

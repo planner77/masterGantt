@@ -862,3 +862,10 @@ Project가 계산하는 authority는 기존 `work_calendar_rules/work_calendar_d
 ## Issue #931 migration 0043
 
 `work_area_equipment_types(project_id, process_id, work_area_id, equipment_type)`는 실제 구역의 복합 owner FK 및 글로벌 설비 유형 FK를 사용한다. PK는 프로젝트·구역·유형이다. 기존 직접 연결을 DISTINCT로 backfill하며 신규 구역 링크와 유형 변경은 같은 트랜잭션에서 필요한 배치를 만든다. 사용 중인 유형 배치 제거는 거부한다. 기존 migration checksum은 보존한다.
+
+
+## Issue #933 migration 0044
+
+`0044_retire_shared_process_catalog.sql`은 forward-only다. 공용 공정 유형/제품 표준/현장 공정/구역, 번역, 매핑·Task/설비의 공용 링크, occurrence 기반 Target, 저장 Template의 공용 참조와 소유를 확인할 수 없는 구역을 먼저 검사한다. 레거시 원본이 하나라도 남으면 SQLite 트랜잭션과 migration ledger가 함께 rollback된다. 0001–0043의 SQL·checksum과 직접 WorkArea·설비·Task 원본, Project Master 분류는 보존한다.
+
+`logistics_targets`를 재구축하고 동일 PK/공개 ID/anchor를 저장한다. 보존된 project-common 원본 및 member/binding은 동일한 행을 참조한다. process scope의 내부 Target과 선택 WorkArea는 프로젝트·공정·구역 복합 FK를 사용한다. 잘못된 구역·빈 Target·다른 프로젝트의 member 및 수량 보호는 기존 trigger 또는 FK에서 거부된다. 예전 공용 revision 값은 `project_work_area_context_state`로 이동한다. 운영 적용과 이전 앱 복원 조건은 [DEPLOYMENT](DEPLOYMENT.md)를 따른다.

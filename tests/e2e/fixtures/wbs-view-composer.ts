@@ -16,7 +16,7 @@ export async function seedWbsViewComposer(page: Page, origin: string, observeApi
   const equipment = logistics.equipment.find(row => row.code === "E10")!;
   const system = logistics.systems.find(row => row.code === "ACS")!;
   await f.mutate(`/tasks/${f.task.taskId}/logistics-links`, { equipmentLinks: [{ equipmentId: equipment.id, scope: "self" }], systemLinks: [{ systemId: system.id, scope: "self" }] }, "put");
-  const workArea = f.catalog.data.workAreas.find(row => row.code === "WA-A")!;
+  const workArea = f.catalog.data.projectWorkAreas.find(row => row.code === "WA-A")!;
   await f.mutate(`/tasks/${f.task.taskId}/process-context`, { processCatalogRevision: f.catalog.data.processCatalogRevision, processLinks: f.processIds.map(processId => ({ processId, scope: "self" })), workAreaLinks: [{ processId: f.processIds[0], workAreaId: workArea.id, scope: "self" }] }, "put");
   const milestoneResponse = await (await f.mutate("/tasks", { name: "인수 Milestone", type: "milestone", start: "2026-10-14", duration: 0, progress: 0 })).json() as TaskMutationResponse;
   const milestone = milestoneResponse.data.tasks.find(row => row.name === "인수 Milestone")!;

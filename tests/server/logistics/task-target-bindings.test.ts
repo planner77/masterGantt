@@ -19,8 +19,6 @@ import { LogisticsRepository } from "../../../src/server/repositories/logistics-
 import { ProjectRepository, EditSessionRepository } from "../../../src/server/repositories/project-repository-core";
 import { insertHistoricalPublicProject } from "../../fixtures/legacy-project";
 import { ScheduleRepository } from "../../../src/server/repositories/schedule-repository-core";
-import { ProjectMasterRepository } from "../../../src/server/repositories/project-master-repository-core";
-import { ProcessCatalogRepository } from "../../../src/server/repositories/process-catalog-repository-core";
 import { createSessionToken, sessionExpiry } from "../../../src/server/security/session-core";
 
 const now = new Date("2026-10-14T01:00:00Z"), stamp=now.toISOString(), migrationsDirectory=join(process.cwd(),"db/migrations");
@@ -42,31 +40,18 @@ function setup(filename=":memory:",migrations=migrationsDirectory) {
 type Fixture=ReturnType<typeof setup>;
 const whole=(targetId:string,scope:"self"|"subtree"="self")=>({targetId,selection:"whole",scope,memberIds:[]});
 function equipmentTarget(f:Fixture, historical = false) {
-  const masters=new ProjectMasterRepository(f.db);
-  const item=(category:"BUSINESS_UNIT"|"PRODUCT"|"SITE_ENTITY",code:string)=>masters.insertItem({publicId:randomUUID(),category,code,name:code,active:true,sortOrder:0,now:stamp});
-  const bu=item("BUSINESS_UNIT","BU"),product=item("PRODUCT","P"),site=item("SITE_ENTITY","S");
-  f.db.prepare("INSERT INTO business_unit_products(business_unit_id,product_id) VALUES(?,?)").run(bu.id,product.id);
-  f.db.prepare("INSERT INTO business_unit_product_sites(business_unit_id,product_id,site_entity_id) VALUES(?,?,?)").run(bu.id,product.id,site.id);
-  f.db.prepare("UPDATE projects SET business_unit_id=?,product_id=?,site_entity_id=? WHERE id=?").run(bu.id,product.id,site.id,f.project.id);
-  const type=Number(f.db.prepare("INSERT INTO process_types(public_id,code,name,created_at,updated_at) VALUES(?,?,?,?,?)").run(randomUUID(),"ASSEMBLY","Assembly",stamp,stamp).lastInsertRowid);
-  const occurrenceId=randomUUID();
-  f.db.prepare("INSERT INTO site_product_processes(public_id,business_unit_id,product_id,site_entity_id,process_type_id,code,name,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)").run(occurrenceId,bu.id,product.id,site.id,type,"A","A",stamp,stamp);
   const process=f.logistics.insertProcess({publicId:randomUUID(),projectId:f.project.id,code:"A",name:"A",parentId:null,active:1,now:stamp});
-  const catalog=new ProcessCatalogRepository(f.db);
-  const occurrenceRecord = historical ? f.db.prepare("SELECT *,0 usage_count FROM site_product_processes WHERE public_id=?").get(occurrenceId) as NonNullable<ReturnType<ProcessCatalogRepository["find"]>> : catalog.find("occurrences",occurrenceId)!;
-  catalog.setMapping(f.project.id,process.id,occurrenceRecord,null,stamp);
   const equipment=f.logistics.insertEquipment({publicId:randomUUID(),projectId:f.project.id,processId:process.id,code:"AMR",name:"AMR",equipmentType:"amr",managementUnit:"fleet",quantity:10,now:stamp});
   // A pre-0031 (through-0026) migration fixture must seed the *existing*
   // Target/member rows without calling today's visibility-aware ProjectRepository.
   // Keep the real composite FKs and deferred anchor-member integrity enabled.
   const target=historical ? f.db.transaction(() => {
     const targetPublicId=randomUUID(),memberPublicId=randomUUID();
-    const occurrence=occurrenceRecord;
-    const inserted=f.db.prepare("INSERT INTO logistics_targets(public_id,project_id,code,name,scope,project_process_id,occurrence_id,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)").run(
-      targetPublicId,f.project.id,"E","E","process",process.id,occurrence.id,stamp,stamp,
+    const inserted=f.db.prepare("INSERT INTO logistics_targets(public_id,project_id,code,name,scope,created_at,updated_at) VALUES(?,?,?,?,?,?,?)").run(
+      targetPublicId,f.project.id,"E","E","project_common",stamp,stamp,
     );
     const targetId=Number(inserted.lastInsertRowid);
-    const member=f.db.prepare("INSERT INTO logistics_target_members(public_id,project_id,target_id,kind,equipment_id,created_at) VALUES(?,?,?,?,?,?)").run(memberPublicId,f.project.id,targetId,"equipment",equipment.id,stamp);
+    const member=f.db.prepare("INSERT INTO logistics_target_members(public_id,project_id,target_id,kind,system_id,created_at) VALUES(?,?,?,?,?,?)").run(memberPublicId,f.project.id,targetId,"system",f.systems[0].id,stamp);
     f.db.prepare("UPDATE logistics_targets SET anchor_member_id=? WHERE id=?").run(Number(member.lastInsertRowid),targetId);
     f.db.prepare("UPDATE projects SET revision=revision+1,updated_at=? WHERE id=?").run(stamp,f.project.id);
     return {id:targetPublicId,projectProcessId:process.publicId,members:[{id:memberPublicId}]};
@@ -211,11 +196,11 @@ describe("Issue #617 binding persistence and membership guards",()=>{
     for(const name of readdirSync(migrationsDirectory).filter(n=>/^\d{4}_.*\.sql$/.test(n)&&Number(n.slice(0,4))<=26)) copyFileSync(join(migrationsDirectory,name),join(prior,name));
     const f=setup(filename,prior),{equipment,target}=equipmentTarget(f,true),projectId=f.project.id,taskId=f.leaf.publicId,memberId=target.members[0].id,revision=f.revision();f.db.close();
     const upgraded=openDatabase({filename,migrationsDirectory});
-    expect(upgraded.migrations.applied).toEqual(["0027_task_target_bindings.sql","0028_process_context.sql", "0029_project_resource_memberships.sql", "0030_project_work_areas.sql", "0031_project_visibility.sql", "0032_project_issues.sql", "0033_project_issue_credentials_soft_delete.sql", "0034_project_issue_business_status.sql", "0035_country_calendar_catalog.sql", "0036_display_name_translations.sql", "0037_project_workspace_tabs.sql", "0038_description_formats.sql", "0039_optional_equipment_process.sql", "0040_project_issue_equipment.sql", "0041_ui_translation_overrides.sql", "0042_retire_control_coordination.sql", "0043_work_area_equipment_types.sql"]);
-    new TaskTargetBindingService(upgraded.database,{clock:()=>now}).replace(f.auth,revision,taskId,{bindings:[{targetId:target.id,selection:"subset",scope:"self",memberIds:[memberId],coverageByMember:[{memberId,coverage:4}]}]});
+    expect(upgraded.migrations.applied).toEqual(["0027_task_target_bindings.sql","0028_process_context.sql", "0029_project_resource_memberships.sql", "0030_project_work_areas.sql", "0031_project_visibility.sql", "0032_project_issues.sql", "0033_project_issue_credentials_soft_delete.sql", "0034_project_issue_business_status.sql", "0035_country_calendar_catalog.sql", "0036_display_name_translations.sql", "0037_project_workspace_tabs.sql", "0038_description_formats.sql", "0039_optional_equipment_process.sql", "0040_project_issue_equipment.sql", "0041_ui_translation_overrides.sql", "0042_retire_control_coordination.sql", "0043_work_area_equipment_types.sql", "0044_retire_shared_process_catalog.sql"]);
+    new TaskTargetBindingService(upgraded.database,{clock:()=>now}).replace(f.auth,revision,taskId,{bindings:[{targetId:target.id,selection:"subset",scope:"self",memberIds:[memberId],coverageByMember:[]}]});
     upgraded.database.close();
     const reopened=openDatabase({filename,migrationsDirectory});
-    try {expect(reopened.migrations.applied).toEqual([]);expect(loadTaskTargetBindingSnapshot(reopened.database,projectId).bindings[0]).toMatchObject({taskId,selection:"subset",memberIds:[memberId],coverageByMember:[{memberId,coverage:4}]});expect(new LogisticsRepository(reopened.database).findEquipmentByPublicId(projectId,equipment.publicId)?.quantity).toBe(10);expect(new LogisticsTargetService(reopened.database).get(f.project.publicId,target.id).members[0].id).toBe(memberId);}
+    try {expect(reopened.migrations.applied).toEqual([]);expect(loadTaskTargetBindingSnapshot(reopened.database,projectId).bindings[0]).toMatchObject({taskId,selection:"subset",memberIds:[memberId],coverageByMember:[{memberId,coverage:null}]});expect(new LogisticsRepository(reopened.database).findEquipmentByPublicId(projectId,equipment.publicId)?.quantity).toBe(10);expect(new LogisticsTargetService(reopened.database).get(f.project.publicId,target.id).members[0].id).toBe(memberId);}
     finally{reopened.database.close();rmSync(directory,{recursive:true,force:true});}
   });
 });
@@ -372,16 +357,17 @@ describe("Issue #785 physical links and retired public boundary",()=>{
   it("retains original process and optional WorkArea context without writing a direct Task selection",()=>{
     const f=setup();try {
       const {target}=equipmentTarget(f),areaId=randomUUID();
-      const occurrence=f.db.prepare("SELECT occurrence_id id FROM logistics_targets WHERE public_id=?").get(target.id) as {id:number};
-      const area=f.db.prepare("INSERT INTO work_areas(public_id,occurrence_id,code,name,created_at,updated_at) VALUES(?,?,?,?,?,?)").run(areaId,occurrence.id,"ARCHIVE-AREA","Original area",stamp,stamp);
+      const process=f.db.prepare("SELECT project_process_id id FROM logistics_targets WHERE public_id=?").get(target.id) as {id:number};
+      const area=f.db.prepare("INSERT INTO project_work_areas(public_id,project_id,process_id,code,name,created_at,updated_at) VALUES(?,?,?,?,?,?,?)")
+        .run(areaId,f.project.id,process.id,"ARCHIVE-AREA","Original area",stamp,stamp);
       f.db.prepare("UPDATE logistics_targets SET work_area_id=? WHERE public_id=?").run(Number(area.lastInsertRowid),target.id);
       f.bindings.replace(f.auth,f.revision(),f.summary.publicId,{bindings:[whole(target.id,"subtree")]});
       const directBefore=f.db.prepare("SELECT * FROM task_process_links").all(),revision=f.revision();
       const service=new LogisticsService(f.db),link=service.getTaskLogisticsLinks(f.project.id,f.child.publicId).compatibilityLinks![0];
       expect(link.context).toMatchObject({scope:"process",process:{id:target.projectProcessId,name:"A"},workArea:{id:areaId,name:"Original area"}});
-      expect(link.context!.occurrenceId).toEqual(expect.any(String));expect(link.inherited).toBe(true);
+      expect(link.context!.occurrenceId).toBeNull();expect(link.inherited).toBe(true);
       expect(f.db.prepare("SELECT * FROM task_process_links").all()).toEqual(directBefore);expect(f.revision()).toBe(revision);
-      f.db.pragma("foreign_keys=OFF");f.db.prepare("UPDATE logistics_targets SET occurrence_id=999999 WHERE public_id=?").run(target.id);f.db.pragma("foreign_keys=ON");
+      f.db.pragma("foreign_keys=OFF");f.db.prepare("UPDATE logistics_targets SET work_area_id=999999 WHERE public_id=?").run(target.id);f.db.pragma("foreign_keys=ON");
       expect(()=>service.getTaskLogisticsLinks(f.project.id,f.child.publicId)).toThrow("기존 물류 연결 원본");
     }finally{f.db.close();}
   });

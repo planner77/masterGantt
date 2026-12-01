@@ -8,7 +8,6 @@ import { seedWbsViewComposer, viewResourcePassword } from "./fixtures/wbs-view-c
 import { targetMasterPassword } from "./fixtures/target-project";
 import { observedReadOnlyGet } from "./fixtures/isolated-application-diagnostics";
 import { isWbsViewReadQuery } from "./helpers/read-only-requests";
-import type { ProcessCatalogResponse } from "../../src/contracts/process-catalog";
 import type { WbsViewReportDto, WbsViewSpec } from "../../src/contracts/wbs-dashboard-views";
 
 test.use({ ...isolatedApplicationOptions, isolatedProjectMasterAdminPassword: targetMasterPassword, isolatedResourceAdminPassword: viewResourcePassword, viewport: { width: 1440, height: 1000 } });
@@ -47,10 +46,10 @@ async function expand(row: Locator) {
 async function seed(page: Page, origin: string, observer: Parameters<typeof seedWbsViewComposer>[2]) {
   const f = await timedSeed(page, origin, observer);
   await f.mutate(`/tasks/${f.task.taskId}`, { duration: 5 }, "patch");
-  const response = await page.request.post(`${origin}/api/process-catalog/admin/work-areas`, { headers: { Origin: origin, "If-Match": `"${f.catalog.data.processCatalogRevision}"` }, data: { occurrenceId: f.workArea.occurrenceId, code: "WA-A2", name: "두 번째 설비 구역" } });
-  expect(response.status()).toBe(201);
-  const catalog = (await response.json() as ProcessCatalogResponse).data;
-  const area2 = catalog.workAreas.find(area => area.code === "WA-A2")!;
+  const areaWrite = await f.mutate(`/logistics/processes/${f.processIds[0]}/work-areas`, {code:"WA-A2",name:"두 번째 설비 구역"});
+  expect(areaWrite.status()).toBe(201);
+  const catalog = (await f.readWorkAreas()).data;
+  const area2 = catalog.projectWorkAreas.find(area => area.code === "WA-A2")!;
   await f.mutate(`/tasks/${f.task.taskId}/logistics-links`, { equipmentLinks: [], systemLinks: [{ systemId: f.system.id, scope: "self" }] }, "put");
   const equipmentName = "설비LongEquipmentNameWithoutWhitespace".repeat(5);
   await f.mutate(`/logistics/equipment/${f.equipment.id}`, { processCatalogRevision: catalog.processCatalogRevision, quantity: 10, name: equipmentName, workAreaLinks: [f.workArea, area2].map(area => ({ processId: f.processIds[0], workAreaId: area.id })) }, "patch");

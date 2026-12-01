@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 import { resourceDashboardFixture, RESOURCE_DASHBOARD_NOW as now } from "./resource-dashboard";
 import { ProjectMasterRepository } from "../../src/server/repositories/project-master-repository-core";
 import { LogisticsRepository } from "../../src/server/repositories/logistics-repository-core";
-import { ProcessCatalogRepository } from "../../src/server/repositories/process-catalog-repository-core";
 import { TaskTargetBindingRepository } from "../../src/server/repositories/task-target-binding-repository-core";
 
 /** Real SQLite graph: A/B share MCS; ACS-only subset, unassigned and Group-only Tasks remain distinct. */
@@ -13,17 +12,15 @@ export function resourceDashboardTargetsFixture(filename = ":memory:") {
   db.prepare("INSERT INTO business_unit_products(business_unit_id,product_id) VALUES(?,?)").run(bu.id, product.id);
   db.prepare("INSERT INTO business_unit_product_sites(business_unit_id,product_id,site_entity_id) VALUES(?,?,?)").run(bu.id, product.id, site.id);
   db.prepare("UPDATE projects SET business_unit_id=?,product_id=?,site_entity_id=? WHERE id=?").run(bu.id, product.id, site.id, f.project.id);
-  const processTypeId = randomUUID(), occurrenceId = randomUUID(), areaId = randomUUID();
-  const type = Number(db.prepare("INSERT INTO process_types(public_id,code,name,created_at,updated_at) VALUES(?,?,?,?,?)").run(processTypeId, "ASSEMBLY", "Assembly", now, now).lastInsertRowid);
-  const occurrence = Number(db.prepare("INSERT INTO site_product_processes(public_id,business_unit_id,product_id,site_entity_id,process_type_id,code,name,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)").run(occurrenceId, bu.id, product.id, site.id, type, "OCC", "Occurrence", now, now).lastInsertRowid);
-  db.prepare("INSERT INTO work_areas(public_id,occurrence_id,code,name,created_at,updated_at) VALUES(?,?,?,?,?,?)").run(areaId, occurrence, "AREA", "WorkArea", now, now);
+  const areaId = randomUUID();
   const process = logistics.insertProcess({ publicId: randomUUID(), projectId: f.project.id, code: "P", name: "Process", parentId: null, active: 1, now });
-  new ProcessCatalogRepository(db).setMapping(f.project.id, process.id, new ProcessCatalogRepository(db).find("occurrences", occurrenceId)!, null, now);
+  const area = Number(db.prepare("INSERT INTO project_work_areas(public_id,project_id,process_id,code,name,created_at,updated_at) VALUES(?,?,?,?,?,?,?)")
+    .run(areaId, f.project.id, process.id, "AREA", "WorkArea", now, now).lastInsertRowid);
   const equipment = [10, 5].map((quantity, index) => logistics.insertEquipment({ publicId: randomUUID(), projectId: f.project.id, processId: process.id, code: `AMR${index}`, name: `AMR${index}`, equipmentType: "amr", managementUnit: "fleet", quantity, now }));
   const systems = ["ACS-A", "ACS-B", "MCS"].map(code => logistics.insertSystem({ publicId: randomUUID(), projectId: f.project.id, code, name: code, systemType: code === "MCS" ? "mcs" : "acs", scope: "project", now }));
   const targets = db.transaction(() => ["A", "B"].map((code, index) => {
     const id = randomUUID();
-    const target = Number(db.prepare("INSERT INTO logistics_targets(public_id,project_id,code,name,scope,project_process_id,occurrence_id,work_area_id,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)").run(id, f.project.id, code, code, "process", process.id, occurrence, index === 0 ? (db.prepare("SELECT id FROM work_areas WHERE public_id=?").get(areaId) as { id: number }).id : null, now, now).lastInsertRowid);
+    const target = Number(db.prepare("INSERT INTO logistics_targets(public_id,project_id,code,name,scope,project_process_id,work_area_id,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)").run(id, f.project.id, code, code, "process", process.id, index === 0 ? area : null, now, now).lastInsertRowid);
     const memberIds: string[] = [];
     for (const [kind, entity] of [["equipment", equipment[index]], ["system", systems[index]], ["system", systems[2]]] as const) {
       const memberId = randomUUID(); memberIds.push(memberId);
@@ -42,5 +39,5 @@ export function resourceDashboardTargetsFixture(filename = ":memory:") {
     bindings.replace(f.project.id, task("T4").id, [whole(targets[1].id, task("T4").publicId)], now);
     logistics.replaceTaskSystemLinks(f.project.id, task("T5").id, [{ systemId: systems[2].id, scope: "self" }], now);
   })();
-  return { ...f, logistics, processTypeId, occurrenceId, areaId, process, equipment, systems, targets };
+  return { ...f, logistics, areaId, process, equipment, systems, targets };
 }

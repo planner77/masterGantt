@@ -425,21 +425,6 @@ describe("route security inventory", () => {
       "POST /api/project-master/admin-sessions",
       "DELETE /api/project-master/admin-sessions",
       "PUT /api/project-master/admin-password",
-      "GET /api/process-catalog/admin",
-      "GET /api/process-catalog/admin/standard-diff",
-      "POST /api/process-catalog/admin/types",
-      "PATCH /api/process-catalog/admin/types/{id}",
-      "DELETE /api/process-catalog/admin/types/{id}",
-      "POST /api/process-catalog/admin/standards",
-      "PATCH /api/process-catalog/admin/standards/{id}",
-      "DELETE /api/process-catalog/admin/standards/{id}",
-      "POST /api/process-catalog/admin/occurrences",
-      "PATCH /api/process-catalog/admin/occurrences/{id}",
-      "DELETE /api/process-catalog/admin/occurrences/{id}",
-      "POST /api/process-catalog/admin/work-areas",
-      "PATCH /api/process-catalog/admin/work-areas/{id}",
-      "DELETE /api/process-catalog/admin/work-areas/{id}",
-      "POST /api/process-catalog/admin/occurrences/apply-standard",
       "GET /api/project-templates",
       "POST /api/project-templates",
       "GET /api/project-templates/{templateId}",
@@ -526,7 +511,6 @@ describe("route security inventory", () => {
       "PUT /api/projects/{publicId}/work-calendar",
       "PUT /api/projects/{publicId}/tasks/{taskId}/assignments",
       "GET /api/projects/{publicId}/logistics/process-context",
-      "PUT /api/projects/{publicId}/logistics/process-mappings/{processId}",
       "GET /api/projects/{publicId}/tasks/{taskId}/process-context",
       "PUT /api/projects/{publicId}/tasks/{taskId}/process-context",
       "GET /api/projects/{publicId}/logistics/equipment/{equipmentId}/usage",
@@ -575,16 +559,11 @@ describe("route security inventory", () => {
     }
     expect(ROUTE_SECURITY_INVENTORY.find(({ template }) => template.endsWith("/resource-dashboard/query"))).toMatchObject({ method: "POST", policy: "origin-public-query-read", mutatesState: false });
     const processCatalog = ROUTE_SECURITY_INVENTORY.filter(({ template }) => template.startsWith("/api/process-catalog/"));
-    expect(processCatalog).toHaveLength(15);
-    for (const route of processCatalog) {
-      expect(route).toMatchObject(route.method === "GET"
-        ? { policy: "process-catalog-admin-read", mutatesState: false }
-        : { policy: "origin-process-catalog-admin-if-match", mutatesState: true });
-    }
+    expect(processCatalog).toHaveLength(0);
     expect(ROUTE_SECURITY_INVENTORY.find(({ template }) => template.endsWith("/logistics/process-context")))
       .toMatchObject({ method: "GET", policy: "optional-session-read", mutatesState: false });
     expect(ROUTE_SECURITY_INVENTORY.find(({ template }) => template.endsWith("/logistics/process-mappings/{processId}")))
-      .toMatchObject({ method: "PUT", policy: "origin-session-if-match", mutatesState: true });
+      .toBeUndefined();
     expect(ROUTE_SECURITY_INVENTORY.filter(({ template }) => template.endsWith("/legacy-binding-sources")))
       .toEqual([
         { template: "/api/projects/{publicId}/tasks/{taskId}/legacy-binding-sources", method: "GET", policy: "optional-session-read", mutatesState: false },
@@ -632,23 +611,7 @@ describe("route security inventory", () => {
       "POST /api/project-master/admin/items": "origin-project-master-admin-if-match",
       "POST /api/project-master/admin/relations": "origin-project-master-admin-if-match",
       "DELETE /api/project-master/admin/relations": "origin-project-master-admin-if-match",
-      "GET /api/process-catalog/admin": "process-catalog-admin-read",
-      "GET /api/process-catalog/admin/standard-diff": "process-catalog-admin-read",
-      "POST /api/process-catalog/admin/types": "origin-process-catalog-admin-if-match",
-      "PATCH /api/process-catalog/admin/types/{id}": "origin-process-catalog-admin-if-match",
-      "DELETE /api/process-catalog/admin/types/{id}": "origin-process-catalog-admin-if-match",
-      "POST /api/process-catalog/admin/standards": "origin-process-catalog-admin-if-match",
-      "PATCH /api/process-catalog/admin/standards/{id}": "origin-process-catalog-admin-if-match",
-      "DELETE /api/process-catalog/admin/standards/{id}": "origin-process-catalog-admin-if-match",
-      "POST /api/process-catalog/admin/occurrences": "origin-process-catalog-admin-if-match",
-      "PATCH /api/process-catalog/admin/occurrences/{id}": "origin-process-catalog-admin-if-match",
-      "DELETE /api/process-catalog/admin/occurrences/{id}": "origin-process-catalog-admin-if-match",
-      "POST /api/process-catalog/admin/work-areas": "origin-process-catalog-admin-if-match",
-      "PATCH /api/process-catalog/admin/work-areas/{id}": "origin-process-catalog-admin-if-match",
-      "DELETE /api/process-catalog/admin/work-areas/{id}": "origin-process-catalog-admin-if-match",
-      "POST /api/process-catalog/admin/occurrences/apply-standard": "origin-process-catalog-admin-if-match",
       "GET /api/projects/{publicId}/logistics/process-context": "optional-session-read",
-      "PUT /api/projects/{publicId}/logistics/process-mappings/{processId}": "origin-session-if-match",
       "GET /api/projects/{publicId}/tasks/{taskId}/process-context": "optional-session-read",
       "PUT /api/projects/{publicId}/tasks/{taskId}/process-context": "origin-session-if-match",
       "PATCH /api/projects/{publicId}": "origin-session-if-match",

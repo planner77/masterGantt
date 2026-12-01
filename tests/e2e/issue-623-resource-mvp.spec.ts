@@ -173,7 +173,7 @@ test("#623 실제 통합 구성·F0 원시5M/D·UI와 Excel 동일 snapshot", as
   expect(workbook.names.some(name=>/Target/.test(name))).toBe(false);
   expect(workbook.sheet("Resource Entity Sources")).toContain(f.targets[0].members.find(member => member.code === "MCS-1")!.entityId);
   expect(await f.snapshot()).toEqual(initial);
-  const evidence = { projectId: f.publicId, taskId: f.task.taskId, assignmentId, targetIds: f.targets.map(target => target.id), standardId: f.standardId, siteIds: [f.siteA, f.siteB], rawGolden: union.summary, workbook: { names: workbook.names, snapshotId: confirmedUiReport.snapshotId, filters: confirmedUiReport.filters, bytes: workbookBytes.length }, members: union.targetProjection!.relatedMembers, instance };
+  const evidence = { projectId: f.publicId, taskId: f.task.taskId, assignmentId, targetIds: f.targets.map(target => target.id), siteIds: [f.siteA, f.siteB], rawGolden: union.summary, workbook: { names: workbook.names, snapshotId: confirmedUiReport.snapshotId, filters: confirmedUiReport.filters, bytes: workbookBytes.length }, members: union.targetProjection!.relatedMembers, instance };
   await expect(frame).toHaveAttribute("data-project-gantt-instance", instance!);
   expect(await core!.evaluate(element => element.isConnected)).toBe(true);
   await info.attach("issue623-golden-identity", { contentType: "application/json", body: JSON.stringify(evidence) });
@@ -406,7 +406,7 @@ test("#623 여섯 별도 mutation·양방향 동일원본 복귀", async ({ page
   expect(writes[3].body).toMatchObject({ progress: 35 });
   expect(writes[4]).toMatchObject({ method: "PUT", path: `${taskPath}/assignments`, body: { editAssignmentId: assignmentId } });
   expect(writes[5]).toMatchObject({ method: "PUT", path: `${taskPath}/logistics-links` });
-  const evidence = { projectId: f.publicId, taskId: f.task.taskId, assignmentId, targetIds: f.targets.map(target => target.id), standardId: f.standardId, siteIds: [f.siteA, f.siteB], rawGolden: union.summary, members: union.targetProjection!.relatedMembers, writes, instance };
+  const evidence = { projectId: f.publicId, taskId: f.task.taskId, assignmentId, targetIds: f.targets.map(target => target.id), siteIds: [f.siteA, f.siteB], rawGolden: union.summary, members: union.targetProjection!.relatedMembers, writes, instance };
   await writeFile(info.outputPath("cumulative.json"), JSON.stringify(evidence, null, 2));
   await info.attach("issue623-cumulative-identity", { contentType: "application/json", body: JSON.stringify(evidence) });
   phaseTiming.finishBody();

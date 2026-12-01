@@ -111,7 +111,7 @@ function ResourceReportEvidence({ lease, basis }: { lease: ResourceExportLease; 
   const report = lease.report, filters = report.filters;
   const names = (ids: readonly string[], entries: readonly { id: string; name: string; code?: string | null; translations?: DisplayNameTranslations }[], managed = false) => ids.length ? resourceExportFilterNames(ids, managed ? entries.map(item => ({ ...item, name: displayName(item, locale) })) : entries) : t("전체");
   const targetCatalog = report.targetProjection?.catalog ?? [];
-  const targetNames = (ids: readonly string[] | undefined, dimension: string) => names(ids ?? [], targetCatalog.filter(item => item.dimension === dimension), dimension !== "process");
+  const targetNames = (ids: readonly string[] | undefined, dimension: string) => names(ids ?? [], targetCatalog.filter(item => item.dimension === dimension), true);
   const rows = [
     ["개인", names(filters.resourceIds, report.catalog.resources)], ["Group", names(filters.groupIds, report.catalog.groups, true)],
     ["Milestone", names(filters.milestoneIds, report.catalog.milestones)],
@@ -119,8 +119,7 @@ function ResourceReportEvidence({ lease, basis }: { lease: ResourceExportLease; 
     ["Role / Grade", `${filters.roles.join(", ") || t("전체")} / ${filters.developerGrades.join(", ") || t("전체")}`],
     ["검색 / Task 검색", `${filters.search || t("없음")} / ${filters.taskSearch || t("없음")}`],
     ["상태 / 개인·Group 활성", `${filters.statuses.map(status => t(status === "completed" ? "완료" : status === "in_progress" ? "진행 중" : "미완료")).join(", ") || t("전체")} / ${t(filters.resourceActivity === "all" ? "전체" : filters.resourceActivity === "active" ? "활성" : "비활성")} · ${t(filters.groupActivity === "all" ? "전체" : filters.groupActivity === "active" ? "활성" : "비활성")}`],
-    ["공정 / occurrence", `${targetNames(filters.projectProcessIds, "projectProcess")} / ${targetNames(filters.processOccurrenceIds, "process")}`],
-    ["공정 종류", targetNames(filters.processTypeIds, "processType")],
+    ["공정", targetNames(filters.projectProcessIds, "projectProcess")],
     ["WorkArea", targetNames(filters.workAreaIds, "workArea").replace(/(^| \/ )unassigned(?= \/ |$)/g, `$1${t("WorkArea 미사용 (unassigned)")}`)],
     ["선택 설비 / 시스템", `${targetNames(filters.equipmentIds, "equipment")} / ${targetNames(filters.systemIds, "system")}`],
     ["설비 / 시스템 종류", `${filters.equipmentTypeCodes?.join(", ") || t("전체")} / ${filters.systemTypeCodes?.join(", ") || t("전체")}`],

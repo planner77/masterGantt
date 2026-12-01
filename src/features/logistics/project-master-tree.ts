@@ -48,11 +48,11 @@ export function buildMasterTree(
   const areaPaths = new Map<string, MasterNode>();
   const equipmentPaths = new Map<string, MasterNode[]>();
   const equipmentUsage = new Map<string, { paths: MasterNode[]; processCount: number; complete: boolean }>();
-  const legacyLinks = new Map<string, NonNullable<EquipmentDto["workAreaLinks"]>>();
+  const linksByEquipment = new Map<string, NonNullable<EquipmentDto["workAreaLinks"]>>();
   for (const { equipmentId, processId, workAreaId } of logistics.equipmentWorkAreas ?? []) {
-    const links = legacyLinks.get(equipmentId) ?? [];
+    const links = linksByEquipment.get(equipmentId) ?? [];
     links.push({ processId, workAreaId });
-    legacyLinks.set(equipmentId, links);
+    linksByEquipment.set(equipmentId, links);
   }
   const types = new Map(catalog.map(type => [type.code, type]));
   for (const area of areas) for (const type of area.equipmentTypes ?? []) types.set(type.code, type);
@@ -124,24 +124,22 @@ export function buildMasterTree(
   const noProcess = append(root, "unassignedProcess", labels.unassignedProcess);
   for (const process of processes.values()) append(process, "unassignedArea", labels.unassignedArea);
   for (const equipment of logistics.equipment) {
-    const links = equipment.workAreaLinks ?? legacyLinks.get(equipment.id) ?? [];
+    const links = equipment.workAreaLinks ?? linksByEquipment.get(equipment.id) ?? [];
     const usagePaths: MasterNode[] = [];
     const processIds = new Set<string>();
     const seenAreas = new Set<string>();
     let complete = equipment.workAreaLinks !== undefined || logistics.equipmentWorkAreas !== undefined;
     for (const link of links) {
       const area = areaPaths.get(JSON.stringify([link.processId, link.workAreaId]));
-      if (!area || area.area?.diagnostics?.includes("classification_mismatch")) {
+      if (!area) {
         invalid = true;
         complete = false;
       }
       if (!area || seenAreas.has(area.key)) continue;
       seenAreas.add(area.key);
       const path = appendEquipment(area, equipment);
-      if (!area.area?.diagnostics?.includes("classification_mismatch")) {
-        usagePaths.push(path);
-        processIds.add(link.processId);
-      }
+      usagePaths.push(path);
+      processIds.add(link.processId);
     }
     equipmentUsage.set(equipment.id, { paths: usagePaths, processCount: processIds.size, complete });
     if (equipment.processId === null) appendEquipment(noProcess, equipment);

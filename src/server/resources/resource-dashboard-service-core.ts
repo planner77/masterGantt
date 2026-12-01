@@ -366,7 +366,9 @@ export class ResourceDashboardService {
       validateFilterIds(input.filters.milestoneIds, new Set(data.storedTasks.filter(task => task.type === "milestone").map(task => task.publicId)), "unassigned");
       validateFilterIds(input.filters.resourceIds, new Set(data.resources.map(resource => resource.publicId)));
       validateFilterIds(input.filters.groupIds, new Set(data.groups.map(group => group.publicId)), "ungrouped");
-      const targetCatalogDimensions = { targetIds: "target", projectProcessIds: "projectProcess", processOccurrenceIds: "process", processTypeIds: "processType", workAreaIds: "workArea", memberEquipmentIds: "equipment", memberSystemIds: "system", directEquipmentIds: "equipment", directSystemIds: "system", equipmentTypeCodes: "equipmentType", systemTypeCodes: "systemType" } as const;
+      validateFilterIds(input.filters.processOccurrenceIds, new Set());
+      validateFilterIds(input.filters.processTypeIds, new Set());
+      const targetCatalogDimensions = { targetIds: "target", projectProcessIds: "projectProcess",  workAreaIds: "workArea", memberEquipmentIds: "equipment", memberSystemIds: "system", directEquipmentIds: "equipment", directSystemIds: "system", equipmentTypeCodes: "equipmentType", systemTypeCodes: "systemType" } as const;
       for (const [key, dimension] of Object.entries(targetCatalogDimensions)) validateFilterIds(input.filters[key as keyof typeof targetCatalogDimensions], new Set(data.targetSnapshot.catalog.filter(row => row.dimension === dimension).map(row => row.id)), ["targetIds", "workAreaIds"].includes(key) ? "unassigned" : undefined);
       const projection = input.projection;
       const filter = { ...input.filters, ...( "granularity" in projection ? { granularity: projection.granularity } : {}) };

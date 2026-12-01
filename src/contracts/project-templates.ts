@@ -194,7 +194,7 @@ export interface ProjectTemplateSnapshot {
     taskEquipmentLinks: TemplateTaskEquipmentLinkSnapshotItem[];
     taskSystemLinks: TemplateTaskSystemLinkSnapshotItem[];
     /** Omitted for historical snapshots; version 7 adds nullable Equipment primary process codes. */
-    schemaVersion?: 2 | 3 | 4 | 5 | 6 | 7 | 8;
+    schemaVersion?: 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
     /** Version 5 preserves all project-owned areas, including unused areas. */
     projectWorkAreas?: TemplateProjectWorkAreaSnapshotItem[];
     /** Version 4 preserves explicit Equipment locations and Task contexts, including empty selections. */
@@ -202,6 +202,7 @@ export interface ProjectTemplateSnapshot {
     taskContexts?: TemplateTaskContextSnapshotItem[];
     /** Version 3 preserves explicit WBS bindings; inherited rows are never saved. */
     taskTargetBindings?: Array<{ taskExternalId: string; targetCode: string; scope: "self" | "subtree"; selection: "whole" | "subset"; members: Array<{kind: "equipment" | "system"; instanceCode: string; coverage: number | null}> }>;
+    /** Historical input only. Version 9 uses direct Project WorkAreas. */
     processMappings?: TemplateProcessMappingSnapshotItem[];
     targets?: TemplateTargetSnapshotItem[];
   };

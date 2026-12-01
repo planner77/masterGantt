@@ -31,3 +31,14 @@
 
 - 2026-12-01 09:47 KST, LOCAL_PREP. `24c08233d0a9e069463badb679c1bf930b85f7fc`의 `verify:prepr --mode=fast` 재실행이 전체 Unit 단계 중 종료코드 143으로 중단됐다. 해당 회차의 전체 판정 보고서가 생성되지 않았다. 최초 원인은 미확정이고 부분 테스트 출력은 보존했다.
 - 동일 변경 source와 baseline, 설치 환경에서 새 보고서 경로로 재실행했다. 09:53 KST source stable, 공통 정적 검사·타입/린트, Unit/Integration 4,132 PASS·기존 벤치마크 3 SKIP와 production build가 성공했다. `LOCAL:933/prepr-fast-mapped.log`, `LOCAL:933/933-fast-retry/SUMMARY.md`.
+
+
+## F933-007 — 공용 공정 의존성과 기존 fixture의 직접 모델 전환
+
+- 2026-12-01 11:42–11:54 KST, LOCAL. 0044 적용 뒤 첫 전체 Unit/Integration 실행이 exit 1, 192 FAIL이었다. 직접 context 계산의 범위 검사가 옛 설비-공용 구역 table을 세었고, 실제 서버/브라우저의 합성 fixture와 migration·교환 기대치가 폐기 구조를 참조했다. 보존 Target guard와 전환 gate는 유지하면서 공용 참조를 제거하고 실제 소유·복사된 UUID·Template v9·0044 ledger를 검증하도록 변경했다.
+- 11:57 KST 시작한 완료 전 후보의 재실행은 4,101 PASS, 0 FAIL, 기존 3 SKIP였다. 11:58 KST 집중 Chromium은 3 PASS였다. 실제 migration 7경우, 비활성 WorkArea 신규 연결 거절 및 실제 WBS 구역 원본 저장·복귀를 포함한다. 문서·영향 매핑 변경 이후 동일 최종 source gate는 별도다. LOCAL:933/933-d1-local.
+
+## F933-008 — 폐기 경로의 영향 선택과 Next 생성 파일
+
+- 2026-12-01 11:58–12:00 KST, LOCAL_PREP. 초기 dry-run은 영향 선택 UNKNOWN 6과 과거 테스트 경로 누락 2로 BLOCKED였다. 기존 경로의 승인된 폐기 대상 단언을 현재 직접 소유·독립 분류·참조 보존의 실제 통합 검증으로 교체했다. 직접 영향과 Next 격리 소비자를 HIGH 매핑에 연결했다. 직접 실행이 만든 Next 타입 경로는 대상 프로세스가 종료된 뒤 정리했다.
+- 후속 dry-run은 159개 선택, Chromium 62개, UNKNOWN 0/누락 0으로 READY였다. dry-run에서 실제 검사는 실행하지 않았다. LOCAL:933/933-d1-impact-clean.

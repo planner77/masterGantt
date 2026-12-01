@@ -29385,6 +29385,137 @@
           }
         }
       ]
+    },
+    {
+      "id": "F933-007",
+      "issue": 933,
+      "ledger": "docs/ISSUE_933_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        933
+      ],
+      "domain": "database-logistics",
+      "layer": "0044 migration의 실제 소비자",
+      "keywords": [
+        "no such table",
+        "equipment_work_areas",
+        "Template v9"
+      ],
+      "cause": "영향 영역의 옛 SQL 및 합성 fixture가 폐기된 저장 구조에 의존했다.",
+      "tests": [
+        {
+          "path": "tests/server/db/shared-process-retirement.test.ts",
+          "case": "직접 문맥과 기존 관계가 0044 이후에도 정상 동작한다."
+        },
+        {
+          "path": "tests/server/templates/logistics-template-graph.test.ts",
+          "case": "직접 문맥과 기존 관계가 0044 이후에도 정상 동작한다."
+        }
+      ],
+      "residualRisk": "최종 source의 전체 영향 및 운영 검증은 별도다.",
+      "events": [
+        {
+          "id": "F933-007-observed",
+          "at": null,
+          "timeNote": "2026-12-01 11:42–12:00 KST 범위의 로컬 진단.",
+          "stage": "LOCAL_PREP",
+          "status": "FAIL",
+          "sourceSha": "367dd0f229497684b663e2720d8fcdcd94044e31",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "커밋 기준 367dd0f2 위 D1 변경 작업 트리. 결과는 후속 exact source에 귀속하지 않는다.",
+          "environment": "로컬 WSL과 합성 SQLite",
+          "environmentVersion": "Node 22.14.0, npm 11.10.0, Playwright 1.63.0",
+          "command": [
+            "npm",
+            "test"
+          ],
+          "exit": 1,
+          "expected": "직접 문맥과 기존 관계가 0044 이후에도 정상 동작한다.",
+          "input": "고정 #932 기준과 D1 전환의 로컬 합성 데이터.",
+          "actual": "초기 전체 Unit에서 192 FAIL. 후속 진단 범위에서 4,101 PASS 및 Chromium 집중 3 PASS.",
+          "classification": "TEST_EXPECTATION",
+          "recovery": "현행 직접 모델과 해당 영향 테스트로 연결 후 실제 재실행.",
+          "residualRisk": "동일 최종 source 게이트와 운영 전환 증거는 별도다.",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_933_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A"
+        }
+      ]
+    },
+    {
+      "id": "F933-008",
+      "issue": 933,
+      "ledger": "docs/ISSUE_933_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        933
+      ],
+      "domain": "local-verification",
+      "layer": "삭제·대체 경로와 생성물의 영향 선택",
+      "keywords": [
+        "UNKNOWN",
+        "missing",
+        "retirement"
+      ],
+      "cause": "기존 공용 기능의 테스트 교체와 신규 직접 UI 및 격리 fixture 매핑이 초기 선택에 반영되지 않았다.",
+      "tests": [
+        {
+          "path": "tests/server/process-catalog/process-catalog-service.test.ts",
+          "case": "해당 소스에 실제 영향 테스트가 모두 선정된다."
+        },
+        {
+          "path": "tests/server/process-catalog/process-catalog-compatibility.test.ts",
+          "case": "해당 소스에 실제 영향 테스트가 모두 선정된다."
+        }
+      ],
+      "residualRisk": "최종 source의 전체 영향 및 운영 검증은 별도다.",
+      "events": [
+        {
+          "id": "F933-008-observed",
+          "at": null,
+          "timeNote": "2026-12-01 11:42–12:00 KST 범위의 로컬 진단.",
+          "stage": "LOCAL_PREP",
+          "status": "BLOCKED",
+          "sourceSha": "367dd0f229497684b663e2720d8fcdcd94044e31",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "커밋 기준 367dd0f2 위 D1 변경 작업 트리. 결과는 후속 exact source에 귀속하지 않는다.",
+          "environment": "로컬 WSL과 합성 SQLite",
+          "environmentVersion": "Node 22.14.0, npm 11.10.0, Playwright 1.63.0",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=targeted",
+            "--dry-run",
+            "--issue=933"
+          ],
+          "exit": 0,
+          "expected": "해당 소스에 실제 영향 테스트가 모두 선정된다.",
+          "input": "고정 #932 기준과 D1 전환의 로컬 합성 데이터.",
+          "actual": "초기 드라이런 UNKNOWN 6·누락 2. 후보 재검토 결과 159 선택·UNKNOWN 0·누락 0.",
+          "classification": "SELECTION_UNMAPPED",
+          "recovery": "현행 직접 모델과 해당 영향 테스트로 연결 후 실제 재실행.",
+          "residualRisk": "동일 최종 source 게이트와 운영 전환 증거는 별도다.",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_933_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A"
+        }
+      ]
     }
   ]
 }

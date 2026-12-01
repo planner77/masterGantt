@@ -522,7 +522,7 @@ describe("Issue #917 process-free Equipment transfer", () => {
         const templates = new ProjectTemplateService(database, { ...options, generateSessionToken: () => ({ rawToken: "template-token", tokenHash: hashSessionToken("template-token") }) });
         const template = templates.createTemplateFromProject(auth.authorization, 2, { name: "Independent Equipment" });
         const payload = JSON.parse((database.prepare("SELECT content_json FROM project_templates WHERE public_id=?").get(template.id) as { content_json: string }).content_json);
-        expect(payload.logistics.schemaVersion).toBe(8);
+        expect(payload.logistics.schemaVersion).toBe(9);
         expect(payload.logistics.equipment.map((eq: { processCode: unknown }) => eq.processCode)).toEqual([null, null]);
         resultId = (await templates.instantiateProject(template.id, { name: "Restored", ownerName: "Owner", editPassword: "password123", projectStartDate: "2026-11-13" })).response.data.project.publicId;
       }

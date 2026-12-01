@@ -2,7 +2,7 @@
 
 - [Issue #933 및 AC01–09](https://github.com/planner77/masterGantt/issues/933). 기준 main `b3377736f15cc0fce69fd10008dbe402bbe5a510`, 작업 branch `local/issue-933`, 제품 1.2.0, Next 16.4.6, SVAR Core 2.7.3, Node 22.14.0/npm 11.10.0. 기준 lock SHA-256 `f3b11f8f27723df3d180c9d82348e5aa40b148da55a8161bbe00f618533b6495`.
 - LOCAL_ONLY / SINGLE. Manager가 계획·코드·테스트·문서·검증 및 운영을 담당한다. `qa_method=OWNER_MANAGED_LOCAL`, 독립 QA 미실행. HIGH로 분류한다. DB 폐기, 공유 설비 관계, 공정·Task 참조, 데이터 교환과 전역 업무 Typography가 영향 범위다.
-- Owner 요청 범위는 분석, 설계, 구현, 검증, 문서, 정상 main 반영, 수동 GHCR 정식 태그와 `latest`, 로컬 운영 적용, 수동 Issue 종료, 불필요한 작업 폴더 정리다. D1-C의 구체적 파괴적 전환 계획은 승인과 실제 리허설을 확인한다. 정식 SemVer는 D1 폐기 호환성을 검토한 뒤 확정한다. 운영 데이터와 비공개 환경은 공개 산출물에 포함하지 않는다.
+- Owner 요청 범위는 분석, 설계, 구현, 검증, 문서, 정상 main 반영, 수동 GHCR 정식 태그와 `latest`, 로컬 운영 적용, 수동 Issue 종료, 불필요한 작업 폴더 정리다. D1-C=A 조건부 전환은 2026-12-01에 승인됐다. 공용 API 폐기로 정식 후보는 MAJOR 2.0.0이다. 운영 데이터와 비공개 환경은 공개 산출물에 포함하지 않는다.
 - 선행 [#932 완료 근거](https://github.com/planner77/masterGantt/issues/932#issuecomment-7295446761). Task의 직접 설비 참조와 원본을 보존하며 실제 구역 공유를 변경한다. 기존 Target membership 보호와 사용 중 설비 삭제 보호를 유지한다. 현 운영은 #932의 digest로 healthy다.
 
 ## 재사용 및 검증 계획
@@ -60,7 +60,7 @@
 
 - 기준 digest의 Chromium 30개 프로파일에서 기존 트리의 14px/20px과 선택 weight 650, 기존 portal 메뉴의 16px/24px과 weight 400을 확인했다. 결과는 `LOCAL:933/typography-baseline.json`에 있다. 새 업무 공통 토큰은 트리 14px/20px을 사용한다.
 - 초기 #931 집중 1건 기준선 PASS. 로컬 후보 단위 및 번역 테스트 2파일 8건 PASS. Chromium 5파일의 초기 교차 검사는 36 PASS/1 FAIL이었으며 실패한 유형 조회 mock을 실제 권한 계약에 맞게 교정했다. 실제 #933의 30개 M05 조합과 #931/#932/#785 및 실제 HTTP/SQLite 관계 테스트는 해당 회차에서 통과했다. [실패 원장](../../ISSUE_933_FAILURE_ANALYSIS.md)의 결과는 공개 승인에 사용할 exact source admission과 구분한다.
-- D1-C의 승인 및 scope별 migration 의미 확정, 제품의 D1 direct-model 전환, #929 전체 작업면의 최종 영향 검사와 exact source admission은 미완료다. 운영 전환과 정식 게시를 차단한다.
+- 이 관측 시점에는 D1-C 승인과 제품 전환 및 최종 영향 검사·admission이 남아 있었다.
 
 ### 동일 코드 후보 검증과 현재 상태
 
@@ -68,5 +68,14 @@
 
 - `LOCAL:933/933-fast-retry/SUMMARY.md` 공통 검사 PASS. Unit/Integration 4,132 PASS / 기존 벤치마크 3 SKIP, typecheck/lint/production build와 505개 Markdown 문서 링크·원장 검산을 통과했다. `LOCAL:933/933-docker/SUMMARY.md` 동일 source 로컬 OCI 및 격리 API·권한·재시작 SQLite smoke와 무결성 PASS.
 - `LOCAL:933/exact-browser.log`에서 동일 코드 커밋의 #933과 F933-003 교정된 #726 두 사례 PASS. M05의 Chromium 390/768/1024/1440/1920 × ko/en/vi × fine/coarse 30개 조합에서 14px/20px 메뉴·트리, 행 34/44px, 이름/저장 44px, 문서 가로 overflow 0px를 확인했다. 등록 창 폭 예시 390px에서 356px, 1440px에서 960px다. `LOCAL:933/EXACT_BROWSER_UI_SUMMARY.md`에 v2 manifest 두 건의 SHA/PNG/측정 검산을 보관했다. native 125%, 실제 장치/AT 및 Owner UAT 미실행.
-- 영향 매핑 77파일과 UNKNOWN/missing 0을 확인했다. `LOCAL:933/933-admit/SUMMARY.md`에서 전체 영향 Chromium과 동일 source snapshot 결과·UI 정책 검토 누락을 차단했다. D1의 제품 소비자 전환 및 운영 승인도 남아 있다. `main`은 착수 SHA, 운영은 digest로 배포한 1.2.0의 healthy 상태, [Issue #933](https://github.com/planner77/masterGantt/issues/933)은 OPEN이다.
+- 영향 매핑 77파일과 UNKNOWN/missing 0을 확인했다. `LOCAL:933/933-admit/SUMMARY.md`에서 전체 영향 Chromium과 동일 source snapshot 결과·UI 정책 검토 누락을 차단했다. 해당 회차 당시 D1의 제품 소비자 전환 및 운영 승인은 남아 있었다. `main`은 착수 SHA, 운영은 digest로 배포한 1.2.0의 healthy 상태, [Issue #933](https://github.com/planner77/masterGantt/issues/933)은 OPEN이다.
 - 검증 전용 detached worktree, 격리 복원 container/volume 및 임시 평문을 정리했다. 코드 후보와 검증·이관 설계는 `local/issue-933`에 보존한다.
+
+
+## D1-C 승인 후 구현 계약
+
+- [Owner의 A안 승인](https://github.com/planner77/masterGantt/issues/933#issuecomment-7298561044)을 적용한다. 폐기 대상 원본, 관계와 저장 Template 참조가 모두 0일 때 0044를 적용한다. 하나라도 확인되거나 무결성이 불명확하면 전환을 중단하고 기존 원본과 schema ledger를 보존한다. 매핑을 추정하는 운영 이관은 이번 승인 범위에 없다.
+- 공용 관리 UI와 관리 REST, 프로젝트 공용 매핑 REST, 전용 공용 테이블·번역과 FK·trigger를 제거한다. 실제 프로젝트 WorkArea와 연결, Task 직접 공정과 명시적 빈 값, Project Master 분류, Target 원본 및 관계 보호는 유지한다. 공용 revision 값은 이름을 바꾼 singleton에 그대로 두고 현재 wire의 `processCatalogRevision` 호환 필드와 프로젝트 If-Match를 사용한다.
+- Template v9는 직접 WorkArea를 스냅샷 ID로 캡처해 복원·복사 시 새 프로젝트의 실제 ID를 발급한다. 공용 참조가 없는 과거 Template은 기존 규칙으로 읽는다. 공용 매핑·occurrence 또는 소유가 맞지 않는 WorkArea를 담은 Template은 원자적으로 거부한다.
+- `TEST_LIFECYCLE_REVIEW=EXTEND/KEEP_UNIQUE/RETIRE`. 폐기한 admin CRUD, 공용 표준 적용·필터·중복 매핑·구역 alias의 당시 검사는 [기준 SHA](https://github.com/planner77/masterGantt/tree/b3377736f15cc0fce69fd10008dbe402bbe5a510/tests/server/process-catalog)에 보존한다. 현재 동작은 0044의 참조 0/실패 원본 보존, 실제 404, 직접 context의 권한·ETag·불완전 graph 거부, 기존 Task/설비·Target·Copy/Template·Dashboard/Excel의 실제 회귀 케이스로 검증한다. 0039와 0043 과거 migration의 대상 관계 보존 검사를 유지한다.
+- 정식 후보 `v2.0.0`, 게시 요청 태그는 정식 버전과 `latest`다. 소스 및 digest, 정확 운영 복구와 최종 수용은 현행 단계에서 확인한다. 이번 로컬 코드 작성 중 운영 DB에 쓰기 작업은 실행하지 않았다.

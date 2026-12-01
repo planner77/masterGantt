@@ -16,7 +16,7 @@ describe("#733 registered process/WorkArea configuration through the shared #729
     const f = wbsDashboardViewsFixture("direct");
     try {
       const areaId = randomUUID();
-      const internalArea = Number(f.database.prepare("INSERT INTO work_areas(public_id,occurrence_id,code,name,created_at,updated_at) VALUES(?,?,?,?,?,?)").run(areaId, f.areaA.occurrenceId, "IDLE-WA", "작업 없는 구역", now, now).lastInsertRowid);
+      const internalArea = Number(f.database.prepare("INSERT INTO project_work_areas(public_id,project_id,process_id,code,name,created_at,updated_at) VALUES(?,?,?,?,?,?,?)").run(areaId, f.project.id, f.processA.id, "IDLE-WA", "작업 없는 구역", now, now).lastInsertRowid);
       f.contexts.replaceEquipment(f.project.id, f.idleEquipment.id, [{ ...f.areaA, workAreaId: internalArea }]);
       const idleSystem = f.logistics.insertSystem({ publicId: randomUUID(), projectId: f.project.id, code: "PROCESS-IDLE", name: "공정 등록만 시스템", systemType: "mcs", scope: "processes", now });
       f.database.prepare("INSERT INTO project_system_processes(project_id,system_id,process_id,created_at) VALUES(?,?,?,?)").run(f.project.id, idleSystem.id, f.processA.id, now);
@@ -33,7 +33,7 @@ describe("#733 registered process/WorkArea configuration through the shared #729
       expect(child(child(process, "workArea", null), "system", idleSystem.publicId).taskIds).toEqual([]);
       expect(child(direct, "process", f.processA.publicId).children.some(row => row.selector.id === f.idleSystem.publicId)).toBe(false);
       expect(child(child(direct, "process", null), "system", f.idleSystem.publicId).taskIds).toEqual([]);
-      expect(data.configurationCatalog.workAreas.find(row => row.id === areaId)).toEqual({ id: areaId, name: "작업 없는 구역", occurrenceId: f.occurrenceId, processIds: [f.processA.publicId] });
+      expect(data.configurationCatalog.workAreas.find(row => row.id === areaId)).toEqual({ id: areaId, name: "작업 없는 구역", occurrenceId: null, processIds: [f.processA.publicId] });
       expect(data.configurationCatalog.instances).toContainEqual({ kind: "equipment", id: f.idleEquipment.publicId, name: "등록만 설비" });
       const scope = f.service.queryWbsView(f.project.publicId, { spec, filters, projection: { kind: "scope", snapshotId: data.snapshotId, path: equipment.path } })!;
       expect(scope.projection).toBe("scope");
@@ -42,23 +42,18 @@ describe("#733 registered process/WorkArea configuration through the shared #729
   });
 
 
-  it("restricts a shared-occurrence WorkArea to its exact project process through equipment and controller", () => {
+  it("restricts WorkArea visibility to its exact owning process through equipment and controller", () => {
     const f = wbsDashboardViewsFixture("direct");
     try {
-      const occurrenceId = f.areaA.occurrenceId;
-      const occurrence = f.database.prepare("SELECT business_unit_id AS bu, product_id AS product, site_entity_id AS site FROM site_product_processes WHERE id=?")
-        .get(occurrenceId) as { bu: number; product: number; site: number };
-      const processC = f.logistics.insertProcess({ publicId: randomUUID(), projectId: f.project.id, code: "PC-SHARED", name: "공유 발생 공정", parentId: null, active: 1, now });
-      f.database.prepare("INSERT INTO project_process_occurrence_mappings(project_id,project_process_id,occurrence_id,business_unit_id,product_id,site_entity_id,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)")
-        .run(f.project.id, processC.id, occurrenceId, occurrence.bu, occurrence.product, occurrence.site, now, now);
+      const processC = f.logistics.insertProcess({ publicId: randomUUID(), projectId: f.project.id, code: "PC", name: "다른 공정", parentId: null, active: 1, now });
       const foreignAreaId = randomUUID();
-      const foreignArea = Number(f.database.prepare("INSERT INTO work_areas(public_id,occurrence_id,code,name,created_at,updated_at) VALUES(?,?,?,?,?,?)")
-        .run(foreignAreaId, occurrenceId, "C-ONLY", "공유 발생 C 전용 WorkArea", now, now).lastInsertRowid);
-      f.contexts.replaceEquipment(f.project.id, f.equipment[0].id, [{ processId: processC.id, occurrenceId, workAreaId: foreignArea }]);
+      const foreignArea = Number(f.database.prepare("INSERT INTO project_work_areas(public_id,project_id,process_id,code,name,created_at,updated_at) VALUES(?,?,?,?,?,?,?)")
+        .run(foreignAreaId, f.project.id, processC.id, "C-ONLY", "공정 C 전용 WorkArea", now, now).lastInsertRowid);
+      f.contexts.replaceEquipment(f.project.id, f.equipment[0].id, [{ processId: processC.id, workAreaId: foreignArea }]);
       // MCS (coordinator) cannot directly control equipment: use a true ACS controller.
       // Bind its scope to both project processes, while the equipment's W1 area stays C-only.
       const controller = f.logistics.insertSystem({
-        publicId: randomUUID(), projectId: f.project.id, code: "SHARED-ACS", name: "공유 발생 제어 시스템",
+        publicId: randomUUID(), projectId: f.project.id, code: "SHARED-ACS", name: "공정 공용 제어 시스템",
         systemType: "acs", scope: "processes", now
       });
       for (const process of [f.processA, processC]) {

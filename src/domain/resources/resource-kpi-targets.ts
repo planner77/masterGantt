@@ -111,8 +111,14 @@ export function prepareResourceKpiTargets(tasks: readonly TaskTargetTask[], inpu
     if (!target.id || target.members.some(member => !member.id)) fail("INVALID_TARGET_ID");
     if (!target.members.length) fail("EMPTY_TARGET");
     if (target.scope === "process") {
-      if (!target.projectProcessId || !target.occurrenceId || byProcess.get(target.projectProcessId)?.occurrenceId !== target.occurrenceId) fail("TARGET_PROCESS_MAPPING_MISMATCH");
-      if (target.workAreaId !== null && byWorkArea.get(target.workAreaId)?.occurrenceId !== target.occurrenceId) fail("TARGET_WORK_AREA_MISMATCH");
+      const process = target.projectProcessId ? byProcess.get(target.projectProcessId) : undefined;
+      if (!process || process.occurrenceId !== target.occurrenceId) fail("TARGET_PROCESS_MAPPING_MISMATCH");
+      if (target.workAreaId !== null) {
+        const area = byWorkArea.get(target.workAreaId);
+        if (!area || (target.occurrenceId === null
+          ? area.projectProcessId !== target.projectProcessId
+          : area.occurrenceId !== target.occurrenceId)) fail("TARGET_WORK_AREA_MISMATCH");
+      }
     } else if (target.scope !== "project_common" || target.projectProcessId !== null || target.occurrenceId !== null || target.workAreaId !== null) fail("INVALID_TARGET_SCOPE");
     const entities = new Set<string>();
     for (const member of target.members) {

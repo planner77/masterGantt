@@ -60,7 +60,7 @@ export function restoreProjectWorkAreas(db: Database.Database, projectId: number
     }
     remap.set(row.workAreaId,publicId);
   }
-  // Reuse the reader limits for both local identities and legacy mapping aliases.
+  // Reuse the reader limits for project-owned identities.
   new ProjectWorkAreaRepository(db).list(projectId);
   return remap;
 }
@@ -70,12 +70,12 @@ export function snapshotProjectContexts(db: Database.Database, projectId: number
   equipmentWorkAreas: TemplateEquipmentWorkAreasSnapshotItem[];
   taskContexts: TemplateTaskContextSnapshotItem[];
 } {
-  const equipment = db.prepare("SELECT e.code,p.code process_code,w.public_id FROM equipment_work_areas l JOIN project_equipment e ON e.project_id=l.project_id AND e.id=l.equipment_id JOIN project_processes p ON p.project_id=l.project_id AND p.id=l.process_id JOIN work_areas w ON w.id=l.work_area_id WHERE l.project_id=? UNION ALL SELECT e.code,p.code process_code,w.public_id FROM equipment_project_work_areas l JOIN project_equipment e ON e.project_id=l.project_id AND e.id=l.equipment_id JOIN project_processes p ON p.project_id=l.project_id AND p.id=l.process_id JOIN project_work_areas w ON w.project_id=l.project_id AND w.id=l.work_area_id WHERE l.project_id=? ORDER BY e.code,p.code,w.public_id").all(projectId,projectId) as {code:string;process_code:string;public_id:string}[];
+  const equipment = db.prepare("SELECT e.code,p.code process_code,w.public_id FROM equipment_project_work_areas l JOIN project_equipment e ON e.project_id=l.project_id AND e.id=l.equipment_id JOIN project_processes p ON p.project_id=l.project_id AND p.id=l.process_id JOIN project_work_areas w ON w.project_id=l.project_id AND w.id=l.work_area_id WHERE l.project_id=? ORDER BY e.code,p.code,w.public_id").all(projectId) as {code:string;process_code:string;public_id:string}[];
   const byEquipment = new Map<string,TemplateEquipmentWorkAreasSnapshotItem["workAreaLinks"]>();
   for (const row of equipment) byEquipment.set(row.code,[...(byEquipment.get(row.code)??[]),{processCode:row.process_code,workAreaId:row.public_id}]);
   const contexts = db.prepare("SELECT t.id,t.external_id FROM task_process_contexts c JOIN tasks t ON t.project_id=c.project_id AND t.id=c.task_id WHERE c.project_id=? ORDER BY t.external_id").all(projectId) as {id:number;external_id:string}[];
   const processes = db.prepare("SELECT l.task_id,p.code,l.scope FROM task_process_links l JOIN project_processes p ON p.project_id=l.project_id AND p.id=l.process_id WHERE l.project_id=? ORDER BY l.task_id,p.code").all(projectId) as {task_id:number;code:string;scope:"self"|"subtree"}[];
-  const areas = db.prepare("SELECT l.task_id,p.code,w.public_id,l.scope FROM task_work_area_links l JOIN project_processes p ON p.project_id=l.project_id AND p.id=l.process_id JOIN work_areas w ON w.id=l.work_area_id WHERE l.project_id=? UNION ALL SELECT l.task_id,p.code,w.public_id,l.scope FROM task_project_work_area_links l JOIN project_processes p ON p.project_id=l.project_id AND p.id=l.process_id JOIN project_work_areas w ON w.project_id=l.project_id AND w.id=l.work_area_id WHERE l.project_id=? ORDER BY l.task_id,p.code,w.public_id").all(projectId,projectId) as {task_id:number;code:string;public_id:string;scope:"self"|"subtree"}[];
+  const areas = db.prepare("SELECT l.task_id,p.code,w.public_id,l.scope FROM task_project_work_area_links l JOIN project_processes p ON p.project_id=l.project_id AND p.id=l.process_id JOIN project_work_areas w ON w.project_id=l.project_id AND w.id=l.work_area_id WHERE l.project_id=? ORDER BY l.task_id,p.code,w.public_id").all(projectId) as {task_id:number;code:string;public_id:string;scope:"self"|"subtree"}[];
   const byTaskProcess = new Map<number,NonNullable<TemplateTaskContextSnapshotItem["processLinks"]>>();
   const byTaskArea = new Map<number,NonNullable<TemplateTaskContextSnapshotItem["workAreaLinks"]>>();
   for (const row of processes) {
@@ -144,7 +144,7 @@ export function restoreProjectContexts(db: Database.Database, projectId: number,
 export function copyProjectContexts(db: Database.Database, sourceProjectId: number, targetProjectId: number,
   taskIds: ReadonlyMap<number,number>,
   includeEquipment = true,
-): void {
+): ReadonlyMap<string, string> | undefined {
   const equipment = db.prepare("SELECT id,public_id,code FROM project_equipment WHERE project_id=?").all(targetProjectId) as {id:number;public_id:string;code:string}[];
   const processes = db.prepare("SELECT id,public_id,code FROM project_processes WHERE project_id=?").all(targetProjectId) as {id:number;public_id:string;code:string}[];
   const tasks = new Map<string,{id:number}>();
@@ -161,6 +161,7 @@ export function copyProjectContexts(db: Database.Database, sourceProjectId: numb
     equipment:new Map(equipment.map(row=>[row.code,{id:row.id,publicId:row.public_id}])),
     processes:processMap,tasks,workAreas,
   });
+  return workAreas;
 }
 
 /** Subtree Copy preserves explicit sources without flattening inherited context. */

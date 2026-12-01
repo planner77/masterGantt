@@ -577,6 +577,8 @@ Core scale/config 갱신은 단발 filter를 초기화할 수 있으므로 표�
 
 ## Issue #615 — Process Catalog 경계
 
+F1 도입 당시 설계다. 현행 제품의 직접 공정·구역 경계는 [#933 절](#issue-933-프로젝트-공정과-작업-구역)을 따른다.
+
 `src/app/api/process-catalog/**` 및 Project logistics의 process-context/process-mappings route는 `process-catalog-handlers-core → ProcessCatalogService → ProcessCatalogRepository → SQLite`로 연결한다. Node runtime과 기존 DB singleton을 사용하며 Next Route Handler는 Request/Response adapter에 한정한다. 공통 관리자 인증은 ProjectMasterService의 기존 세션 검증을 재사용한다.
 
 공통 process catalog revision과 Project revision, Project Master revision은 별개다. context는 Project의 정확 triple만 읽고 전체 global master를 Project 응답에 넣지 않는다. 고정 수 SQL과 owner/triple index를 사용하며 항목별 N+1을 만들지 않는다. mapping 성공은 canonical Project/logistics aggregate와 매핑·revision을 반환한다. 기존 aggregate DTO에 새 필수 필드를 끼우지 않고 전용 endpoint에서 확장한다.
@@ -689,3 +691,8 @@ Source manifest는 App·SVAR·MDX 고정 문자열의 현재 서명을 정의한
 ## Issue #931 기준정보 탐색과 원본
 
 Project Logistics 호스트가 기존 편집기와 정규화된 탭을 소유한다. 통합 탐색은 canonical Project Logistics와 같은 revision의 ProcessContext를 결합한다. WorkArea 유형 배치를 별도 관계로 저장하며 기존 설비/Task/Issue canonical writer와 복사·템플릿 경로를 사용한다.
+
+
+## Issue #933 프로젝트 공정과 작업 구역
+
+프로젝트 물류와 Task의 `process-context` Route Handler는 편집 세션·Origin·If-Match를 확인하고 직접 WorkArea·Task context 저장소를 사용한다. 프로젝트 분류는 독립 Project Master 계약이고 구역 소유는 `(project_id, process_id, work_area_id)`로 확인한다. 프로젝트 전체 개요, Task, 설비의 사용처, KPI/WBS 및 Copy·Template은 같은 소유 관계를 읽는다. 기존 Target·member·binding의 원본과 guard는 보존하고 공용 occurrence 의존성은 0044에서 폐기한다.

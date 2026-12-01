@@ -29,8 +29,6 @@ export type RouteSecurityPolicy =
   | "project-master-catalog-read"
   | "project-master-admin-read"
   // Process catalog uses Project Master admin sessions and its own catalog revision.
-  | "process-catalog-admin-read"
-  | "origin-process-catalog-admin-if-match"
   | "origin-project-master-admin-auth"
   | "origin-project-master-admin-logout"
   | "origin-project-master-admin-password"
@@ -57,21 +55,6 @@ export const ROUTE_SECURITY_INVENTORY = Object.freeze([
   { template: "/api/project-master/admin-sessions", method: "POST", policy: "origin-project-master-admin-auth", mutatesState: true },
   { template: "/api/project-master/admin-sessions", method: "DELETE", policy: "origin-project-master-admin-logout", mutatesState: true },
   { template: "/api/project-master/admin-password", method: "PUT", policy: "origin-project-master-admin-password", mutatesState: true },
-  { template: "/api/process-catalog/admin", method: "GET", policy: "process-catalog-admin-read", mutatesState: false },
-  { template: "/api/process-catalog/admin/standard-diff", method: "GET", policy: "process-catalog-admin-read", mutatesState: false },
-  { template: "/api/process-catalog/admin/types", method: "POST", policy: "origin-process-catalog-admin-if-match", mutatesState: true },
-  { template: "/api/process-catalog/admin/types/{id}", method: "PATCH", policy: "origin-process-catalog-admin-if-match", mutatesState: true },
-  { template: "/api/process-catalog/admin/types/{id}", method: "DELETE", policy: "origin-process-catalog-admin-if-match", mutatesState: true },
-  { template: "/api/process-catalog/admin/standards", method: "POST", policy: "origin-process-catalog-admin-if-match", mutatesState: true },
-  { template: "/api/process-catalog/admin/standards/{id}", method: "PATCH", policy: "origin-process-catalog-admin-if-match", mutatesState: true },
-  { template: "/api/process-catalog/admin/standards/{id}", method: "DELETE", policy: "origin-process-catalog-admin-if-match", mutatesState: true },
-  { template: "/api/process-catalog/admin/occurrences", method: "POST", policy: "origin-process-catalog-admin-if-match", mutatesState: true },
-  { template: "/api/process-catalog/admin/occurrences/{id}", method: "PATCH", policy: "origin-process-catalog-admin-if-match", mutatesState: true },
-  { template: "/api/process-catalog/admin/occurrences/{id}", method: "DELETE", policy: "origin-process-catalog-admin-if-match", mutatesState: true },
-  { template: "/api/process-catalog/admin/work-areas", method: "POST", policy: "origin-process-catalog-admin-if-match", mutatesState: true },
-  { template: "/api/process-catalog/admin/work-areas/{id}", method: "PATCH", policy: "origin-process-catalog-admin-if-match", mutatesState: true },
-  { template: "/api/process-catalog/admin/work-areas/{id}", method: "DELETE", policy: "origin-process-catalog-admin-if-match", mutatesState: true },
-  { template: "/api/process-catalog/admin/occurrences/apply-standard", method: "POST", policy: "origin-process-catalog-admin-if-match", mutatesState: true },
   { template: "/api/project-templates", method: "GET", policy: "public-read", mutatesState: false },
   { template: "/api/project-templates", method: "POST", policy: "origin-session-if-match", mutatesState: true },
   { template: "/api/project-templates/{templateId}", method: "GET", policy: "public-read", mutatesState: false },
@@ -158,7 +141,6 @@ export const ROUTE_SECURITY_INVENTORY = Object.freeze([
   { template: "/api/projects/{publicId}/work-calendar", method: "PUT", policy: "origin-session-if-match", mutatesState: true },
   { template: "/api/projects/{publicId}/tasks/{taskId}/assignments", method: "PUT", policy: "origin-session-if-match", mutatesState: true },
   { template: "/api/projects/{publicId}/logistics/process-context", method: "GET", policy: "optional-session-read", mutatesState: false },
-  { template: "/api/projects/{publicId}/logistics/process-mappings/{processId}", method: "PUT", policy: "origin-session-if-match", mutatesState: true },
   { template: "/api/projects/{publicId}/tasks/{taskId}/process-context", method: "GET", policy: "optional-session-read", mutatesState: false },
   { template: "/api/projects/{publicId}/tasks/{taskId}/process-context", method: "PUT", policy: "origin-session-if-match", mutatesState: true },
   { template: "/api/projects/{publicId}/logistics/equipment/{equipmentId}/usage", method: "GET", policy: "optional-session-read", mutatesState: false },

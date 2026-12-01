@@ -6,7 +6,6 @@ import type { Locator, Page } from "@playwright/test";
 import { test, expect, isolatedApplicationOptions } from "./fixtures/isolated-application";
 import { seedWbsViewComposer, viewResourcePassword } from "./fixtures/wbs-view-composer";
 import { targetMasterPassword } from "./fixtures/target-project";
-import type { ProcessCatalogResponse } from "../../src/contracts/process-catalog";
 import type { WbsViewReportDto, WbsViewSpec } from "../../src/contracts/wbs-dashboard-views";
 import { isWbsViewReadQuery } from "./helpers/read-only-requests";
 
@@ -40,10 +39,10 @@ async function expand(row: Locator) {
 
 async function seedProcess(page: Page, origin: string, observeIsolatedApi: Parameters<typeof seedWbsViewComposer>[2]) {
   const f = await seedWbsViewComposer(page,origin,observeIsolatedApi);
-  const areaWrite = await page.request.post(`${origin}/api/process-catalog/admin/work-areas`,{headers:{Origin:origin,"If-Match":`"${f.catalog.data.processCatalogRevision}"`},data:{occurrenceId:f.workArea.occurrenceId,code:"WA-A2",name:"두 번째 긴 이름의 검증용 공정 WorkArea"}});
+  const areaWrite = await f.mutate(`/logistics/processes/${f.processIds[0]}/work-areas`, {code:"WA-A2",name:"두 번째 긴 이름의 검증용 공정 WorkArea"});
   expect(areaWrite.status()).toBe(201);
-  const catalog = (await areaWrite.json() as ProcessCatalogResponse).data;
-  const area2 = catalog.workAreas.find(row=>row.code==="WA-A2")!;
+  const catalog = (await f.readWorkAreas()).data;
+  const area2 = catalog.projectWorkAreas.find(area => area.code === "WA-A2")!;
   await f.mutate(`/tasks/${f.task.taskId}/logistics-links`,{equipmentLinks:[],systemLinks:[{systemId:f.system.id,scope:"self"}]},"put");
   await f.mutate(`/logistics/equipment/${f.equipment.id}`,{processCatalogRevision:catalog.processCatalogRevision,name:"장거리설비"+"LongEquipmentNameWithoutWhitespace".repeat(5),quantity:10,workAreaLinks:[f.workArea,area2].map(area=>({processId:f.processIds[0],workAreaId:area.id}))},"patch");
   await f.mutate(`/tasks/${f.task.taskId}/process-context`,{processCatalogRevision:catalog.processCatalogRevision,processLinks:f.processIds.map(processId=>({processId,scope:"self"})),workAreaLinks:[f.workArea,area2].map(area=>({processId:f.processIds[0],workAreaId:area.id,scope:"self"}))},"put");
@@ -218,14 +217,14 @@ test("#733 WorkArea 원본 dirty 유지·이름 저장은 같은 구역 경로�
   const original=row.getByRole("button",{name:"원본",exact:true});
   await original.click();
   const editor=page.getByRole("dialog",{name:"작업 구역 수정",exact:true});
-  await expect(editor.locator("form")).toHaveAttribute("data-canonical-catalog-id",f.workArea.id);
+  await expect(editor.locator("form")).toHaveAttribute("data-project-workarea-id",f.workArea.id);
   const name="같은 원본 구역 이름 저장 확인";
-  await editor.getByLabel("이름",{exact:true}).fill(name);
+  await editor.getByLabel("작업 구역명",{exact:true}).fill(name);
   await editor.getByRole("button",{name:"취소",exact:true}).click();
-  const discard=page.getByRole("dialog",{name:"기준정보 변경 내용 버리기",exact:true});
+  const discard=page.getByRole("dialog",{name:"작업 구역 변경 내용 버리기",exact:true});
   await expect(discard).toBeVisible();await discard.getByRole("button",{name:"계속 편집",exact:true}).click();
-  await expect(editor.getByLabel("이름",{exact:true})).toHaveValue(name);
-  const saved=page.waitForResponse(response=>response.request().method()==="PATCH"&&new URL(response.url()).pathname===`/api/process-catalog/admin/work-areas/${f.workArea.id}`);
+  await expect(editor.getByLabel("작업 구역명",{exact:true})).toHaveValue(name);
+  const saved=page.waitForResponse(response=>response.request().method()==="PATCH"&&new URL(response.url()).pathname===`/api/projects/${f.publicId}/logistics/work-areas/${f.workArea.id}`);
   const refreshed=reportResponse(page, { spec: initial.spec, filters: initial.filters, scope: initial.sourceContext.scope });
   await editor.getByRole("button",{name:"저장",exact:true}).click();
   expect((await saved).status()).toBe(200);

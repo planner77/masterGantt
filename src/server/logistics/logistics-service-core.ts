@@ -50,7 +50,6 @@ import {
 import { ResourceCatalogRepository } from "../repositories/resource-catalog-repository-core";
 import { LogisticsTypeCatalogRepository } from "../repositories/logistics-type-catalog-repository-core";
 import { ScheduleRepository } from "../repositories/schedule-repository-core";
-import { ProcessCatalogRepository } from "../repositories/process-catalog-repository-core";
 import {
   EditSessionInvalidError,
   RevisionMismatchError,
@@ -198,7 +197,7 @@ export class LogisticsService {
         sysRolesBySysId.set(row.systemId, list);
       }
 
-      const contextProcessUsage = new Map((this.database.prepare("SELECT process_id processId,COUNT(*) count FROM (SELECT process_id FROM task_process_links WHERE project_id=? UNION ALL SELECT process_id FROM equipment_work_areas WHERE project_id=? UNION ALL SELECT process_id FROM equipment_project_work_areas WHERE project_id=? UNION ALL SELECT process_id FROM project_work_areas WHERE project_id=?) GROUP BY process_id").all(projectId,projectId,projectId,projectId) as Array<{processId:number;count:number}>).map(row=>[row.processId,row.count]));
+      const contextProcessUsage = new Map((this.database.prepare("SELECT process_id processId,COUNT(*) count FROM (SELECT process_id FROM task_process_links WHERE project_id=? UNION ALL SELECT process_id FROM equipment_project_work_areas WHERE project_id=? UNION ALL SELECT process_id FROM project_work_areas WHERE project_id=?) GROUP BY process_id").all(projectId,projectId,projectId) as Array<{processId:number;count:number}>).map(row=>[row.processId,row.count]));
       const processDtos: ProcessDto[] = processes.map((p) => ({
         id: p.publicId,
         code: p.code,
@@ -327,7 +326,6 @@ export class LogisticsService {
     };
   }
 
-  // Project ownership never mutates the legacy shared catalog.
   mutateWorkArea(authorization: AuthorizedEditSession, expectedRevision: number,
     action: "create" | "update" | "delete", identifier: string, input: unknown = {}): LogisticsMutationResponse {
     const now = this.clock(), nowText = now.toISOString();
@@ -360,7 +358,6 @@ export class LogisticsService {
       } else {
         const current=repo.find(projectId,identifier);
         if(!current) {
-          if(repo.list(projectId).some(row=>row.id===identifier&&row.source==="legacy")) throw new ProcessContextError(409,"LEGACY_WORK_AREA_READONLY");
           throw new LogisticsEntityNotFoundError("WorkArea",identifier);
         }
         if(action==="delete") {
@@ -573,10 +570,6 @@ export class LogisticsService {
 
       if (hardDelete) {
         if (this.database.prepare("SELECT 1 FROM project_work_areas WHERE project_id=? AND process_id=? LIMIT 1").get(projectId,current.id)) throw new LogisticsConflictError("PROCESS_IN_USE","공정의 WorkArea를 먼저 삭제해야 합니다.");
-        // Check if in use
-        if (new ProcessCatalogRepository(this.database).mapping(projectId, current.id)) {
-          throw new LogisticsConflictError("PROCESS_IN_USE", "공정 occurrence 매핑을 먼저 해제해야 영구 삭제할 수 있습니다.");
-        }
         if (this.database.prepare("SELECT 1 FROM task_process_links WHERE project_id=? AND process_id=? LIMIT 1").get(projectId,current.id)) throw new LogisticsConflictError("PROCESS_IN_USE","공정의 Task 직접 연결을 먼저 해제해야 합니다.");
         const childCount = this.logisticsRepo.countChildProcesses(projectId, current.id);
         if (childCount > 0) {

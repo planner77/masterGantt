@@ -19,7 +19,6 @@ import { LogisticsTargetService } from "../../../src/server/logistics/logistics-
 import { LogisticsRepository } from "../../../src/server/repositories/logistics-repository-core";
 import { ProjectMasterRepository } from "../../../src/server/repositories/project-master-repository-core";
 import { ProjectRepository } from "../../../src/server/repositories/project-repository-core";
-import { ProcessCatalogRepository } from "../../../src/server/repositories/process-catalog-repository-core";
 import { hashSessionToken } from "../../../src/server/security/session-core";
 
 const migrationsDirectory=join(process.cwd(),"db/migrations");
@@ -60,24 +59,9 @@ async function fixture(filename = ":memory:") {
     code:"PROC-A",name:"Assembly",parentId:null,active:1,now:stamp});
   const pB=logistics.insertProcess({publicId:randomUUID(),projectId:project,
     code:"PROC-B",name:"Inspection",parentId:null,active:1,now:stamp});
-  const typeId=Number(db.prepare(
-    "INSERT INTO process_types(public_id,code,name,created_at,updated_at) VALUES(?,?,?,?,?)",
-  ).run(randomUUID(),"TYPE","Process",stamp,stamp).lastInsertRowid);
-  const occurrence=(code:string,processId:number)=>{
-    const publicId=randomUUID();
-    const id=Number(db.prepare(
-      "INSERT INTO site_product_processes(public_id,business_unit_id,product_id,site_entity_id,process_type_id,code,name,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)",
-    ).run(publicId,bu.id,product.id,site.id,typeId,code,code,stamp,stamp).lastInsertRowid);
-    return {id,publicId,processId};
-  };
-  const occA=occurrence("ASSEMBLY",pA.id),occB=occurrence("INSPECT",pB.id);
   const areaPublicId=randomUUID();
-  db.prepare("INSERT INTO work_areas(public_id,occurrence_id,code,name,created_at,updated_at) VALUES(?,?,?,?,?,?)")
-    .run(areaPublicId,occA.id,"WA-A","Area A",stamp,stamp);
-  const catalog=new ProcessCatalogRepository(db);
-  for(const occ of [occA,occB]) {
-    catalog.setMapping(project,occ.processId,catalog.find("occurrences",occ.publicId)!,null,stamp);
-  }
+  db.prepare("INSERT INTO project_work_areas(public_id,project_id,process_id,code,name,created_at,updated_at) VALUES(?,?,?,?,?,?,?)")
+    .run(areaPublicId,project,pA.id,"WA-A","Area A",stamp,stamp);
   const eqA=logistics.insertEquipment({publicId:randomUUID(),projectId:project,processId:pA.id,
     code:"AMR-A",name:"Fork AMR A",equipmentType:"amr",managementUnit:"fleet",quantity:10,now:stamp});
   const eqB=logistics.insertEquipment({publicId:randomUUID(),projectId:project,processId:pB.id,
@@ -108,17 +92,33 @@ async function fixture(filename = ":memory:") {
     generateSessionToken:()=>({rawToken:"template-token",tokenHash:hashSessionToken("template-token")}),
   });
   return {db,project,sourceId,authorization:authorization.authorization,
-    projectRevision,templates,targets:[a,b,common],catalog,areaPublicId,
-    occA,occB,mcs,pA,pB,eqA,eqB,projectService};
+    projectRevision,templates,targets:[a,b,common],areaPublicId,
+    mcs,pA,pB,eqA,eqB,projectService};
+}
+
+/** Compare copied explicit links by their stable snapshot-local owner/code keys. */
+function contextIdentity(db: Awaited<ReturnType<typeof fixture>>["db"], projectId: number) {
+  const areas = db.prepare("SELECT public_id,code FROM project_work_areas WHERE project_id=?").all(projectId) as {public_id:string;code:string}[];
+  const codes = new Map(areas.map(area=>[area.public_id,area.code]));
+  const graph = snapshotProjectContexts(db,projectId);
+  for (const row of [...graph.equipmentWorkAreas,...graph.taskContexts]) {
+    for (const link of row.workAreaLinks ?? []) link.workAreaId = codes.get(link.workAreaId)!;
+    row.workAreaLinks?.sort((a,b)=>a.processCode.localeCompare(b.processCode)||a.workAreaId.localeCompare(b.workAreaId));
+  }
+  return graph;
 }
 
 describe("Issue #616 versioned Template Target/member graph",()=>{
-  it.each([2,3,4,5,6,7,8])("#925 version %i restores only supported business data and never revives retired relationships",async version=>{
+  it.each([2,3,4,5,6,7,8,9])("#925 version %i restores only supported business data and never revives retired relationships",async version=>{
     const f=await fixture();
     try {
       const template=f.templates.createTemplateFromProject(f.authorization,f.projectRevision(),{name:"Version compatibility"});
       const original=JSON.parse((f.db.prepare("SELECT content_json FROM project_templates WHERE public_id=?").get(template.id) as {content_json:string}).content_json);
       const saved=structuredClone(original);saved.logistics.schemaVersion=version;
+      if(version<9) {
+        saved.logistics.processMappings=[];
+        saved.logistics.targets=saved.logistics.targets.filter((target:{scope:string})=>target.scope==="project_common");
+      }
       if(version<5) delete saved.logistics.projectWorkAreas;
       if(version<4){delete saved.logistics.equipmentWorkAreas;delete saved.logistics.taskContexts;}
       if(version<3) delete saved.logistics.taskTargetBindings;
@@ -149,8 +149,8 @@ describe("Issue #616 versioned Template Target/member graph",()=>{
       const saved=(f.db.prepare("SELECT content_json FROM project_templates WHERE public_id=?")
         .get(template.id) as {content_json:string});
       const payload=JSON.parse(saved.content_json);
-      expect(payload.logistics.schemaVersion).toBe(8);
-      expect(payload.logistics.processMappings).toHaveLength(2);
+      expect(payload.logistics.schemaVersion).toBe(9);
+      expect(payload.logistics).not.toHaveProperty("processMappings");
       expect(payload.logistics.targets).toHaveLength(3);
       expect(payload.logistics.targets.find((t:{code:string})=>t.code==="TARGET-A").workAreaId)
         .toBe(f.areaPublicId);
@@ -164,11 +164,12 @@ describe("Issue #616 versioned Template Target/member graph",()=>{
       const targets=new LogisticsTargetService(f.db).list(projectId,{limit:20}).targets;
       expect(targets).toHaveLength(3);
       expect(response.data.operation.counts).not.toHaveProperty("targets");
-      expect(response.data.operation.counts.processMappings).toBe(2);
+      expect(response.data.operation.counts.processMappings).toBe(0);
       const A=targets.find(t=>t.code==="TARGET-A")!;
       const B=targets.find(t=>t.code==="TARGET-B")!;
       const C=targets.find(t=>t.code==="TARGET-COMMON")!;
-      expect(A.workAreaId).toBe(f.areaPublicId);
+      expect(A.workAreaId).not.toBe(f.areaPublicId);
+      expect(f.db.prepare("SELECT project_id,code FROM project_work_areas WHERE public_id=?").get(A.workAreaId)).toEqual({project_id:copied,code:"WA-A"});
       expect(B.workAreaId).toBeNull();
       expect(C.scope).toBe("project_common");
       const shared=targets.flatMap(t=>t.members).filter(m=>m.code==="MCS1");
@@ -180,9 +181,6 @@ describe("Issue #616 versioned Template Target/member graph",()=>{
         .reduce((sum,m)=>sum+m.quantity,0)).toBe(15);
       expect(f.db.prepare("SELECT COUNT(*) count FROM project_logistics_systems WHERE project_id=?")
         .get(copied)).toEqual({count:3});
-      const mappings=new ProcessCatalogRepository(f.db).rawMappings(copied);
-      expect(mappings).toHaveLength(2);
-      expect(mappings.map(m=>m.occurrence_id).sort()).toEqual([f.occA.id,f.occB.id].sort());
       expect(f.db.pragma("foreign_key_check")).toEqual([]);
     }finally{f.db.close();}
   });
@@ -266,7 +264,7 @@ describe("Issue #725 Copy/Template process context preservation",()=>{
   it.each(["copy","template"])("preserves W1 cross-process locations, scoped W2 context and null/empty with %s",async(method)=>{
     const f=await contextFixture();
     try {
-      const before=snapshotProjectContexts(f.db,f.project);
+      const before=contextIdentity(f.db,f.project);
       let targetPublicId:string;
       if(method==="copy") {
         const copied=await new ProjectCopyService(f.db,{hashPassword:password,clock:()=>now}).copy(f.authorization,f.projectRevision(),{name:"Copy",description:"",editPassword:"password123",resetProgress:false});
@@ -274,20 +272,20 @@ describe("Issue #725 Copy/Template process context preservation",()=>{
       }else{
         const saved=f.templates.createTemplateFromProject(f.authorization,f.projectRevision(),{name:"Context v4"});
         const payload=JSON.parse((f.db.prepare("SELECT content_json FROM project_templates WHERE public_id=?").get(saved.id) as {content_json:string}).content_json);
-        expect(payload.logistics.schemaVersion).toBe(8);
+        expect(payload.logistics.schemaVersion).toBe(9);
         expect(payload.logistics.taskTargetBindings).toEqual([]);
         expect(payload.logistics.equipmentWorkAreas).toEqual([{equipmentCode:"AMR-B",workAreaLinks:[{processCode:"PROC-A",workAreaId:f.areaPublicId}]}]);
         expect(payload.logistics.taskContexts.find((t:{taskExternalId:string})=>t.taskExternalId==="Explicit-empty")).toMatchObject({processLinks:[],workAreaLinks:[]});
         targetPublicId=(await f.templates.instantiateProject(saved.id,{name:"Installed",ownerName:"Owner",editPassword:"password123",projectStartDate:"2026-10-12"})).response.data.project.publicId;
       }
       const projectId=(f.db.prepare("SELECT id FROM projects WHERE public_id=?").get(targetPublicId) as {id:number}).id;
-      expect(snapshotProjectContexts(f.db,projectId)).toEqual(before);
+      expect(contextIdentity(f.db,projectId)).toEqual(before);
       const targetContexts=f.repository.taskContexts(projectId);
       const byExternal=new Map((f.db.prepare("SELECT public_id,external_id FROM tasks WHERE project_id=?").all(projectId) as {public_id:string;external_id:string}[]).map(t=>[t.external_id,t.public_id]));
       expect(targetContexts.find(t=>t.taskId===byExternal.get("Legacy-null"))).toMatchObject({processLinks:null,workAreaLinks:null});
       expect(targetContexts.find(t=>t.taskId===byExternal.get("Explicit-empty"))).toMatchObject({processLinks:[],workAreaLinks:[]});
       expect(byExternal.get("Root")).not.toBe(f.root.taskId);
-      expect(snapshotProjectContexts(f.db,f.project)).toEqual(before);
+      expect(contextIdentity(f.db,f.project)).toEqual(before);
       expect(f.db.pragma("foreign_key_check")).toEqual([]);
     }finally{f.db.close();}
   });
@@ -297,17 +295,17 @@ describe("Issue #725 Copy/Template process context preservation",()=>{
     const f=await fixture(filename);
     try {
       const areaB=randomUUID();
-      f.db.prepare("INSERT INTO work_areas(public_id,occurrence_id,code,name,created_at,updated_at) VALUES(?,?,?,?,?,?)")
-        .run(areaB,f.occB.id,"WA-B","Inspection area B",stamp,stamp);
+      f.db.prepare("INSERT INTO project_work_areas(public_id,project_id,process_id,code,name,created_at,updated_at) VALUES(?,?,?,?,?,?,?)")
+        .run(areaB,f.project,f.pB.id,"WA-B","Inspection area B",stamp,stamp);
       const repository=new ProcessContextRepository(f.db);
       repository.replaceEquipment(f.project,f.eqA.id,repository.validateEquipmentWorkAreas(f.project,[
         {processId:f.pA.publicId,workAreaId:f.areaPublicId},
         {processId:f.pB.publicId,workAreaId:areaB},
       ]));
-      const before=snapshotProjectContexts(f.db,f.project);
+      const before=contextIdentity(f.db,f.project);
       expect(before.equipmentWorkAreas).toEqual([{equipmentCode:"AMR-A",workAreaLinks:[
-        {processCode:"PROC-A",workAreaId:f.areaPublicId},
-        {processCode:"PROC-B",workAreaId:areaB},
+        {processCode:"PROC-A",workAreaId:"WA-A"},
+        {processCode:"PROC-B",workAreaId:"WA-B"},
       ]}]);
       const target=method==="copy"
         ? (await new ProjectCopyService(f.db,{hashPassword:password,clock:()=>now}).copy(f.authorization,f.projectRevision(),{name:"Two-area copy",description:"",editPassword:"password123",resetProgress:false})).response.data.project.publicId
@@ -320,8 +318,9 @@ describe("Issue #725 Copy/Template process context preservation",()=>{
           expect(fleet[0]).toMatchObject({quantity:10,management_unit:"fleet"});
           const links=new ProcessContextRepository(db).equipmentLinks(projectId).filter(link=>link.equipmentId===fleet[0].public_id);
           expect(links).toHaveLength(2);
-          expect(new Set(links.map(link=>link.workAreaId))).toEqual(new Set([f.areaPublicId,areaB]));
-          expect(snapshotProjectContexts(db,projectId)).toEqual(before);
+          const expectedIds=db.prepare("SELECT public_id FROM project_work_areas WHERE project_id=? AND code IN ('WA-A','WA-B')").pluck().all(projectId);
+          expect(new Set(links.map(link=>link.workAreaId))).toEqual(new Set(expectedIds));
+          expect(contextIdentity(db,projectId)).toEqual(before);
           if(projectId===targetId) expect(fleet[0].public_id).not.toBe(f.eqA.publicId);
         }
         expect(db.pragma("foreign_key_check")).toEqual([]);
@@ -335,14 +334,14 @@ describe("Issue #725 Copy/Template process context preservation",()=>{
   it.each(["copy","template"])("retains inactive original references with %s",async(method)=>{
     const f=await contextFixture();
     try {
-      const before=snapshotProjectContexts(f.db,f.project);
+      const before=contextIdentity(f.db,f.project);
       f.db.prepare("UPDATE project_processes SET active=0 WHERE id=?").run(f.pA.id);
-      f.db.prepare("UPDATE work_areas SET active=0 WHERE public_id=?").run(f.areaPublicId);
+      f.db.prepare("UPDATE project_work_areas SET active=0 WHERE public_id=?").run(f.areaPublicId);
       const target=method==="copy"
         ? (await new ProjectCopyService(f.db,{hashPassword:password,clock:()=>now}).copy(f.authorization,f.projectRevision(),{name:"Inactive copy",description:"",editPassword:"password123",resetProgress:false})).response.data.project.publicId
         : (await f.templates.instantiateProject(f.templates.createTemplateFromProject(f.authorization,f.projectRevision(),{name:"Inactive v4"}).id,{name:"Inactive installed",ownerName:"Owner",editPassword:"password123",projectStartDate:"2026-10-12"})).response.data.project.publicId;
       const targetId=(f.db.prepare("SELECT id FROM projects WHERE public_id=?").get(target) as {id:number}).id;
-      expect(snapshotProjectContexts(f.db,targetId)).toEqual(before);
+      expect(contextIdentity(f.db,targetId)).toEqual(before);
       expect(f.db.pragma("foreign_key_check")).toEqual([]);
     }finally{f.db.close();}
   });
@@ -397,7 +396,7 @@ describe("Issue #725 Copy/Template process context preservation",()=>{
       expect(()=>new ProjectExportSnapshotService(f.db).get(f.sourceId)).toThrow(expect.objectContaining({code:"PROCESS_CONTEXT_EXPORT_UNSUPPORTED"}));
       const report=new ResourceDashboardService(f.db,{clock:()=>now}).getDashboard(f.sourceId,{})!;
       expect(()=>new ProjectExportSnapshotService(f.db,{clock:()=>now}).get(f.sourceId,false,{basis:"current",expectedReport:{context:report.resourceScopeContext!,snapshotId:report.snapshotId,filters:{}},granularities:["month"]})).not.toThrow();
-      f.db.prepare("DELETE FROM equipment_work_areas WHERE project_id=?").run(f.project);
+      f.db.prepare("DELETE FROM equipment_project_work_areas WHERE project_id=?").run(f.project);
       f.db.prepare("DELETE FROM task_process_links WHERE project_id=?").run(f.project);
       expect(()=>new ProjectJsonExportService(f.db).get(f.sourceId,f.projectRevision())).toThrow(expect.objectContaining({code:"PROCESS_CONTEXT_EXPORT_UNSUPPORTED"}));
       expect(()=>new ProjectExportSnapshotService(f.db).get(f.sourceId)).toThrow(expect.objectContaining({code:"PROCESS_CONTEXT_EXPORT_UNSUPPORTED"}));
@@ -431,7 +430,7 @@ describe("Issue #762 project-owned WorkArea exchange",()=>{
     repository.replaceTask(f.project,taskId(empty.taskId),{processLinks:[],workAreaLinks:[]});
     return {...f,areaA,areaB,unused,root,child,empty,legacy,repository};
   }
-  it.each(["copy","template"])("remaps local owners and links, preserves shared IDs/null/empty/scope and survives reopen via %s",async(method)=>{
+  it.each(["copy","template"])("remaps local owners and links, preserves null/empty/scope and survives reopen via %s",async(method)=>{
     const directory=mkdtempSync(join(tmpdir(),"mastergantt-762-exchange-")),filename=join(directory,"exchange.sqlite3");
     const f=await directFixture(filename);
     try {
@@ -444,19 +443,20 @@ describe("Issue #762 project-owned WorkArea exchange",()=>{
       else {
         const saved=f.templates.createTemplateFromProject(f.authorization,revision,{name:"Direct v5"});
         const payload=JSON.parse((f.db.prepare("SELECT content_json FROM project_templates WHERE public_id=?").get(saved.id) as {content_json:string}).content_json);
-        expect(payload.logistics.schemaVersion).toBe(8);
-        expect(payload.logistics.projectWorkAreas).toHaveLength(3);
-        expect(payload.logistics.projectWorkAreas.map((row:{workAreaId:string})=>row.workAreaId).sort()).toEqual([f.areaA,f.areaB,f.unused].sort());
+        expect(payload.logistics.schemaVersion).toBe(9);
+        expect(payload.logistics.projectWorkAreas).toHaveLength(4);
+        expect(payload.logistics.projectWorkAreas.map((row:{workAreaId:string})=>row.workAreaId).sort()).toEqual([f.areaA,f.areaB,f.unused,f.areaPublicId].sort());
         target=(await f.templates.instantiateProject(saved.id,{name:"Direct installed",ownerName:"Owner",editPassword:"password123",projectStartDate:"2026-10-12"})).response.data.project.publicId;
       }
       const targetId=f.db.prepare("SELECT id FROM projects WHERE public_id=?").pluck().get(target) as number;
       const check=(db:typeof f.db)=>{
         const areas=db.prepare("SELECT w.public_id,w.project_id,p.project_id owner_project_id,p.code process_code,w.code,w.name,w.active,w.sort_order FROM project_work_areas w JOIN project_processes p ON p.id=w.process_id WHERE w.project_id=? ORDER BY p.code,w.code").all(targetId) as {public_id:string;project_id:number;owner_project_id:number;process_code:string;code:string;name:string;active:number;sort_order:number}[];
-        expect(areas).toHaveLength(3);
-        expect(new Set(areas.map(w=>w.public_id)).size).toBe(3);
-        expect(areas.every(w=>w.project_id===targetId&&w.owner_project_id===targetId&&w.name==="Same area name"&&w.active===0&&w.sort_order===7)).toBe(true);
-        expect(areas.every(w=>!new Set<string>([f.areaA,f.areaB,f.unused]).has(w.public_id))).toBe(true);
-        const sourceToTarget=new Map<string,string>([[f.areaA,areas.find(w=>w.process_code==="PROC-A"&&w.code==="DUPLICATE")!.public_id],[f.areaB,areas.find(w=>w.process_code==="PROC-B")!.public_id]]);
+        expect(areas).toHaveLength(4);
+        expect(new Set(areas.map(w=>w.public_id)).size).toBe(4);
+        expect(areas.every(w=>w.project_id===targetId&&w.owner_project_id===targetId)).toBe(true);
+        expect(areas.filter(w=>w.code!=="WA-A").every(w=>w.name==="Same area name"&&w.active===0&&w.sort_order===7)).toBe(true);
+        expect(areas.every(w=>!new Set<string>([f.areaA,f.areaB,f.unused,f.areaPublicId]).has(w.public_id))).toBe(true);
+        const sourceToTarget=new Map<string,string>([[f.areaA,areas.find(w=>w.process_code==="PROC-A"&&w.code==="DUPLICATE")!.public_id],[f.areaB,areas.find(w=>w.process_code==="PROC-B")!.public_id],[f.areaPublicId,areas.find(w=>w.code==="WA-A")!.public_id]]);
         const expected=structuredClone(before);
         for(const item of [...expected.equipmentWorkAreas,...expected.taskContexts]) {
           for(const link of item.workAreaLinks??[]) link.workAreaId=sourceToTarget.get(link.workAreaId)??link.workAreaId;
@@ -488,7 +488,7 @@ describe("Issue #762 project-owned WorkArea exchange",()=>{
       expect(context("Direct-root").workAreaLinks).toEqual(before.find(c=>c.taskId===f.root.taskId)!.workAreaLinks);
       expect(context("Empty")).toMatchObject({processLinks:[],workAreaLinks:[]});
       for(const name of ["Unset","Inherited"]) expect(context(name)).toMatchObject({processLinks:null,workAreaLinks:null});
-      expect(f.db.prepare("SELECT COUNT(*) FROM project_work_areas WHERE project_id=?").pluck().get(f.project)).toBe(3);
+      expect(f.db.prepare("SELECT COUNT(*) FROM project_work_areas WHERE project_id=?").pluck().get(f.project)).toBe(4);
       expect(f.db.pragma("foreign_key_check")).toEqual([]);
     }finally{f.db.close();}
   });
@@ -519,14 +519,13 @@ describe("Issue #762 project-owned WorkArea exchange",()=>{
       }
     }finally{f.db.close();}
   });
-  it("restores 200 direct areas alongside legacy aliases but rejects a 201st Template area atomically",async()=>{
+  it("restores 200 direct areas but rejects a 201st Template area atomically",async()=>{
     const f=await directFixture();
     try {
-      for(let i=0;i<197;i++) directArea(f,f.pA.id,`EXTRA-${i}`);
+      for(let i=0;i<196;i++) directArea(f,f.pA.id,`EXTRA-${i}`);
       const saved=f.templates.createTemplateFromProject(f.authorization,f.projectRevision(),{name:"Direct limit"});
       const original=JSON.parse((f.db.prepare("SELECT content_json FROM project_templates WHERE public_id=?").get(saved.id) as {content_json:string}).content_json);
       expect(original.logistics.projectWorkAreas).toHaveLength(200);
-      // A legacy alias does not consume the independent project-owned area budget.
       const installed=await f.templates.instantiateProject(saved.id,{name:"Exactly 200",ownerName:"Owner",editPassword:"password123",projectStartDate:"2026-10-12"});
       expect(f.db.prepare("SELECT COUNT(*) FROM project_work_areas w JOIN projects p ON p.id=w.project_id WHERE p.public_id=?").pluck().get(installed.response.data.project.publicId)).toBe(200);
       const projects=f.db.prepare("SELECT COUNT(*) FROM projects").pluck().get(),areas=f.db.prepare("SELECT COUNT(*) FROM project_work_areas").pluck().get();
@@ -582,7 +581,7 @@ describe("Issue #762 project-owned WorkArea exchange",()=>{
       expect(snapshotProjectContexts(f.db,f.project)).toEqual({equipmentWorkAreas:[],taskContexts:[]});
       const saved=f.templates.createTemplateFromProject(f.authorization,f.projectRevision(),{name:"Unused direct"});
       const payload=JSON.parse((f.db.prepare("SELECT content_json FROM project_templates WHERE public_id=?").get(saved.id) as {content_json:string}).content_json);
-      expect(payload.logistics).toMatchObject({schemaVersion:8,equipmentWorkAreas:[],taskContexts:[],taskTargetBindings:[],projectWorkAreas:[{workAreaId:direct,processCode:"PROC-A",active:false}]});
+      expect(payload.logistics).toMatchObject({schemaVersion:9,equipmentWorkAreas:[],taskContexts:[],taskTargetBindings:[],projectWorkAreas:[{workAreaId:direct,processCode:"PROC-A",active:false}]});
       const installed=(await f.templates.instantiateProject(saved.id,{name:"Only areas",ownerName:"Owner",editPassword:"password123",projectStartDate:"2026-10-12"})).response.data.project.publicId;
       expect(f.db.prepare("SELECT COUNT(*) FROM project_work_areas w JOIN projects p ON p.id=w.project_id WHERE p.public_id=?").pluck().get(installed)).toBe(1);
       expect(()=>new ProjectJsonExportService(f.db).get(f.sourceId,f.projectRevision())).toThrow(expect.objectContaining({code:"PROCESS_CONTEXT_EXPORT_UNSUPPORTED"}));
@@ -612,7 +611,7 @@ describe("Issue #917 Template nullable primary process", () => {
       const contexts = new ProcessContextRepository(db);
       contexts.replaceEquipment(source.projectId, source.equipment.id, contexts.validateEquipmentWorkAreas(source.projectId, [{ processId: source.process.publicId, workAreaId: sourceAreaId }]));
       const graph = snapshotLogisticsTemplateGraph(db, source.projectId);
-      expect(graph.schemaVersion).toBe(8);
+      expect(graph.schemaVersion).toBe(9);
       expect(graph.equipmentWorkAreas).toEqual([{ equipmentCode: "INDEPENDENT", workAreaLinks: [{ processCode: "AREA-OWNER", workAreaId: sourceAreaId }] }]);
       expect(graph.projectWorkAreas).toEqual([expect.objectContaining({ workAreaId: sourceAreaId, processCode: "AREA-OWNER" })]);
       expect(graph.taskContexts).toEqual([]); expect(graph.taskTargetBindings).toEqual([]);
@@ -630,7 +629,7 @@ describe("Issue #917 Template nullable primary process", () => {
       expect(restoredAreaId).not.toBe(sourceAreaId);
       expect(contexts.equipmentLinks(destination.projectId)).toEqual([expect.objectContaining({ equipmentId: destination.equipment.publicId, processId: destination.process.publicId, workAreaId: restoredAreaId })]);
       expect(logistics.listEquipment(destination.projectId)).toEqual([expect.objectContaining({ processId: null, quantity: 4 })]);
-      expect(snapshotLogisticsTemplateGraph(db, destination.projectId)).toMatchObject({ schemaVersion: 8, equipmentWorkAreas: [{ equipmentCode: "INDEPENDENT", workAreaLinks: [{ processCode: "AREA-OWNER", workAreaId: restoredAreaId }] }] });
+      expect(snapshotLogisticsTemplateGraph(db, destination.projectId)).toMatchObject({ schemaVersion: 9, equipmentWorkAreas: [{ equipmentCode: "INDEPENDENT", workAreaLinks: [{ processCode: "AREA-OWNER", workAreaId: restoredAreaId }] }] });
       expect(db.pragma("foreign_key_check")).toEqual([]);
     } finally { db.close(); }
   });
@@ -650,7 +649,7 @@ describe("Issue #917 Template nullable primary process", () => {
       repository.replaceTaskEquipmentLinks(f.project, taskId, [{ equipmentId: eq.id, scope: "self" }], stamp);
       const template = f.templates.createTemplateFromProject(f.authorization, f.projectRevision(), { name: "Nullable graph" });
       const content = JSON.parse((f.db.prepare("SELECT content_json FROM project_templates WHERE public_id=?").get(template.id) as { content_json: string }).content_json);
-      expect(content.logistics.schemaVersion).toBe(8);
+      expect(content.logistics.schemaVersion).toBe(9);
       expect(content.logistics.equipment.find((e: { code: string }) => e.code === "UNASSIGNED").processCode).toBeNull();
       const { response } = method === "template"
         ? await f.templates.instantiateProject(template.id, { name: "Nullable clone", ownerName: "Owner", editPassword: "password123", projectStartDate: "2026-10-12" })
@@ -663,7 +662,9 @@ describe("Issue #917 Template nullable primary process", () => {
       expect(repository.listAllTaskEquipmentLinks(projectId)).toEqual([expect.objectContaining({ equipmentId: restored.id, scope: "self" })]);
       const restoredLinks = contexts.equipmentLinks(projectId).filter(link => link.equipmentId === restored.publicId);
       expect(restoredLinks).toHaveLength(2);
-      expect(restoredLinks).toContainEqual(expect.objectContaining({ workAreaId: f.areaPublicId }));
+      const copiedFirstArea = f.db.prepare("SELECT public_id FROM project_work_areas WHERE project_id=? AND code='WA-A'").pluck().get(projectId);
+      expect(copiedFirstArea).not.toBe(f.areaPublicId);
+      expect(restoredLinks).toContainEqual(expect.objectContaining({ workAreaId: copiedFirstArea }));
       const copiedArea = f.db.prepare("SELECT public_id FROM project_work_areas WHERE project_id=? AND code='DIRECT-B'").pluck().get(projectId);
       expect(copiedArea).not.toBe(directAreaId);
       expect(restoredLinks).toContainEqual(expect.objectContaining({ workAreaId: copiedArea }));

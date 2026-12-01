@@ -44,14 +44,14 @@ describe("equipment usage in the master tree", () => {
     expect(masterNodeScope(tree.areaPaths.get('["b","b1"]')!)).toMatchObject({ quantity: 10 });
   });
 
-  it("keeps the explicit legacy owner and marks unresolved links rather than reporting zero usages", () => {
-    const legacy = { ...area("alias", "a"), source: "legacy" as const, occurrenceId: "global", editable: false, diagnostics: ["shared" as const] };
+  it("keeps the explicit Project owner and marks unresolved links rather than reporting zero usages", () => {
+    const owned = area("owned-area", "a");
     const tree = buildMasterTree({
       processes: [process("a"), process("b")],
       equipment: [fleet, { ...fleet, id: "invalid", workAreaLinks: [{ processId: "a", workAreaId: "unknown" }] }],
-      equipmentWorkAreas: [{ equipmentId: fleet.id, processId: "a", workAreaId: "alias", occurrenceId: "global" }],
+      equipmentWorkAreas: [{ equipmentId: fleet.id, processId: "a", workAreaId: "owned-area", occurrenceId: null }],
       systems: [],
-    }, [legacy, { ...legacy, processId: "b" }], catalog, "en", labels);
+    }, [owned, area("other-area", "b")], catalog, "en", labels);
 
     const usage = tree.equipmentUsage.get(fleet.id)!;
     expect(usage).toMatchObject({ processCount: 1, complete: true });

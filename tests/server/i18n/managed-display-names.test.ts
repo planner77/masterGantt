@@ -13,7 +13,6 @@ import { openDatabase } from "../../../src/server/db/core";
 import { runMigrations } from "../../../src/server/db/migrations";
 import { ProjectMasterService, ProjectMasterAuthorizationError, ProjectMasterRevisionMismatchError } from "../../../src/server/project-master/project-master-service-core";
 import { LogisticsTypeCatalogService } from "../../../src/server/logistics/logistics-type-catalog-service-core";
-import { ProcessCatalogService } from "../../../src/server/process-catalog/process-catalog-service-core";
 import { LogisticsService } from "../../../src/server/logistics/logistics-service-core";
 import { ResourceCatalogService } from "../../../src/server/resources/resource-catalog-service-core";
 import { ProjectRepository, EditSessionRepository } from "../../../src/server/repositories/project-repository-core";
@@ -38,7 +37,7 @@ function setup(filename = ":memory:") {
   const typeToken = types.unlockAdmin("Type123!", "Type123!")!.rawToken;
   const resources = new ResourceCatalogService(db, { clock: () => now });
   const resourceToken = resources.unlockAdmin("Group123!", "Group123!")!.rawToken;
-  const catalog = new ProcessCatalogService(db, { clock: () => now }), logistics = new LogisticsService(db, { clock: () => now });
+  const logistics = new LogisticsService(db, { clock: () => now });
   const projects = new ProjectRepository(db), projectService = new TaskFieldProjectService(db, { clock: () => now });
   function project() {
     const row = projects.insert({ publicId: randomUUID(), name: "Project 원문", description: "", status: "planned", passwordKdf: "scrypt", passwordSalt: Buffer.alloc(16, 1), passwordHash: Buffer.alloc(32, 2), scryptN: 32768, scryptR: 8, scryptP: 3, scryptKeyLength: 32, calendarTimezone: "Asia/Seoul", createdAt: now.toISOString(), updatedAt: now.toISOString() });
@@ -46,7 +45,7 @@ function setup(filename = ":memory:") {
     const auth = projectService.authorize(row.publicId, token.rawToken); if (auth.kind !== "authorized") throw new Error("fixture authorization");
     return { row, auth: auth.authorization, token: token.rawToken, revision: () => projects.findById(row.id)!.revision };
   }
-  return { db, master, masterToken, types, typeToken, resources, resourceToken, catalog, logistics, project, projectService };
+  return { db, master, masterToken, types, typeToken, resources, resourceToken, logistics, project, projectService };
 }
 const translations = { ko: "조립 표시명", en: "Assembly", vi: "Lắp ráp" };
 
@@ -67,13 +66,6 @@ describe("#866 manual managed display names", () => {
     const globalRevision = () => f.master.getAdminCatalog(f.masterToken).data.revision;
     f.master.mutateRelation(f.masterToken, globalRevision(), { businessUnitId: bu.id, productId: product.id }, false);
     f.master.mutateRelation(f.masterToken, globalRevision(), { businessUnitId: bu.id, productId: product.id, siteEntityId: site.id }, false);
-    const catalogRevision = () => f.catalog.getCatalog(f.masterToken).data.processCatalogRevision;
-    const type = f.catalog.mutate(f.masterToken, catalogRevision(), "types", "create", null, { code: "TYPE", name: "공정 원문", translations }).data.types[0];
-    const standard = f.catalog.mutate(f.masterToken, catalogRevision(), "standards", "create", null, { code: "STD", name: "표준 원문", translations, productId: product.id, processTypeId: type.id }).data.standards[0];
-    const occurrence = f.catalog.mutate(f.masterToken, catalogRevision(), "occurrences", "create", null, { code: "OCC", name: "현장 원문", translations, businessUnitId: bu.id, productId: product.id, siteEntityId: site.id, processTypeId: type.id }).data.occurrences[0];
-    const workArea = f.catalog.mutate(f.masterToken, catalogRevision(), "workAreas", "create", null, { code: "AREA", name: "공유 구역 원문", translations, occurrenceId: occurrence.id }).data.workAreas[0];
-    for (const row of [type, standard, occurrence, workArea]) expect(row.translations).toEqual(translations);
-    expect(f.catalog.getCatalog(f.masterToken, { search: "Lắp ráp" }).data.occurrences.map(row => row.id)).toEqual([occurrence.id]);
     for (const kind of ["equipment", "system"] as const) {
       const catalog = f.types.create(kind, f.typeToken, f.types.getCatalog(f.typeToken).data.revision, { code: "manual", name: "유형 원문", translations });
       expect((kind === "equipment" ? catalog.data.equipmentTypes : catalog.data.systemTypes).find(row => row.code === "manual")).toMatchObject({ name: "유형 원문", translations });
@@ -84,7 +76,7 @@ describe("#866 manual managed display names", () => {
     expect(() => f.resources.createTarget("resource", f.resourceToken, 2, { name: "개인 원문", translations })).toThrow();
     expect(f.db.pragma("foreign_key_check")).toEqual([]);
     const ownerTables = f.db.prepare("SELECT name FROM sqlite_schema WHERE type='table' AND name LIKE '%_translations' ORDER BY name").all();
-    expect(ownerTables).toHaveLength(12);
+    expect(ownerTables).toHaveLength(8);
   });
 
   it("keeps project owner isolation, exact revision, deletion cascade, optional omission and explicit clearing", () => {
@@ -139,7 +131,7 @@ describe("#866 manual managed display names", () => {
     const baseline = f.service.getDashboard(f.project.publicId, filters)!;
     const beforeRevision = f.database.prepare("SELECT revision FROM projects WHERE id=?").pluck().get(f.project.id);
     const baselineNames = f.database.prepare("SELECT public_id,name FROM project_processes WHERE project_id=? ORDER BY id").all(f.project.id);
-    for (const owner of ["project_processes","project_equipment","project_logistics_systems","process_types","site_product_processes","work_areas","resource_groups"]) {
+    for (const owner of ["project_processes","project_equipment","project_logistics_systems","project_work_areas","resource_groups"]) {
       f.database.prepare(`INSERT INTO ${owner}_translations(owner_id,locale,name) SELECT id,'en',name||' display' FROM ${owner}`).run();
     }
     f.database.prepare("INSERT INTO logistics_equipment_types_translations(owner_code,locale,name) SELECT code,'en',name||' display' FROM logistics_equipment_types").run();
@@ -190,13 +182,13 @@ describe("#866 manual managed display names", () => {
     const publicId = randomUUID(), stamp = now.toISOString();
     const inserted = old.prepare("INSERT INTO project_master_items(public_id,category,code,name,active,sort_order,created_at,updated_at) VALUES(?,'PRODUCT','EXISTING','원문',1,0,?,?)").run(publicId, stamp, stamp);
     const before = old.prepare("SELECT * FROM project_master_items").all();
-    expect(runMigrations(old, migrationsDirectory).applied).toEqual(["0036_display_name_translations.sql", "0037_project_workspace_tabs.sql", "0038_description_formats.sql", "0039_optional_equipment_process.sql", "0040_project_issue_equipment.sql", "0041_ui_translation_overrides.sql", "0042_retire_control_coordination.sql", "0043_work_area_equipment_types.sql"]);
+    expect(runMigrations(old, migrationsDirectory).applied).toEqual(["0036_display_name_translations.sql", "0037_project_workspace_tabs.sql", "0038_description_formats.sql", "0039_optional_equipment_process.sql", "0040_project_issue_equipment.sql", "0041_ui_translation_overrides.sql", "0042_retire_control_coordination.sql", "0043_work_area_equipment_types.sql", "0044_retire_shared_process_catalog.sql"]);
     expect(old.prepare("SELECT * FROM project_master_items").all()).toEqual(before);
     expect(readDisplayNameTranslations(old, "project_master_items", Number(inserted.lastInsertRowid))).toEqual({});
     old.transaction(() => writeDisplayNameTranslations(old, "project_master_items", Number(inserted.lastInsertRowid), translations)).immediate(); old.close();
     const reopened = openDatabase({ filename, migrationsDirectory }).database; connections.push(reopened);
     expect(readDisplayNameTranslations(reopened, "project_master_items", Number(inserted.lastInsertRowid))).toEqual(translations);
-    expect(() => writeDisplayNameTranslations(reopened, "process_types", 999999, translations)).toThrow("FOREIGN KEY");
+    expect(() => writeDisplayNameTranslations(reopened, "project_work_areas", 999999, translations)).toThrow("FOREIGN KEY");
     expect(reopened.pragma("foreign_key_check")).toEqual([]);
   });
 });

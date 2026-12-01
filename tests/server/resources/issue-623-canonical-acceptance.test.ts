@@ -97,7 +97,7 @@ describe("#623 shared canonical oracle through SQLite/public HTTP/details/Plan/O
   it.each(["master", "target", "binding", "member", "instanceQuantity", "calendar", "resource", "task", "assignment"] as const)("rejects mixed report/detail/Plan/current-and-project workbook after raw %s change even without revision increments", async axis => {
     const f = fixture(), filters = { ...f.filters, targetIds: [f.id("TARGET-A")] }, { data } = await report(f, filters), oldRevision = data.projectRevision;
     const changes = {
-      master: () => f.db.prepare("UPDATE process_types SET name='New name' WHERE public_id=?").run(f.id("TYPE")),
+      master: () => f.db.prepare("UPDATE project_processes SET name='New name' WHERE public_id=?").run(f.id("LEGACY-PROCESS")),
       target: () => f.db.prepare("UPDATE logistics_targets SET name='New name' WHERE public_id=?").run(f.id("TARGET-A")),
       binding: () => f.db.prepare("UPDATE task_target_bindings SET scope='self' WHERE public_id=?").run(f.id("SUMMARY-A")),
       member: () => f.db.prepare("INSERT INTO logistics_target_members(public_id,project_id,target_id,kind,system_id,created_at) VALUES(?,?,(SELECT id FROM logistics_targets WHERE public_id=?),'system',(SELECT id FROM project_logistics_systems WHERE public_id=?),?)").run(randomUUID(), f.project.id, f.id("TARGET-A"), f.id("ACS-B"), ISSUE_623_NOW.toISOString()),

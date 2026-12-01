@@ -425,3 +425,8 @@ F930-004의 checkout 실행 권한과 Chromium 스냅샷 fingerprint 차단을 [
 [F933-005](ISSUE_933_FAILURE_ANALYSIS.md#f933-005--공통-typography-변경의-영향-매핑-누락)는 공통 Typography 및 신규 개요의 실제 소비자 선정과 로컬 검사 전에 차단된 첫 결과를 연결한다.
 
 [F933-006](ISSUE_933_FAILURE_ANALYSIS.md#f933-006--공통-검사-실행-중-sigterm)은 첫 공통 검사 중단과 동일 source 재실행의 실제 결과를 연결한다.
+
+
+## #933 공용 공정 폐기 후 회귀
+
+[실패 원장](ISSUE_933_FAILURE_ANALYSIS.md)의 F933-007과 F933-008에 0044 이후의 레거시 table 소비와 fixture 회귀, 테스트 경로 및 생성물 선택을 추가했다. 현재 [0044 실제 검증](../tests/server/db/shared-process-retirement.test.ts), [직접 문맥 경계](../tests/server/process-catalog/process-catalog-service.test.ts), [독립 분류 회귀](../tests/server/process-catalog/process-catalog-compatibility.test.ts)로 연결한다. 기존 관측 결과와 최종 동일 source 검증은 별도다.

@@ -11,8 +11,6 @@ import { LogisticsTargetService } from "../../../src/server/logistics/logistics-
 import { TaskFieldProjectService } from "../../../src/server/projects/task-field-project-service";
 import { LogisticsRepository } from "../../../src/server/repositories/logistics-repository-core";
 import { LogisticsTypeCatalogRepository } from "../../../src/server/repositories/logistics-type-catalog-repository-core";
-import { ProcessCatalogRepository } from "../../../src/server/repositories/process-catalog-repository-core";
-import { ProjectMasterRepository } from "../../../src/server/repositories/project-master-repository-core";
 import { EditSessionRepository, ProjectRepository } from "../../../src/server/repositories/project-repository-core";
 import { historicalEditAuthorization, insertHistoricalPublicProject } from "../../fixtures/legacy-project";
 import { editSessionCookieName } from "../../../src/server/security/cookie-core";
@@ -69,37 +67,15 @@ function common(f: Fixture, code: string) {
     members: [{ kind: "system" as const, entityId: f.mcs.publicId }] };
 }
 function mappedProcesses(f: Fixture) {
-  const master = new ProjectMasterRepository(f.db);
-  const item = (category: "BUSINESS_UNIT" | "PRODUCT" | "SITE_ENTITY", code: string) =>
-    master.insertItem({ publicId: randomUUID(), category, code, name: code,
-      active: true, sortOrder: 0, now: stamp });
-  const bu = item("BUSINESS_UNIT", "BU-F2");
-  const product = item("PRODUCT", "PROD-F2");
-  const site = item("SITE_ENTITY", "SITE-F2");
-  f.db.prepare("INSERT INTO business_unit_products(business_unit_id,product_id) VALUES(?,?)")
-    .run(bu.id, product.id);
-  f.db.prepare("INSERT INTO business_unit_product_sites(business_unit_id,product_id,site_entity_id) VALUES(?,?,?)")
-    .run(bu.id, product.id, site.id);
-  f.db.prepare("UPDATE projects SET business_unit_id=?,product_id=?,site_entity_id=? WHERE id=?")
-    .run(bu.id, product.id, site.id, f.project.id);
-  const typeId = Number(f.db.prepare(
-    "INSERT INTO process_types(public_id,code,name,created_at,updated_at) VALUES(?,?,?,?,?)",
-  ).run(randomUUID(), "F2-PROC", "Process", stamp, stamp).lastInsertRowid);
   const make = (code: string) => {
     const process = f.logistics.insertProcess({
       publicId: randomUUID(), projectId: f.project.id, code, name: code,
       parentId: null, active: 1, now: stamp,
     });
-    const occurrenceId = randomUUID();
-    const id = Number(f.db.prepare(
-      "INSERT INTO site_product_processes(public_id,business_unit_id,product_id,site_entity_id,process_type_id,code,name,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)",
-    ).run(occurrenceId, bu.id, product.id, site.id, typeId, code, code, stamp, stamp).lastInsertRowid);
-    const catalog = new ProcessCatalogRepository(f.db);
-    catalog.setMapping(f.project.id, process.id, catalog.find("occurrences", occurrenceId)!, null, stamp);
     const areaId = randomUUID();
     f.db.prepare(
-      "INSERT INTO work_areas(public_id,occurrence_id,code,name,created_at,updated_at) VALUES(?,?,?,?,?,?)",
-    ).run(areaId, id, code + "-AREA", "Area", stamp, stamp);
+      "INSERT INTO project_work_areas(public_id,project_id,process_id,code,name,created_at,updated_at) VALUES(?,?,?,?,?,?,?)",
+    ) .run(areaId, f.project.id, process.id, code + "-AREA", "Area", stamp, stamp);
     return { process, areaId };
   };
   const A = make("PROC-A");
@@ -213,7 +189,7 @@ describe("Issue #672 — #616 F2 acceptance: domain and SQL", () => {
     } finally { f.db.close(); }
   });
 
-  it("AC1 rejects a wrong occurrence, wrong process, common equipment, inactive System and duplicate members", () => {
+  it("AC1 rejects a wrong WorkArea owner, wrong process, common equipment, inactive System and duplicate members", () => {
     const f = setup();
     try {
       const { A, B, eqA, eqB, acsA } = mappedProcesses(f);
@@ -451,7 +427,7 @@ describe("Issue #672 — #616 F2 acceptance: SQLite migration persistence", () =
     f.db.close();
 
     const first = openDatabase({ filename, migrationsDirectory: migrationDir });
-    expect(first.migrations.applied).toEqual(["0026_logistics_targets.sql","0027_task_target_bindings.sql","0028_process_context.sql", "0029_project_resource_memberships.sql", "0030_project_work_areas.sql", "0031_project_visibility.sql", "0032_project_issues.sql", "0033_project_issue_credentials_soft_delete.sql", "0034_project_issue_business_status.sql", "0035_country_calendar_catalog.sql", "0036_display_name_translations.sql", "0037_project_workspace_tabs.sql", "0038_description_formats.sql", "0039_optional_equipment_process.sql", "0040_project_issue_equipment.sql", "0041_ui_translation_overrides.sql", "0042_retire_control_coordination.sql", "0043_work_area_equipment_types.sql"]);
+    expect(first.migrations.applied).toEqual(["0026_logistics_targets.sql","0027_task_target_bindings.sql","0028_process_context.sql", "0029_project_resource_memberships.sql", "0030_project_work_areas.sql", "0031_project_visibility.sql", "0032_project_issues.sql", "0033_project_issue_credentials_soft_delete.sql", "0034_project_issue_business_status.sql", "0035_country_calendar_catalog.sql", "0036_display_name_translations.sql", "0037_project_workspace_tabs.sql", "0038_description_formats.sql", "0039_optional_equipment_process.sql", "0040_project_issue_equipment.sql", "0041_ui_translation_overrides.sql", "0042_retire_control_coordination.sql", "0043_work_area_equipment_types.sql", "0044_retire_shared_process_catalog.sql"]);
     const target = new LogisticsTargetService(first.database, { clock: () => now }).create(auth, 1, {
       code: "PERSIST", name: "Persisted", scope: "project_common",
       members: [{ kind: "system", entityId: mcsId }],
@@ -469,7 +445,7 @@ describe("Issue #672 — #616 F2 acceptance: SQLite migration persistence", () =
       expect(saved.code).toBe("PERSIST");
       expect(second.database.pragma("foreign_key_check")).toEqual([]);
       expect((second.database.prepare("SELECT MAX(version) AS v FROM schema_migrations")
-        .get() as {v:number}).v).toBe(43);
+        .get() as {v:number}).v).toBe(44);
       expect(second.database.prepare("SELECT name FROM schema_migrations WHERE version=37").pluck().get())
         .toBe("0037_project_workspace_tabs.sql");
       expect(second.database.prepare("SELECT name FROM schema_migrations WHERE version=38").pluck().get())

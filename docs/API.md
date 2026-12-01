@@ -1828,6 +1828,8 @@ resourceDashboard: {
 
 ## Issue #615 — Process Catalog F1 API
 
+도입 당시 계약 기록이다. #933의 2.0 계열부터 공용 관리 및 프로젝트 매핑 경로는 제거됐다. 현재 직접 WorkArea/Task 계약은 [#933 절](#issue-933-공정설비-관리)을 확인한다.
+
 기존 Project Master admin 로그인/cookie를 재사용한다. inline 공통 생성의 `401 PROJECT_MASTER_ADMIN_SESSION_REQUIRED`는 관리자 로그인/등록 권한 필요 안내 계약이며 Project edit cookie로 대체하지 않는다. F1 당시 공통 관리 화면은 후속 범위였으며 현재는 #725의 별도 기준정보 화면을 제공한다. 아래 `{kind}`는 `types | standards | occurrences | work-areas`이며 wire의 `work-areas`와 DTO의 `workAreas`를 구분한다. ID는 canonical UUID v4, 쓰기 요청은 JSON의 허용 필드만 받는다. 모든 응답/오류는 private, no-store다.
 
 | Method / path | 인증·revision / 동작 |
@@ -2044,3 +2046,10 @@ locale별 `draftSignatures`/`publishedSignatures`는 저장된 각 값의 소스
 ## Issue #933 공정·설비 관리
 
 공정·설비 관리의 새 등록에서는 실제 직접 WorkArea 소속 한 건 또는 빈 `workAreaLinks`와 검증된 `processCatalogRevision`으로 기존 설비 POST 계약을 사용한다. 일반 설비 속성 PATCH는 `workAreaLinks`와 호환 `workAreaIds`를 생략한다. 관계 변경은 #932의 기존 PATCH 계약에서 처리한다. [Work Packet](exec-plans/active/ISSUE_933.md).
+
+
+### #933 직접 공정·WorkArea 응답
+
+`GET /api/projects/{publicId}/logistics/process-context`는 프로젝트의 `data.projectWorkAreas`, `projectRevision`, `processCatalogRevision`, `permission`을 반환한다. 유효한 편집 세션이 있으면 `edit`이고 일반 읽기는 `readonly`다. 응답은 private, no-store이며 ETag는 프로젝트 revision이다. 구역에는 실제 `processId`와 설비 유형 배치·번역이 포함된다. 직접 구역의 호환 필드 `source`는 `project`, `occurrenceId`는 null이다. 예전 공용 목록 및 분류 검색 query는 더 이상 받지 않는다.
+
+`POST /api/projects/{publicId}/logistics/processes/{processId}/work-areas`와 `PATCH/DELETE /api/projects/{publicId}/logistics/work-areas/{workAreaId}`로 구역을 관리한다. Task `GET/PUT /api/projects/{publicId}/tasks/{taskId}/process-context`와 설비의 직접 관계는 현행 Origin, 편집 세션과 strong If-Match 검증을 사용한다. 공용 `/api/process-catalog/admin/**`와 프로젝트 `/logistics/process-mappings/**`는 404다. 이 폐기와 과거 Target route의 410 계약은 별개이며, 보존된 Target 원본 관계 및 삭제 보호는 계속 적용한다.

@@ -536,11 +536,9 @@ test("#730 실제 HTTP Milestone·리소스·WorkArea 원본 ID와 취소 후 �
   await workAreaOriginal.click();
   const areaEditor = page.getByRole("dialog", { name: "작업 구역 수정", exact: true });
   await expect(areaEditor).toBeVisible();
-  await expect(areaEditor.locator("form")).toHaveAttribute("data-canonical-catalog-id", f.workArea.id);
-  await expect(areaEditor.locator("form")).toHaveAttribute("data-catalog-kind", "workAreas");
-  await expect(areaEditor.getByLabel("코드", { exact: true })).toHaveValue(f.workArea.code);
-  await expect(areaEditor.getByLabel("이름", { exact: true })).toHaveValue(f.workArea.name);
-  await expect(areaEditor.getByRole("combobox", { name: "소유 현장 공정", exact: true })).toHaveValue(f.workArea.occurrenceId);
+  await expect(areaEditor.locator("form")).toHaveAttribute("data-project-workarea-id", f.workArea.id);
+  await expect(areaEditor.locator("form")).toHaveAttribute("data-project-process-id", f.processIds[0]);
+  await expect(areaEditor.getByLabel("작업 구역명", { exact: true })).toHaveValue(f.workArea.name);
   await areaEditor.getByRole("button", { name: "취소", exact: true }).click();
   await expect(areaEditor).toHaveCount(0);
   await expect(root).toBeVisible();

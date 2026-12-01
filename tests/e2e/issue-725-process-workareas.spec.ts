@@ -4,7 +4,7 @@ import { expect, isolatedApplicationOptions, test } from "./fixtures/isolated-ap
 import { createTargetProject, targetMasterPassword } from "./fixtures/target-project";
 import { openWorkspaceView, runMasterAction } from "./helpers/workspace-navigation";
 import type { LogisticsMutationResponse, ProjectLogisticsResponse } from "../../src/contracts/logistics";
-import type { ProcessCatalogResponse } from "../../src/contracts/process-catalog";
+import type { ProcessContextResponse } from "../../src/contracts/process-catalog";
 
 // #733 F733-007: #3047.1 captured Next 16 Webpack dev manifest JSON
 // parse failure (HTML500) in the real canonical Project GET, after 4 HTTP200.
@@ -59,31 +59,6 @@ async function assertViewport(page: Page, width: number) {
   if (geometry.dialogScrollWidth !== undefined) expect(geometry.dialogScrollWidth, `${width}px dialog content overflow`).toBeLessThanOrEqual(geometry.dialogClientWidth! + 1);
 }
 
-async function assertTableGeometry(table: Locator, width: number) {
-  await expect(table).toBeVisible();
-  const geometry = await table.evaluate(element => {
-    const rect = (cell: Element) => { const r = cell.getBoundingClientRect(); return { left: r.left, right: r.right, width: r.width }; };
-    const headers = Array.from(element.querySelectorAll("thead tr:first-child > *"), rect);
-    const cells = Array.from(element.querySelectorAll("tbody tr:first-child > *"), rect);
-    let owner: HTMLElement | null = element.parentElement;
-    while (owner && !["auto", "scroll"].includes(getComputedStyle(owner).overflowX)) owner = owner.parentElement;
-    return { headers, cells, tableWidth: element.getBoundingClientRect().width, owner: owner ? { className: owner.className, left: owner.getBoundingClientRect().left, right: owner.getBoundingClientRect().right, width: owner.clientWidth, scrollWidth: owner.scrollWidth, overflow: getComputedStyle(owner).overflowX } : null };
-  });
-  await test.info().attach(`issue-725-table-${width}px`, { contentType: "application/json", body: Buffer.from(JSON.stringify(geometry, null, 2)) });
-  expect(geometry.cells.length, `${width}px table columns`).toBe(geometry.headers.length);
-  geometry.headers.forEach((header, index) => {
-    expect(Math.abs(header.left - geometry.cells[index].left), `${width}px column ${index} left`).toBeLessThanOrEqual(1);
-    expect(Math.abs(header.width - geometry.cells[index].width), `${width}px column ${index} width`).toBeLessThanOrEqual(1);
-    if (index) expect(geometry.cells[index - 1].right, `${width}px adjacent columns`).toBeLessThanOrEqual(geometry.cells[index].left + 1);
-  });
-  expect(geometry.owner, `${width}px table scroll owner`).not.toBeNull();
-  if (geometry.owner && geometry.tableWidth > geometry.owner.width + 1) {
-    expect(geometry.owner.scrollWidth).toBeGreaterThan(geometry.owner.width);
-    expect(["auto", "scroll"]).toContain(geometry.owner.overflow);
-  }
-  return geometry;
-}
-
 async function submitEquipmentEdit(page: Page, dialog: Locator) {
   await dialog.getByRole("button", { name: "저장", exact: true }).click();
   const impact = page.getByRole("dialog", { name: "공유 인스턴스 변경 확인", exact: true });
@@ -117,50 +92,22 @@ test("#725 Target0 독립 공정·WorkArea 관리와 타 공정 E10 다중 연�
   await targets();
   await openWorkspaceView(page, "processes");
   await expect(page.getByRole("tree", { name: "공정·설비 탐색" })).toBeVisible();
-  await page.getByText("기존 공용 기준정보 및 연결 (고급)", { exact: true }).click();
-  await page.getByText("공용 공정 기준정보 관리 (관리자)", { exact: true }).click();
-  const admin = page.locator("details").filter({ has: page.getByText("공용 공정 기준정보 관리 (관리자)", { exact: true }) }).last();
-  await expect(admin).toHaveAttribute("open", "");
-  await expect(admin.getByRole("combobox", { name: "관리 범주", exact: true })).toBeVisible();
-  await admin.getByRole("combobox", { name: "관리 범주", exact: true }).selectOption("workAreas");
-  await expect(admin.getByRole("table")).toContainText("A 작업구역");
-  // The initial fixture proves one WorkArea for A, zero for B, and no fake defaults.
-  expect(f.catalog.data.workAreas.filter(area => area.occurrenceId === f.catalog.data.occurrences.find(row => row.code === "A")!.id)).toHaveLength(1);
-  expect(f.catalog.data.workAreas.filter(area => area.occurrenceId === f.catalog.data.occurrences.find(row => row.code === "B")!.id)).toHaveLength(0);
-  await page.getByLabel("공정 기준정보 검색", { exact: true }).fill("존재하지않는구역");
-  await expect(admin.getByText("조건에 맞는 기준정보가 없습니다.", { exact: true })).toBeVisible();
-  await page.getByLabel("공정 기준정보 검색", { exact: true }).fill("");
-  for (const [owner, code] of [["A", "WA-A2"], ["B", "WA-B"]]) {
-    const add = page.getByRole("button", { name: "작업 구역 추가", exact: true });
-    await add.click();
-    const dialog = page.getByRole("dialog", { name: "작업 구역 추가", exact: true });
-    await expect(dialog.getByLabel("코드", { exact: true })).toBeFocused();
-    await dialog.getByLabel("코드", { exact: true }).fill(code);
-    await dialog.getByLabel("이름", { exact: true }).fill("공유 이름 구역 · Shared WorkArea integration verification extended operational boundary");
-    await dialog.getByRole("combobox", { name: "소유 현장 공정", exact: true }).selectOption(f.catalog.data.occurrences.find(row => row.code === owner)!.id);
-    await dialog.getByRole("button", { name: "저장", exact: true }).click();
-    await expect(dialog).toHaveCount(0);
-    await expect(add).toBeFocused();
+  await expect(page.getByText("기존 공용 기준정보 및 연결 (고급)", { exact: true })).toHaveCount(0);
+  expect((await page.request.get(`${origin}/api/process-catalog/admin`)).status()).toBe(404);
+  expect((await page.request.put(`${f.api}/logistics/process-mappings/${f.processIds[0]}`)).status()).toBe(404);
+  expect(f.catalog.data.projectWorkAreas.filter(area => area.processId === f.processIds[0])).toHaveLength(1);
+  expect(f.catalog.data.projectWorkAreas.filter(area => area.processId === f.processIds[1])).toHaveLength(0);
+  for (const [owner, code] of [[0,"WA-A2"], [1,"WA-B"]] as const) {
+    expect((await f.mutate(`/logistics/processes/${f.processIds[owner]}/work-areas`, {
+      code,name:"같은 이름 구역 · WorkArea integration verification",
+    })).status()).toBe(201);
   }
-  await expect(page.locator('section[aria-labelledby="project-process-mapping-title"]').getByRole("status").filter({ hasText: "현재 프로젝트에는 아직 미적용입니다" })).toBeVisible();
-  await page.getByRole("button", { name: "현장 공정 다시 불러오기", exact: true }).click();
-  const catalogResponse = await page.request.get(`${origin}/api/process-catalog/admin`);
-  const catalog = await catalogResponse.json() as ProcessCatalogResponse;
-  expect(catalog.data.workAreas).toHaveLength(3);
-  const areaA = catalog.data.workAreas.find(area => area.code === "WA-A")!;
-  const areaB = catalog.data.workAreas.find(area => area.code === "WA-B")!;
-  // Project mapping's optional compatibility area does not select equipment areas.
-  const mappingTrigger = page.getByRole("button", { name: "연결 설정 A 공정", exact: true });
-  await mappingTrigger.click();
-  const mappingDialog = page.getByRole("dialog", { name: "프로젝트 공정 연결 설정", exact: true });
-  await mappingDialog.getByRole("combobox", { name: "공정 매핑 기본 구역 (호환)", exact: true }).selectOption(areaA.id);
-  await mappingDialog.getByRole("button", { name: "연결 저장", exact: true }).click();
-  await expect(mappingDialog).toHaveCount(0);
-  await expect(mappingTrigger).toBeFocused();
+  const catalog = await f.readWorkAreas();
+  expect(catalog.data.projectWorkAreas).toHaveLength(3);
+  const areaA = catalog.data.projectWorkAreas.find(area => area.code === "WA-A")!;
+  const areaB = catalog.data.projectWorkAreas.find(area => area.code === "WA-B")!;
   for (const width of [390, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 1000 });
-    measurements.push({ view: "process-mapping", width, ...await assertTableGeometry(page.getByRole("table", { name: "프로젝트 공정별 현장 공정 연결", exact: true }), width) });
-    measurements.push({ view: "catalog-workareas", width, ...await assertTableGeometry(admin.getByRole("table"), width) });
     await assertViewport(page, width);
     const information = page.locator("details.project-info-popover");
     const informationSummary = information.locator(":scope > summary");
@@ -179,17 +126,14 @@ test("#725 Target0 독립 공정·WorkArea 관리와 타 공정 E10 다중 연�
     await expect(informationSummary).toBeFocused();
     await expect(informationPanel).not.toBeVisible();
     await assertViewport(page, width);
-    await mappingTrigger.click();
-    const responsive = page.getByRole("dialog", { name: "프로젝트 공정 연결 설정", exact: true });
-    await expect(responsive).toBeVisible();
+    const trigger = await runMasterAction(page, areaA.name, "수정");
+    const responsive = page.getByRole("dialog", { name: "작업 구역 수정", exact: true });
+    await expect(responsive.getByLabel("작업 구역명",{exact:true})).toBeFocused();
     await assertViewport(page, width);
-    await responsive.getByRole("combobox", { name: "현장 공정", exact: true }).focus();
-    await page.keyboard.press("Tab");
-    await expect(responsive.getByRole("combobox", { name: "공정 매핑 기본 구역 (호환)", exact: true })).toBeFocused();
     await info.attach(`issue-725-process-${width}px`, { body: await responsive.screenshot(), contentType: "image/png" });
     await page.keyboard.press("Escape");
     await expect(responsive).toHaveCount(0);
-    await expect(mappingTrigger).toBeFocused();
+    await expect(trigger).toBeFocused();
   }
   await expect(frame).toHaveAttribute("data-project-gantt-instance", instance!);
   expect(await gantt!.evaluate(element => element.isConnected)).toBe(true);
@@ -352,39 +296,20 @@ test("#725 Target0 독립 공정·WorkArea 관리와 타 공정 E10 다중 연�
   await expect(frame).toHaveAttribute("data-project-gantt-instance", stableInstance!);
   expect(await stableGantt!.evaluate(element => element.isConnected)).toBe(true);
   await info.attach("issue-725-geometry", { contentType: "application/json", body: Buffer.from(JSON.stringify(measurements, null, 2)) });
-  await info.attach("issue-725-acceptance", { contentType: "application/json", body: Buffer.from(JSON.stringify({ widths: [390, 768, 1024, 1440, 1920], targetCount: 0, equipmentCount: 1, quantity: 10, selectedWorkAreaCounts: [0, 2, 1, 0], workAreaOwners: [areaA.occurrenceId, areaB.occurrenceId], mutationCount: writeCount, restart: true })) });
+  await info.attach("issue-725-acceptance", { contentType: "application/json", body: Buffer.from(JSON.stringify({ widths: [390, 768, 1024, 1440, 1920], targetCount: 0, equipmentCount: 1, quantity: 10, selectedWorkAreaCounts: [0, 2, 1, 0], workAreaOwners: [areaA.processId, areaB.processId], mutationCount: writeCount, restart: true })) });
 });
 
 
-test("#725 비활성 기본 구역과 중복 occurrence 매핑에서도 활성 구역 단일 owner 선택·저장", async ({ page, isolatedApplication: origin, observeIsolatedApi }) => {
+test("#725 비활성 구역은 신규 연결을 거절하고 다른 소유 공정의 활성 구역은 정확히 저장한다", async ({ page, isolatedApplication: origin, observeIsolatedApi }) => {
   const f = await createTargetProject(page, origin, observeIsolatedApi);
-  const occurrence = f.catalog.data.occurrences.find(row => row.code === "A")!;
-  const defaultArea = f.catalog.data.workAreas.find(row => row.code === "WA-A")!;
-  const areaResponse = await page.request.post(`${origin}/api/process-catalog/admin/work-areas`, {
-    headers: { Origin: origin, "If-Match": `"${f.catalog.data.processCatalogRevision}"` },
-    data: { occurrenceId: occurrence.id, code: "WA-SIBLING", name: "활성 공유 구역" },
-  });
-  // The catalog create handler intentionally returns 201; PATCH retains 200.
-  // Keep a strict contract assertion instead of accepting arbitrary 2xx status.
-  expect(areaResponse.status()).toBe(201);
-  const updatedCatalog = await areaResponse.json() as ProcessCatalogResponse;
-  const sibling = updatedCatalog.data.workAreas.find(area => area.code === "WA-SIBLING")!;
-  // Two project process IDs deliberately share one physical occurrence.
-  await f.mutate(`/logistics/process-mappings/${f.processIds[0]}`, {
-    processCatalogRevision: updatedCatalog.data.processCatalogRevision, occurrenceId: occurrence.id, workAreaId: defaultArea.id,
-  }, "put");
-  await f.mutate(`/logistics/process-mappings/${f.processIds[1]}`, {
-    processCatalogRevision: updatedCatalog.data.processCatalogRevision, occurrenceId: occurrence.id,
-  }, "put");
-  const disabledResponse = await page.request.patch(`${origin}/api/process-catalog/admin/work-areas/${defaultArea.id}`, {
-    headers: { Origin: origin, "If-Match": `"${updatedCatalog.data.processCatalogRevision}"` }, data: { active: false },
-  });
-  expect(disabledResponse.status()).toBe(200);
-  const contextResponse = await page.request.get(`${f.api}/logistics/process-context`);
-  expect(contextResponse.status()).toBe(200);
-  const context = (await contextResponse.json()).data;
-  expect(context.mappings.find((row: { processId: string }) => row.processId === f.processIds[0]))
-    .toMatchObject({ active: false, workAreaSelectionActive: true });
+  const initial = f.catalog.data.projectWorkAreas.find(row => row.code === "WA-A")!;
+  expect((await f.mutate(`/logistics/work-areas/${initial.id}`, {active:false}, "patch")).status()).toBe(200);
+  expect((await f.mutate(`/logistics/processes/${f.processIds[1]}/work-areas`, {
+    code:"WA-SIBLING",name:"활성 구역",
+  })).status()).toBe(201);
+  const {data:context}: ProcessContextResponse = await f.readWorkAreas();
+  const sibling = context.projectWorkAreas.find(row => row.code === "WA-SIBLING")!;
+  expect(sibling).toMatchObject({ active:true,processId:f.processIds[1] });
   const created = await (await f.mutate("/logistics/equipment", {
     processId: f.processIds[0], code: "E-DUP", name: "공유 WorkArea 설비",
     equipmentType: "amr", managementUnit: "fleet", quantity: 10,
@@ -402,10 +327,16 @@ test("#725 비활성 기본 구역과 중복 occurrence 매핑에서도 활성 �
   const linkB = { processId: f.processIds[1], workAreaId: sibling.id };
   const duplicate = await page.request.patch(`${f.api}${equipmentPath}`, {
     headers: { Origin: origin, "If-Match": `"${current.revision}"` },
-    data: { processCatalogRevision: context.processCatalogRevision, workAreaLinks: [linkA, linkB] },
+    data: { processCatalogRevision: context.processCatalogRevision, workAreaLinks: [linkA, linkA] },
   });
   expect(duplicate.status()).toBe(400);
   expect((await duplicate.json()).error.code).toBe("PROCESS_CONTEXT_DUPLICATE");
+  const inactive = await page.request.patch(`${f.api}${equipmentPath}`, {
+    headers:{Origin:origin,"If-Match":`"${current.revision}"`},
+    data:{processCatalogRevision:context.processCatalogRevision,workAreaLinks:[{processId:f.processIds[0],workAreaId:initial.id}]},
+  });
+  expect(inactive.status()).toBe(409);
+  expect((await inactive.json()).error.code).toBe("PROCESS_CATALOG_INACTIVE");
   await f.mutate(equipmentPath, { processCatalogRevision: context.processCatalogRevision, workAreaLinks: [linkB] }, "patch");
   const savedResponse = await page.request.get(`${f.api}/logistics`);
   expect(savedResponse.status()).toBe(200);
@@ -416,6 +347,6 @@ test("#725 비활성 기본 구역과 중복 occurrence 매핑에서도 활성 �
     workAreaLinks: [{ processId: f.processIds[1], workAreaId: sibling.id }],
   });
   expect(saved.equipmentWorkAreas).toEqual([{
-    equipmentId, processId: f.processIds[1], occurrenceId: occurrence.id, workAreaId: sibling.id,
+    equipmentId, processId: f.processIds[1], occurrenceId: null, workAreaId: sibling.id,
   }]);
 });

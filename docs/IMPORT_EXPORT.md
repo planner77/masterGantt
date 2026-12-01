@@ -507,3 +507,8 @@ Resource report/detail/drill의 R2 Target 확장은 WBS JSON/CSV·Copy/Template 
 ## Issue #931 WorkArea 유형 배치의 이관
 
 프로젝트 복사와 물류 그래프의 템플릿에서 WorkArea 원본에 선택적 `equipmentTypes` 배열을 담는다. 새 프로젝트의 WorkArea ID를 발급하고 글로벌 유형 code를 참조한다. 일반 Project JSON/Excel 일정 이관은 기존 범위 경계를 적용한다.
+
+
+## #933 Template v9와 직접 WorkArea
+
+프로젝트 복사와 Template v9는 프로젝트 소유 WorkArea, Task/설비 링크, 구역별 설비 유형 배치 및 기존 Target 관계를 직접 참조로 보존한다. 복원은 스냅샷 키에서 새 프로젝트의 WorkArea ID를 만들고 실제 공정 소유를 확인한다. 공용 참조가 없는 이전 Template은 지원한다. 공용 매핑·occurrence가 포함된 입력이나 다른 공정 구역 참조는 전체 작업을 취소한다. 일정 JSON·Excel과 승인된 리소스 보고서의 손실 방지 규칙은 계속 적용된다.

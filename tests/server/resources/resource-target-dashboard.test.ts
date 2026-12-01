@@ -61,21 +61,20 @@ describe("#620 canonical SQLite Target Resource report", () => {
     expect(nodes.reduce((sum, node) => sum + node.summary.effort.plannedMd!, 0)).toBe(10);
     expect(report.summary.effort.plannedMd).toBe(5);
   });
-  it("maps Process Type, occurrence, optional WorkArea and null axes through explicit project mapping", () => {
+  it("maps direct Process, optional WorkArea and null axes through stored ownership", () => {
     const f = fixture();
-    for (const filter of [{ processTypeIds: [f.processTypeId] }, { processOccurrenceIds: [f.occurrenceId] }, { projectProcessIds: [f.process.publicId] }]) {
-      const report = f.service.getDashboard(f.project.publicId, filter)!;
-      expect(report.summary.assignmentCount).toBe(4); expect(report.diagnostics.denominator).toBe(4);
-    }
+    const report = f.service.getDashboard(f.project.publicId, { projectProcessIds: [f.process.publicId] })!;
+    expect(report.summary.assignmentCount).toBe(4);
+    expect(report.diagnostics.denominator).toBe(4);
     expect(f.service.getDashboard(f.project.publicId, { workAreaIds: [f.areaId] })!.summary.assignmentCount).toBe(4);
     expect(f.service.getDashboard(f.project.publicId, { workAreaIds: ["unassigned"] })!.summary.assignmentCount).toBe(2);
     const unlinked = f.service.getDashboard(f.project.publicId, { targetIds: ["unassigned"] })!;
     expect(unlinked.summary.assignmentCount).toBe(1); expect(unlinked.targetProjection!.diagnostics.legacyOnlyTaskCount).toBe(1);
-    const byType = f.service.getDashboard(f.project.publicId, { projectionOrder: ["processType", "target"] })!;
-    expect(byType.targetProjection!.children.find(row => row.id === f.processTypeId)!.name).toBe("Assembly");
+    const byType = f.service.getDashboard(f.project.publicId, { projectionOrder: ["process", "target"] })!;
+    expect(byType.targetProjection!.children.find(row => row.id === f.process.publicId)!.name).toBe("Process");
     expect(() => f.service.getDashboard(f.project.publicId, { processTypeIds: [randomUUID()] })).toThrowError(expect.objectContaining({ status: 400, code: "INVALID_SELECTION" }));
     const foreign = fixture();
-    expect(() => f.service.getDashboard(f.project.publicId, { processTypeIds: [foreign.processTypeId] })).toThrowError(expect.objectContaining({ status: 400 }));
+    expect(() => f.service.getDashboard(f.project.publicId, { projectProcessIds: [foreign.process.publicId] })).toThrowError(expect.objectContaining({ status: 400 }));
   });
   it("keeps T0 unassigned/group-only diagnostics and exact Assignment source intersection including full reference", () => {
     const f = fixture(), filters: ResourceDashboardFilterInput = { targetIds: [f.targets[0].id], resourceIds: [f.resources.get("R1")!.publicId] };
@@ -112,26 +111,23 @@ describe("#620 canonical SQLite Target Resource report", () => {
   it.each([
     ["logistics_targets", "name", "Changed Target", "public_id", "target"],
     ["project_equipment", "active", 0, "public_id", "equipment"],
-    ["process_types", "name", "Changed Type", "public_id", "processType"],
-    ["site_product_processes", "active", 0, "public_id", "occurrence"],
-    ["work_areas", "name", "Changed WorkArea", "public_id", "area"],
+    ["project_processes", "name", "Changed Process", "public_id", "process"],
+    ["project_work_areas", "name", "Changed WorkArea", "public_id", "area"],
     ["logistics_equipment_types", "name", "Changed AMR", "code", "amr"],
-    ["project_process_occurrence_mappings", "work_area_id", 1, "project_id", "project"],
   ] as const)("fingerprints raw %s.%s changes without relying on revision increments", (table, field, value, column, entity) => {
     const f = fixture(), filters = { targetIds: [f.targets[0].id] }, report = f.service.getDashboard(f.project.publicId, filters)!;
-    const ids = { target: f.targets[0].id, equipment: f.equipment[0].publicId, processType: f.processTypeId, occurrence: f.occurrenceId, area: f.areaId, amr: "amr", project: f.project.id };
-    const revised = column === "project_id" ? (f.database.prepare("SELECT id FROM work_areas WHERE public_id=?").get(f.areaId) as { id: number }).id : value;
-    f.database.prepare(`UPDATE ${table} SET ${field}=? WHERE ${column}=?`).run(revised, ids[entity]);
+    const ids = { target: f.targets[0].id, equipment: f.equipment[0].publicId, process: f.process.publicId, area: f.areaId, amr: "amr", project: f.project.id };
+    f.database.prepare(`UPDATE ${table} SET ${field}=? WHERE ${column}=?`).run(value, ids[entity]);
     expect(f.service.getDashboard(f.project.publicId, filters)!.snapshotId).not.toBe(report.snapshotId);
     expect(() => f.service.getDetails(f.project.publicId, filters, detail(report.snapshotId))).toThrowError(expect.objectContaining({ status: 409, code: "REPORT_STALE" }));
     expect(() => f.service.query(f.project.publicId, { sourceContext: report.resourceScopeContext!, scope: { kind: "exactAssignments", assignmentIds: [] }, filters: { targetIds: [randomUUID()] }, projection: { kind: "report" } })).toThrowError(expect.objectContaining({ status: 409 }));
   });
   it("reads graph and master names from one WAL transaction and reproduces fingerprint after persisted reopen", () => {
     const dir = mkdtempSync(join(tmpdir(), "resource-target-")); dirs.push(dir);
-    const filename = join(dir, "data.sqlite3"), f = fixture(filename), filter: ResourceDashboardFilterInput = { projectionOrder: ["processType", "target"] }, baseline = f.service.getDashboard(f.project.publicId, filter)!;
+    const filename = join(dir, "data.sqlite3"), f = fixture(filename), filter: ResourceDashboardFilterInput = { projectionOrder: ["process", "target"] }, baseline = f.service.getDashboard(f.project.publicId, filter)!;
     const other = openDatabase({ filename, migrationsDirectory: join(process.cwd(), "db/migrations") }).database;
     try {
-      const clock = vi.fn(() => { other.prepare("UPDATE process_types SET name='Concurrent Type' WHERE public_id=?").run(f.processTypeId); return new Date(RESOURCE_DASHBOARD_NOW); });
+      const clock = vi.fn(() => { other.prepare("UPDATE project_processes SET name='Concurrent Process' WHERE public_id=?").run(f.process.publicId); return new Date(RESOURCE_DASHBOARD_NOW); });
       const snapshot = new ResourceDashboardService(f.database, { clock, mdPerMmEnvironment: "21" }).getDashboard(f.project.publicId, filter)!;
       expect(snapshot.snapshotId).toBe(baseline.snapshotId); expect(snapshot.targetProjection).toEqual(baseline.targetProjection);
     } finally { other.close(); }

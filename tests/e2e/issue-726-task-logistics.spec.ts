@@ -155,7 +155,7 @@ test("#726 Target0에서 기존 Task에 원본 설비·System 직접 연결, 중
     await unauthenticated.close();
   }
   const linkedEquipment = originals.equipment.find(row => row.code === "AMR-A")!;
-  const workAreaLinks = [{ processId: f.processIds[0], workAreaId: f.catalog.data.workAreas.find(row => row.code === "WA-A")!.id }];
+  const workAreaLinks = [{ processId: f.processIds[0], workAreaId: f.catalog.data.projectWorkAreas.find(row => row.code === "WA-A")!.id }];
   const placement = await page.request.patch(`${f.api}/logistics/equipment/${linkedEquipment.id}`, { headers, data: {
     processCatalogRevision: f.catalog.data.processCatalogRevision, workAreaLinks,
   } });
@@ -247,7 +247,7 @@ test("#726 Task 공정 0..N·WorkArea self/subtree 원본 연결, 초안·오류
   const f = await createTargetProject(page, isolatedApplication, observeIsolatedApi);
   const originals = await seedOriginals(f);
   const initialTasks = (await f.snapshot()).data.tasks;
-  const areaA = f.catalog.data.workAreas.find(row => row.code === "WA-A")!;
+  const areaA = f.catalog.data.projectWorkAreas.find(row => row.code === "WA-A")!;
   const contextUrl = `${f.api}/tasks/${f.task.taskId}/process-context`;
   // Like the existing #667 post-Editor canonical checks, verify persisted
   // context over the same-origin browser transport, not a pooled APIRequestContext

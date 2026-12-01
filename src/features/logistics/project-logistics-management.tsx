@@ -89,7 +89,6 @@ export interface ProjectLogisticsManagementProps {
   onStageSchedule?: (taskIds: string[]) => void;
   onWbsSchedule?: (request: WbsViewScheduleRequest) => void;
   onWbsOpenEntity?: (dimension: WbsViewDimension, id: string, trigger: HTMLElement) => void;
-  onLegacyWorkAreaRequest?: (sequence:number)=>void;
   workAreaOpenRequest?: {id:string;sequence:number;trigger:HTMLElement}|null;
   wbsEntityOpenRequest?: { dimension: WbsViewDimension; id: string; sequence: number; trigger: HTMLElement } | null;
   onWbsEntityRequestHandled?: () => void;
@@ -119,7 +118,7 @@ type FocusableMasterKind = "process" | "equipment" | "system";
 
 export function ProjectLogisticsManagement({
   kpiSourceRefreshKey = 0, subview, onSubviewChange, onSubviewFocusUnavailable, hideSubviewNavigation = false, perspective, onPerspectiveChange,
-  onLegacyWorkAreaRequest, workAreaOpenRequest, wbsEntityOpenRequest, onWbsEntityRequestHandled, onWbsSchedule, onWbsOpenEntity,
+  workAreaOpenRequest, wbsEntityOpenRequest, onWbsEntityRequestHandled, onWbsSchedule, onWbsOpenEntity,
   tasks = [], active = true, busy = false, onStageOpen, onStageSchedule, onLogisticsTaskOpen, onResourceSchedule, onOpenAssignment, onKpiResourceOpen,
   publicId,
   revision,
@@ -620,7 +619,7 @@ export function ProjectLogisticsManagement({
         }
         break;
       case "addEquipment":
-        if (area && (!masterContextReady || !area.active || !area.editable || area.source !== "project")) break;
+        if (area && (!masterContextReady || !area.active || !area.editable)) break;
         wbsEntityTrigger.current = trigger;
         setEquipmentModal({ open: true, mode: "create", seed: {
           processId: process?.id, type: node.type?.code,
@@ -895,7 +894,7 @@ export function ProjectLogisticsManagement({
         process={logistics.processes.find(process => process.id === selectedProcessId)}
         onMutated={onLogisticsMutated} onUnauthorized={onUnauthorized} onRequireRefresh={onRequireRefresh}
         onInteractionLocked={setWorkareaLocked} onContextLoaded={setWorkareaContext} onSelectProcess={setSelectedProcessId}
-        onLegacyRequest={onLegacyWorkAreaRequest} openRequest={workAreaOpenRequest} onRequestHandled={onWbsEntityRequestHandled}
+        openRequest={workAreaOpenRequest} onRequestHandled={onWbsEntityRequestHandled}
         command={areaCommand} onCommandHandled={() => setAreaCommand(null)} onContextStatus={reportAreaStatus} /> : null}
       {/* Sub-panel 0: Dashboard */}
       <div
@@ -1012,7 +1011,7 @@ export function ProjectLogisticsManagement({
         </div>
         {selectedProcessId && !logistics.processes.some(p=>p.id===selectedProcessId)?<p role="status">{t("선택한 공정이 최신 목록에 없습니다. 다른 공정을 선택해 주세요.")}</p>:null}
         <ProjectWorkareaManagement publicId={publicId} revision={revision} editable={editable} active={active && activeSubTab === "processes"} busy={busy || isSubmitting}
-          process={logistics.processes.find(p=>p.id===selectedProcessId)} onMutated={onLogisticsMutated} onUnauthorized={onUnauthorized} onRequireRefresh={onRequireRefresh} onInteractionLocked={setWorkareaLocked} onContextLoaded={setWorkareaContext} onSelectProcess={setSelectedProcessId} onLegacyRequest={onLegacyWorkAreaRequest} openRequest={workAreaOpenRequest} onRequestHandled={onWbsEntityRequestHandled}/>
+          process={logistics.processes.find(p=>p.id===selectedProcessId)} onMutated={onLogisticsMutated} onUnauthorized={onUnauthorized} onRequireRefresh={onRequireRefresh} onInteractionLocked={setWorkareaLocked} onContextLoaded={setWorkareaContext} onSelectProcess={setSelectedProcessId} openRequest={workAreaOpenRequest} onRequestHandled={onWbsEntityRequestHandled}/>
       </div>
 
       {/* Sub-panel 2: Equipment */}
@@ -1785,7 +1784,7 @@ function EquipmentDialog({
         if (response.status === 401 || response.status === 403) onUnauthorized();
         if (!response.ok) throw new Error();
         const result = await response.json() as ProcessContextResponse;
-        if (result.data.projectRevision !== draftRevision || (result.data.projectWorkAreas !== undefined && !validProjectWorkareas(result.data.projectWorkAreas)) || !Array.isArray(result.data.workAreas) || !Array.isArray(result.data.occurrences) || !Array.isArray(result.data.mappings)) throw new Error();
+        if (result.data.projectRevision !== draftRevision || !validProjectWorkareas(result.data.projectWorkAreas) || !Number.isSafeInteger(result.data.processCatalogRevision) || (result.data.permission !== "edit" && result.data.permission !== "readonly")) throw new Error();
         if (!controller.signal.aborted) { setContext(result.data); setContextState("ready"); }
       } catch { if (!controller.signal.aborted) setContextState("error"); }
     })();

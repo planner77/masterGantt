@@ -141,7 +141,7 @@ describe("Issue #617 explicit binding transfer and hierarchy",()=>{
       const templates=new ProjectTemplateService(f.db,{clock:()=>now,hashPassword});
       const template=templates.createTemplateFromProject(f.auth,f.revision(),{name:"Bindings"});
       const saved=JSON.parse(f.db.prepare("SELECT content_json FROM project_templates WHERE public_id=?").pluck().get(template.id) as string);
-      expect(saved.logistics.schemaVersion).toBe(8);
+      expect(saved.logistics.schemaVersion).toBe(9);
       expect(saved.logistics.taskTargetBindings).toHaveLength(2);
       const instantiated=await templates.instantiateProject(template.id,{name:"Template",ownerName:"Owner",editPassword:"password123",projectStartDate:"2026-10-14"});
       const publicIds=[copy.response.data.project.publicId,instantiated.response.data.project.publicId];

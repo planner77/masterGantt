@@ -1,3 +1,4 @@
+import { readProjectWorkAreaRevision } from "../repositories/process-catalog-repository-core";
 import { createHash, randomUUID } from "node:crypto";
 import type Database from "better-sqlite3";
 import type {
@@ -116,8 +117,8 @@ export function parseTargetUpdate(input: unknown): UpdateLogisticsTargetRequest 
 interface TargetRow {
   id: number; public_id: string; project_id: number; code: string; name: string;
   scope: LogisticsTargetScope; project_process_id: number | null;
-  occurrence_id: number | null; work_area_id: number | null;
-  process_public_id: string | null; occurrence_public_id: string | null; area_public_id: string | null;
+  work_area_id: number | null;
+  process_public_id: string | null; area_public_id: string | null;
   active: number; description: string; created_at: string; updated_at: string;
 }
 interface MemberRow {
@@ -128,11 +129,10 @@ interface MemberRow {
   process_matches: number;
 }
 const targetSql = [
-  "SELECT t.*, pp.public_id AS process_public_id, o.public_id AS occurrence_public_id,",
+  "SELECT t.*, pp.public_id AS process_public_id,",
   "w.public_id AS area_public_id FROM logistics_targets t",
   "LEFT JOIN project_processes pp ON pp.project_id=t.project_id AND pp.id=t.project_process_id",
-  "LEFT JOIN site_product_processes o ON o.id=t.occurrence_id",
-  "LEFT JOIN work_areas w ON w.id=t.work_area_id"
+  "LEFT JOIN project_work_areas w ON w.project_id=t.project_id AND w.process_id=t.project_process_id AND w.id=t.work_area_id"
 ].join(" ");
 const memberSql = [
   "SELECT m.*, COALESCE(e.public_id,s.public_id) entity_public_id,",
@@ -213,7 +213,7 @@ export class LogisticsTargetService {
     }
     return {
       id:row.public_id, code:row.code, name:row.name, scope:row.scope,
-      projectProcessId:row.process_public_id, occurrenceId:row.occurrence_public_id,
+      projectProcessId:row.process_public_id, occurrenceId:null,
       workAreaId:row.area_public_id, active:row.active===1, description:row.description,
       members:members.map(asMember), warnings, createdAt:row.created_at,updatedAt:row.updated_at,
     };
@@ -270,38 +270,19 @@ export class LogisticsTargetService {
       processPublicId:string|null, workAreaPublicId:string|null) {
     if (targetScope==="project_common") {
       if (processPublicId!==null || workAreaPublicId!==null) return invalid("TARGET_COMMON_PROCESS_FORBIDDEN");
-      return {processId:null,occurrenceId:null,workAreaId:null};
+      return {processId:null,workAreaId:null};
     }
     if (!processPublicId) return invalid("TARGET_PROCESS_REQUIRED");
     const p=this.logistics.findProcessByPublicId(projectId,uuid(processPublicId));
     if (!p || p.active===0) return conflict("TARGET_PROCESS_INVALID");
-    const m = this.db.prepare(
-      "SELECT m.*,o.active occurrence_active,pt.active type_active, " +
-      "COALESCE(st.active,1) standard_active,b.active business_unit_active, " +
-      "pr.active product_active,si.active site_active " +
-      "FROM project_process_occurrence_mappings m " +
-      "JOIN site_product_processes o ON o.id=m.occurrence_id " +
-      "JOIN process_types pt ON pt.id=o.process_type_id " +
-      "LEFT JOIN product_standard_processes st ON st.id=o.standard_process_id " +
-      "JOIN project_master_items b ON b.id=o.business_unit_id " +
-      "JOIN project_master_items pr ON pr.id=o.product_id " +
-      "JOIN project_master_items si ON si.id=o.site_entity_id " +
-      "WHERE m.project_id=? AND m.project_process_id=?",
-    ).get(projectId,p.id) as ({
-      occurrence_id:number;occurrence_active:number;type_active:number;standard_active:number;
-      business_unit_active:number;product_active:number;site_active:number;
-    }|undefined);
-    if (!m || [m.occurrence_active,m.type_active,m.standard_active,
-      m.business_unit_active,m.product_active,m.site_active].some(active=>active!==1))
-      return conflict("TARGET_PROCESS_MAPPING_REQUIRED");
     let areaId:number|null=null;
     if (workAreaPublicId) {
-      const a=this.db.prepare("SELECT id,occurrence_id,active FROM work_areas WHERE public_id=?")
-        .get(uuid(workAreaPublicId)) as {id:number;occurrence_id:number;active:number}|undefined;
-      if (!a || a.occurrence_id!==m.occurrence_id || a.active!==1) return conflict("TARGET_WORK_AREA_MISMATCH");
+      const a=this.db.prepare("SELECT id,active FROM project_work_areas WHERE project_id=? AND process_id=? AND public_id=?")
+        .get(projectId,p.id,uuid(workAreaPublicId)) as {id:number;active:number}|undefined;
+      if (!a || a.active!==1) return conflict("TARGET_WORK_AREA_MISMATCH");
       areaId=a.id;
     }
-    return {processId:p.id,occurrenceId:m.occurrence_id,workAreaId:areaId};
+    return {processId:p.id,workAreaId:areaId};
   }
   private instance(projectId:number, targetScope:LogisticsTargetScope, processId:number|null,
       value:LogisticsTargetMemberInput, allowInactive:boolean) {
@@ -393,8 +374,8 @@ export class LogisticsTargetService {
       const resolved=input.members.map(m=>this.inline(projectId,input.scope,where.processId,m,now));
       this.ensureUniqueMembers(resolved);
       const targetId=this.id();
-      const inserted=this.db.prepare("INSERT INTO logistics_targets(public_id,project_id,code,name,scope,project_process_id,occurrence_id,work_area_id,active,description,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)")
-        .run(targetId,projectId,input.code,input.name,input.scope,where.processId,where.occurrenceId,
+      const inserted=this.db.prepare("INSERT INTO logistics_targets(public_id,project_id,code,name,scope,project_process_id,work_area_id,active,description,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)")
+        .run(targetId,projectId,input.code,input.name,input.scope,where.processId,
           where.workAreaId,input.active?1:0,input.description??"",now,now);
       for (const m of resolved) this.addMember(projectId,Number(inserted.lastInsertRowid),m,input.scope,where.processId,now);
       const anchor=this.db.prepare(
@@ -422,7 +403,7 @@ export class LogisticsTargetService {
     const {impactToken: _token,confirmImpact: _confirmed,...patch}=input;
     void _token; void _confirmed;
     const canonicalPatch={...patch,...(patch.members?{members:[...patch.members].sort((a,b)=>(a.kind+":"+a.entityId).localeCompare(b.kind+":"+b.entityId))}:{})};
-    const catalogs=[this.db.prepare("SELECT revision FROM process_catalog_state WHERE id=1").get(),this.db.prepare("SELECT revision FROM logistics_type_catalog_state WHERE id=1").get()];
+    const catalogs=[{ revision:readProjectWorkAreaRevision(this.db) },this.db.prepare("SELECT revision FROM logistics_type_catalog_state WHERE id=1").get()];
     const impactToken=createHash("sha256").update(JSON.stringify({revision,catalogs,target,existing,snapshot,patch:canonicalPatch})).digest("hex");
     return {projectRevision:revision,targetId:target.public_id,impactToken,
       wholeBindingIds:targetBindings.filter(b=>b.selection==="whole").map(b=>b.id).sort(),
@@ -464,17 +445,17 @@ export class LogisticsTargetService {
       const locationChanged=nextScope!==current.scope || nextProcess!==current.process_public_id ||
         nextArea!==current.area_public_id;
       // Existing inactive references are retained during unrelated metadata edits.
-      // New/reparented references must pass the complete active mapping path.
+      // New/reparented references must pass the active Project process and WorkArea ownership.
       const where=locationChanged
         ? this.location(projectId,nextScope,nextProcess,nextArea)
-        : {processId:current.project_process_id,occurrenceId:current.occurrence_id,
+        : {processId:current.project_process_id,
            workAreaId:current.work_area_id};
       const details=[input.code??current.code,input.name??current.name,nextScope,
-        where.processId,where.occurrenceId,where.workAreaId,
+        where.processId,where.workAreaId,
         input.active===undefined?current.active:(input.active?1:0),
         input.description??current.description] as const;
       const old=[current.code,current.name,current.scope,current.project_process_id,
-        current.occurrence_id,current.work_area_id,current.active,current.description];
+        current.work_area_id,current.active,current.description];
       const metadataChanged=details.some((d,i)=>d!==old[i]);
       const existing=this.members(projectId,[current.id]).get(current.id)??[];
       const desiredSource=input.members;
@@ -508,7 +489,7 @@ export class LogisticsTargetService {
           {kind:m.kind,entityId:m.entity_public_id},true);
       }
       if (metadataChanged) {
-        this.db.prepare("UPDATE logistics_targets SET code=?,name=?,scope=?,project_process_id=?,occurrence_id=?,work_area_id=?,active=?,description=?,updated_at=? WHERE project_id=? AND id=?")
+        this.db.prepare("UPDATE logistics_targets SET code=?,name=?,scope=?,project_process_id=?,work_area_id=?,active=?,description=?,updated_at=? WHERE project_id=? AND id=?")
           .run(...details,now,projectId,current.id);
       }
       if (desired) {
@@ -542,17 +523,25 @@ export class LogisticsTargetService {
  * Called inside ProjectCopyService's encompassing IMMEDIATE transaction, never advancing revision. */
 export function copyLogisticsTargets(db:Database.Database,sourceId:number,targetId:number,
   processIds:Map<number,number>,equipmentIds:Map<number,number>,systemIds:Map<number,number>,
-  now:string):number {
+  now:string, workAreaPublicIds: ReadonlyMap<string, string> = new Map()):number {
   const targets=db.prepare("SELECT * FROM logistics_targets WHERE project_id=? ORDER BY id")
-    .all(sourceId) as Array<{id:number;code:string;name:string;scope:LogisticsTargetScope;project_process_id:number|null;occurrence_id:number|null;work_area_id:number|null;active:number;description:string}>;
+    .all(sourceId) as Array<{id:number;code:string;name:string;scope:LogisticsTargetScope;project_process_id:number|null;work_area_id:number|null;active:number;description:string}>;
   for (const t of targets) {
     const processId=t.project_process_id===null?null:processIds.get(t.project_process_id);
     if (t.project_process_id!==null && processId===undefined) return conflict("TARGET_COPY_MAPPING_MISSING");
-    const mapping=processId===null?null:db.prepare("SELECT occurrence_id FROM project_process_occurrence_mappings WHERE project_id=? AND project_process_id=?")
-      .get(targetId,processId) as {occurrence_id:number}|undefined;
-    if (processId!==null && (!mapping || mapping.occurrence_id!==t.occurrence_id)) return conflict("TARGET_COPY_OCCURRENCE_MISMATCH");
-    const inserted=db.prepare("INSERT INTO logistics_targets(public_id,project_id,code,name,scope,project_process_id,occurrence_id,work_area_id,active,description,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)")
-      .run(randomUUID(),targetId,t.code,t.name,t.scope,processId??null,t.occurrence_id,t.work_area_id,t.active,t.description,now,now);
+    let workAreaId: number | null = null;
+    if (t.work_area_id !== null) {
+      const sourceArea = db.prepare("SELECT public_id FROM project_work_areas WHERE project_id=? AND id=?")
+        .pluck().get(sourceId, t.work_area_id) as string | undefined;
+      const copiedArea = sourceArea === undefined ? undefined : workAreaPublicIds.get(sourceArea);
+      const area = copiedArea === undefined ? undefined : db.prepare(
+        "SELECT id FROM project_work_areas WHERE project_id=? AND process_id=? AND public_id=?",
+      ).pluck().get(targetId, processId, copiedArea) as number | undefined;
+      if (area === undefined) return conflict("TARGET_COPY_WORK_AREA_MISSING");
+      workAreaId = area;
+    }
+    const inserted=db.prepare("INSERT INTO logistics_targets(public_id,project_id,code,name,scope,project_process_id,work_area_id,active,description,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)")
+      .run(randomUUID(),targetId,t.code,t.name,t.scope,processId??null,workAreaId,t.active,t.description,now,now);
     const members=db.prepare("SELECT * FROM logistics_target_members WHERE project_id=? AND target_id=? ORDER BY id")
       .all(sourceId,t.id) as Array<{kind:"equipment"|"system";equipment_id:number|null;system_id:number|null}>;
     if (!members.length) return conflict("TARGET_COPY_EMPTY");

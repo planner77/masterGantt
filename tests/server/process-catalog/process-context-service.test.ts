@@ -36,12 +36,11 @@ function setup(filename=':memory:') {
  const token=createSessionToken();new EditSessionRepository(db).insert({projectId:project.id,tokenHash:token.tokenHash,authVersion:project.authVersion,createdAt:now.toISOString(),expiresAt:sessionExpiry(now).toISOString()});
  const projectService=new TaskFieldProjectService(db,{clock:()=>now}),authorization=projectService.authorize(project.publicId,token.rawToken);if(authorization.kind!=='authorized')throw new Error('fixture');const auth=authorization.authorization;
  const revision=()=>projects.findById(project.id)!.revision,catalog=new ProcessCatalogService(db,{clock:()=>now}),contexts=new ProcessContextRepository(db),logistics=new LogisticsService(db,{clock:()=>now});
- const triple={businessUnitId:bu.publicId,productId:product.publicId,siteEntityId:site.publicId};
- const type=catalog.mutate(admin.rawToken,contexts.revision(),'types','create',null,{code:'T',name:'T'}).data.types[0];
  const processes= ['A','B'].map(code=>logistics.createProcess(auth,revision(),{code,name:code}).data.logistics.processes.find(p=>p.code===code)!);
- const occurrences=['A','B'].map(code=>catalog.mutate(admin.rawToken,contexts.revision(),'occurrences','create',null,{...triple,code,name:code,processTypeId:type.id}).data.occurrences.find(o=>o.code===code)!);
- for(let i=0;i<2;i++)catalog.mapProjectProcess(auth,revision(),processes[i].id,{processCatalogRevision:contexts.revision(),occurrenceId:occurrences[i].id});
- const areas=['A1','A2','B1'].map((code,i)=>catalog.mutate(admin.rawToken,contexts.revision(),'workAreas','create',null,{code,name:'동일 구역명',occurrenceId:occurrences[i===2?1:0].id}).data.workAreas.find(a=>a.code===code)!);
+ const areas=['A1','A2','B1'].map((code,i)=>{
+  const operation=logistics.mutateWorkArea(auth,revision(),'create',processes[i===2?1:0].id,{code,name:'동일 구역명'}).data.operation;
+  return catalog.context(project.publicId).data.projectWorkAreas.find(area=>area.id===operation.targetPublicId)!;
+ });
  const areaLinks=areas.map((area,i)=>({processId:processes[i===2?1:0].id,workAreaId:area.id}));
  const task=(type:'task'|'summary'='task',parentId:number|null=null)=>{
   const publicId=randomUUID();const row=db.prepare(`INSERT INTO tasks(project_id,external_id,public_id,name,type,schedule_mode,requested_start,start_date,end_date,duration,progress,status,parent_id,sort_order,created_at,updated_at) VALUES(?,?,?,?,?,'auto',?,?,?,?,?,'not_started',?,0,?,?)`).run(project.id,publicId,publicId,type,type,type==='summary'?null:'2026-10-19',type==='summary'?null:'2026-10-19',type==='summary'?null:'2026-10-19',type==='summary'?null:1,type==='summary'?null:0,parentId,now.toISOString(),now.toISOString());return{id:Number(row.lastInsertRowid),publicId};
@@ -52,14 +51,14 @@ function setup(filename=':memory:') {
  const logisticsDependencies={logisticsService:logistics,projectService,applicationBaseUrl:base,environment:'production'};
  const cookie=`${editSessionCookieName('production',new URL(base))}=${token.rawToken}`;
  const request=(body:unknown,options:{cookie?:string;origin?:string;etag?:string;method?:string}={})=>new Request(`${base}/api/projects/${project.publicId}/tasks/task/process-context`,{method:options.method??'PUT',headers:{Origin:options.origin??base,Cookie:options.cookie??cookie,'If-Match':options.etag??`"${revision()}"`,'Content-Type':'application/json'},body:JSON.stringify(body)});
- return{db,project,projects,projectService,auth,token,admin,catalog,contexts,logistics,processes,occurrences,areas,areaLinks,revision,task,equipmentInput,createEquipment,dependencies,logisticsDependencies,cookie,request};
+ return{db,project,projects,projectService,auth,token,admin,catalog,contexts,logistics,processes,areas,areaLinks,revision,task,equipmentInput,createEquipment,dependencies,logisticsDependencies,cookie,request};
 }
 describe('Issue #725 typed process/WorkArea SQLite and HTTP',()=>{
  it('stores cross-process WorkArea 0/1/N without duplicating fleet or creating Targets',()=>{
   const f=setup(),e=f.createEquipment();
   expect(e).toMatchObject({quantity:10,processId:f.processes[0].id,workAreaIds:expect.arrayContaining(f.areas.map(a=>a.id))});
   const snapshot=f.logistics.getLogisticsDto(f.project.id);expect(snapshot.equipment).toHaveLength(1);expect(snapshot.equipmentWorkAreas).toHaveLength(3);
-  expect(snapshot.equipmentWorkAreas).toContainEqual({equipmentId:e.id,...f.areaLinks[2],occurrenceId:f.occurrences[1].id});
+  expect(snapshot.equipmentWorkAreas).toContainEqual({equipmentId:e.id,...f.areaLinks[2],occurrenceId:null});
   for(const links of [[f.areaLinks[1]],[]])f.logistics.updateEquipment(f.auth,f.revision(),e.id,{workAreaLinks:links,processCatalogRevision:f.contexts.revision()});
   expect(f.logistics.getLogisticsDto(f.project.id).equipment[0]).toMatchObject({id:e.id,quantity:10,workAreaIds:[]});
   expect(f.db.prepare('SELECT COUNT(*) FROM logistics_targets').pluck().get()).toBe(0);
@@ -92,35 +91,33 @@ describe('Issue #725 typed process/WorkArea SQLite and HTTP',()=>{
   expect(()=>f.logistics.createEquipment(f.auth,f.revision(),{...f.equipmentInput,code:'INVALID',workAreaLinks:[f.areaLinks[0],{processId:f.processes[0].id,workAreaId:randomUUID()}],processCatalogRevision:f.contexts.revision()})).toThrow();
   expect(f.logistics.getLogisticsDto(f.project.id).equipment).toHaveLength(1);
  });
- it('counts new references and protects owner mapping, global deletion and direct-process deletion',()=>{
+ it('counts new references and protects owned WorkArea and direct-process deletion',()=>{
   const f=setup(),task=f.task();f.createEquipment();
-  expect(f.catalog.getCatalog(f.admin.rawToken).data.workAreas[0].usageCount).toBe(1);
-  expect(()=>f.catalog.mapProjectProcess(f.auth,f.revision(),f.processes[0].id,{processCatalogRevision:f.contexts.revision(),occurrenceId:null})).toThrowError(expect.objectContaining({status:409,code:'PROJECT_PROCESS_MAPPING_IN_USE'}));
-  expect(()=>f.catalog.mutate(f.admin.rawToken,f.contexts.revision(),'workAreas','delete',f.areas[0].id,undefined)).toThrowError(expect.objectContaining({status:409}));
+  expect(f.catalog.context(f.project.publicId).data.projectWorkAreas[0].usageCount).toBe(1);
+  expect(()=>f.logistics.mutateWorkArea(f.auth,f.revision(),'delete',f.areas[0].id)).toThrowError(expect.objectContaining({status:409}));
   const p=f.logistics.createProcess(f.auth,f.revision(),{code:'UNMAPPED',name:'legacy'}).data.logistics.processes.find(p=>p.code==='UNMAPPED')!;
   f.catalog.replaceTaskContext(f.auth,f.revision(),task.publicId,{processCatalogRevision:f.contexts.revision(),processLinks:[{processId:p.id,scope:'self'}],workAreaLinks:[]});
   expect(()=>f.logistics.deleteProcess(f.auth,f.revision(),p.id,true)).toThrowError(expect.objectContaining({code:'PROCESS_IN_USE'}));
  });
- it('counts a Target-only WorkArea reference when mapping defaults and equipment relations are empty',()=>{
+ it('counts a Target-only WorkArea reference with no equipment area links',()=>{
   const f=setup(),equipment=f.createEquipment([]),area=f.areas[1];
-  expect(f.db.prepare('SELECT COUNT(*) FROM project_process_occurrence_mappings WHERE project_id=? AND work_area_id IS NOT NULL').pluck().get(f.project.id)).toBe(0);
   expect(f.contexts.equipmentLinks(f.project.id)).toEqual([]);
-  const usage=()=>f.catalog.getCatalog(f.admin.rawToken).data.workAreas.find(row=>row.id===area.id)!.usageCount;
+  const usage=()=>f.catalog.context(f.project.publicId).data.projectWorkAreas.find(row=>row.id===area.id)!.usageCount;
   expect(usage()).toBe(0);
   const targets=new LogisticsTargetService(f.db,{clock:()=>now});
   const target=targets.create(f.auth,f.revision(),{code:'AREA-TARGET',name:'구역 Target',scope:'process',projectProcessId:f.processes[0].id,workAreaId:area.id,members:[{kind:'equipment',entityId:equipment.id}]}).data.target!;
   expect(usage()).toBe(1);
   const catalogRevision=f.contexts.revision();
-  expect(()=>f.catalog.mutate(f.admin.rawToken,catalogRevision,'workAreas','delete',area.id,undefined)).toThrowError(expect.objectContaining({status:409,code:'PROCESS_CATALOG_IN_USE'}));
+  expect(()=>f.logistics.mutateWorkArea(f.auth,f.revision(),'delete',area.id)).toThrowError(expect.objectContaining({status:409,code:'WORK_AREA_IN_USE'}));
   expect(f.contexts.revision()).toBe(catalogRevision);expect(usage()).toBe(1);
   targets.delete(f.auth,f.revision(),target.id);expect(usage()).toBe(0);
-  f.catalog.mutate(f.admin.rawToken,f.contexts.revision(),'workAreas','delete',area.id,undefined);
-  expect(f.catalog.getCatalog(f.admin.rawToken).data.workAreas.some(row=>row.id===area.id)).toBe(false);
+  f.logistics.mutateWorkArea(f.auth,f.revision(),'delete',area.id);
+  expect(f.catalog.context(f.project.publicId).data.projectWorkAreas.some(row=>row.id===area.id)).toBe(false);
   expect(f.logistics.getLogisticsDto(f.project.id).equipment[0]).toMatchObject({id:equipment.id,quantity:10,workAreaIds:[]});
  });
  it('preserves retained inactive references and rejects newly adding inactive WorkAreas',()=>{
   const f=setup(),e=f.createEquipment([f.areaLinks[0]]);
-  f.catalog.mutate(f.admin.rawToken,f.contexts.revision(),'workAreas','update',f.areas[0].id,{active:false});
+  f.logistics.mutateWorkArea(f.auth,f.revision(),'update',f.areas[0].id,{active:false});
   f.logistics.updateEquipment(f.auth,f.revision(),e.id,{name:'retained',workAreaLinks:[f.areaLinks[0]],processCatalogRevision:f.contexts.revision()});
   expect(()=>f.logistics.createEquipment(f.auth,f.revision(),{...f.equipmentInput,code:'NEW',workAreaLinks:[f.areaLinks[0]],processCatalogRevision:f.contexts.revision()})).toThrowError(expect.objectContaining({status:409}));
  });
@@ -214,7 +211,7 @@ describe('Issue #725 typed process/WorkArea SQLite and HTTP',()=>{
   const f=setup(),task=f.task(),second=f.task(),body={processCatalogRevision:f.contexts.revision(),processLinks:[{processId:f.processes[0].id,scope:'self'}],workAreaLinks:[{...f.areaLinks[0],scope:'self'}]};
   f.catalog.replaceTaskContext(f.auth,f.revision(),task.publicId,body);
   f.logistics.updateProcess(f.auth,f.revision(),f.processes[0].id,{active:false});
-  f.catalog.mutate(f.admin.rawToken,f.contexts.revision(),'workAreas','update',f.areas[0].id,{active:false});body.processCatalogRevision=f.contexts.revision();
+  f.logistics.mutateWorkArea(f.auth,f.revision(),'update',f.areas[0].id,{active:false});body.processCatalogRevision=f.contexts.revision();
   expect(f.catalog.replaceTaskContext(f.auth,f.revision(),task.publicId,body).data.operation.changed).toBe(false);
   expect(()=>f.catalog.replaceTaskContext(f.auth,f.revision(),second.publicId,body)).toThrowError(expect.objectContaining({status:409}));
   f.catalog.replaceTaskContext(f.auth,f.revision(),task.publicId,{processCatalogRevision:f.contexts.revision(),processLinks:[],workAreaLinks:[]});
@@ -237,7 +234,7 @@ describe('Issue #725 typed process/WorkArea SQLite and HTTP',()=>{
    const pending=handleReplaceTaskProcessContext(request,f.project.publicId,task.publicId,f.dependencies);
    if(change==='session') f.db.prepare('UPDATE edit_sessions SET revoked_at=? WHERE id=?').run(now.toISOString(),f.auth.sessionId);
    else if(change==='project') f.db.prepare('UPDATE projects SET revision=revision+1 WHERE id=?').run(f.project.id);
-   else f.db.prepare('UPDATE process_catalog_state SET revision=revision+1').run();
+   else f.db.prepare('UPDATE project_work_area_context_state SET revision=revision+1').run();
    finish(body);expect((await pending).status).toBe(change==='session'?401:412);expect(f.catalog.taskContext(f.project.publicId,task.publicId).data.context.processLinks).toBeNull();
   }
  });
@@ -249,7 +246,7 @@ describe('Issue #725 typed process/WorkArea SQLite and HTTP',()=>{
   const legacyTaskId=randomUUID();prior.prepare("INSERT INTO tasks(project_id,external_id,public_id,name,type,schedule_mode,requested_start,start_date,end_date,duration,progress,status,sort_order,created_at,updated_at) VALUES(?,?,?,'legacy','task','auto','2026-10-19','2026-10-19','2026-10-19',1,0,'not_started',0,?,?)").run(legacyProject.id,legacyTaskId,legacyTaskId,now.toISOString(),now.toISOString());
   const legacyRows=prior.prepare('SELECT * FROM tasks').all();
   runMigrations(prior,join(process.cwd(),'db/migrations'));
-   expect(prior.prepare('SELECT version,name FROM schema_migrations ORDER BY version DESC LIMIT 1').get()).toEqual({version:43,name:'0043_work_area_equipment_types.sql'});
+   expect(prior.prepare('SELECT version,name FROM schema_migrations ORDER BY version DESC LIMIT 1').get()).toEqual({version:44,name:'0044_retire_shared_process_catalog.sql'});
    expect(prior.prepare('SELECT name FROM schema_migrations WHERE version=28').pluck().get()).toBe('0028_process_context.sql');
   const upgradedTasks = prior.prepare('SELECT * FROM tasks').all() as Array<Record<string, unknown>>;
   expect(upgradedTasks.map(({ description_format, ...original }) => original)).toEqual(legacyRows);

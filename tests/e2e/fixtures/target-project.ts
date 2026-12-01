@@ -1,7 +1,7 @@
 import { seedLegacyLogistics } from "./legacy-logistics-seed";
 import { expect, test as playwrightTest, type Page, type APIResponse } from "@playwright/test";
 import type { ProjectMasterAdminResponse } from "../../../src/contracts/project-master";
-import type { ProcessCatalogResponse } from "../../../src/contracts/process-catalog";
+import type { ProcessContextResponse } from "../../../src/contracts/process-catalog";
 import type { CreateProjectResponse, ProjectSnapshotResponse, TaskMutationResponse } from "../../../src/contracts/projects";
 import type { LogisticsMutationResponse } from "../../../src/contracts/logistics";
 import { observedReadOnlyGet, type ObserveIsolatedApi } from "./isolated-application-diagnostics";
@@ -31,17 +31,6 @@ export async function createTargetProject(page: Page, origin: string, observeApi
       headers: { ...headers, "If-Match": `"${masters.data.revision}"` }, data: { businessUnitId, productId, ...(site ? { siteEntityId: site } : {}) },
     }))).json() as ProjectMasterAdminResponse;
   }
-  let catalog = await (await successful(await page.request.get(`${origin}/api/process-catalog/admin`))).json() as ProcessCatalogResponse;
-  const catalogWrite = async (path: string, data: object) => {
-    catalog = await (await successful(await page.request.post(`${origin}/api/process-catalog/admin/${path}`, {
-      headers: { ...headers, "If-Match": `"${catalog.data.processCatalogRevision}"` }, data,
-    }))).json() as ProcessCatalogResponse;
-  };
-  await catalogWrite("types", { code: "ASSEMBLY", name: "조립 공정" });
-  const processTypeId = catalog.data.types[0].id;
-  for (const code of ["A", "B"]) await catalogWrite("occurrences", { businessUnitId, productId, siteEntityId, processTypeId, code, name: `${code} 공정` });
-  const occurrenceA = catalog.data.occurrences.find(row => row.code === "A")!;
-  await catalogWrite("work-areas", { occurrenceId: occurrenceA.id, code: "WA-A", name: "A 작업구역" });
   const created = await (await successful(await page.request.post(`${origin}/api/projects`, { headers, data: {
     name: "실물 연결 실제 API 검증", description: "", ownerName: "E2E 자동화", editPassword: "EditPwd1234!", businessUnitId, productId, siteEntityId,
   } }))).json() as CreateProjectResponse;
@@ -105,8 +94,13 @@ export async function createTargetProject(page: Page, origin: string, observeApi
     const process = await (await mutate("/logistics/processes", { name: `${code} 공정` })).json() as LogisticsMutationResponse;
     const processId = process.data.logistics.processes.find(row => row.name === `${code} 공정`)!.id;
     processIds.push(processId);
-    await mutate(`/logistics/process-mappings/${processId}`, { processCatalogRevision: catalog.data.processCatalogRevision, occurrenceId: catalog.data.occurrences.find(row => row.code === code)!.id }, "put");
   }
+  if (processIds[0]) {
+    const area = await mutate(`/logistics/processes/${processIds[0]}/work-areas`, {code:"WA-A",name:"A 작업구역"});
+    expect(area.status()).toBe(201);
+  }
+  const readWorkAreas = async () => (await (await successful(await page.request.get(`${api}/logistics/process-context`))).json()) as ProcessContextResponse;
+  const catalog = await readWorkAreas();
   const parent = await (await mutate("/tasks", { name: "관리 Summary", type: "summary" })).json() as TaskMutationResponse;
   const parentTask = parent.data.tasks.find(row => row.name === "관리 Summary")!;
   const child = await (await mutate("/tasks", { name: "통합 시운전", type: "task", parentTaskId: parentTask.taskId, start: "2026-10-14", duration: 2, progress: 0 })).json() as TaskMutationResponse;
@@ -131,5 +125,5 @@ export async function createTargetProject(page: Page, origin: string, observeApi
     throw error;
   }
   const seedLegacy = (path:string,data:unknown,method="post") => seedLegacyLogistics(page,origin,publicId,path,data,method);
-  return { publicId, api, origin, snapshot, mutate, seedLegacy, processIds, task, parentTask, catalog };
+  return { publicId, api, origin, snapshot, mutate, seedLegacy, processIds, task, parentTask, catalog, readWorkAreas };
 }

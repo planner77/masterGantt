@@ -75,7 +75,7 @@ describe("migration CLI", () => {
         "0025_process_catalog.sql",
         "0026_logistics_targets.sql",
         "0027_task_target_bindings.sql",
-        "0028_process_context.sql", "0029_project_resource_memberships.sql", "0030_project_work_areas.sql", "0031_project_visibility.sql", "0032_project_issues.sql", "0033_project_issue_credentials_soft_delete.sql", "0034_project_issue_business_status.sql", "0035_country_calendar_catalog.sql", "0036_display_name_translations.sql", "0037_project_workspace_tabs.sql", "0038_description_formats.sql", "0039_optional_equipment_process.sql", "0040_project_issue_equipment.sql", "0041_ui_translation_overrides.sql", "0042_retire_control_coordination.sql", "0043_work_area_equipment_types.sql",
+        "0028_process_context.sql", "0029_project_resource_memberships.sql", "0030_project_work_areas.sql", "0031_project_visibility.sql", "0032_project_issues.sql", "0033_project_issue_credentials_soft_delete.sql", "0034_project_issue_business_status.sql", "0035_country_calendar_catalog.sql", "0036_display_name_translations.sql", "0037_project_workspace_tabs.sql", "0038_description_formats.sql", "0039_optional_equipment_process.sql", "0040_project_issue_equipment.sql", "0041_ui_translation_overrides.sql", "0042_retire_control_coordination.sql", "0043_work_area_equipment_types.sql", "0044_retire_shared_process_catalog.sql",
       ],
     });
     expect(diagnosticEvents(first.stderr).map((entry) => entry.event)).toEqual([
@@ -94,7 +94,7 @@ describe("migration CLI", () => {
     const database = new Database(filename, { readonly: true });
     try {
       expect(database.prepare("SELECT count(*) AS count FROM schema_migrations").get())
-        .toEqual({ count: 43 });
+        .toEqual({ count: 44 });
       expect(database.prepare("SELECT name FROM schema_migrations WHERE version=37").pluck().get())
         .toBe("0037_project_workspace_tabs.sql");
       expect(database.prepare("SELECT name FROM schema_migrations WHERE version=38").pluck().get())
@@ -114,10 +114,9 @@ describe("migration CLI", () => {
         .toEqual({ revision: 1 });
       expect(database.prepare("SELECT revision FROM project_master_catalog_state WHERE id = 1").get())
         .toEqual({ revision: 1 });
-      expect(database.prepare("SELECT revision FROM process_catalog_state WHERE id = 1").get())
+      expect(database.prepare("SELECT revision FROM project_work_area_context_state WHERE id = 1").get())
         .toEqual({ revision: 1 });
-      expect(database.prepare("SELECT count(*) AS count FROM process_types").get())
-        .toEqual({ count: 0 });
+      expect(database.prepare("SELECT 1 FROM sqlite_schema WHERE name='process_types'").get()).toBeUndefined();
       expect(database.pragma("foreign_key_check")).toEqual([]);
       expect(database.prepare("SELECT count(*) AS count FROM project_master_items").get())
         .toEqual({ count: 0 });

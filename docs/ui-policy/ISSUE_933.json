@@ -32,8 +32,8 @@
       "artifact": ".prepr-reports/933-ui/ui-evidence-registration-mouse-ko-1440.json"
     },
     {
-      "ac": "AC04",
-      "clause": "UX-14",
+      "ac": "AC07",
+      "clause": "UX-13",
       "test": "tests/e2e/issue-762-process-workareas.spec.ts",
       "artifact": ".prepr-reports/933-ui/ui-evidence-registration-touch-vi-390.json"
     }

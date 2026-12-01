@@ -39,7 +39,7 @@ function snapshot(db: Database.Database) {
   return (db.prepare("SELECT name FROM sqlite_schema WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name<>'schema_migrations' ORDER BY name").pluck().all() as string[])
     .map(table => ({ table, rows: db.prepare(`SELECT * FROM ${table}`).all().sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))) }));
 }
-function seed(db: Database.Database) {
+function seed(db: Database.Database, includeHistoricalTarget = true) {
   const project = new ProjectRepository(db).insert({ publicId: randomUUID(), name: "Synthetic migration", description: "", status: "planned", passwordKdf: "scrypt", passwordSalt: Buffer.alloc(16, 1), passwordHash: Buffer.alloc(32, 2), scryptN: 32768, scryptR: 8, scryptP: 3, scryptKeyLength: 32, calendarTimezone: "Asia/Seoul", createdAt: stamp, updatedAt: stamp });
   const repo = new LogisticsRepository(db);
   const parent = repo.insertProcess({ projectId: project.id, publicId: randomUUID(), code: "PARENT", name: "Parent", parentId: null, now: stamp });
@@ -64,13 +64,20 @@ function seed(db: Database.Database) {
   db.prepare("INSERT INTO business_unit_products VALUES(?,?)").run(bu, product);
   db.prepare("INSERT INTO business_unit_product_sites VALUES(?,?,?)").run(bu, product, site);
   db.prepare("UPDATE projects SET business_unit_id=?,product_id=?,site_entity_id=? WHERE id=?").run(bu, product, site, project.id);
-  const type = Number(db.prepare("INSERT INTO process_types(public_id,code,name,created_at,updated_at) VALUES(?,?,?,?,?)").run(randomUUID(), "TYPE", "Type", stamp, stamp).lastInsertRowid);
-  const occurrence = Number(db.prepare("INSERT INTO site_product_processes(public_id,business_unit_id,product_id,site_entity_id,process_type_id,code,name,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)").run(randomUUID(), bu, product, site, type, "OCC", "Occurrence", stamp, stamp).lastInsertRowid);
-  db.prepare("INSERT INTO project_process_occurrence_mappings(project_id,project_process_id,occurrence_id,business_unit_id,product_id,site_entity_id,work_area_id,created_at,updated_at) VALUES(?,?,?,?,?,?,NULL,?,?)").run(project.id, process.id, occurrence, bu, product, site, stamp, stamp);
-  const legacyArea = Number(db.prepare("INSERT INTO work_areas(public_id,occurrence_id,code,name,created_at,updated_at) VALUES(?,?,?,?,?,?)").run(randomUUID(), occurrence, "LEGACY", "Legacy area", stamp, stamp).lastInsertRowid);
-  db.prepare("INSERT INTO equipment_work_areas VALUES(?,?,?,?,?)").run(project.id, equipment.id, process.id, occurrence, legacyArea);
+  const legacySchema = Boolean(db.prepare("SELECT 1 FROM sqlite_schema WHERE name='process_types'").get());
+  let occurrence: number | undefined;
+  if (legacySchema && includeHistoricalTarget) {
+    const type = Number(db.prepare("INSERT INTO process_types(public_id,code,name,created_at,updated_at) VALUES(?,?,?,?,?)").run(randomUUID(), "TYPE", "Type", stamp, stamp).lastInsertRowid);
+    occurrence = Number(db.prepare("INSERT INTO site_product_processes(public_id,business_unit_id,product_id,site_entity_id,process_type_id,code,name,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)").run(randomUUID(), bu, product, site, type, "OCC", "Occurrence", stamp, stamp).lastInsertRowid);
+    db.prepare("INSERT INTO project_process_occurrence_mappings(project_id,project_process_id,occurrence_id,business_unit_id,product_id,site_entity_id,work_area_id,created_at,updated_at) VALUES(?,?,?,?,?,?,NULL,?,?)").run(project.id, process.id, occurrence, bu, product, site, stamp, stamp);
+    const legacyArea = Number(db.prepare("INSERT INTO work_areas(public_id,occurrence_id,code,name,created_at,updated_at) VALUES(?,?,?,?,?,?)").run(randomUUID(), occurrence, "LEGACY", "Legacy area", stamp, stamp).lastInsertRowid);
+    db.prepare("INSERT INTO equipment_work_areas VALUES(?,?,?,?,?)").run(project.id, equipment.id, process.id, occurrence, legacyArea);
+  }
+  if (legacySchema && !includeHistoricalTarget) return { project, equipment, process, parent, repo };
   db.transaction(() => {
-    const target = Number(db.prepare("INSERT INTO logistics_targets(public_id,project_id,code,name,scope,project_process_id,occurrence_id,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)").run(randomUUID(), project.id, "T", "Legacy Target", "process", process.id, occurrence, stamp, stamp).lastInsertRowid);
+    const target = legacySchema
+      ? Number(db.prepare("INSERT INTO logistics_targets(public_id,project_id,code,name,scope,project_process_id,occurrence_id,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)").run(randomUUID(), project.id, "T", "Legacy Target", "process", process.id, occurrence, stamp, stamp).lastInsertRowid)
+      : Number(db.prepare("INSERT INTO logistics_targets(public_id,project_id,code,name,scope,project_process_id,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)").run(randomUUID(), project.id, "T", "Legacy Target", "process", process.id, stamp, stamp).lastInsertRowid);
     const member = Number(db.prepare("INSERT INTO logistics_target_members(public_id,project_id,target_id,kind,equipment_id,created_at) VALUES(?,?,?,?,?,?)").run(randomUUID(), project.id, target, "equipment", equipment.id, stamp).lastInsertRowid);
     db.prepare("UPDATE logistics_targets SET anchor_member_id=? WHERE id=?").run(member, target);
     const binding = Number(db.prepare("INSERT INTO task_target_bindings(public_id,project_id,task_id,target_id,scope,selection,anchor_member_id,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)").run(randomUUID(), project.id, task.id, target, "self", "subset", member, stamp, stamp).lastInsertRowid);
@@ -168,8 +175,8 @@ describe("Issue #925 migration 0042", () => {
       rows: row.table === "project_logistics_systems" ? (row.rows as Array<Record<string, unknown>>).map(value => Object.fromEntries(Object.entries(value).filter(([field])=>field!=="layer"))) : row.rows,
     }));
   }
-  function oldFixture(db: Database.Database, mode: string) {
-    const f = seed(db), task = db.prepare("SELECT id FROM tasks WHERE project_id=?").pluck().get(f.project.id) as number;
+  function oldFixture(db: Database.Database, mode: string, includeHistoricalTarget = true) {
+    const f = seed(db, includeHistoricalTarget), task = db.prepare("SELECT id FROM tasks WHERE project_id=?").pluck().get(f.project.id) as number;
     const owner = db.prepare("SELECT id FROM resources LIMIT 1").pluck().get() as number;
     const systems: number[] = [];
     for (let index = 0; index < 3; index++) {
@@ -228,7 +235,7 @@ describe("Issue #925 migration 0042", () => {
   });
   it("#925 migrated MCS→ACS→equipment DB selects only valid direct/Summary/archive Tasks and deduplicates shared Assignment", () => {
     const dir=directory(), oldDir=migrations(join(dir,"through41-aggregate"),41), db=open(join(dir,"aggregate.sqlite3"),oldDir);
-    const f=oldFixture(db,"shared-inactive-legacy"), schedules=new ScheduleRepository(db), catalog=new ResourceCatalogRepository(db);
+    const f=oldFixture(db,"shared-inactive-legacy",false), schedules=new ScheduleRepository(db), catalog=new ResourceCatalogRepository(db);
     const resource=catalog.listResources()[0], tasks=new Map<string,ReturnType<ScheduleRepository["insertTask"]>>(), assignments=new Map<string,string>();
     f.repo.replaceTaskSystemLinks(f.project.id,schedules.listTasks(f.project.id).find(row=>row.externalId==="TASK")!.id,[],stamp);
     for(const code of ["SUMMARY","DIRECT","INHERITED","ARCHIVE","SHARED","ACS_ONLY","EQUIPMENT_ONLY"]){
@@ -251,6 +258,8 @@ describe("Issue #925 migration 0042", () => {
     const testedMigrationDir = migrations(join(dir, "through42"), 42);
     expect(runMigrations(db,testedMigrationDir).applied).toEqual(["0042_retire_control_coordination.sql"]);
     expect(survivingRows(db)).toEqual(before);
+    expect(runMigrations(db,migrationDir).applied).toEqual(["0043_work_area_equipment_types.sql","0044_retire_shared_process_catalog.sql"]);
+    const beforeReport=survivingRows(db);
     const system=f.repo.findSystemById(f.project.id,f.systems[0])!;
     const service=new ResourceDashboardService(db,{clock:()=>new Date(stamp),mdPerMmEnvironment:"20"});
     const report=service.queryWbsView(f.project.publicId,{spec:{version:"wbs-view:v1",contextSourceVersion:"explicit-task-context:v1",root:"system",systemIds:[system.publicId],levels:["equipment","resource"]},filters:{from:"2026-11-13",to:"2026-11-13",asOfDate:"2026-11-13",mdPerMm:20}}) as WbsViewReportDto;
@@ -258,7 +267,7 @@ describe("Issue #925 migration 0042", () => {
     expect([...report.assignmentIds].sort()).toEqual(expected.map(code=>assignments.get(code)!).sort());
     expect(report.totals.assignments.effort.knownMd).toBe(4);
     expect(report.totals.configurationReference.equipmentIds).toEqual([]);
-    expect(survivingRows(db)).toEqual(before);expect(db.pragma("foreign_key_check")).toEqual([]);
+    expect(survivingRows(db)).toEqual(beforeReport);expect(db.pragma("foreign_key_check")).toEqual([]);
   });
   it.each([1,2,3,4])("rolls back schema, all data and checksum ledger after statement %i failure, then restarts successfully", statement => {
     const dir = directory(), oldDir = migrations(join(dir,"through41"),41), badDir = migrations(join(dir,"bad42"),42), filename = join(dir,"failure42.sqlite3");

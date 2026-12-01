@@ -267,3 +267,8 @@ R02는 10:50:12.971286Z~10:50:16.630893Z PASS했다. 73개 table/schema·migrati
 ### Issue #892 — 고정 UI 번역
 
 0041 적용 전 기존 [SQLite 백업 및 격리 복원](#로컬-백업검증격리-복원-cli) 절차를 따른다. 배포 검산에는 새 schema와 `/api/i18n/runtime` 정적/게시 응답, Project Master 관리 세션과 restart 지속 여부를 포함한다. 문구 게시 자체는 SQLite 동작으로 처리한다. [다국어 관리](I18N_OVERRIDES.md)
+
+
+## #933 2.0 운영 전환
+
+0044는 공용 공정 저장 구조를 정리한다. 실제 전환 직전에 기존 운영 이미지에서 폐기 대상 원본·관계·저장 Template 참조 0건, SQLite integrity와 FK를 다시 확인한다. 쓰기가 없도록 정지 경계를 확보하고 새 암호화 SQLite Online Backup을 생성한다. 이전 exact 앱 digest에서 새 볼륨으로 복원해 readiness, 데이터 읽기, restart 및 무결성을 검증한다. 검증한 새 digest로만 전환하고 배포 뒤 0044 ledger·health·권한 읽기와 관계 보존을 확인한다. 조건 실패 시 전환을 중단하거나 필요하면 검증한 이전 앱/호환 DB 쌍으로 복원한다. [#933 Owner 결정](https://github.com/planner77/masterGantt/issues/933#issuecomment-7298561044).

@@ -11,7 +11,7 @@ import type { ProjectDto } from "@/contracts/projects";
 import { WorkspaceDialog } from "@/components/workspace-dialog";
 import { IdentifierDetails } from "@/components/identifier-details";
 import { validProjectWorkareas } from "./project-workarea-options";
-import styles from "./project-process-management.module.css";
+import styles from "./project-workarea-management.module.css";
 
 export type WorkareaCommand = {
   action: "addArea" | "editArea" | "deleteArea";
@@ -20,14 +20,13 @@ export type WorkareaCommand = {
 };
 type Area = ProjectWorkAreaDto;
 type Draft = { translations: DisplayNameTranslations; id?: string; name: string; code: string; active: boolean; sortOrder: number; revision: number; processId: string };
-export function ProjectWorkareaManagement({publicId, revision, editable, active, busy: externalBusy, process, onMutated, onUnauthorized, onRequireRefresh, openRequest, onRequestHandled, onInteractionLocked, onContextLoaded, onSelectProcess, onLegacyRequest, headless, command, onCommandHandled, onContextStatus}: {
+export function ProjectWorkareaManagement({publicId, revision, editable, active, busy: externalBusy, process, onMutated, onUnauthorized, onRequireRefresh, openRequest, onRequestHandled, onInteractionLocked, onContextLoaded, onSelectProcess, headless, command, onCommandHandled, onContextStatus}: {
   headless?: boolean;
   command?: WorkareaCommand | null;
   onCommandHandled?: () => void;
   onContextStatus?: (state: "loading" | "error" | "ready", retry: () => void) => void;
   publicId: string; revision: number; editable: boolean; active: boolean; busy: boolean; process?: ProcessDto;
   onMutated: (logistics: ProjectLogisticsDto, project: ProjectDto) => void; onUnauthorized: () => void; onRequireRefresh: () => void;
-  onLegacyRequest?: (sequence:number)=>void;
   onContextLoaded: (data:ProcessContextResponse["data"])=>void; onSelectProcess: (id:string)=>void;
   onInteractionLocked: (locked:boolean)=>void;
   openRequest?: {id:string;sequence:number;trigger:HTMLElement}|null; onRequestHandled?:()=>void;
@@ -102,12 +101,11 @@ export function ProjectWorkareaManagement({publicId, revision, editable, active,
     void Promise.resolve().then(()=>{
       if(cancelled)return;
     const area=context?.projectWorkAreas?.find(a=>a.id===openRequest.id && a.processId===process?.id) ?? context?.projectWorkAreas?.find(a=>a.id===openRequest.id);
-    if(area?.source==="legacy" && onLegacyRequest){handled.current=openRequest.sequence;onLegacyRequest(openRequest.sequence);return;}
     if(area && area.processId!==process?.id){onSelectProcess(area.processId);return;}
     if(area && editable && (!canEdit || draft))return;
     handled.current=openRequest.sequence;
     if(!area){setNotice("선택한 작업 구역의 소유 공정을 목록에서 선택해 주세요.");return;}
-    setNotice(`${area.name} · ${area.source==="legacy"?"기존 공유 구역 (읽기 전용)":"프로젝트 작업 구역"}`);
+    setNotice(`${area.name} · 프로젝트 작업 구역`);
     setSearch("");setStatus("all");
     if(area.editable && canEdit){
       trigger.current=openRequest.trigger;
@@ -116,7 +114,7 @@ export function ProjectWorkareaManagement({publicId, revision, editable, active,
     }else requestAnimationFrame(()=>document.getElementById(`project-workarea-${area.id}`)?.focus({preventScroll:true}));
     });
     return()=>{cancelled=true;};
-  },[openRequest,current,context,process,onRequestHandled,onSelectProcess,onLegacyRequest,editable,canEdit,draft,revision]);
+  },[openRequest,current,context,process,onRequestHandled,onSelectProcess,editable,canEdit,draft,revision]);
   useEffect(()=>{
     if(draft && drillDraft.current)observedDrillDraft.current=true;
     if(!draft && drillDraft.current && observedDrillDraft.current){drillDraft.current=false;observedDrillDraft.current=false;onRequestHandled?.();}
@@ -141,18 +139,16 @@ export function ProjectWorkareaManagement({publicId, revision, editable, active,
   }
   async function save(event:FormEvent){event.preventDefault();if(!draft || !draft.name.trim())return;const{name,code,active,sortOrder,translations}=draft;if(await mutate(draft.id?"PATCH":"POST",undefined,{name:name.trim(),...(code.trim()?{code:code.trim()}:{}),active,sortOrder,translations}))setDraft(null);}
   const areas=context?.projectWorkAreas?.filter(a=>a.processId===process?.id)??[];
-  const direct=areas.filter(a=>a.source==="project").filter(a=>(status==="all"||a.active===(status==="active"))&&`${a.name} ${displayName(a,locale)} ${a.code}`.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase())).sort((a,b)=>sort==="name"?a.name.localeCompare(b.name,"ko"):a.sortOrder-b.sortOrder||a.name.localeCompare(b.name,"ko"));
-  const legacy=areas.filter(a=>a.source==="legacy");
+  const direct=areas.filter(a=>(status==="all"||a.active===(status==="active"))&&`${a.name} ${displayName(a,locale)} ${a.code}`.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase())).sort((a,b)=>sort==="name"?a.name.localeCompare(b.name,"ko"):a.sortOrder-b.sortOrder||a.name.localeCompare(b.name,"ko"));
   return <section className={styles.section} aria-label={t("선택 공정 작업 구역")} aria-busy={busy} hidden={!active}>
-    {!headless ? <><div className={styles.heading}><h3 ref={heading} tabIndex={-1}>{process?t("{value0} · 프로젝트 작업 구역{value1}", {value0: displayName(process, locale), value1: current?t(" {value0}개{value1}", {value0: areas.filter(a=>a.source==="project").length, value1: legacy.length?t(" · 기존 공유 {value0}개", {value0: legacy.length}):""}):""}):t("공정을 선택해 작업 구역을 확인하세요")}</h3><button type="button" className="secondary-button" disabled={busy||externalBusy||!!draft} onClick={()=>{setError(null);setInvalid(false);setRefresh(value=>value+1);}}>{t("작업 구역 새로고침")}</button></div>
+    {!headless ? <><div className={styles.heading}><h3 ref={heading} tabIndex={-1}>{process?t("{value0} · 프로젝트 작업 구역{value1}", {value0: displayName(process, locale), value1: current?t(" {value0}개{value1}", {value0: areas.length, value1:""}):""}):t("공정을 선택해 작업 구역을 확인하세요")}</h3><button type="button" className="secondary-button" disabled={busy||externalBusy||!!draft} onClick={()=>{setError(null);setInvalid(false);setRefresh(value=>value+1);}}>{t("작업 구역 새로고침")}</button></div>
     {openRequest?<button type="button" className="secondary-button" disabled={busy||!!draft} onClick={onRequestHandled}>{t("원래 계층 조회로 돌아가기")}</button>:null}
     {error?<p role="alert" className={styles.error}>{t(error ?? "")}</p>:null}{notice?<p role="status">{t(notice ?? "")}</p>:null}
     {!current?<p role="status">{t("작업 구역 목록을 확인하는 중이거나 사용할 수 없습니다.")}</p>:null}
     {context && process?<>
       {!editable?<p className={styles.note}>{t("읽기 전용입니다. 작업 구역을 변경하려면 프로젝트 편집 권한을 활성화해 주세요.")}</p>:null}
       <div className={styles.toolbar}><label>{t("작업 구역 검색")}<input type="search" value={search} onChange={e=>setSearch(e.target.value)}/></label><label>{t("작업 구역 상태")}<select value={status} onChange={e=>setStatus(e.target.value)}><option value="all">{t("전체")}</option><option value="active">{t("활성")}</option><option value="inactive">{t("비활성")}</option></select></label><label>{t("작업 구역 정렬")}<select value={sort} onChange={e=>setSort(e.target.value)}><option value="order">{t("정렬 순서")}</option><option value="name">{t("이름순")}</option></select></label>{editable?<button type="button" className="primary-button" disabled={!canEdit||!process.active} onClick={e=>begin(e.currentTarget)}>{t("작업 구역 추가")}</button>:null}</div>
-      <div className={styles.tableScroll}><table className={styles.areaTable}><caption>{displayName(process, locale)}{t("의 프로젝트 작업 구역")}</caption><colgroup><col/><col style={{width:96}}/><col style={{width:88}}/><col style={{width:176}}/></colgroup><thead><tr><th>{t("작업 구역명")}</th><th>{t("상태")}</th><th>{t("정렬 순서")}</th><th>{t("관리")}</th></tr></thead><tbody>{direct.map(a=><tr key={a.id} id={`project-workarea-${a.id}`} tabIndex={-1}><th scope="row">{displayName(a, locale)}<IdentifierDetails identifiers={[{label:"작업 구역 코드",value:a.code},{label:"작업 구역 ID",value:a.id}]}/></th><td>{a.active?t("활성"):t("비활성")}</td><td>{formatNumber(a.sortOrder)}</td><td><div className={styles.actions}>{a.usageCount>0?<span id={`workarea-usage-${a.id}`} className={styles.note}>{t("사용 중 · 연결을 해제한 뒤 삭제할 수 있습니다.")}</span>:null}{editable?<><button type="button" className="secondary-button" disabled={!canEdit||!a.editable} onClick={e=>begin(e.currentTarget,a)}>{t("수정")}<span className={styles.srOnly}> {displayName(a, locale)}</span></button><button type="button" className="secondary-button" disabled={!canEdit||!a.editable||a.usageCount>0} aria-describedby={a.usageCount>0?`workarea-usage-${a.id}`:undefined} onClick={e=>{trigger.current=e.currentTarget;setDeleting(a);}}>{t("삭제")}<span className={styles.srOnly}> {displayName(a, locale)}</span></button></>:t("읽기 전용")}</div></td></tr>)}{!direct.length?<tr><td colSpan={4}>{areas.some(a=>a.source==="project")?t("조건에 맞는 작업 구역이 없습니다."):t("등록된 작업 구역이 없습니다. 구역 없이 공정을 사용할 수 있습니다.")}</td></tr>:null}</tbody></table></div>
-      {legacy.length?<details><summary>{t("기존 공유 구역 (")}{formatNumber(legacy.length)}{t("개 · 읽기 전용)")}</summary><p className={styles.note}>{t("현장 공정 연결의 기존 공유 원본입니다. 프로젝트 구역으로 자동 전환하지 않습니다.")}</p>{legacy.map(a=><p key={`${a.processId}:${a.id}`}>{displayName(a, locale)} · {a.active?t("활성"):t("비활성")}{a.diagnostics?.includes("shared")?t(" · 여러 프로젝트/공정에서 공유"):""}{a.diagnostics?.includes("classification_mismatch")?t(" · 현재 분류 밖"):""}<IdentifierDetails identifiers={[{label:"기존 구역 ID",value:a.id},{label:"현장 공정 ID",value:a.occurrenceId ?? "미지정"}]}/></p>)}</details>:null}
+      <div className={styles.tableScroll}><table className={styles.areaTable}><caption>{displayName(process, locale)}{t("의 프로젝트 작업 구역")}</caption><colgroup><col/><col style={{width:96}}/><col style={{width:88}}/><col style={{width:176}}/></colgroup><thead><tr><th>{t("작업 구역명")}</th><th>{t("상태")}</th><th>{t("정렬 순서")}</th><th>{t("관리")}</th></tr></thead><tbody>{direct.map(a=><tr key={a.id} id={`project-workarea-${a.id}`} tabIndex={-1}><th scope="row">{displayName(a, locale)}<IdentifierDetails identifiers={[{label:"작업 구역 코드",value:a.code},{label:"작업 구역 ID",value:a.id}]}/></th><td>{a.active?t("활성"):t("비활성")}</td><td>{formatNumber(a.sortOrder)}</td><td><div className={styles.actions}>{a.usageCount>0?<span id={`workarea-usage-${a.id}`} className={styles.note}>{t("사용 중 · 연결을 해제한 뒤 삭제할 수 있습니다.")}</span>:null}{editable?<><button type="button" className="secondary-button" disabled={!canEdit||!a.editable} onClick={e=>begin(e.currentTarget,a)}>{t("수정")}<span className={styles.srOnly}> {displayName(a, locale)}</span></button><button type="button" className="secondary-button" disabled={!canEdit||!a.editable||a.usageCount>0} aria-describedby={a.usageCount>0?`workarea-usage-${a.id}`:undefined} onClick={e=>{trigger.current=e.currentTarget;setDeleting(a);}}>{t("삭제")}<span className={styles.srOnly}> {displayName(a, locale)}</span></button></>:t("읽기 전용")}</div></td></tr>)}{!direct.length?<tr><td colSpan={4}>{areas.length?t("조건에 맞는 작업 구역이 없습니다."):t("등록된 작업 구역이 없습니다. 구역 없이 공정을 사용할 수 있습니다.")}</td></tr>:null}</tbody></table></div>
     </>:null}
     </> : null}
     {draft?<WorkspaceDialog title={t("작업 구역 {value0}", {value0: draft.id?t("수정"):t("추가")})} busy={busy} restoreFocusRef={trigger} onClose={close}><form data-project-workarea-id={draft.id} data-project-process-id={draft.processId} className={styles.form} onSubmit={e=>void save(e)}><fieldset className={styles.fields} disabled={busy}>{headless && process ? <p>{displayName(process, locale)}</p> : null}<label>{t("작업 구역명")}<input autoFocus required maxLength={200} value={draft.name} onChange={e=>setDraft({...draft,name:e.target.value})}/></label><TranslationFields value={draft.translations} onChange={translations=>setDraft({...draft,translations})} disabled={busy}/><label>{t("정렬 순서")}<input type="number" min={0} step={1} required value={draft.sortOrder} onChange={e=>setDraft({...draft,sortOrder:e.target.valueAsNumber})}/></label><label className={styles.check}><input type="checkbox" checked={draft.active} onChange={e=>setDraft({...draft,active:e.target.checked})}/>{t("활성")}</label><details><summary>{t("식별 정보")}</summary><label>{t("작업 구역 코드 (비워 두면 자동 생성)")}<input maxLength={64} value={draft.code} onChange={e=>setDraft({...draft,code:e.target.value})}/></label></details></fieldset>{draft.revision!==revision||invalid||!editable?<p role="alert">{t("최신 정보 또는 편집 권한을 확인해야 합니다. 초안을 보존했으며 저장을 잠갔습니다. 취소한 뒤 최신 목록에서 다시 열어 주세요.")}</p>:null}{error?<p role="alert">{t(error ?? "")}</p>:null}<div className={styles.actions}><button type="button" className="secondary-button" disabled={busy} onClick={close}>{t("취소")}</button><button type="submit" className="primary-button" disabled={!canEdit||draft.revision!==revision||!draft.name.trim()}>{t("저장")}</button></div></form></WorkspaceDialog>:null}

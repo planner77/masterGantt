@@ -197,7 +197,7 @@ describe("#729 migrated SQLite → production handler → actual HTTP acceptance
     const changes = {
       processContext: () => f.contexts.replaceTask(f.project.id, f.tasks.get("T0")!.id, { processLinks: [{ processId: f.processA.id, scope: "self" }], workAreaLinks: [] }),
       multiWorkArea: () => f.contexts.replaceEquipment(f.project.id, f.equipment[0].id, [f.areaA]),
-      workAreaName: () => f.database.prepare("UPDATE work_areas SET name='Changed work area' WHERE id=?").run(f.areaB.workAreaId),
+      workAreaName: () => f.database.prepare("UPDATE project_work_areas SET name='Changed work area' WHERE id=?").run(f.areaB.workAreaId),
       membership: () => f.database.prepare("DELETE FROM project_resource_memberships WHERE project_id=? AND resource_id=?").run(f.project.id, f.resources.get("R2")!.id),
       resourceName: () => f.database.prepare("UPDATE resources SET name='Changed resource' WHERE id=?").run(f.resources.get("R1")!.id),
       calendar: () => f.schedules.insertHoliday(f.project.id, "2026-10-07", "New holiday", now),

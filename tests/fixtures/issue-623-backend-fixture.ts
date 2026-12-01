@@ -31,16 +31,16 @@ export function issue623BackendFixture(input = issue623TargetResourceFixture(), 
   db.prepare("INSERT INTO business_unit_products VALUES(?,?)").run(bu.id, product.id);
   for (const site of [siteA, siteB]) db.prepare("INSERT INTO business_unit_product_sites VALUES(?,?,?)").run(bu.id, product.id, site.id);
   db.prepare("UPDATE projects SET business_unit_id=?,product_id=?,site_entity_id=? WHERE id=?").run(bu.id, product.id, siteA.id, project.id);
-  const type = Number(db.prepare("INSERT INTO process_types(public_id,code,name,created_at,updated_at) VALUES(?,?,?,?,?)").run(id("TYPE"), "ASSEMBLY", "Assembly", stamp, stamp).lastInsertRowid);
-  const standard = Number(db.prepare("INSERT INTO product_standard_processes(public_id,product_id,process_type_id,code,name,created_at,updated_at) VALUES(?,?,?,?,?,?,?)").run(id("STANDARD"), product.id, type, "ASSEMBLY", "Assembly", stamp, stamp).lastInsertRowid);
-  const occurrences = new Map<string, number>();
-  for (const logical of [...new Set([...input.logistics.processes.map(p => p.occurrenceId).filter((v): v is string => v !== null), "SITE-B-OCC"])]) {
-    const occurrence = Number(db.prepare("INSERT INTO site_product_processes(public_id,business_unit_id,product_id,site_entity_id,process_type_id,standard_process_id,code,name,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)").run(id(logical), bu.id, product.id, logical === "SITE-B-OCC" ? siteB.id : siteA.id, type, standard, logical, logical, stamp, stamp).lastInsertRowid);
-    occurrences.set(logical, occurrence);
-  }
-  const areas = new Map(input.logistics.workAreas.map(area => [area.id, Number(db.prepare("INSERT INTO work_areas(public_id,occurrence_id,code,name,created_at,updated_at) VALUES(?,?,?,?,?,?)").run(id(area.id), occurrences.get(area.occurrenceId!)!, area.id, area.id, stamp, stamp).lastInsertRowid)]));
   const logistics = new LogisticsRepository(db), processes = new Map(input.logistics.processes.map(process => [process.id, logistics.insertProcess({ projectId: project.id, publicId: id(process.id), code: process.id, name: process.id, parentId: null, active: 1, now: stamp })]));
-  for (const process of input.logistics.processes) if (process.occurrenceId) db.prepare("INSERT INTO project_process_occurrence_mappings(project_id,project_process_id,occurrence_id,business_unit_id,product_id,site_entity_id,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)").run(project.id, processes.get(process.id)!.id, occurrences.get(process.occurrenceId)!, bu.id, product.id, siteA.id, stamp, stamp);
+  const areas = new Map(input.logistics.workAreas.map(area => {
+    const owner = area.projectProcessId
+      ? processes.get(area.projectProcessId)
+      : processes.get(input.logistics.processes.find(process => process.occurrenceId === area.occurrenceId)!.id);
+    if (!owner) throw new Error("Synthetic area owner is required.");
+    const stored = db.prepare("INSERT INTO project_work_areas(public_id,project_id,process_id,code,name,created_at,updated_at) VALUES(?,?,?,?,?,?,?)")
+      .run(id(area.id), project.id, owner.id, area.id, area.id, stamp, stamp);
+    return [area.id, Number(stored.lastInsertRowid)];
+  }));
   const instances = new Map(input.logistics.instances.map(instance => [instance.entityId, instance.kind === "equipment" ? logistics.insertEquipment({ projectId: project.id, publicId: id(instance.entityId), code: instance.entityId, name: instance.entityId, processId: processes.get(instance.projectProcessId!)!.id, equipmentType: "amr", managementUnit: "fleet", quantity: instance.quantity, now: stamp }) : logistics.insertSystem({ projectId: project.id, publicId: id(instance.entityId), code: instance.entityId, name: instance.entityId, systemType: instance.typeCode, scope: "project", now: stamp })]));
   const schedules = new ScheduleRepository(db), tasks = new Map<string, ReturnType<ScheduleRepository["insertTask"]>>();
   for (const task of input.tasks) tasks.set(task.taskId, schedules.insertTask({ projectId: project.id, publicId: id(task.taskId), externalId: task.taskId, name: task.taskId, type: task.type, parentId: task.parentTaskId ? tasks.get(task.parentTaskId)!.id : null, scheduleMode: "auto", requestedStart: task.type === "summary" ? null : task.start, startDate: task.start, endDate: task.end, duration: task.duration, progress: task.progress, status: task.status, sortOrder: tasks.size, createdAt: stamp, updatedAt: stamp }));
@@ -62,7 +62,7 @@ export function issue623BackendFixture(input = issue623TargetResourceFixture(), 
   }
   db.transaction(() => {
     for (const target of input.logistics.targets) {
-      const targetPk = Number(db.prepare("INSERT INTO logistics_targets(public_id,project_id,code,name,scope,project_process_id,occurrence_id,work_area_id,active,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)").run(id(target.id), project.id, target.id, target.id, target.scope, target.projectProcessId ? processes.get(target.projectProcessId)!.id : null, target.occurrenceId ? occurrences.get(target.occurrenceId)! : null, target.workAreaId ? areas.get(target.workAreaId)! : null, target.active === false ? 0 : 1, stamp, stamp).lastInsertRowid);
+      const targetPk = Number(db.prepare("INSERT INTO logistics_targets(public_id,project_id,code,name,scope,project_process_id,work_area_id,active,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)").run(id(target.id), project.id, target.id, target.id, target.scope, target.projectProcessId ? processes.get(target.projectProcessId)!.id : null, target.workAreaId ? areas.get(target.workAreaId)! : null, target.active === false ? 0 : 1, stamp, stamp).lastInsertRowid);
       let anchor = 0;
       for (const member of target.members) { const pk = Number(db.prepare("INSERT INTO logistics_target_members(public_id,project_id,target_id,kind,equipment_id,system_id,created_at) VALUES(?,?,?,?,?,?,?)").run(id(member.id), project.id, targetPk, member.kind, member.kind === "equipment" ? instances.get(member.entityId)!.id : null, member.kind === "system" ? instances.get(member.entityId)!.id : null, stamp).lastInsertRowid); anchor ||= pk; }
       db.prepare("UPDATE logistics_targets SET anchor_member_id=? WHERE id=?").run(anchor, targetPk);
@@ -73,7 +73,7 @@ export function issue623BackendFixture(input = issue623TargetResourceFixture(), 
   })();
   const service = new ResourceDashboardService(db, { clock: () => ISSUE_623_NOW });
   const filters = { from: input.from, to: input.to, asOfDate: input.asOfDate, mdPerMm: input.mdPerMm, granularity: "week" as const };
-  return { db, input, project, id, tasks, resources, groups, processes, instances, service, catalog, schedules, token, auth: authorized.authorization, projectService, bu, product, siteA, siteB, occurrences, areas, filters };
+  return { db, input, project, id, tasks, resources, groups, processes, instances, service, catalog, schedules, token, auth: authorized.authorization, projectService, bu, product, siteA, siteB, areas, filters };
 }
 export function issue623WorkbookEntries(bytes: Uint8Array) {
   const b = Buffer.from(bytes), entries = new Map<string, string>(); let offset = 0;
