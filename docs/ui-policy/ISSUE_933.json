@@ -1,49 +1,8 @@
 {
   "schemaVersion": 1,
   "issue": 933,
-  "applicability": "UI",
-  "reason": "공정·설비 트리와 등록, 직접 WorkArea 원본, 공통 작업공간 탭과 native dialog의 표기 및 밀도 검토.",
-  "result": "PASS",
-  "reviewedBy": "Codex Manager",
-  "idDisplayAudit": [
-    {
-      "screen": "공정·설비 트리, 개요, 신규 등록 및 원본 편집",
-      "field": "공정·설비 UUID",
-      "defaultVisible": false,
-      "onDemandAccess": "트리에서 정확 ID 검색 및 식별 정보 열기를 사용한다. 설비의 업무 코드는 등록 필수 항목이다.",
-      "result": "PASS"
-    }
-  ],
-  "densityProfiles": [
-    {
-      "host": "M05 공정·설비 트리, root 메뉴와 등록 dialog",
-      "input": "Chromium fine 및 coarse, ko/en/vi",
-      "viewport": "390/768/1024/1440/1920px",
-      "expected": "트리·메뉴 14px/20px, 행 fine34/coarse44px, 입력·저장44px 이상, 768px 이하 단열과 문서 overflow 1px 이내",
-      "actual": "D1 진단 Chromium에서 M05 5폭 × 3언어 × 2입력의 14px/20px 메뉴·트리, 행 34/44px, 입력·저장 44px와 문서 overflow 0px를 확인했다.",
-      "result": "PASS"
-    },
-    {
-      "host": "19개 프로젝트·관리 작업면 및 Gantt/Task/MDX",
-      "input": "합성 Docker Chromium, ko, fine 및 coarse",
-      "viewport": "390/1440px",
-      "expected": "문서 가로 overflow 1px 이내 및 역할별 제목·본문·명령 경계",
-      "actual": "기준/후보 88개 대응 계측에서 문서 overflow 0px, 내부 Project ID 평문 노출 0. 확인한 역할별 폰트와 첫 행은 #933 Work Packet에 있다.",
-      "result": "PASS"
-    }
-  ],
-  "evidence": [
-    {
-      "ac": "AC04",
-      "clause": "UX-14",
-      "test": "tests/e2e/issue-762-process-workareas.spec.ts",
-      "artifact": ".prepr-reports/933-d1-final-ui/ui-evidence-registration-mouse-ko-1440.json"
-    },
-    {
-      "ac": "AC07",
-      "clause": "UX-13",
-      "test": "tests/e2e/issue-762-process-workareas.spec.ts",
-      "artifact": ".prepr-reports/933-d1-final-ui/ui-evidence-registration-touch-vi-390.json"
-    }
-  ]
+  "applicability": "N_A",
+  "reason": "2.0.0 출시 후 종료 문서와 운영 이력만 갱신한다. 현재 source에 UI 생산자나 디자인 계약 변경이 없다. 제품 검토는 아래 출시 source 선언에 귀속한다.",
+  "result": "N_A",
+  "productReleasePolicy": "https://github.com/planner77/masterGantt/blob/9bc0eafcf28eab2dd78937c81856f67d428ac0d1/docs/ui-policy/ISSUE_933.json"
 }

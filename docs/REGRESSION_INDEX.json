@@ -30068,6 +30068,222 @@
           "remoteCi": "N/A"
         }
       ]
+    },
+    {
+      "id": "F933-016",
+      "issue": 933,
+      "ledger": "docs/ISSUE_933_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        912,
+        933
+      ],
+      "domain": "deployment",
+      "layer": "실제 운영 백업·격리 복원·0044",
+      "keywords": [
+        "SQLite Online Backup",
+        "read-only volume",
+        "tmpfs",
+        "migration 0044",
+        "rollback"
+      ],
+      "cause": "정지된 운영 볼륨을 읽기 전용으로 마운트한 첫 Online Backup이 진행되지 않았다. 내부 근본 오류는 미확인이다.",
+      "tests": [
+        {
+          "path": "tests/scripts/sqlite-backup.test.ts",
+          "case": "#912 암호화 SQLite 백업·검증·호환 이미지 격리 복원"
+        },
+        {
+          "path": "tests/server/db/shared-process-retirement.test.ts",
+          "case": "0044 전환, 레거시 참조 시 원자 롤백 및 기존 직접 관계 보존"
+        }
+      ],
+      "residualRisk": "복구 쌍을 보존한다. off-host 복구는 이 사건의 실증 범위 밖이다.",
+      "events": [
+        {
+          "id": "F933-016-backup-blocked",
+          "at": "2026-12-01T08:10:48Z",
+          "timeNote": "전환 첫 정지 단계 진입 시각. 정확한 종료 시각 미수집.",
+          "stage": "BACKUP",
+          "status": "BLOCKED",
+          "sourceSha": "9bc0eafcf28eab2dd78937c81856f67d428ac0d1",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "제품 SHA와 실행 이미지 digest에 결속. 운영 절차별 source fingerprint 미수집으로 SCOPED.",
+          "environment": "로컬 운영 WSL2 amd64, Docker와 격리 SQLite 볼륨",
+          "environmentVersion": "masterGantt 1.2.0 → 2.0.0",
+          "command": [
+            "docker",
+            "start",
+            "-ai"
+          ],
+          "exit": 137,
+          "expected": "전환 전에 일관 암호화 백업·격리 복원을 검증하고 승인된 전진 전환 뒤 보존 대상과 운영 상태를 확인한다.",
+          "input": "쓰기 차단된 실제 운영 DB 및 호환 이미지. 인수와 실제 데이터는 비공개 증거에 보관.",
+          "actual": "읽기 전용 Online Backup에서 진행 불가. 보조 컨테이너 중지 후 전환 래퍼 exit 137. 0044 적용 전 이전 1.2.0 정상 가동 및 읽기 재확인.",
+          "classification": "OPERATIONAL_BACKUP_BLOCKED",
+          "recovery": "정지 볼륨의 읽기 전용 복사본을 격리 tmpfs에 두어 재시도. 래퍼 exit는 수동 중단 결과이며 백업 자체의 반환 코드는 미수집.",
+          "residualRisk": "복구 쌍을 보존한다. off-host 복구는 이 사건의 실증 범위 밖이다.",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_933_FAILURE_ANALYSIS.md"
+            },
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:933/cutover-first"
+            }
+          ],
+          "evidenceScope": "SCOPED",
+          "synthetic": false,
+          "imageDigest": "sha256:d6fa3ff36f8ac918490b64bb7277e435a62c6add5035271a1d64c517390dee0c",
+          "backupId": null,
+          "remoteCi": "N/A"
+        },
+        {
+          "id": "F933-016-backup-retry",
+          "at": "2026-12-01T08:13:14.801Z",
+          "timeNote": "암호화 백업 manifest 생성 기록.",
+          "stage": "BACKUP",
+          "status": "PASS",
+          "sourceSha": "9bc0eafcf28eab2dd78937c81856f67d428ac0d1",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "제품 SHA와 실행 이미지 digest에 결속. 운영 절차별 source fingerprint 미수집으로 SCOPED.",
+          "environment": "로컬 운영 WSL2 amd64, Docker와 격리 SQLite 볼륨",
+          "environmentVersion": "masterGantt 1.2.0 → 2.0.0",
+          "command": [
+            "node",
+            "scripts/verify-sqlite-recovery.mjs",
+            "backup"
+          ],
+          "exit": 0,
+          "expected": "전환 전에 일관 암호화 백업·격리 복원을 검증하고 승인된 전진 전환 뒤 보존 대상과 운영 상태를 확인한다.",
+          "input": "쓰기 차단된 실제 운영 DB 및 호환 이미지. 인수와 실제 데이터는 비공개 증거에 보관.",
+          "actual": "쓰기 차단과 폐기 대상 참조 0건 확인 뒤 정지 볼륨의 복사본에서 암호화 백업 생성과 검증 성공.",
+          "classification": "OPERATIONAL_RECOVERY",
+          "recovery": "합성 백업과 복원에서 확인한 tmpfs 절차를 실제 재시도에 사용.",
+          "residualRisk": "복구 쌍을 보존한다. off-host 복구는 이 사건의 실증 범위 밖이다.",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_933_FAILURE_ANALYSIS.md"
+            },
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:933/cutover-retry/backup"
+            }
+          ],
+          "evidenceScope": "SCOPED",
+          "synthetic": false,
+          "imageDigest": "sha256:d6fa3ff36f8ac918490b64bb7277e435a62c6add5035271a1d64c517390dee0c",
+          "backupId": "mg-933-20261201T081314Z",
+          "remoteCi": "N/A",
+          "verification": {
+            "sourceSha": "9bc0eafcf28eab2dd78937c81856f67d428ac0d1",
+            "environment": "로컬 운영 WSL2 amd64, Docker와 격리 SQLite 볼륨",
+            "imageDigest": "sha256:d6fa3ff36f8ac918490b64bb7277e435a62c6add5035271a1d64c517390dee0c",
+            "backupId": "mg-933-20261201T081314Z"
+          }
+        },
+        {
+          "id": "F933-016-rollback-pair-restore",
+          "at": null,
+          "timeNote": "복원·재시작 검증은 새 백업 생성 뒤 08:13:24 UTC 실제 전환 전에 완료. 정확한 명령 종료 시각 미수집.",
+          "stage": "RESTORE",
+          "status": "PASS",
+          "sourceSha": "9bc0eafcf28eab2dd78937c81856f67d428ac0d1",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "제품 SHA와 실행 이미지 digest에 결속. 운영 절차별 source fingerprint 미수집으로 SCOPED.",
+          "environment": "로컬 운영 WSL2 amd64, Docker와 격리 SQLite 볼륨",
+          "environmentVersion": "masterGantt 1.2.0 → 2.0.0",
+          "command": [
+            "node",
+            "scripts/verify-sqlite-recovery.mjs",
+            "restore"
+          ],
+          "exit": 0,
+          "expected": "전환 전에 일관 암호화 백업·격리 복원을 검증하고 승인된 전진 전환 뒤 보존 대상과 운영 상태를 확인한다.",
+          "input": "쓰기 차단된 실제 운영 DB 및 호환 이미지. 인수와 실제 데이터는 비공개 증거에 보관.",
+          "actual": "새 암호화 백업을 격리 볼륨에 복원하고 이전 exact 1.2.0으로 readiness·프로젝트 조회·재시작·SQLite 검증 성공. 같은 백업으로 새 이미지 전진 전환 리허설 성공.",
+          "classification": "OPERATIONAL_RECOVERY",
+          "recovery": "이전 정상 digest와 복구 가능한 암호화 백업을 보존.",
+          "residualRisk": "복구 쌍을 보존한다. off-host 복구는 이 사건의 실증 범위 밖이다.",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_933_FAILURE_ANALYSIS.md"
+            },
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:933/cutover-retry/restore"
+            }
+          ],
+          "evidenceScope": "SCOPED",
+          "synthetic": false,
+          "imageDigest": "sha256:d6fa3ff36f8ac918490b64bb7277e435a62c6add5035271a1d64c517390dee0c",
+          "backupId": "mg-933-20261201T081314Z",
+          "remoteCi": "N/A",
+          "verification": {
+            "sourceSha": "9bc0eafcf28eab2dd78937c81856f67d428ac0d1",
+            "environment": "로컬 운영 WSL2 amd64, Docker와 격리 SQLite 볼륨",
+            "imageDigest": "sha256:d6fa3ff36f8ac918490b64bb7277e435a62c6add5035271a1d64c517390dee0c",
+            "backupId": "mg-933-20261201T081314Z"
+          }
+        },
+        {
+          "id": "F933-016-deployed-verified",
+          "at": "2026-12-01T08:13:35Z",
+          "timeNote": "deployed_verified 기록 시각.",
+          "stage": "DEPLOY",
+          "status": "PASS",
+          "sourceSha": "9bc0eafcf28eab2dd78937c81856f67d428ac0d1",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "제품 SHA와 실행 이미지 digest에 결속. 운영 절차별 source fingerprint 미수집으로 SCOPED.",
+          "environment": "로컬 운영 WSL2 amd64, Docker와 격리 SQLite 볼륨",
+          "environmentVersion": "masterGantt 1.2.0 → 2.0.0",
+          "command": [
+            "docker",
+            "compose",
+            "up",
+            "-d",
+            "--pull",
+            "always",
+            "--no-build",
+            "--force-recreate",
+            "app"
+          ],
+          "exit": 0,
+          "expected": "전환 전에 일관 암호화 백업·격리 복원을 검증하고 승인된 전진 전환 뒤 보존 대상과 운영 상태를 확인한다.",
+          "input": "쓰기 차단된 실제 운영 DB 및 호환 이미지. 인수와 실제 데이터는 비공개 증거에 보관.",
+          "actual": "운영 전환 래퍼 exit 0. 0044 전후 보존 대상 지문 일치, SQLite 무결성 ok, FK 위반 0, 앱 healthy, 읽기 전용 직접 작업 구역, 폐기 API 404 확인.",
+          "classification": "OPERATIONAL_RECOVERY",
+          "recovery": "격리 컨테이너·볼륨과 평문 복원 파일을 정리.",
+          "residualRisk": "복구 쌍을 보존한다. off-host 복구는 이 사건의 실증 범위 밖이다.",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_933_FAILURE_ANALYSIS.md"
+            },
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:933/cutover-retry/deploy"
+            }
+          ],
+          "evidenceScope": "SCOPED",
+          "synthetic": false,
+          "imageDigest": "sha256:05bfef3ccf19e8eda27085f87988b079871d48b5be685cc1c82a8d5053e01f74",
+          "backupId": "mg-933-20261201T081314Z",
+          "remoteCi": "N/A",
+          "verification": {
+            "sourceSha": "9bc0eafcf28eab2dd78937c81856f67d428ac0d1",
+            "environment": "로컬 운영 WSL2 amd64, Docker와 격리 SQLite 볼륨",
+            "imageDigest": "sha256:05bfef3ccf19e8eda27085f87988b079871d48b5be685cc1c82a8d5053e01f74",
+            "backupId": "mg-933-20261201T081314Z"
+          }
+        }
+      ]
     }
   ]
 }

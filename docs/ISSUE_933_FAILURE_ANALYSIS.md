@@ -81,3 +81,9 @@
 
 - 2026-12-01 13:17–15:09 KST, LOCAL_PREP. `fa7373d9` 전체 452 사례는 450 PASS, #734 1 FAIL, 기존 before 전용 캡처 1 SKIP였다. Chromium snapshot audit에서 `output/playwright/issue-529-resource-export/`의 `native-workbook.json`, `peer-control-after.json`, `peer-restore-cancel.json`이 바뀌어 mode는 BLOCKED다. 허용된 Next 생성 파일 두 개 외에 바뀐 추적 파일은 이 세 JSON이며 미추적 source는 0개다.
 - [#891 출력 경계 회귀](ISSUE_891_FAILURE_ANALYSIS.md)와 같이 `testInfo.outputPath`에 새 증거를 저장한다. 이전에 커밋한 세 JSON과 guard를 보존한다. 실제 다운로드/스냅샷/포커스/화면 상태 검사의 단언은 동일하다. LOCAL:933/933-d1-fa7373d9-targeted의 runner·audit·실패 trace와 이동한 원본 HTML 참조.
+
+## F933-016 — 운영 볼륨 읽기 전용 Online Backup 차단 및 안전 재시도
+
+- 2026-12-01, 제품 source `9bc0eafcf28eab2dd78937c81856f67d428ac0d1`의 1.2.0→2.0.0 운영 전환. 첫 정지 단계 진입은 08:10:48 UTC였다. 배포 전 새 일관 암호화 백업과 격리 복원이 필요했으나, 정지 볼륨의 읽기 전용 Online Backup에서 백업 파일에 데이터가 기록되지 않았다. 0044 적용 전 보조 컨테이너를 중지했다. 전환 래퍼는 종료 코드 137을 기록했고 이전 1.2.0의 정상 가동 및 읽기를 확인했다. 백업 내부 호출의 자력 종료 코드, 최초 시도의 정확한 종료 시각 및 근본 오류는 미수집이다. LOCAL:933/cutover-first.
+- 별도 재시도에서 운영 쓰기를 차단하고 정지 볼륨의 읽기 전용 복사본을 격리 tmpfs에 두는 절차를 합성 데이터로 검증했다. 이 절차로 실제 암호화 백업 `mg-933-20261201T081314Z`를 생성하고 검증했다. 이전 1.2.0 exact digest `sha256:d6fa3ff36f8ac918490b64bb7277e435a62c6add5035271a1d64c517390dee0c`로 격리 복원한 뒤 readiness·프로젝트 조회·재시작·SQLite 확인을 통과했다. 동일 백업에서 새 2.0.0 이미지의 전진 전환도 검증했다. LOCAL:933/cutover-retry.
+- 실제 0044 전환은 08:13:24 UTC에 시작했고 08:13:35 UTC에 운영 검증을 마쳤다. 전환 래퍼는 종료 코드 0을 기록했다. 참조 0건으로 적용했고 전후 보존 대상 지문 일치, SQLite 무결성 `ok`, FK 위반 0건, 운영 healthy, 읽기 전용 작업 구역 조회, 폐기 API 404를 확인했다. 진단 작업 폴더·볼륨·평문 복원 파일을 정리하고 암호화 백업과 이전 정상 digest를 보존했다. [운영 결과](https://github.com/planner77/masterGantt/issues/933#issuecomment-7305072699), [Owner 수용](https://github.com/planner77/masterGantt/issues/933#issuecomment-7305538820).

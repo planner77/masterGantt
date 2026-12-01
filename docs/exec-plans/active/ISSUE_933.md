@@ -101,3 +101,27 @@
 D1 후보에서 실제 브라우저 및 합성 HTTP/SQLite로 #725 구역과 읽기 전용, #726 Task 직접·하위 작업 문맥, #733 원본 수정 후 같은 대시보드 경로, #931 신규 Fleet 등록, #932 직접 Task 참조를 유지한 동일 설비 공유와 해제를 확인했다. #623의 다섯 폭은 기준 main에서도 확인된 닫힌 Group 행의 옛 식별 정보 단언을 교정한 뒤 통과했다. 당시 공식 영향 회차와 집중 진단의 판정 차이는 [실패 원장](../../ISSUE_933_FAILURE_ANALYSIS.md#f933-012--리소스-group-행의-식별-정보-펼침-경로)에 기록했다.
 
 격리된 합성 0043 앱에서 정지된 볼륨의 읽기 전용 preflight와 SQLite Online Backup을 실행했다. 암호본을 새로운 볼륨에 복원하고 이전 exact 이미지와 D1 후보 `fa7373d9` 이미지에서 readiness·프로젝트 조회·재시작을 확인했다. 0044 적용 뒤 외래 키, 무결성 및 직접 공정·WorkArea/Task/보존 Target 관계의 지문이 같았다. LOCAL:933/final-offline-smoke-result.log. 실제 운영 전환 직전 새 백업 및 복원 조건은 별도다.
+
+## 최종 2.0.0 제품 검증·게시·D1-C 운영 전환·Owner 수용 (2026-12-01)
+
+제품 source는 `9bc0eafcf28eab2dd78937c81856f67d428ac0d1`이다. `main`에 fast-forward로 반영하고 해당 source의 Actions 실행 0건을 확인했다. Git `v2.0.0`과 GHCR `2.0.0`, `latest`, `sha-9bc0eafcf28eab2dd78937c81856f67d428ac0d1`을 게시했다. 세 OCI 태그의 digest는 `sha256:05bfef3ccf19e8eda27085f87988b079871d48b5be685cc1c82a8d5053e01f74`다. 정확 digest를 다시 내려받아 OCI 및 런타임 29단계를 확인했다. 게시 영수증 SHA-256은 `9336fbf2234b68393b44caee8ea99430fb4547dde95dc4cbdd762ec0ce020908`이다. [운영 완료 보고](https://github.com/planner77/masterGantt/issues/933#issuecomment-7305072699).
+
+| 수용 기준 | 2.0.0 검증 결과 |
+| --- | --- |
+| AC01–02 | 검색, 비활성 포함, root 메뉴 및 고유 원본과 공정별 소계·미지정·정확 원본 경로를 검증했다. |
+| AC03 | 운영 쓰기 정지, 폐기 대상 참조 0건, SQLite 무결성·FK 확인 뒤 0044를 적용했다. 기존 직접 관계와 보존 Target을 전후 대조했다. 참조가 남은 합성 DB의 전환 거부와 원본 보존도 확인했다. |
+| AC04–06 | 19개 작업면과 Gantt·Task·Markdown 계측, M05 다섯 폭·세 언어·두 입력 방식 30개 조합, locale-first 등록과 구역 자동 연결을 확인했다. 설비 원본 PATCH에서 구역 필드가 빠지고 기존 관계가 보존됐다. #932의 직접 Task 참조를 유지한 설비 공유·해제도 통과했다. |
+| AC07–08 | 같은 제품 source의 공통 단위·통합 4,104 PASS, 기존 opt-in 3 SKIP, 영향 단위·통합 1,338 PASS, Chromium 451 PASS 및 기준 화면 캡처 1 SKIP였다. 격리 입력 감사, Docker 및 Admission을 통과했고 DESIGN·사용자 안내·API·DB·배포·교환 계약과 실패 원장을 동기화했다. |
+| AC09 | 제품 게시와 운영 검증을 마쳤고 Owner가 최종 수용했다. Owner는 종료 문서의 자체 검증과 정상 `main` 반영 이후 AC09 체크 및 수동 종료를 위임했다. |
+
+제품 Admission 영수증 SHA-256은 `e181bf0cfc2dd4fa2ffe7e2bc90f82708ac4078c8cf0ee82fb972bf9fbedf08a`다. [같은 제품 source의 검증](https://github.com/planner77/masterGantt/issues/933#issuecomment-7304848274), [제품 UI 검토 선언](https://github.com/planner77/masterGantt/blob/9bc0eafcf28eab2dd78937c81856f67d428ac0d1/docs/ui-policy/ISSUE_933.json), [Owner FINAL과 종료 위임](https://github.com/planner77/masterGantt/issues/933#issuecomment-7305538820).
+
+D1-C 운영 재시도에서 정지 볼륨의 읽기 전용 복사본을 격리 tmpfs에 만들고 신규 암호화 백업 `mg-933-20261201T081314Z`를 확보했다. 이전 exact 1.2.0 digest `sha256:d6fa3ff36f8ac918490b64bb7277e435a62c6add5035271a1d64c517390dee0c`로 격리 복원하고 readiness·프로젝트 조회·재시작·SQLite를 확인했다. 같은 백업으로 2.0.0 전진 전환을 리허설했다. 실제 운영에서 0044 전후 보존 대상 지문이 일치했고 무결성 `ok`, FK 위반 0건, 앱 healthy, 직접 작업 구역의 읽기 전용 조회와 폐기 API의 404를 확인했다. 첫 백업 중단과 이전 앱 정상 복구, 후속 성공은 [F933-016](../../ISSUE_933_FAILURE_ANALYSIS.md#f933-016--운영-볼륨-읽기-전용-online-backup-차단-및-안전-재시도)에 기록했다. [운영 완료 보고](https://github.com/planner77/masterGantt/issues/933#issuecomment-7305072699).
+
+`LOCAL_ONLY` / `SINGLE`, `qa_method=OWNER_MANAGED_LOCAL`. 실제 장치, AT, M05 자체 native 125%, 별도 Owner 제품 UAT, 독립 QA는 미실행이다. Owner의 최종 수용과 위 검사의 실행 여부를 각각 기록한다.
+
+### 종료 문서 source의 검증 범위
+
+- 종료 문서는 위 제품 release SHA를 기준으로 한 별도 문서 전용 source다. 운영 이력·원장·문서 scope 선언을 갱신하며 실행 정책·제품 코드·설치 입력에는 변경이 없다. `REUSE_DECISION=KEEP_UNIQUE`, `TEST_LIFECYCLE_REVIEW=KEEP_UNIQUE`로 기존 #912 SQLite 백업·복원 및 0044 전환·원본 보존의 단위·통합 테스트와 실행기를 사용한다.
+- 해당 문서 source에서 공통 정적 검사·전체 단위·통합·production build·링크·append-only 원장 검산과 Admission을 실제 실행한다. #912 복원 및 0044 전환의 기존 테스트를 직접 영향 검사로 포함한다. 영향 Chromium·UI 검토·Docker·새 이미지·재배포는 N/A다. 이 문서 source에서 UI나 런타임 빌드 입력을 변경하지 않는다.
+- 실제 문서 SHA, 동일 source 로컬 검사 결과, Admission 영수증 및 원격 `main`·수동 종료 결과는 [#933의 종료 기록](https://github.com/planner77/masterGantt/issues/933)과 `LOCAL:933/docs-close-gates`에 연결한다. 2.0.0의 제품 검증은 그 제품 SHA에 귀속한다.

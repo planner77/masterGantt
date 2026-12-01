@@ -272,3 +272,5 @@ R02는 10:50:12.971286Z~10:50:16.630893Z PASS했다. 73개 table/schema·migrati
 ## #933 2.0 운영 전환
 
 0044는 공용 공정 저장 구조를 정리한다. 실제 전환 직전에 기존 운영 이미지에서 폐기 대상 원본·관계·저장 Template 참조 0건, SQLite integrity와 FK를 다시 확인한다. 쓰기가 없도록 정지 경계를 확보하고 새 암호화 SQLite Online Backup을 생성한다. 이전 exact 앱 digest에서 새 볼륨으로 복원해 readiness, 데이터 읽기, restart 및 무결성을 검증한다. 검증한 새 digest로만 전환하고 배포 뒤 0044 ledger·health·권한 읽기와 관계 보존을 확인한다. 조건 실패 시 전환을 중단하거나 필요하면 검증한 이전 앱/호환 DB 쌍으로 복원한다. [#933 Owner 결정](https://github.com/planner77/masterGantt/issues/933#issuecomment-7298561044).
+
+2026-12-01 제품 source `9bc0eafcf28eab2dd78937c81856f67d428ac0d1`와 2.0.0 digest `sha256:05bfef3ccf19e8eda27085f87988b079871d48b5be685cc1c82a8d5053e01f74`를 운영에 적용했다. 최초 백업을 중단한 뒤 이전 앱의 정상 가동을 확인했고, 재시도에서 새 암호화 백업 `mg-933-20261201T081314Z`의 이전 이미지 격리 복원과 새 이미지 전진 전환을 검증했다. 실제 운영은 ledger 0044, 무결성 `ok`, FK 위반 0건과 보존 대상 일치를 확인했다. [F933-016](ISSUE_933_FAILURE_ANALYSIS.md#f933-016--운영-볼륨-읽기-전용-online-backup-차단-및-안전-재시도), [운영 증거](https://github.com/planner77/masterGantt/issues/933#issuecomment-7305072699), [Owner 최종 수용](https://github.com/planner77/masterGantt/issues/933#issuecomment-7305538820).
