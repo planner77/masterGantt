@@ -565,11 +565,11 @@ test("#921 real Issue mixed Catalog types and equipment, canonical Task defaults
   await taskEditor.getByRole("button",{name:"Issue 등록",exact:true}).click();
   const dialog=page.locator('[role="dialog"]').filter({has:page.locator("#project-issue-title")});
   await expect(dialog.getByTestId("issue-equipment-count")).toContainText("명시 설비 4개");
-  const selector=dialog.locator('fieldset[aria-describedby="issue-equipment-help"]');
+  const selector=dialog.getByTestId("issue-equipment-selector");
   await expect(selector).toHaveAccessibleName("관련 설비/설비군");
   const density923 = () => selector.evaluate(element => {
     const rows = [...element.querySelectorAll("label:has(input[type=checkbox])")].filter(row=>row.checkVisibility()).map(row=>{
-      const r=row.getBoundingClientRect(),clip=(row.closest("[class*=equipmentChoices]")??element).getBoundingClientRect();
+      const r=row.getBoundingClientRect(),clip=(row.closest("[class*=relationPanel]")??element).getBoundingClientRect();
       return {height:r.height,fullyVisible:r.top>=clip.top&&r.bottom<=clip.bottom,name:row.textContent};
     });
     return {height:element.getBoundingClientRect().height,paintedRows:rows.filter(row=>row.fullyVisible).length,rows};
@@ -580,7 +580,7 @@ test("#921 real Issue mixed Catalog types and equipment, canonical Task defaults
   await info.attach("equipment923-initial-density", { body: Buffer.from(JSON.stringify(await density923())), contentType: "application/json" });
   await selector.screenshot({ path: info.outputPath("equipment923-initial.png") });
 
-  await selector.locator("summary").filter({hasText:"설비 유형 및 개별 설비 선택"}).click();
+  await selector.getByRole("button",{name:"설비 유형 및 개별 설비 선택"}).click();
   await expect(selector.getByRole("checkbox",{name:/ · agv(?: ·|$)/})).not.toBeChecked();
   await selector.getByRole("checkbox",{name:/ · agv(?: ·|$)/}).check();
   await selector.getByRole("checkbox",{name:/ · conveyor(?: ·|$)/}).check(); // selected type currently has zero equipment
@@ -595,7 +595,7 @@ test("#921 real Issue mixed Catalog types and equipment, canonical Task defaults
   await selector.getByRole("checkbox",{name:/Equipment E2 · E2/}).uncheck();
   await selector.getByRole("checkbox",{name:/Equipment E5 · E5/}).check();
   await dialog.locator("#project-issue-title").fill("Issue #921 synthetic mixed draft");
-  await selector.locator("summary").filter({hasText:"설비 유형 및 개별 설비 선택"}).click();
+  await selector.getByRole("button",{name:"설비 유형 및 개별 설비 선택"}).click();
   const titleHandle=await dialog.locator("#project-issue-title").elementHandle();
   const locales=page.getByRole("combobox",{name:/^(표시 언어|Display language|Ngôn ngữ hiển thị)$/}).first();
   const evidenceFixture = {
@@ -619,7 +619,7 @@ test("#921 real Issue mixed Catalog types and equipment, canonical Task defaults
       expect(await titleHandle!.evaluate(element=>element===document.getElementById("project-issue-title"))).toBe(true);
       await expect(dialog.locator("#project-issue-title")).toHaveValue("Issue #921 synthetic mixed draft");
       await info.attach(`issue921-${locale}-${width}`,{body:JSON.stringify(geometry),contentType:"application/json"});
-      await selector.locator("legend").scrollIntoViewIfNeeded();
+      await selector.locator("#issue-equipment-search").scrollIntoViewIfNeeded();
       await captureSyntheticUiEvidence(page, info, {
         issue: 921, acceptanceCriteria: ["AC01", "AC02", "AC03", "AC04"],
         state: `issue-mixed-${locale}-${width}`, fixture: "issue921-real-task-logistics",
@@ -649,6 +649,7 @@ test("#921 real Issue mixed Catalog types and equipment, canonical Task defaults
   await expect(dialog.locator("#project-issue-title")).toHaveValue("Issue #921 synthetic mixed draft");
   await info.attach("issue921-125-percent-equivalent",{body:await dialog.screenshot(),contentType:"image/png"});
   // Changing/removing related Task must not rewrite equipment draft.
+  await dialog.getByRole("button",{name:"관련 Task 검색 결과",exact:true}).click();
   await dialog.getByRole("button",{name:"연결 해제",exact:true}).click();
   await expect(dialog.getByTestId("issue-equipment-count")).toContainText("선택 유형 2개 · 명시 설비 4개 · 현재 대상 4개");
   await dialog.locator("#project-issue-password").fill("SyntheticIssue921!");
@@ -667,6 +668,7 @@ test("#921 real Issue mixed Catalog types and equipment, canonical Task defaults
   await page.getByRole("tab",{name:"Issue",exact:true}).click();
   await page.getByRole("button",{name:saved.title,exact:true}).click();
   await expect(dialog.getByTestId("issue-equipment-count")).toContainText("현재 대상 5개");
+  await dialog.getByRole("button",{name:"설비 유형 및 개별 설비 선택",exact:true}).click();
   await dialog.getByRole("button",{name:"전체 설비",exact:true}).click();
   await expect(dialog.getByTestId("issue-equipment-count")).toContainText("현재 대상 6개");
   await dialog.getByRole("button",{name:"현재 전체를 개별 선택으로 전환",exact:true}).click();
@@ -688,8 +690,8 @@ test("#921 real Issue mixed Catalog types and equipment, canonical Task defaults
     await coarse.getByRole("tab",{name:"Issue",exact:true}).click();
     await coarse.getByRole("button",{name:saved.title,exact:true}).click();
     const cdialog=coarse.locator('[role="dialog"]').filter({has:coarse.locator("#project-issue-title")});
-    const cselector=cdialog.locator('fieldset[aria-describedby="issue-equipment-help"]');
-    await cselector.locator("summary").click();
+    const cselector=cdialog.getByTestId("issue-equipment-selector");
+    await cselector.getByRole("button",{name:"설비 유형 및 개별 설비 선택"}).click();
     for(const button of await cselector.getByRole("button",{name:/설비 펼침\/접힘/}).all())await button.click();
     const ctype=cselector.getByRole("checkbox",{name:/ · agv(?: ·|$)/});
     const cchild=cselector.getByRole("checkbox",{name:/Equipment E1 · E1/});
@@ -702,6 +704,7 @@ test("#921 real Issue mixed Catalog types and equipment, canonical Task defaults
     const cLocales=coarse.getByRole("combobox",{name:/^(표시 언어|Display language|Ngôn ngữ hiển thị)$/}).first();
     for(const locale of ["ko","en","vi"] as const){
       await cLocales.selectOption(locale);
+      await cselector.locator("#issue-equipment-search").fill("AGV");
       for(const width of [390,768,1024,1440,1920]){
         await coarse.setViewportSize({width,height:720});
         await expect(ctype).toBeChecked();await expect(cchild).toBeChecked();
@@ -717,7 +720,7 @@ test("#921 real Issue mixed Catalog types and equipment, canonical Task defaults
     await cselector.locator("#issue-equipment-search").fill("Equipment E2");
     await coarse.keyboard.press("Enter");
     await expect(cselector.getByTestId("issue-equipment-count")).toContainText("선택 유형 1개 · 명시 설비 1개");
-    await cselector.locator("#issue-equipment-search").fill("");
+    await cselector.locator("#issue-equipment-search").fill("AGV");
     await expect(ctype).toBeChecked();await expect(cchild).toBeChecked();
     expect((await cchild.boundingBox())!.x).toBeGreaterThan((await ctype.boundingBox())!.x);
     await ctype.uncheck();await expect(cchild).toBeChecked();

@@ -17,6 +17,19 @@
   min-width: 0;
 }
 .toolbar { justify-content: space-between; flex-wrap: wrap; }
+.toolbar .createButton {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 36px;
+  max-width: 100%;
+  padding-block: 7px;
+  font-size: 14px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
 .progress { display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem; align-items: center; }
 .metric { display: inline-flex; gap: 0.4rem; align-items: baseline; white-space: nowrap; }
 .metric + .metric { border-left: 1px solid var(--border-default); padding-inline-start: 0.75rem; }
@@ -159,36 +172,116 @@
 }
 @media (pointer: coarse), (any-pointer: coarse) {
   .workspace input:not([type="checkbox"]), .workspace select, .workspace button,
-  .filters :global(.secondary-button) { min-height: 44px; }
+  .filters :global(.secondary-button), .toolbar .createButton { min-height: 44px; }
 }
 
-.equipmentSelector { min-width: 0; margin: 0; padding: .375rem .5rem; border: 1px solid var(--border-default); border-radius: .5rem; }
-.equipmentSelector legend { font-weight: 600; }
+.equipmentSelector { min-width: 0; margin: 0; padding: 0; border: 0; }
 .equipmentSelector p { overflow-wrap: anywhere; }
-.equipmentHelp { display: flex; align-items: center; gap: .25rem; color: var(--text-muted); font-size: .75rem; }
-.equipmentActions { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; margin-block: .25rem; }
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.relationSearch { min-width: 0; display: grid; align-content: start; gap: .25rem; }
+.relationLabel { font-size: .8125rem; font-weight: 650; }
+.relationControl {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: .25rem;
+}
+.relationControl input:not([type="checkbox"]), .relationControl .relationBrowse {
+  min-height: 44px;
+  line-height: 20px;
+}
+.relationControl .relationBrowse { min-width: 44px; padding: .25rem; }
+.relationPanel {
+  grid-column: 1 / -1;
+  max-height: min(300px, 55dvh);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding: .375rem;
+  min-width: 0;
+  padding: .5rem;
+  background: var(--surface-default);
+  border: 1px solid var(--border-default);
+  border-radius: .5rem;
+  overflow-wrap: anywhere;
+}
+.relationPanel[data-anchored="true"] {
+  position: absolute;
+  z-index: 2;
+  inset-inline: 0;
+  top: calc(100% + .25rem);
+  box-shadow: 0 .5rem 1.25rem rgb(0 0 0 / 12%);
+}
+.relationStatus {
+  display: block;
+  font-size: .8125rem;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+.relationPanel > * + * { margin-block-start: .375rem; }
+.equipmentActions { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; }
 .equipmentActions > span { font-size: .75rem; color: var(--text-muted); }
-.equipmentSelector .equipmentActions button { min-height: 34px; padding-block: .2rem; }
-.equipmentSelector button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
-.equipmentOptions { border: 0; margin: 0; min-width: 0; padding: 0; }
-.equipmentTree > summary { min-height: 34px; align-content: center; cursor: pointer; font-weight: 600; }
-.equipmentTree > summary:focus-visible, .equipmentDisclosure:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-.equipmentFilters { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: .5rem; margin-block: .25rem; }
-.equipmentSelector .equipmentFilters input, .equipmentSelector .equipmentFilters select { min-height: 34px; padding-block: .2rem; }
-.equipmentChoices, .equipmentChildren { list-style: none; margin: 0; padding: 0; }
-.equipmentChoices { max-height: 18rem; overflow: auto; overscroll-behavior: contain; }
-.equipmentChoices label { display: flex; align-items: center; gap: .5rem; min-width: 0; min-height: 34px; overflow-wrap: anywhere; font-size: .8125rem; }
+.relationPanel .equipmentActions button {
+  min-height: 34px;
+  max-width: 100%;
+  padding-block: .2rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.relationPanel button[aria-disabled="true"] { opacity: var(--state-disabled-opacity); cursor: not-allowed; }
+.equipmentChoices, .equipmentChildren, .taskChoices { list-style: none; margin-inline: 0; padding: 0; }
+.equipmentChoices label, .taskChoice {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-width: 0;
+  min-height: 34px;
+  overflow-wrap: anywhere;
+  font-size: .8125rem;
+}
 .equipmentChoices label > span { min-width: 0; }
-.equipmentChoices small { color: var(--text-muted); font-size: .75rem; font-weight: 400; }
+.equipmentChoices small, .taskChoice small { color: var(--text-muted); font-size: .75rem; font-weight: 400; }
 .equipmentChoices input { flex: 0 0 auto; width: 1.05rem; height: 1.05rem; }
-.equipmentTypeRow { display: flex; align-items: stretch; gap: .25rem; }
+.equipmentTypeRow, .taskChoices li { display: flex; align-items: stretch; gap: .25rem; }
 .equipmentTypeRow label { flex: 1; font-weight: 600; }
-.equipmentDisclosure { display: grid; place-items: center; min-width: 34px; min-height: 34px; padding: 0; border: 0; border-radius: .25rem; background: var(--surface-subtle); color: var(--text-default); cursor: pointer; }
+.equipmentDisclosure, .disclosureSpacer { flex: 0 0 34px; }
+.equipmentDisclosure {
+  display: grid;
+  place-items: center;
+  min-height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: .25rem;
+  background: var(--surface-subtle);
+  color: var(--text-default);
+  cursor: pointer;
+}
 .equipmentChildren { padding-inline-start: 3.5rem; }
-@media (max-width: 42rem) { .equipmentFilters { grid-template-columns: 1fr; } }
-@media (pointer: coarse) {
-  .equipmentSelector .equipmentActions button, .equipmentSelector .equipmentFilters input, .equipmentSelector .equipmentFilters select,
-  .equipmentTree > summary, .equipmentChoices label, .equipmentDisclosure { min-height: 44px; }
-  .equipmentDisclosure { min-width: 44px; }
+.taskChoice {
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0;
+  padding: .25rem .5rem;
+  text-align: start;
+  color: var(--text-default);
+  background: var(--surface-default);
+  border: 1px solid transparent;
+  border-radius: .25rem;
+  cursor: pointer;
+}
+.taskChoice:hover, .taskChoice[aria-pressed="true"] { background: var(--surface-subtle); }
+.taskChoice[aria-pressed="true"] { border-color: var(--action-selected); font-weight: 650; }
+@media (pointer: coarse), (any-pointer: coarse) {
+  .relationPanel .equipmentActions button, .equipmentChoices label, .equipmentDisclosure, .taskChoice { min-height: 44px; }
+  .equipmentDisclosure, .disclosureSpacer { flex-basis: 44px; }
   .equipmentChildren { padding-inline-start: 4.125rem; }
 }

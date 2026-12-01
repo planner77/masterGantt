@@ -140,8 +140,8 @@ test("#838-#840 Issue tab: register, resource/Task lookup, completion date, secu
   expect(await editor.locator("#project-issue-task").evaluate(element =>
     element.compareDocumentPosition(document.getElementById("project-issue-description")!) &
     Node.DOCUMENT_POSITION_FOLLOWING)).toBeTruthy();
-  await editor.getByRole("button", { name: "Task 검색" }).click();
-  await editor.locator("#project-issue-task-picker button").first().click();
+  await editor.getByLabel("관련 Task", { exact: true }).fill("Stable leaf");
+  await editor.locator("#project-issue-task-picker").getByRole("button", { name: "Stable leaf · Task" }).click();
   await expect(editor.getByLabel("상태", { exact: true })).toHaveValue("registered");
   await editor.getByLabel("상태", { exact: true }).selectOption("completed");
   await expect(editor.getByLabel("완료일")).not.toHaveValue("");
@@ -323,7 +323,7 @@ test("#854 public readonly Issue registration and Task Editor prefill/clear/rese
   await expect(issueButton).toBeEnabled();
   await issueButton.click();
   let form = workspace.getByRole("dialog", { name: "Issue 등록" });
-  await expect(form.getByLabel("관련 Task")).toHaveValue("");
+  await expect(form.getByLabel("관련 Task", { exact: true })).toHaveValue("");
   await form.getByRole("button", { name: "취소" }).click();
   await tabs.getByRole("tab", { name: "일정", exact: true }).click();
   const row = page.locator(".project-gantt-widget .wx-row", { hasText: "Stable leaf" }).first();
@@ -335,7 +335,7 @@ test("#854 public readonly Issue registration and Task Editor prefill/clear/rese
   await taskEditor.getByRole("button", { name: "Issue 등록" }).click();
   form = workspace.getByRole("dialog", { name: "Issue 등록" });
   await expect(form).toBeVisible();
-  await expect(form.getByLabel("관련 Task")).toHaveValue("Stable leaf");
+  await expect(form.getByLabel("관련 Task", { exact: true })).toHaveValue("Stable leaf");
   await expect(form.getByText("연결된 Task: Stable leaf")).toBeVisible();
   await form.getByLabel("Issue 명").fill("자동 연결 등록");
   await form.getByLabel("Issue 비밀번호 *").fill("IssuePassword#123");
@@ -347,11 +347,12 @@ test("#854 public readonly Issue registration and Task Editor prefill/clear/rese
   });
   await taskEditor.getByRole("button", { name: "Issue 등록" }).click();
   form = workspace.getByRole("dialog", { name: "Issue 등록" });
+  await form.getByRole("button", { name: "관련 Task 검색 결과" }).click();
   await form.getByRole("button", { name: "연결 해제" }).click();
-  await expect(form.getByLabel("관련 Task")).toHaveValue("");
-  await form.getByRole("button", { name: "Task 검색" }).click();
+  await expect(form.getByLabel("관련 Task", { exact: true })).toHaveValue("");
+  await form.getByLabel("관련 Task", { exact: true }).fill("Existing summary child");
   await form.locator("#project-issue-task-picker").getByRole("button", { name: /Existing summary child/ }).click();
-  await expect(form.getByLabel("관련 Task")).toHaveValue("Existing summary child");
+  await expect(form.getByLabel("관련 Task", { exact: true })).toHaveValue("Existing summary child");
   await form.getByLabel("Issue 명").fill("수동 변경 등록");
   await form.getByLabel("Issue 비밀번호 *").fill("IssuePassword#123");
   await form.getByLabel("Issue 비밀번호 확인 *").fill("IssuePassword#123");
@@ -362,7 +363,9 @@ test("#854 public readonly Issue registration and Task Editor prefill/clear/rese
   });
   await taskEditor.getByRole("button", { name: "Issue 등록" }).click();
   form = workspace.getByRole("dialog", { name: "Issue 등록" });
-  await form.getByLabel("관련 Task").fill("문자로 입력한 작업");
+  await form.getByLabel("관련 Task", { exact: true }).fill("문자로 입력한 작업");
+  await expect(form.getByText("연결된 Task: Stable leaf")).toBeVisible();
+  await form.getByRole("button", { name: "직접 입력 사용" }).click();
   await form.getByLabel("Issue 명").fill("자유 입력 등록");
   await form.getByLabel("Issue 비밀번호 *").fill("IssuePassword#123");
   await form.getByLabel("Issue 비밀번호 확인 *").fill("IssuePassword#123");
@@ -456,7 +459,7 @@ test("#854 P1 slow canonical restore keeps Task Editor ownership until latest GE
   const taskEditor = page.getByRole("dialog", { name: "작업 정보", exact: true });
   await taskEditor.getByRole("button", { name: "Issue 등록" }).click();
   const issueForm = page.getByRole("dialog", { name: "Issue 등록" });
-  await expect(issueForm.getByLabel("관련 Task")).toHaveValue("Stable leaf");
+  await expect(issueForm.getByLabel("관련 Task", { exact: true })).toHaveValue("Stable leaf");
   await issueForm.getByLabel("Issue 명").fill("지연 재조회 보호");
   await issueForm.getByLabel("Issue 비밀번호 *").fill("IssuePassword#123");
   await issueForm.getByLabel("Issue 비밀번호 확인 *").fill("IssuePassword#123");
@@ -740,7 +743,7 @@ test("#921 failed equipment source blocks save until explicit recovery and retry
   fail=false;
   await dialog.getByRole("button",{name:"다시 조회",exact:true}).click();
   await expect(dialog.getByRole("alert")).toHaveCount(0);
-  await dialog.locator("summary").filter({hasText:"설비 유형 및 개별 설비 선택"}).click();
+  await dialog.getByRole("button",{name:"설비 유형 및 개별 설비 선택"}).click();
   const type=dialog.getByRole("checkbox",{name:/^AMR · amr(?: ·|$)/});
   await type.focus();await page.keyboard.press("Space");
   await expect(type).toBeChecked();
@@ -749,12 +752,226 @@ test("#921 failed equipment source blocks save until explicit recovery and retry
   await dialog.getByRole("button",{name:"설비 다시 조회",exact:true}).click();await sourceReload;
   await expect(type).toBeChecked();
   const locale=page.getByRole("combobox",{name:/^(표시 언어|Display language|Ngôn ngữ hiển thị)$/}).first();
-  await locale.selectOption("vi");await expect(type).toBeChecked();
+  await locale.selectOption("vi");
+  await dialog.locator("#issue-equipment-search").fill("AMR");
+  await expect(type).toBeChecked();
   await locale.selectOption("ko");
+  await dialog.locator("#issue-equipment-search").fill("AMR");
   await dialog.getByRole("button",{name:"전체 설비",exact:true}).click();
   await dialog.getByRole("button",{name:"현재 전체를 개별 선택으로 전환",exact:true}).click();
   await expect(dialog.getByTestId("issue-equipment-count")).toContainText("선택 유형 0개 · 명시 설비 1개 · 현재 대상 1개");
   await dialog.getByRole("button",{name:"취소",exact:true}).click();
   await expect(dialog).toHaveCount(0);
   expect(state.patchRequests).toHaveLength(0);expect(state.posts).toHaveLength(0);
+});
+
+test("#934 live relationship search preserves committed values and reaches every WBS result", async ({ page }, info) => {
+  const state = await installStatefulProjectFixture(page);
+  const summary = state.tasks[0];
+  const nested = { ...summary, externalId: "NESTED-PRIVATE-934", taskId: randomUUID(), name: "Assembly group", parentExternalId: summary.externalId };
+  const milestone = { ...state.tasks[3], externalId: "MILESTONE-PRIVATE-934", taskId: randomUUID(), name: "Release checkpoint", parentExternalId: nested.externalId };
+  const duplicates = [summary, nested].map((parent, index) => ({
+    ...state.tasks[2], taskId: randomUUID(), externalId: "DUPLICATE-PRIVATE-934-" + index.toString(),
+    parentExternalId: parent.externalId, siblingOrder: 0, name: "Common operation",
+  }));
+  state.tasks.push(nested, milestone, ...duplicates, ...Array.from({ length: 107 }, (_, index) => ({
+    ...state.tasks[2], taskId: randomUUID(), externalId: "PRIVATE-934-" + index.toString(),
+    parentExternalId: nested.externalId, siblingOrder: index + 1, name: "Batch result " + (index + 1),
+  })));
+  const equipment = { id: randomUUID(), code: "AMR-01", name: "Assembly carrier", model: "M-1", equipmentType: "amr", active: true,
+    translations: { en: "Carrier localized", vi: "Xe vận chuyển" } };
+  let optionsRequests = 0;
+  let writes = 0;
+  await page.route("**" + projectPath + "/issues**", async route => {
+    const req = route.request();
+    if (req.method() !== "GET") { writes++; await route.fulfill({ status: 405 }); return; }
+    if (new URL(req.url()).pathname.endsWith("/equipment-options")) optionsRequests++;
+    await route.fulfill({ json: { data: { projectRevision: state.project.revision, catalogRevision: 1,
+      summary: { total: 0, completed: 0, inProgress: 0, registered: 0 }, total: 0, page: 1, limit: 20, issues: [],
+      equipment: [equipment, equipment], equipmentTypes: [{ code: "amr", name: "Mobile equipment", active: true }], initialEquipmentIds: [],
+    } } });
+  });
+  await page.goto("/projects/" + publicId);
+  const gantt = page.locator(".project-gantt-frame");
+  await expect(gantt).toHaveAttribute("data-project-gantt-api-instance", /.+/);
+  const instance = await gantt.getAttribute("data-project-gantt-api-instance");
+  await page.getByRole("tab", { name: "Issue", exact: true }).click();
+  const root = page.getByTestId("project-issue-workspace");
+  const create = root.getByRole("button", { name: "Issue 등록", exact: true });
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await create.click();
+  const editor = root.getByRole("dialog", { name: "Issue 등록" });
+  const task = editor.locator("#project-issue-task");
+  const results = editor.locator("#project-issue-task-picker");
+  const equipmentInput = editor.locator("#issue-equipment-search");
+  const equipmentResults = editor.locator("#issue-equipment-search-picker");
+  await expect(editor.getByTestId("issue-equipment-count")).toContainText("현재 대상 0개");
+  await expect(results.or(equipmentResults)).toHaveCount(0);
+  const optionsAtOpen = optionsRequests;
+  expect(optionsAtOpen).toBeGreaterThan(0);
+  const browse = editor.getByRole("button", { name: "관련 Task 검색 결과" });
+  await browse.press("Enter");
+  await expect(results.getByRole("button", { name: "Stable summary · Summary" })).toBeVisible();
+  await expect(results.getByRole("button", { name: /Assembly group/ })).toHaveCount(0);
+  await browse.press("Escape");
+  await expect(browse).toBeFocused();
+  await task.fill("  STABLE SUMMARY  ");
+  await expect(results.getByRole("button", { name: /Release checkpoint · Milestone/ })).toBeVisible();
+  await expect(results.getByRole("button", { name: /Assembly group · Summary/ })).toBeVisible();
+  await results.getByRole("button", { name: "Assembly group Task 펼침/접힘" }).click();
+  await expect(results.getByRole("button", { name: /Release checkpoint/ })).toHaveCount(0);
+  await results.getByRole("button", { name: "Assembly group Task 펼침/접힘" }).click();
+  await results.getByRole("button", { name: "Stable summary · Summary" }).click();
+  await expect(task).toHaveValue("Stable summary");
+  await task.fill("PRIVATE-934");
+  await expect(results.getByRole("status")).toContainText("일치하는 Task가 없습니다.");
+  await expect(editor.getByText("연결된 Task: Stable summary")).toBeVisible();
+  await task.press("Escape");
+  await expect(task).toBeFocused();
+  await expect(task).toHaveValue("Stable summary");
+  await expect(results).toHaveCount(0);
+
+  await task.evaluate(element => element.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true })));
+  await task.fill("checkpoint");
+  await expect(results).toHaveCount(0);
+  await task.evaluate(element => element.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true, data: "checkpoint" })));
+  await expect(results.getByRole("button", { name: "Release checkpoint · Milestone" })).toBeVisible();
+  await expect(results.getByRole("button", { name: "Assembly group · Summary" })).toBeVisible();
+  await results.getByRole("button", { name: "Release checkpoint · Milestone" }).click();
+  await expect(task).toHaveValue("Release checkpoint");
+
+  await task.fill("Common operation");
+  await expect(results.getByRole("button", { name: /Common operation · Task Stable summary$/, exact: false })).toBeVisible();
+  await expect(results.getByRole("button", { name: /Common operation · Task Stable summary \/ Assembly group/ })).toBeVisible();
+  await task.fill("Batch result");
+  await expect(results.getByRole("status")).toContainText("109개");
+  await expect(results.getByRole("listitem")).toHaveCount(50);
+  await results.getByRole("button", { name: "다음", exact: true }).click();
+  await results.getByRole("button", { name: "다음", exact: true }).click();
+  await expect(results.getByRole("button", { name: "Batch result 107 · Task" })).toBeVisible();
+  await expect(results).not.toContainText("PRIVATE-934");
+  await equipmentInput.fill("carrier");
+  await expect(results).toHaveCount(0);
+  await expect(equipmentResults.getByRole("checkbox", { name: /Assembly carrier/ })).toHaveCount(1);
+  await equipmentResults.getByRole("checkbox", { name: /Assembly carrier/ }).check();
+  await equipmentInput.fill("not present");
+  await expect(equipmentResults.getByRole("status")).toContainText("검색 결과가 없습니다.");
+  await equipmentResults.getByRole("button", { name: "선택한 설비 보기" }).click();
+  await expect(equipmentResults.getByRole("checkbox", { name: /Assembly carrier/ })).toBeChecked();
+  await equipmentResults.getByRole("checkbox", { name: /Assembly carrier/ }).press("Space");
+  await expect(equipmentResults.getByRole("checkbox", { name: /Assembly carrier/ })).toHaveCount(0);
+  await expect(editor.getByTestId("issue-equipment-count")).toContainText("현재 대상 0개");
+  await page.keyboard.press("Escape");
+  await expect(equipmentInput).toBeFocused();
+  await expect(equipmentResults).toHaveCount(0);
+  await expect(task).toHaveValue("Release checkpoint");
+  expect(optionsRequests).toBe(optionsAtOpen);
+  expect(writes).toBe(0);
+  expect(state.patchRequests).toHaveLength(0);
+
+  const locales = page.getByRole("combobox", { name: /^(표시 언어|Display language|Ngôn ngữ hiển thị)$/ }).first();
+  await locales.selectOption("vi");
+  await equipmentInput.fill("Xe vận chuyển");
+  await expect(equipmentResults.getByRole("checkbox", { name: /Xe vận chuyển/ })).toHaveCount(1);
+  await locales.selectOption("ko");
+  await equipmentInput.fill("Mobile");
+  const panelFacts = await equipmentResults.evaluate(element => {
+    const r = element.getBoundingClientRect();
+    const body = element.closest('[data-editor-body="issue"]')!.getBoundingClientRect();
+    return { bounded: r.height <= 301, anchored: (element as HTMLElement).dataset.anchored === "true", clipped: r.bottom > body.bottom };
+  });
+  expect(panelFacts).toEqual({ bounded: true, anchored: true, clipped: false });
+  const { captureSyntheticUiEvidence } = await import("./helpers/ui-evidence");
+  await captureSyntheticUiEvidence(page, info, {
+    issue: 934, acceptanceCriteria: ["AC04", "AC06", "AC09"], state: "i02-live-search-ko-1440", locale: "ko",
+    fixture: "issue-934-relations-stateful", fixtureData: { taskCount: state.tasks.length, equipment: equipment.name },
+    flow: { id: "i02-live-search", steps: ["search task hierarchy, cancel and select", "page through all results", "search equipment and review hidden selections"], outcome: "PASS" },
+    checks: [{ ac: "AC09", designRef: "docs/UI_UX_GUIDELINES.md", measurement: "write requests", expected: 0, actual: writes, outcome: "PASS" }],
+    elements: [{ name: "equipmentPanel", locator: equipmentResults }],
+  });
+  await equipmentInput.press("Escape");
+  await page.setViewportSize({ width: 390, height: 720 });
+  await equipmentInput.fill("Mobile");
+  await expect(equipmentResults).toHaveAttribute("data-anchored", "false");
+  await equipmentInput.press("Tab");
+  await expect(editor.getByRole("button", { name: "설비 유형 및 개별 설비 선택" })).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(equipmentInput).toBeFocused();
+  await equipmentInput.press("Escape");
+  await editor.getByRole("button", { name: "Issue 편집 닫기" }).click();
+  await page.getByRole("tab", { name: "일정", exact: true }).click();
+  await expect(gantt).toHaveAttribute("data-project-gantt-api-instance", instance!);
+  expect(optionsRequests).toBe(optionsAtOpen);
+  expect(writes).toBe(0);
+});
+
+test("#934 I01 button profile and I02 compact fields across locale, viewport and input", async ({ page }, info) => {
+  const state = await installStatefulProjectFixture(page);
+  await page.route("**" + projectPath + "/issues**", route => route.fulfill({ json: { data: {
+    projectRevision: state.project.revision, summary: { total: 0, completed: 0, inProgress: 0, registered: 0 },
+    total: 0, page: 1, limit: 20, issues: [], equipment: [], equipmentTypes: [], initialEquipmentIds: [],
+  } } }));
+  await page.goto("/projects/" + publicId);
+  await page.getByRole("tab", { name: "Issue", exact: true }).click();
+  const root = page.getByTestId("project-issue-workspace");
+  const toolbar = root.locator('[class*="toolbar"]').first();
+  const create = toolbar.getByRole("button");
+  const localeSelect = page.getByRole("combobox", { name: /^(표시 언어|Display language|Ngôn ngữ hiển thị)$/ }).first();
+  const cdp = await page.context().newCDPSession(page);
+  const { captureSyntheticUiEvidence } = await import("./helpers/ui-evidence");
+  for (const locale of ["ko", "en", "vi"] as const) {
+    await localeSelect.selectOption(locale);
+    for (const coarse of [false, true]) {
+      await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: coarse, maxTouchPoints: 1 });
+      for (const width of [390, 768, 1024, 1440, 1920]) {
+        await page.setViewportSize({ width, height: 1000 });
+        await page.evaluate(() => document.fonts.ready);
+        const list = await create.evaluate(button => {
+          const rect = button.getBoundingClientRect(), css = getComputedStyle(button);
+          const range = document.createRange(); range.selectNodeContents(button);
+          const text = range.getBoundingClientRect();
+          const filters = button.closest('[data-testid="project-issue-workspace"]')!.querySelector('[role="search"]')!;
+          const input = filters.querySelector("input")!.getBoundingClientRect();
+          const select = filters.querySelector("select")!.getBoundingClientRect();
+          const search = filters.querySelector("button")!.getBoundingClientRect();
+          return { h: rect.height, w: rect.width, font: css.fontSize, line: css.lineHeight, pad: css.paddingBlockStart,
+            border: css.borderBlockStartWidth, align: css.alignItems, justify: css.justifyContent,
+            textCenterDelta: Math.abs((rect.top + rect.bottom - text.top - text.bottom) / 2),
+            intrinsic: Math.abs(rect.width - text.width - parseFloat(css.paddingInlineStart) - parseFloat(css.paddingInlineEnd) -
+              parseFloat(css.borderInlineStartWidth) - parseFloat(css.borderInlineEndWidth)),
+            search: search.height, rowDelta: Math.max(Math.abs(select.top - search.top), Math.abs(select.bottom - search.bottom)),
+            input: input.height, firstBodyY: button.closest('[data-testid="project-issue-workspace"]')!.querySelector("tbody tr")?.getBoundingClientRect().y,
+          };
+        });
+        expect(list).toMatchObject({ h: coarse ? 44 : 36, font: "14px", line: "20px", pad: "7px", border: "1px", align: "center", justify: "center", input: coarse ? 44 : 36, search: coarse ? 44 : 36 });
+        expect(list.intrinsic).toBeLessThanOrEqual(1);
+        expect(list.textCenterDelta).toBeLessThanOrEqual(2);
+        if (width >= 768) expect(list.rowDelta).toBeLessThanOrEqual(1);
+        if (locale === "ko" && width === 1440) {
+          await captureSyntheticUiEvidence(page, info, {
+            issue: 934, acceptanceCriteria: ["AC01", "AC02"], state: `i01-ko-${coarse ? "coarse" : "fine"}-1440`, locale,
+            fixture: "issue-934-geometry-stateful", fixtureData: { issueCount: 0 },
+            flow: { id: "i01-computed-density", steps: ["measure intrinsic width and centered label", "measure populated control profile"], outcome: "PASS" },
+            checks: [{ ac: "AC02", designRef: "docs/UI_UX_GUIDELINES.md", measurement: "CTA height", expected: coarse ? 44 : 36, actual: list.h, outcome: "PASS" }],
+            elements: [{ name: "create", locator: create }],
+          });
+        }
+        await create.click();
+        const editor = root.getByRole("dialog");
+        const body = editor.getByTestId("project-issue-editor-body");
+        await expect(editor.getByTestId("issue-equipment-count")).toHaveText(/.+/);
+        await expect(editor.locator("#issue-equipment-search-picker")).toHaveCount(0);
+        const edit = await body.evaluate(node => ({
+          overflow: node.scrollWidth - node.clientWidth,
+          equipment: node.querySelector('[data-testid="issue-equipment-selector"]')!.getBoundingClientRect().height,
+          bodyY: node.querySelector("#project-issue-description")!.getBoundingClientRect().y,
+        }));
+        expect(edit.overflow).toBeLessThanOrEqual(1);
+        expect(edit.equipment).toBeLessThan(125);
+        await info.attach(`geometry-${locale}-${width}-${coarse ? "coarse" : "fine"}`, { body: JSON.stringify({ list, edit }), contentType: "application/json" });
+        await editor.locator("header button").or(editor.locator('[class*="editorHeader"] button')).first().click();
+      }
+    }
+  }
+  await cdp.detach();
 });

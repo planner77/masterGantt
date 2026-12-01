@@ -1,3 +1,7 @@
+## Issue #934 — 관계 검색 및 버튼 실측
+
+기존 Project Issue 브라우저 fixture로 I01의 5폭·3언어·fine/coarse 실측과 I02의 컴팩트 초기 상태·WBS 이름/IME·페이징·설비 숨은 선택·포커스·쓰기 0건을 확인한다. #726 실제 HTTP/SQLite와 #854 Task-origin 및 #891 Markdown·i18n 검증을 유지한다. UX-13/14 검증은 기존 #896 증거 형식 및 admission으로 확인한다. [Work Packet](exec-plans/active/ISSUE_934.md).
+
 ## Issue #925 — 폐기 계약의 소비자 검증 (2026-11-28)
 
 #917 native migration fixture·#623 pre-schema/restore, WBS·시스템/설비/KPI/Resource/Milestone·Copy/Template v2~8·Excel/현행 JSON, API 폐기 음성·#726/#921/#923/#892·Gantt/언어/5폭 Chromium을 EXTEND/KEEP_UNIQUE한다. 관계 positive는 absence/거부/데이터 보존으로 전환하고 무관한 assertion·timeout/retry/skip·source guard를 유지한다. 실제 직접 server import와 인접 소비자를 선정하며 최종 source의 fast/targeted/docker/admit·호환 snapshot+digest 복원을 요구한다.

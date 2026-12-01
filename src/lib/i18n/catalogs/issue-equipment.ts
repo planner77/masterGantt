@@ -1,6 +1,14 @@
 import type { MessageCatalog } from "../index";
 
 export const issueEquipmentMessages = {
+  "직접 입력한 Task: {name}": { en: "Task entered manually: {name}", vi: "Công việc nhập thủ công: {name}" },
+  "Task 이름을 입력하거나 계층을 탐색하세요.": { en: "Type a task name or browse the hierarchy.", vi: "Nhập tên công việc hoặc duyệt theo cấp." },
+  "Task {start}–{end} / 현재 펼친 {total}개": { en: "Tasks {start}–{end} of {total} visible", vi: "Công việc {start}–{end} trong {total} mục đang hiển thị" },
+  "{name} Task 펼침/접힘": { en: "Expand or collapse task {name}", vi: "Mở hoặc thu gọn công việc {name}" },
+  "직접 입력 사용": { en: "Use typed name", vi: "Dùng tên đã nhập" },
+  "검색 취소": { en: "Cancel search", vi: "Hủy tìm kiếm" },
+  "선택한 설비 보기": { en: "Review selected equipment", vi: "Xem thiết bị đã chọn" },
+  "현재 조회할 수 없는 선택 항목": { en: "Selection unavailable in current results", vi: "Mục đã chọn không có trong dữ liệu hiện tại" },
   "전체와 유형은 추가 설비도 포함합니다.": { en: "All and type selections include future equipment.", vi: "Chọn tất cả hoặc loại bao gồm cả thiết bị được thêm sau này." },
   "설비 유형 및 개별 설비 선택": { en: "Select equipment types and individual equipment", vi: "Chọn loại thiết bị và từng thiết bị" },
   "{name} 설비 펼침/접힘": { en: "Expand/collapse {name} equipment", vi: "Mở/thu gọn thiết bị {name}" },

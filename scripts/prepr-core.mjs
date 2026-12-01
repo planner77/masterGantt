@@ -284,7 +284,7 @@ const RULES = [
   },
   {
     id: "issue-921-equipment-selection", risk: "HIGH",
-    re: /^src\/(?:contracts\/(?:project-issues|issue-equipment-selection)\.ts|features\/projects\/issue-equipment-selector\.tsx|lib\/i18n\/(?:catalogs\/issue-equipment|index)\.ts|app\/api\/projects\/\[publicId\]\/issues\/equipment-options\/route\.ts)$/,
+    re: /^src\/(?:contracts\/(?:project-issues|issue-equipment-selection)\.ts|features\/projects\/issue-(?:equipment-selector|task-selector|relation-search)\.tsx|features\/projects\/issue-task-search-model\.ts|lib\/i18n\/(?:catalogs\/issue-equipment|index)\.ts|app\/api\/projects\/\[publicId\]\/issues\/equipment-options\/route\.ts)$/,
     unitPaths: ["tests/server/projects/project-issues.test.ts", "tests/server/logistics/logistics-service.test.ts", "tests/server/projects/markdown-description-885.test.ts", "tests/scripts/sqlite-backup.test.ts", "tests/server/db/database.test.ts", "tests/lib/i18n-phase-c.test.ts", "tests/lib/i18n-phase-a.test.ts"],
     browser: ["project-issues", "issue-726-task-logistics", "i18n", "i18n-master-data"],
     reason: "Issue UUID/Catalog code rules → project read/auth/legacy PATCH/migration/backup/Task effective handoff·혼합 동적 선택·ko/en/vi·geometry/keyboard",

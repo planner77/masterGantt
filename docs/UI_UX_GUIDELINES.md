@@ -633,6 +633,7 @@ spacing은 기존4/8/12/16/24/32px, label-control4–6px, 관련 control/toolbar
 
 | host/역할 | fine / coarse 목표 | 현행 typography·padding·radius 근거 | 검증/예외 |
 | --- | --- | --- | --- |
+| I01 Issue 목록 등록·조회 | 36 / 최소44px | CTA 14px·20px·650, 좌우 12–14px, 1px border 기준 상하 각 7px. 기존 primary 의미·radius 상속 | 인접 조회 컨트롤과 명목 높이 일치. 동일 줄의 동급 top/bottom ≤1 CSS px, native select 기록 |
 | 반복 조회 dashboard |36 / 최소44px | label13px; button/text input14px·20px line-height; KPI CSS padding6px 10px(input)/6px 14px(button), radius6px | #819/#824~827; native select line-height 예외; 같은 역할 동급 bbox top/bottom≤1 CSS px |
 | 관리자/기준정보 |40 / 최소44px | body/control14px·20px; resource admin input/select6px 8px·radius calc(var(--radius) - .125rem); tabs는font:inherit | 역할별padding 차이는 기존token/의미를 기록; 편집dialog는44px |
 | Gantt toolbar |34 / 최소44px | 기존system font·host semantic tokens 상속 | #889/#920; 행zoom34/32/30/28px 및 실제touch44px와 구별 |
@@ -641,6 +642,8 @@ spacing은 기존4/8/12/16/24/32px, label-control4–6px, 관련 control/toolbar
 | 기타 기존 host | 기존명시profile 상속 | 실제CSS와computed 값을Packet에 기록 | 임의새px기준·전역통일금지 |
 
 button 폭은 label+icon+gap+좌우padding에 맞춘 intrinsic width를 MUST 사용한다. icon-only는 해당profile의 일관된 정방형 목표·접근가능이름/도움말. 짧은 버튼의 불필요 min-width/100% 폭은 MUST NOT. 기존 승인된 grouped equal width는 보존한다. 짧고 명확한 동사·중앙정렬·일관된 icon gap, KO/EN/VI 원문·focus·오류·disabled/pending·primary/destructive 의미와 필수경고를 유지한다. 신규primitive/token은 부족근거와REUSE 승인 후에만 도입한다.
+
+한 줄 명목 border-box는 line-height + 양쪽 영역의 block padding + 양쪽 block border로 산정한다. 입력 프로파일의 최소 높이 때문에 여유가 생기면 이를 중앙 정렬로 분배한다. 실제 computed font·line-height·padding·border, 글자 중앙, intrinsic 너비, 동급 bbox와 첫 본문 Y를 측정한다. 긴 번역·확대는 wrap과 자연 높이를 허용한다. 기존 host를 재사용할 때 KEEP·CHANGE·승인 EXCEPTION 근거를 기록한다.
 
 ### 예외와 검증 기록
 

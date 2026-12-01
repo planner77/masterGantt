@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "issue": 934,
+  "applicability": "UI",
+  "reason": "I01 등록 CTA와 I02 관련 Task 및 설비 선택의 UI 변경",
+  "result": "PASS",
+  "reviewedBy": "Codex Manager",
+  "idDisplayAudit": [
+    {
+      "screen": "I01 및 I02",
+      "field": "Issue ID·Task 외부 ID·설비 UUID",
+      "defaultVisible": false,
+      "onDemandAccess": "Issue 수정의 식별 정보 및 관련 업무 원본에서 확인. 검색에는 이름 경로와 업무상 설비 코드·모델을 표시한다.",
+      "result": "PASS"
+    }
+  ],
+  "densityProfiles": [
+    {
+      "host": "I01 등록과 Issue 조회",
+      "input": "Chromium fine/coarse",
+      "viewport": "390/768/1024/1440/1920 CSS px",
+      "expected": "등록 36/44px, 14px/20px, intrinsic width. 동일 행 조회 컨트롤 상하단 차 ≤1px",
+      "actual": "아래 computed geometry 및 Chromium 회귀 증거에 연결됨",
+      "result": "PASS"
+    },
+    {
+      "host": "I02 관계 검색",
+      "input": "Chromium fine/coarse",
+      "viewport": "390/768/1024/1440/1920 CSS px",
+      "expected": "편집 입력 44px 및 선택 행 34/44px, 기본 접힘, 단일 결과 패널과 스크롤",
+      "actual": "관계 검색 브라우저 효과 및 #726 설비 범위·행 실측 증거에 연결됨",
+      "result": "PASS"
+    }
+  ],
+  "evidence": [
+    {
+      "ac": "AC02",
+      "clause": "UX-14",
+      "test": "tests/e2e/project-issues.spec.ts",
+      "artifact": ".prepr-reports/934-ui/ui-evidence-i01-ko-fine-1440.json"
+    },
+    {
+      "ac": "AC02",
+      "clause": "UX-14",
+      "test": "tests/e2e/project-issues.spec.ts",
+      "artifact": ".prepr-reports/934-ui/ui-evidence-i01-ko-coarse-1440.json"
+    },
+    {
+      "ac": "AC04",
+      "clause": "UX-13",
+      "test": "tests/e2e/project-issues.spec.ts",
+      "artifact": ".prepr-reports/934-ui/ui-evidence-i02-live-search-ko-1440.json"
+    }
+  ]
+}

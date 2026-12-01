@@ -446,3 +446,7 @@ F933-010은 직접 WorkArea 원본 수정의 native dialog 초기 포커스를 �
 [F933-015](ISSUE_933_FAILURE_ANALYSIS.md#f933-015--excel-chromium-산출물의-source-snapshot-덮어쓰기)는 #529의 실행별 다운로드·스크롤 증거 보관을 검사하고 과거 추적 JSON을 보존한다. [#529 브라우저](../tests/e2e/resource-excel-export-ui.spec.ts).
 
 [F933-016](ISSUE_933_FAILURE_ANALYSIS.md#f933-016--운영-볼륨-읽기-전용-online-backup-차단-및-안전-재시도)은 실제 운영에서 0044 적용 전 차단, 이전 앱 정상 복구, 새 백업·격리 복원과 전진 전환을 연결한다. [#912 백업·복원 검증](../tests/scripts/sqlite-backup.test.ts), [0044 적용·롤백 검증](../tests/server/db/shared-process-retirement.test.ts), [운영 전환](DEPLOYMENT.md#933-20-운영-전환).
+
+## Issue #934 — 관계 검색과 등록 버튼
+
+[Work Packet](exec-plans/active/ISSUE_934.md)·[실패 원장](ISSUE_934_FAILURE_ANALYSIS.md)에서 I01 computed 프로파일과 I02 검색어·확정값 구분, 계층, 오류·재조회 및 기존 #921/#923·#891 소비자의 실제 검증을 확인한다.

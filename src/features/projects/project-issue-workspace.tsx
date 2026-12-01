@@ -10,6 +10,7 @@ import type {
 } from "@/contracts/project-issues";
 import { formatLocaleDateOnly } from "@/lib/date-display";
 import { IssueEquipmentSelector } from "./issue-equipment-selector";
+import { IssueTaskSelector } from "./issue-task-selector";
 import { DescriptionField } from "@/features/markdown/description-field";
 import { useI18n } from "../../lib/i18n/provider";
 import styles from "./project-issue-workspace.module.css";
@@ -109,7 +110,7 @@ export function ProjectIssueWorkspace({
   const [personPicker, setPersonPicker] = useState<PersonKind | null>(null);
   const [resources, setResources] = useState<ResourceOption[]>([]);
   const [resourceError, setResourceError] = useState<string | null>(null);
-  const [taskPicker, setTaskPicker] = useState(false);
+  const [relationPicker, setRelationPicker] = useState<"task" | "equipment" | null>(null);
   const titleInput = useRef<HTMLInputElement>(null);
   const deleteTrigger = useRef<HTMLButtonElement>(null);
   const deleteCancel = useRef<HTMLButtonElement>(null);
@@ -210,7 +211,7 @@ export function ProjectIssueWorkspace({
       relatedTaskText: initialTask?.name ?? "",
     });
     setPersonPicker(null);
-    setTaskPicker(false);
+    setRelationPicker(null);
     setFormError(null);
     setIssuePassword(""); setPasswordConfirmation("");
     setProjectPassword(""); setNewIssuePassword(""); setNewIssuePasswordConfirmation("");
@@ -239,7 +240,7 @@ export function ProjectIssueWorkspace({
     setNewIssuePassword(""); setNewIssuePasswordConfirmation("");
     setShowRecovery(false); setConfirmDelete(false);
     setPersonPicker(null);
-    setTaskPicker(false);
+    setRelationPicker(null);
     if (createRequest && !editingIssue) { onCreateFinished?.(false); return; }
     requestAnimationFrame(() => lastIssueTrigger.current?.isConnected
       ? lastIssueTrigger.current.focus({ preventScroll: true })
@@ -272,7 +273,7 @@ export function ProjectIssueWorkspace({
     setIssuePassword(""); setPasswordConfirmation(""); setProjectPassword("");
     setNewIssuePassword(""); setNewIssuePasswordConfirmation("");
     setShowRecovery(false); setConfirmDelete(false);
-    setEditorOpen(false); setPersonPicker(null); setTaskPicker(false);
+    setEditorOpen(false); setPersonPicker(null); setRelationPicker(null);
     setRefresh(value => value + 1);
     if (createRequest && !editingIssue) { onCreateFinished?.(true); return; }
     onChanged();
@@ -390,9 +391,6 @@ export function ProjectIssueWorkspace({
   const data = list?.data;
   const summary = data?.summary;
   const maxPage = data ? Math.max(1, Math.ceil(data.total / limit)) : 1;
-  const relatedTasks = tasks.filter(task =>
-    (task.name + " " + task.externalId).toLocaleLowerCase().includes(form.relatedTaskText.trim().toLocaleLowerCase()))
-    .slice(0, 100);
 
   return <div className={styles.workspace} data-testid="project-issue-workspace">
     <div className={styles.toolbar}>
@@ -409,7 +407,7 @@ export function ProjectIssueWorkspace({
           ))}
         </> : <span>{t("전체 Issue 집계 조회 중")}</span>}
       </div>
-      <button ref={createTrigger} className="primary-button" type="button" disabled={createLocked}
+      <button ref={createTrigger} className={`primary-button ${styles.createButton}`} type="button" disabled={createLocked}
         onClick={event => openEditor(null, event.currentTarget)}>{t("Issue 등록")}</button>
     </div>
     <form className={styles.filters} onSubmit={event => {
@@ -510,31 +508,13 @@ export function ProjectIssueWorkspace({
           </div>
         </div>
         <div className={styles.relations}>
-          <div className={styles.field}><label htmlFor="project-issue-task">{t("관련 Task")}</label>
-            <div className={styles.inline}>
-              <input id="project-issue-task" type="text" maxLength={200} disabled={locked}
-                value={form.relatedTaskText} onChange={event => updateForm({
-                  relatedTaskText: event.target.value, relatedTaskId: null,
-                })} />
-              <button className="secondary-button" type="button" disabled={locked}
-                aria-expanded={taskPicker} aria-controls="project-issue-task-picker"
-                onClick={() => setTaskPicker(current => !current)}>{t("Task 검색")}</button>
-            </div>
-            {form.relatedTaskId ? <div className={styles.inline}>
-              <span className={styles.hint}>{t("연결된 Task: {name}", { name: form.relatedTaskText })}</span>
-              <button className="secondary-button" type="button" disabled={locked}
-                onClick={() => updateForm({ relatedTaskId: null, relatedTaskText: "" })}>{t("연결 해제")}</button>
-            </div> : null}
-            {taskPicker ? <div className={styles.picker} id="project-issue-task-picker" aria-label={t("관련 Task 검색 결과")}>
-              {relatedTasks.length ? <ul>{relatedTasks.map(task => <li key={task.taskId}><button type="button"
-                onClick={() => { updateForm({ relatedTaskText: task.name, relatedTaskId: task.taskId }); setTaskPicker(false); }}>
-                {task.name} · {task.type === "milestone" ? "Milestone" : task.type === "summary" ? "Summary" : "Task"}
-              </button></li>)}</ul> : <p>{t("일치하는 Task가 없습니다. 직접 입력할 수도 있습니다.")}</p>}
-            </div> : null}
-          </div>
+          <IssueTaskSelector tasks={tasks} value={form} disabled={locked} onChange={updateForm}
+            open={relationPicker === "task"}
+            onOpenChange={open => setRelationPicker(current => open ? "task" : current === "task" ? null : current)} />
           <IssueEquipmentSelector publicId={publicId} revision={expectedRevision()} initialTaskId={initialEquipmentTaskId}
             value={{ equipmentScope: form.equipmentScope ?? "none", equipmentIds: form.equipmentIds ?? [], equipmentTypeCodes: form.equipmentTypeCodes ?? [] }}
-            disabled={locked} onChange={updateForm} onReady={setEquipmentReady} />
+            disabled={locked} onChange={updateForm} onReady={setEquipmentReady} open={relationPicker === "equipment"}
+            onOpenChange={open => setRelationPicker(current => open ? "equipment" : current === "equipment" ? null : current)} />
         </div>
         <div className={styles.field}><span id="project-issue-description-label">{t("Issue 내용")}</span>
           <DescriptionField id="project-issue-description" label={t("Issue 내용")}
