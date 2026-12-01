@@ -105,6 +105,10 @@ for (const width of [320, 390, 768, 1024, 1440, 1600, 1920]) {
     await page.goto("/projects/new");
     await expect(page.locator("#project-business-unit")).toBeVisible();
 
+    const createTab = page.getByRole("tab", { name: "빈 프로젝트 만들기", exact: true });
+    await expect(createTab).toHaveCSS("font-size", "14px");
+    await expect(createTab).toHaveCSS("line-height", "20px");
+
     const header = await box(page.locator("header.site-header"));
     const eyebrow = await box(page.locator(".new-project-page .eyebrow"));
     const main = await box(page.locator("main.main-content"));

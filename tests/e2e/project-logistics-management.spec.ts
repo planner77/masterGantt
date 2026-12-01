@@ -308,7 +308,7 @@ test.describe("Issue #186 물류 구성 탭 및 관리 화면 (LG-03)", () => {
       projectRevision: fixture.project.revision,
       processCatalogRevision: 1,
       permission: fixture.sessionEditable ? "edit" : "readonly",
-      projectWorkAreas: [], workAreas: [], occurrences: [], mappings: [],
+      projectWorkAreas: [],
     } } }));
     try {
       await page.goto(`/projects/${publicId}`);
@@ -381,7 +381,7 @@ test.describe("Issue #186 물류 구성 탭 및 관리 화면 (LG-03)", () => {
       if (request.method() === "GET" && new URL(request.url()).pathname === `/api/projects/${publicId}`) projectReads++;
     });
     await page.route(`**/api/projects/${publicId}/logistics/process-context`, route => route.fulfill({ json: { data: {
-      projectRevision: fixture.project.revision, processCatalogRevision: 1, workAreas: [], occurrences: [], mappings: [],
+      projectRevision: fixture.project.revision, processCatalogRevision: 1, permission: "edit", projectWorkAreas: [],
     } } }));
     await page.route(`**/api/projects/${publicId}/logistics/equipment/eq-1/usage`, route => route.fulfill({ json: { data: {
       projectRevision: fixture.project.revision, kind: "equipment", entityId: "eq-1", relatedTasks: [], directTaskCount: 0, compatibilityTaskCount: 0,
@@ -422,7 +422,7 @@ test.describe("Issue #186 물류 구성 탭 및 관리 화면 (LG-03)", () => {
     let requestBody: Record<string, unknown> | undefined;
     await page.route("**/api/logistics-catalog/types", route => route.fulfill({ json: { data: { equipmentTypes: [{ code: "stocker", name: "스토커" }], systemTypes: [] } } }));
     await page.route(`**/api/projects/${publicId}/logistics/process-context`, route => route.fulfill({ json: { data: {
-      projectRevision: fixture.project.revision, processCatalogRevision: 1, workAreas: [], occurrences: [], mappings: [],
+      projectRevision: fixture.project.revision, processCatalogRevision: 1, permission: "edit", projectWorkAreas: [],
     } } }));
     await page.route(`**/api/projects/${publicId}/logistics/equipment/eq-1/usage`, route => route.fulfill({ json: { data: {
       projectRevision: fixture.project.revision, kind: "equipment", entityId: "eq-1", relatedTasks: [], directTaskCount: 0, compatibilityTaskCount: 0,

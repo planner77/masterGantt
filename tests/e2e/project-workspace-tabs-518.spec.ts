@@ -19,6 +19,8 @@ test("#518 일정·Milestone 상위 탭, dialog origin, Gantt 측정/상태와 5
   const tabs = page.getByRole("tablist", { name: "프로젝트 작업공간" });
   const schedule = tabs.getByRole("tab", { name: "일정", exact: true });
   const dashboardTab = tabs.getByRole("tab", { name: "대시보드", exact: true });
+  await expect(schedule).toHaveCSS("font-size", "14px");
+  await expect(schedule).toHaveCSS("line-height", "20px");
   const milestone = workspaceViewTab(page, "milestones");
   const allSchedule = page.getByRole("button", { name: "전체 일정 보기", exact: true });
   const gantt = page.locator(".project-gantt-frame");

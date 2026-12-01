@@ -79,3 +79,19 @@
 - Template v9는 직접 WorkArea를 스냅샷 ID로 캡처해 복원·복사 시 새 프로젝트의 실제 ID를 발급한다. 공용 참조가 없는 과거 Template은 기존 규칙으로 읽는다. 공용 매핑·occurrence 또는 소유가 맞지 않는 WorkArea를 담은 Template은 원자적으로 거부한다.
 - `TEST_LIFECYCLE_REVIEW=EXTEND/KEEP_UNIQUE/RETIRE`. 폐기한 admin CRUD, 공용 표준 적용·필터·중복 매핑·구역 alias의 당시 검사는 [기준 SHA](https://github.com/planner77/masterGantt/tree/b3377736f15cc0fce69fd10008dbe402bbe5a510/tests/server/process-catalog)에 보존한다. 현재 동작은 0044의 참조 0/실패 원본 보존, 실제 404, 직접 context의 권한·ETag·불완전 graph 거부, 기존 Task/설비·Target·Copy/Template·Dashboard/Excel의 실제 회귀 케이스로 검증한다. 0039와 0043 과거 migration의 대상 관계 보존 검사를 유지한다.
 - 정식 후보 `v2.0.0`, 게시 요청 태그는 정식 버전과 `latest`다. 소스 및 digest, 정확 운영 복구와 최종 수용은 현행 단계에서 확인한다. 이번 로컬 코드 작성 중 운영 DB에 쓰기 작업은 실행하지 않았다.
+
+
+### 19개 작업면과 일정·편집기 실측
+
+1.2.0 기준 OCI와 D1 후보 `4c26f89889ab6245d38067b65acbd015e1174f9c`의 합성 Docker에서 같은 fixture 구조를 사용했다. Chromium 153.0.8010.12의 390/1440px × fine/coarse × ko를 적용하여 19 작업면, Gantt, Task Editor, MDX의 전후 88쌍을 확인했다. 내부 Project UUID의 평문 노출과 문서 가로 overflow는 두 이미지 모두 0이었다. JSON과 원본 진단은 LOCAL:933/typography-d1-comparison.json (SHA-256 `09e7dea1d979efb0073fc2138832c6fef3d54991d1bd437f6ef74fa23c552e27`)에 보관한다.
+
+| 작업면 | 기준과 후보에서 확인한 값 |
+| --- | --- |
+| P01 / P02 / P03 | 1440px fine P01 첫 프로젝트 행 Y 237.69→237.69px, P02 분류 진입 Y 350.08→350.08px, P03 첫 제어 Y 361.50→369px. 프로젝트 생성 및 작업공간 탭의 14/21px 상속을 14/20px 공통 토큰으로 교정한다. 높이 계약은 기존 Playwright 검사를 사용한다. |
+| I01 / I02 | 목록 첫 행 Y 323→323px, 일반 제어 14/21→14/20px와 40px 높이. 등록 입력 시작 Y 163.50→163.50px과 44px 제어를 확인했다. |
+| D01–D06, M03/M04 | D03/D04/D05의 fine 13/20px compact 제어와 첫 행 Y 756.50/616.50/788.50px가 두 이미지에서 일치했다. D01/D02/D06/M03/M04에서도 실제 panel과 작업공간 탭의 폭·줄 높이를 확인했다. 대표 빈 목록 fixture의 데이터 행 Y는 N/A다. |
+| M05 | root 행 34/44px, 1440px fine 첫 행 Y 435→339px. 기존 M05 집중 Chromium 30개 폭·언어·입력 조합에서 트리·root 메뉴 14/20px 및 등록 입력·저장 44px를 확인했다. |
+| A01–A05 | 리소스/물류 유형/프로젝트 기준정보/국가 캘린더의 관리 동작 14/20px, fine 40px. 익숙한 아이콘형 도움말은 16px 아이콘과 해당 label을 유지한다. A05 1440px fine 첫 행 Y 340.50→340.50px, action 14/21→14/20px와 40px 높이. |
+| 일정 / Task / MDX | Grid 첫 행 Y 356→356px, Task Editor/MDX 도구 14/21→14/20px, 44px 높이. 에디터 첫 입력/편집 영역의 Y 270.25/358.75px가 유지됐다. |
+
+전후 비교는 해당 두 이미지의 진단 결과다. 최종 source의 Chromium 증거와 합성 Docker/Admission은 별도로 검사한다. native 125%, 실제 장치, AT 및 제품 Owner UAT는 미실행이다.

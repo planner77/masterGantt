@@ -29516,6 +29516,133 @@
           "remoteCi": "N/A"
         }
       ]
+    },
+    {
+      "id": "F933-009",
+      "issue": 933,
+      "ledger": "docs/ISSUE_933_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        933
+      ],
+      "domain": "local-verification",
+      "layer": "공식 fast lint와 Chromium snapshot 격리",
+      "keywords": [
+        "ESLint",
+        "browser-source",
+        "source drift"
+      ],
+      "cause": "같은 root에서 동시에 실행하자 lint가 검증 생성물을 읽었다.",
+      "tests": [
+        {
+          "path": "tests/scripts/prepr-verifier.test.ts",
+          "case": "실제 opt-in 경로 선정 및 누락 검출"
+        }
+      ],
+      "residualRisk": "최종 동일 source의 전체 Chromium과 admit가 필요하다.",
+      "events": [
+        {
+          "id": "F933-009-observed",
+          "at": null,
+          "timeNote": "2026-12-01 12:03–12:14 KST 로컬 실행 범위.",
+          "stage": "LOCAL_PREP",
+          "status": "FAIL",
+          "sourceSha": "bcdd3e547bed4833a783e31c1039e14b637a3453",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "bcdd3e54의 동시 실행 fast 실패와 별도 Docker 재실행을 구분한다.",
+          "environment": "로컬 WSL과 합성 SQLite/Chromium",
+          "environmentVersion": "Node 22.14.0, npm 11.10.0, Playwright 1.63.0",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=fast",
+            "--issue=933"
+          ],
+          "exit": 1,
+          "expected": "lint와 공통 검증이 원본 작업 트리만 읽는다.",
+          "input": "동일 작업 트리에 존재하는 격리 브라우저 생성물.",
+          "actual": "ESLint가 퇴역한 브라우저 생성물이나 실행 중 바뀌는 fixture를 읽고 실패했다.",
+          "classification": "SOURCE_DRIFT",
+          "recovery": "진단 폴더를 분리하고 공식 fast와 Chromium을 순차 실행한다.",
+          "residualRisk": "현재 source의 fast와 전체 Chrome gate가 필요하다.",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_933_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A"
+        }
+      ]
+    },
+    {
+      "id": "F933-010",
+      "issue": 933,
+      "ledger": "docs/ISSUE_933_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        725,
+        933
+      ],
+      "domain": "logistics-ui",
+      "layer": "직접 WorkArea 수정의 native dialog 포커스",
+      "keywords": [
+        "WorkArea",
+        "initial focus",
+        "showModal"
+      ],
+      "cause": "React 입력 autofocus 시점과 native showModal 초기 포커스 순서가 달랐다.",
+      "tests": [
+        {
+          "path": "tests/e2e/issue-725-process-workareas.spec.ts",
+          "case": "직접 구역 수정 포커스와 Escape 원본 트리 복원"
+        }
+      ],
+      "residualRisk": "동일 source 브라우저에서 초기 포커스와 Escape를 재실행한다.",
+      "events": [
+        {
+          "id": "F933-010-observed",
+          "at": null,
+          "timeNote": "2026-12-01 12:17–12:18 KST 로컬 진단 시간 범위.",
+          "stage": "LOCAL_PREP",
+          "status": "FAIL",
+          "sourceSha": "bcdd3e547bed4833a783e31c1039e14b637a3453",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "bcdd3e54 기반 별도 격리 진단 브라우저, 포트와 사전 준비만 진단 설정.",
+          "environment": "로컬 WSL, 실제 Next HTTP/SQLite 합성 Chromium",
+          "environmentVersion": "Node 22.14.0, npm 11.10.0, Playwright 1.63.0",
+          "command": [
+            "npm",
+            "run",
+            "test:e2e",
+            "--",
+            "--project=chromium",
+            "tests/e2e/issue-725-process-workareas.spec.ts"
+          ],
+          "exit": 1,
+          "expected": "파생 트리 원본 수정 창이 열리면 WorkArea 이름 입력이 포커스된다.",
+          "input": "합성 Project의 직접 WorkArea를 트리 메뉴에서 수정.",
+          "actual": "대화상자는 열렸으나 WorkArea 이름 입력이 포커스되지 않아 toBeFocused가 실패했다.",
+          "classification": "TEST_EXPECTATION",
+          "recovery": "실제 native showModal 뒤 명시한 초기 ref로 포커스한다.",
+          "residualRisk": "후속 동일 source 실행이 필요하다.",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_933_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A"
+        }
+      ]
     }
   ]
 }

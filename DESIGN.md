@@ -149,7 +149,7 @@ semantic 역할을 우선한다.
 
 ### Typography
 
-새 웹폰트를 추가하지 않는다. 업무 본문과 컨트롤의 기본값은 공정·설비 계층 트리와 같은 system family, `.875rem`, line-height `1.25rem`를 사용한다. 루트 rem 스케일은 유지하며 `--font-ui-family`, `--font-ui-size`, `--font-ui-line-height`를 필요한 소비자가 사용한다. Portal 메뉴와 공통 native dialog는 같은 토큰을 직접 사용한다. 선택 행과 버튼은 역할에 맞게 글자 굵기를 정한다.
+새 웹폰트를 추가하지 않는다. 업무 본문과 컨트롤의 기본값은 공정·설비 계층 트리와 같은 system family, `.875rem`, line-height `1.25rem`를 사용한다. 루트 rem 스케일은 유지하며 `--font-ui-family`, `--font-ui-size`, `--font-ui-line-height`를 필요한 소비자가 사용한다. Portal 메뉴와 공통 native dialog는 같은 토큰을 직접 사용한다. 선택 행과 버튼은 역할에 맞게 글자 굵기를 정한다. 프로젝트 생성 방식과 작업공간 탭도 공통 토큰을 사용한다. 아이콘형 도움말은 각 화면의 명시된 조작 크기와 아이콘 글리프를 따르고 접근 가능한 이름을 제공한다.
 
 같은 화면에서 제목, 보조 문구, 수치 강조는 아래 역할별 계층을 사용한다. 일정 Grid/Chart와 Task 본문은 SVAR 및 일정 어댑터의 행·축 밀도 계약을, MDXEditor 본문은 긴 글과 서식의 가독성 계약을 따른다. 업무 명령의 컨트롤에는 역할별 34/44px 메뉴 행, 40/44px 관리 도구, 44px 설비 dialog 입력·저장 높이를 적용한다.
 

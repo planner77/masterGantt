@@ -211,6 +211,12 @@ const RULES = [
     reason: "공용 카탈로그 폐기, 직접 WorkArea의 권한·정확 소유와 편집, 0044 원본 보존 및 실제 HTTP·SQLite 재조회",
   },
   {
+    id: "issue-933-workarea-route-warmup", risk: "HIGH",
+    re: /^tests\/e2e\/fixtures\/isolated-application\.ts$/,
+    browser: ["issue-725-process-workareas"],
+    reason: "공용 API 폐기 후 process-workareas 옵션을 쓰는 유일한 격리 suite의 직접 API 사전 준비",
+  },
+  {
     id: "issue-933-direct-excel-filter-labels", risk: "MEDIUM",
     re: /^src\/features\/projects\/project-excel-export-button\.tsx$/,
     browser: ["resource-excel-export-ui", "resource-excel-export-dashboard", "resource-excel-export-api", "issue-736-resource-dashboard"],

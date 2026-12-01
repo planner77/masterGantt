@@ -42,3 +42,16 @@
 
 - 2026-12-01 11:58–12:00 KST, LOCAL_PREP. 초기 dry-run은 영향 선택 UNKNOWN 6과 과거 테스트 경로 누락 2로 BLOCKED였다. 기존 경로의 승인된 폐기 대상 단언을 현재 직접 소유·독립 분류·참조 보존의 실제 통합 검증으로 교체했다. 직접 영향과 Next 격리 소비자를 HIGH 매핑에 연결했다. 직접 실행이 만든 Next 타입 경로는 대상 프로세스가 종료된 뒤 정리했다.
 - 후속 dry-run은 159개 선택, Chromium 62개, UNKNOWN 0/누락 0으로 READY였다. dry-run에서 실제 검사는 실행하지 않았다. LOCAL:933/933-d1-impact-clean.
+
+
+## F933-009 — 공통 검사와 격리 Chromium의 작업 경로 충돌
+
+- 2026-12-01 12:03–12:14 KST, LOCAL_PREP. fast 및 영향 Chromium을 한 루트에서 겹쳐 실행했을 때 ESLint가 진단 브라우저 생성물과 일시적인 browser-source 파일을 읽었다. 실패 회차는 실제 공통 검사 FAIL로 보존한다. 후보 변경 중 시작한 4c26f898 Docker 회차도 source drift로 BLOCKED였다.
+- 회차별 브라우저 log와 report는 저장소 밖으로 분리했다. 공식 fast는 격리 Chromium이 종료된 clean root에서 먼저 실행한다. `bcdd3e54`의 고정 Docker 재실행은 OCI 및 runtime/API·SQLite 재시작·무결성까지 PASS였다. 이 회차의 이미지와 결과는 후속 후보 source에 귀속하지 않는다.
+- `bcdd3e54` 영향 Unit 1,337 PASS 뒤 Chromium에서 작업 영역을 다시 고정하는 과정의 SIGINT 중단은 전체 결과가 아니다. #725의 process-workareas opt-in 사전 준비는 삭제된 경로 대신 실제 WorkArea 경로를 확인하도록 교정한다. 기존 같은 origin·읽기 전용·동적 HTML404 거부를 유지한다. LOCAL:933/933-d1-local, LOCAL:933/933-d1-r2-docker.
+
+
+## F933-010 — 직접 WorkArea 수정 대화상자의 초기 포커스
+
+- 2026-12-01 12:17–12:18 KST, LOCAL. #725 합성 HTTP Chromium에서 트리의 구역 수정 창을 열었을 때 이름 입력이 렌더됐으나 native `showModal()` 뒤 닫기 버튼으로 포커스가 갔다. 격리 포트 진단에 실제 이름 입력 포커스 단언 실패와 trace를 보관했다.
+- 기존 공통 대화상자에 선택 초기 포커스 ref를 연결하고, 직접 WorkArea 수정에서 이름 입력을 지정한다. 열린 뒤 이름을 포커스하며 Escape와 원본 행 포커스 복원은 기존 API를 사용한다. 최종 동일 source의 #725에서 재실행한다. LOCAL:933/d1-browser-focused-retry.log.

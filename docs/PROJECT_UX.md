@@ -309,6 +309,8 @@ Milestone 표·원인/관리·공정/설비/시스템·Target·Resource 기본 �
 
 ## Issue #725 — 기준정보 공정·WorkArea 및 설비 다중 구역
 
+이 문단은 #725 도입 당시 화면 기록이다. 2.0의 공정·설비 관리는 프로젝트 소유 WorkArea를 공정 트리에서 편집하고 대시보드에서는 직접 원본으로 이동한다. 공용 기준정보 관리와 매핑 메뉴는 폐기했다. 현재 [직접 문맥 API](API.md#issue-933-공정설비-관리)와 [공정·설비 사용 방법](TARGET_RESOURCE_USER_GUIDE.md)을 확인한다.
+
 `master.processes`의 **기준정보 → 공정&WorkArea**는 Target composer를 거치지 않고 Project 자유 공정 CRUD와 occurrence 매핑을 제공한다. 기존 mapping.workAreaId는 `공정 매핑 기본 구역 (호환)`으로 표시하고 설비의 다중 구역 소속과 구별한다. 공통 관리 영역은 별도 Project Master admin 세션으로 Process Type/제품 표준/사업장 공정/WorkArea의 검색·정렬·활성/사용처·안전 삭제와 명시 선택 표준 apply를 제공한다. Project edit 권한과 공통 관리자 권한을 대신 사용하지 않는다.
 
 `master.equipment`의 기존 설비 추가/수정에서 주 관리 공정과 선택 WorkArea0..N을 분리한다. 각 후보는 실제 소유 공정명·구역 code/비활성 상태로 구별하며 타 공정 구역도 선택할 수 있다. 전체 연결 해제는 초안만0개로 바꾸고 저장 때 한 번 반영한다. 원수량·설비 identity와 Task는 보존한다. Task 직접 연결/Target 구성에서 사용 중이면 구역 관계 변경은409로 거부하므로 사용처를 확인한다. 로딩/조회 실패를 미연결로 보이지 않으며 readonly·pending·stale에는 저장을 차단하고 초안을 보존한다. dirty 닫기는 폐기 확인, 저장 후 canonical 재조회·focus 복귀와 기존 Gantt/탐색 상태를 유지한다.

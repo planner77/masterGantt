@@ -430,3 +430,7 @@ F930-004의 checkout 실행 권한과 Chromium 스냅샷 fingerprint 차단을 [
 ## #933 공용 공정 폐기 후 회귀
 
 [실패 원장](ISSUE_933_FAILURE_ANALYSIS.md)의 F933-007과 F933-008에 0044 이후의 레거시 table 소비와 fixture 회귀, 테스트 경로 및 생성물 선택을 추가했다. 현재 [0044 실제 검증](../tests/server/db/shared-process-retirement.test.ts), [직접 문맥 경계](../tests/server/process-catalog/process-catalog-service.test.ts), [독립 분류 회귀](../tests/server/process-catalog/process-catalog-compatibility.test.ts)로 연결한다. 기존 관측 결과와 최종 동일 source 검증은 별도다.
+
+F933-009는 fast lint와 Chromium snapshot의 로컬 작업 경로 충돌을 보존한다. 생성물을 외부 진단 경로에 보관하고 최종 공통 검사와 영향 브라우저를 순서대로 실행한다. [실패 원장](ISSUE_933_FAILURE_ANALYSIS.md).
+
+F933-010은 직접 WorkArea 원본 수정의 native dialog 초기 포커스를 다룬다. [실제 Chromium 검사](../tests/e2e/issue-725-process-workareas.spec.ts)를 연결한다.

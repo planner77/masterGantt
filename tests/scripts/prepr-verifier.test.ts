@@ -174,11 +174,16 @@ describe("Issue #699 — risk/path/real test selection", () => {
     const deleted = selectImpact({ changed: ["tests/e2e/removed-project.spec.ts"], tests, risk: "MEDIUM" });
     expect(deleted.state).toBe("BLOCKED");
     expect(deleted.missing.map((x) => x.path)).toContain("tests/e2e/removed-project.spec.ts");
-    for (const path of ["tests/config/playwright.config.ts", "tests/e2e/fixtures/isolated-application.ts"]) {
+    for (const path of ["tests/config/playwright.config.ts", "tests/e2e/fixtures/unmapped-shared-application.ts"]) {
       const changed = selectImpact({ changed: [path], tests, risk: "HIGH" });
       expect(changed.state).toBe("BLOCKED");
       expect(changed.unknown.some((x) => x.path === path)).toBe(true);
     }
+  });
+  it("selects the real opt-in process WorkArea route warmup consumer", () => {
+    const impact = selectImpact({ changed: ["tests/e2e/fixtures/isolated-application.ts"], tests, risk: "HIGH" });
+    expect(impact.state).toBe("READY");
+    expect(impact.selected.map(row=>row.path)).toEqual(["tests/e2e/issue-725-process-workareas.spec.ts"]);
   });
   it("maps the historical capture assertion to all three real Core capture regression tests", () => {
     const s = selectImpact({ changed: ["tests/fixtures/gantt-state-consistency/capture-install.ts"], tests, risk: "HIGH" });

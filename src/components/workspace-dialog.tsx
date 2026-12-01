@@ -7,11 +7,12 @@ import { useContext, useEffect, useId, useLayoutEffect, useRef, type ReactNode, 
 import { WorkspaceMessageContext } from "./workspace-message-context";
 import styles from "./workspace-feedback.module.css";
 
-export function WorkspaceDialog({ title, children, onClose, onEscape, onAfterClose, busy = false, feedback = true, restoreFocusRef, size = "standard", scrollBody = false, controlledEscape = false }: Readonly<{
+export function WorkspaceDialog({ title, children, onClose, onEscape, onAfterClose, busy = false, feedback = true, restoreFocusRef, initialFocusRef, size = "standard", scrollBody = false, controlledEscape = false }: Readonly<{
   title: string; children: ReactNode; onClose: () => void; onEscape?: () => void; busy?: boolean; feedback?: boolean;
   /** Runs after native close and trigger restoration, including effect cleanup. */
   onAfterClose?: () => void;
   restoreFocusRef?: RefObject<HTMLElement | null>;
+  initialFocusRef?: RefObject<HTMLElement | null>;
   size?: "standard" | "wide";
   scrollBody?: boolean;
   controlledEscape?: boolean;
@@ -31,13 +32,14 @@ export function WorkspaceDialog({ title, children, onClose, onEscape, onAfterClo
     if (!dialog) return;
     const { scrollX, scrollY } = window;
     dialog.showModal();
+    initialFocusRef?.current?.focus({ preventScroll: true });
     window.scrollTo(scrollX, scrollY);
     return () => {
       dialog.close();
       if (trigger?.isConnected) trigger.focus({ preventScroll: true });
       afterCloseReference.current?.();
     };
-  }, [restoreFocusRef]);
+  }, [restoreFocusRef, initialFocusRef]);
   useLayoutEffect(() => {
     if (!busy) return;
     const dialog = reference.current;
