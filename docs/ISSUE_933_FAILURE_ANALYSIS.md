@@ -55,3 +55,8 @@
 
 - 2026-12-01 12:17–12:18 KST, LOCAL. #725 합성 HTTP Chromium에서 트리의 구역 수정 창을 열었을 때 이름 입력이 렌더됐으나 native `showModal()` 뒤 닫기 버튼으로 포커스가 갔다. 격리 포트 진단에 실제 이름 입력 포커스 단언 실패와 trace를 보관했다.
 - 기존 공통 대화상자에 선택 초기 포커스 ref를 연결하고, 직접 WorkArea 수정에서 이름 입력을 지정한다. 열린 뒤 이름을 포커스하며 Escape와 원본 행 포커스 복원은 기존 API를 사용한다. 최종 동일 source의 #725에서 재실행한다. LOCAL:933/d1-browser-focused-retry.log.
+
+## F933-011 — 읽기 전용 검사에 남은 공용 공정 UI 단언
+
+- 2026-12-01 12:23–12:27 KST, LOCAL. `4e617e2d` 제품 코드의 격리 Chromium은 2 PASS/1 FAIL이었다. #725는 5폭의 구역 수정 초기 포커스와 Escape, 재시작 후 실제 PATCH 및 Task Context를 지나 읽기 전용 세션에서 폐기한 공용 공정 패널을 클릭하려다 테스트 제한 시간에 도달했다. #282의 1440px 프로젝트 생성과 #518의 5폭 작업공간 탭은 통과했다. LOCAL:933/focused-final.log 및 focused-final-results.
+- #725의 읽기 전용 Oracle을 직접 공정의 식별 메뉴 접근, 구역 추가 명령 비노출, 실제 context의 `permission=readonly`로 전환한다. #762의 공용 패널 단언은 폐기 계약과 일치시키고 기존 직접 CRUD·권한·재시작 검사와 레거시 요청 0건 검증을 유지한다. 고정된 동일 최종 source의 영향 검사와 admission이 필요하다.

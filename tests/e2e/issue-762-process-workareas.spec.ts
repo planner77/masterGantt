@@ -34,7 +34,7 @@ test("#762 분류·catalog·Target 없이 공정과 0..N 구역 CRUD·소비자�
   await expect(page.getByText("편집 중",{exact:true})).toBeVisible();
   const instance=await page.locator(".project-gantt-frame").getAttribute("data-project-gantt-instance");
   await openWorkspaceView(page,"processes");
-  await expect(page.getByText("기존 공용 기준정보 및 연결 (고급)",{exact:true})).toBeVisible();
+  await expect(page.getByText("기존 공용 기준정보 및 연결 (고급)",{exact:true})).toHaveCount(0);
   await expect(page.getByRole("button",{name:"현장 공정 다시 불러오기",exact:true})).toHaveCount(0);
   await runMasterAction(page, "프로젝트 전체", "공정 추가");
   let dialog=page.getByRole("dialog",{name:"공정 추가",exact:true});

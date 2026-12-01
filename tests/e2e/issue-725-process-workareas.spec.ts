@@ -275,8 +275,15 @@ test("#725 Target0 독립 공정·WorkArea 관리와 타 공정 E10 다중 연�
   try {
     await readonly.goto(`${origin}/projects/${f.publicId}`);
     await openWorkspaceView(readonly, "processes");
-    await readonly.getByText("기존 공용 기준정보 및 연결 (고급)", { exact: true }).click();
-    await expect(readonly.getByRole("button", { name: "연결 설정 A 공정", exact: true })).toBeDisabled();
+    const readonlyProcess = readonly.getByRole("treeitem", { name: "A 공정", exact: true });
+    await readonlyProcess.press("Shift+F10");
+    const readonlyMenu = readonly.getByRole("menu", { name: "항목 작업", exact: true });
+    await expect(readonlyMenu.getByRole("menuitem", { name: "식별 정보", exact: true })).toBeVisible();
+    await expect(readonlyMenu.getByRole("menuitem", { name: "작업 구역 추가", exact: true })).toHaveCount(0);
+    await readonly.keyboard.press("Escape");
+    const readonlyCatalog = await readonly.request.get(`${f.api}/logistics/process-context`);
+    expect(readonlyCatalog.status()).toBe(200);
+    expect((await readonlyCatalog.json() as ProcessContextResponse).data.permission).toBe("readonly");
     await openWorkspaceView(readonly, "equipment");
     const readonlyEquipment = await runMasterAction(readonly, equipmentName, "식별 정보");
     const readonlyIdentifiers = readonly.getByRole("dialog");

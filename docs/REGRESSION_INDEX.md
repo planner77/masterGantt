@@ -434,3 +434,5 @@ F930-004의 checkout 실행 권한과 Chromium 스냅샷 fingerprint 차단을 [
 F933-009는 fast lint와 Chromium snapshot의 로컬 작업 경로 충돌을 보존한다. 생성물을 외부 진단 경로에 보관하고 최종 공통 검사와 영향 브라우저를 순서대로 실행한다. [실패 원장](ISSUE_933_FAILURE_ANALYSIS.md).
 
 F933-010은 직접 WorkArea 원본 수정의 native dialog 초기 포커스를 다룬다. [실제 Chromium 검사](../tests/e2e/issue-725-process-workareas.spec.ts)를 연결한다.
+
+[F933-011](ISSUE_933_FAILURE_ANALYSIS.md#f933-011--읽기-전용-검사에-남은-공용-공정-ui-단언)은 읽기 전용 화면에서 직접 공정과 식별 메뉴를 조회할 수 있고 WorkArea 추가 명령은 제공되지 않는 계약을 검증한다. [#762 공용 패널 폐기와 직접 CRUD](../tests/e2e/issue-762-process-workareas.spec.ts).
