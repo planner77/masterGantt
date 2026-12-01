@@ -38,9 +38,10 @@ export function IssueRelationSearch({ id, label, browseLabel, open, disabled, va
       if (!trigger || !result || !body) return;
       const anchor = trigger.getBoundingClientRect();
       const viewport = body.getBoundingClientRect();
+      const bottom = result.previousElementSibling?.getBoundingClientRect().bottom ?? anchor.bottom;
       // Keep the panel inside the existing editor's scroll owner when there is no room.
       result.dataset.anchored = String(window.innerWidth >= 1024 &&
-        anchor.top >= viewport.top && viewport.bottom - anchor.bottom >= 320);
+        anchor.top >= viewport.top && viewport.bottom - bottom >= 320);
     };
     place();
     window.addEventListener("resize", place);
@@ -91,10 +92,10 @@ export function IssueRelationSearch({ id, label, browseLabel, open, disabled, va
           if (visible) close(event, true);
           else onBrowse();
         }}><span aria-hidden="true">▾</span></button>
-      {visible ? <div ref={panel} id={panelId} className={styles.relationPanel} role="region" aria-label={t(browseLabel)}>
-        {children(close)}
-      </div> : null}
     </div>
     {summary}
+    {visible ? <div ref={panel} id={panelId} className={styles.relationPanel} role="region" aria-label={t(browseLabel)}>
+      {children(close)}
+    </div> : null}
   </div>;
 }

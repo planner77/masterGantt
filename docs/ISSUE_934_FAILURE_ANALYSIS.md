@@ -36,3 +36,8 @@
 
 - LOCAL / 2026-12-01 / `6a431632` clean checkout. 공통 문서·의존성까지 통과 후 `verify-prepr --mode=fast`의 typecheck exit 2. TS7034, TS7005, TS7006으로 중단됐다.
 - 원인 분류 IMPLEMENTATION. 조건부 빈 배열 및 JSX closure가 범위 그룹의 초기 타입을 확정하지 못했다. 기존 그룹의 요소 타입과 하위 선택 배열을 명시한다. 이후 공통·영향·Docker 검증은 교정 commit에서 다시 실행한다.
+
+## F934-008 — Markdown toolbar가 설비 패널 위에 표시
+
+- LOCAL VISUAL / 2026-12-01 / `082c0f8b` 제품 변경의 합성 Chromium 1440px 캡처. 자동 집중 2 PASS 이후 실제 캡처 검토에서 Markdown 도구 모음이 설비 유형 행 일부를 가렸다.
+- 원인 분류 IMPLEMENTATION. 두 표면의 동일 stacking level로 인해 뒤에 있는 toolbar가 겹쳤고 선택 요약의 위치도 결과 패널 시작점과 충돌할 수 있었다. Issue 검색 패널을 기존 편집 dialog 내에서 toolbar 위에 배치하고 요약 아래를 anchor로 사용한다. 기존 불투명 surface-panel 토큰을 사용한다. 실제 bbox와 선택 행 중앙 및 겹침 영역 hit-test로 회귀를 검사한다.

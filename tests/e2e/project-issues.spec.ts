@@ -878,9 +878,20 @@ test("#934 live relationship search preserves committed values and reaches every
   const panelFacts = await equipmentResults.evaluate(element => {
     const r = element.getBoundingClientRect();
     const body = element.closest('[data-editor-body="issue"]')!.getBoundingClientRect();
-    return { bounded: r.height <= 301, anchored: (element as HTMLElement).dataset.anchored === "true", clipped: r.bottom > body.bottom };
+    const summary = element.previousElementSibling!.getBoundingClientRect();
+    const choice = element.querySelector("label")!;
+    const target = choice.getBoundingClientRect();
+    const hit = document.elementFromPoint(target.x + target.width / 2, target.y + target.height / 2);
+    const toolbar = element.closest('[data-editor-body="issue"]')!.querySelector(".mdxeditor-toolbar")!.getBoundingClientRect();
+    const overlapTop = Math.max(toolbar.top, r.top), overlapBottom = Math.min(toolbar.bottom, r.bottom);
+    const panelAboveToolbar = overlapBottom > overlapTop &&
+      element.contains(document.elementFromPoint(r.x + r.width / 2, (overlapTop + overlapBottom) / 2));
+    return { bounded: r.height <= 301, anchored: (element as HTMLElement).dataset.anchored === "true",
+      clipped: r.bottom > body.bottom, summaryVisible: r.top >= summary.bottom, choiceReachable: choice.contains(hit),
+      panelAboveToolbar, opaque: getComputedStyle(element).backgroundColor !== "rgba(0, 0, 0, 0)" };
   });
-  expect(panelFacts).toEqual({ bounded: true, anchored: true, clipped: false });
+  expect(panelFacts).toEqual({ bounded: true, anchored: true, clipped: false, summaryVisible: true, choiceReachable: true,
+    panelAboveToolbar: true, opaque: true });
   const { captureSyntheticUiEvidence } = await import("./helpers/ui-evidence");
   await captureSyntheticUiEvidence(page, info, {
     issue: 934, acceptanceCriteria: ["AC04", "AC06", "AC09"], state: "i02-live-search-ko-1440", locale: "ko",
