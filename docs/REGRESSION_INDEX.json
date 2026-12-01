@@ -29830,6 +29830,244 @@
           "remoteCi": "N/A"
         }
       ]
+    },
+    {
+      "id": "F933-013",
+      "issue": 933,
+      "ledger": "docs/ISSUE_933_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        734,
+        931,
+        932,
+        933
+      ],
+      "domain": "logistics-ui",
+      "layer": "설비 대시보드 원본 편집",
+      "keywords": [
+        "WorkArea",
+        "PATCH",
+        "focus"
+      ],
+      "cause": "테스트가 D2로 제거한 원본 수정 dialog의 구역 checkbox에 의존했다.",
+      "tests": [
+        {
+          "path": "tests/e2e/issue-734-equipment-dashboard.spec.ts",
+          "case": "초안·정확 PATCH·두 구역 관계·focus 복귀"
+        }
+      ],
+      "residualRisk": "최종 동일 source로 전체 영향 및 admission 결과를 확보한다.",
+      "events": [
+        {
+          "id": "F933-013-observed",
+          "at": null,
+          "timeNote": "2026-12-01 13:57 KST 개별 Chromium 관측.",
+          "stage": "LOCAL_PREP",
+          "status": "FAIL",
+          "sourceSha": "fa7373d9c3da96787c610effff634f8b984b4ef6",
+          "fixSourceSha": null,
+          "sourceFingerprint": "b409a8891d2e0ec4b430dbfe934b96895815a0c98ea005f392af43b4cacca4a2",
+          "sourceNote": "로컬 exact source 실행 결과.",
+          "environment": "로컬 WSL, 합성 fixture",
+          "environmentVersion": "Node 22.14.0, npm 11.10.0, Playwright 1.63.0",
+          "command": [
+            "npm",
+            "run",
+            "test:e2e",
+            "--",
+            "--project=chromium",
+            "tests/e2e/issue-734-equipment-dashboard.spec.ts"
+          ],
+          "exit": null,
+          "expected": "선택된 로컬 실제 검사 성공.",
+          "input": "고정된 작업 source, 설치 의존성, 합성 데이터.",
+          "actual": "원본 수정 대화상자에서 폐기한 checkbox 미발견, #734 단일 케이스 실패.",
+          "classification": "TEST_EXPECTATION",
+          "recovery": "비노출, 정확 PATCH의 관계 필드 생략과 재조회 관계 보존을 검사한다.",
+          "residualRisk": "최종 동일 source의 전체 admission 필요.",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_933_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "exitNote": "실패는 개별 Chromium 케이스 결과. 당시 영향 CLI 전체 run은 계속 실행 중."
+        }
+      ]
+    },
+    {
+      "id": "F933-014",
+      "issue": 933,
+      "ledger": "docs/ISSUE_933_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        933
+      ],
+      "domain": "local-docker",
+      "layer": "npm 다운로드와 Linux native 의존성",
+      "keywords": [
+        "ECONNRESET",
+        "Lightning CSS",
+        "Docker"
+      ],
+      "cause": "같은 source에서 registry 연결 실패와 단일 플랫폼 패키지 누락을 각각 관측했다.",
+      "tests": [
+        {
+          "path": "tests/scripts/prepr-verifier.test.ts",
+          "case": "로컬 same-source Docker evidence 확인"
+        }
+      ],
+      "residualRisk": "최종 동일 source로 전체 영향 및 admission 결과를 확보한다.",
+      "events": [
+        {
+          "id": "F933-014-npm-connection",
+          "at": null,
+          "timeNote": "2026-12-01 13:20 KST.",
+          "stage": "LOCAL_PREP",
+          "status": "FAIL",
+          "sourceSha": "fa7373d9c3da96787c610effff634f8b984b4ef6",
+          "fixSourceSha": null,
+          "sourceFingerprint": "b409a8891d2e0ec4b430dbfe934b96895815a0c98ea005f392af43b4cacca4a2",
+          "sourceNote": "로컬 exact source 실행 결과.",
+          "environment": "로컬 WSL, 합성 fixture",
+          "environmentVersion": "Node 22.14.0, npm 11.10.0, Playwright 1.63.0",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=docker",
+            "--issue=933",
+            "--base=b3377736f15cc0fce69fd10008dbe402bbe5a510",
+            "--report-dir=.prepr-reports/933-d1-fa7373d9-docker"
+          ],
+          "exit": 1,
+          "expected": "선택된 로컬 실제 검사 성공.",
+          "input": "고정된 작업 source, 설치 의존성, 합성 데이터.",
+          "actual": "npm ci ECONNRESET로 Docker build exit 1.",
+          "classification": "ENVIRONMENT",
+          "recovery": "고정 package-lock 및 registry 연결을 확인하고 정확 source로 재실행.",
+          "residualRisk": "최종 동일 source의 전체 admission 필요.",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_933_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A"
+        },
+        {
+          "id": "F933-014-native-missing",
+          "at": null,
+          "timeNote": "2026-12-01 13:25 KST.",
+          "stage": "LOCAL_PREP",
+          "status": "FAIL",
+          "sourceSha": "fa7373d9c3da96787c610effff634f8b984b4ef6",
+          "fixSourceSha": null,
+          "sourceFingerprint": "b409a8891d2e0ec4b430dbfe934b96895815a0c98ea005f392af43b4cacca4a2",
+          "sourceNote": "로컬 exact source 실행 결과.",
+          "environment": "로컬 WSL, 합성 fixture",
+          "environmentVersion": "Node 22.14.0, npm 11.10.0, Playwright 1.63.0",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=docker",
+            "--issue=933",
+            "--base=b3377736f15cc0fce69fd10008dbe402bbe5a510",
+            "--report-dir=.prepr-reports/933-d1-fa7373d9-docker-retry"
+          ],
+          "exit": 1,
+          "expected": "선택된 로컬 실제 검사 성공.",
+          "input": "고정된 작업 source, 설치 의존성, 합성 데이터.",
+          "actual": "npm ci 708개, Lightning CSS Linux x64 GNU native module 누락으로 Docker build exit 1.",
+          "classification": "ENVIRONMENT",
+          "recovery": "적용되는 optional dependency를 확인하고 같은 source 정상 709개·OCI/runtime 성공을 문서에 연결.",
+          "residualRisk": "최종 동일 source의 전체 admission 필요.",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_933_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A"
+        }
+      ]
+    },
+    {
+      "id": "F933-015",
+      "issue": 933,
+      "ledger": "docs/ISSUE_933_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        529,
+        891,
+        925,
+        933
+      ],
+      "domain": "local-verification",
+      "layer": "Chromium 격리 결과 경로",
+      "keywords": [
+        "snapshot audit",
+        "tracked evidence",
+        "Excel"
+      ],
+      "cause": "세 Excel 브라우저 증거가 실행별 Playwright 폴더가 아닌 과거 추적 JSON에 저장되었다.",
+      "tests": [
+        {
+          "path": "tests/e2e/resource-excel-export-ui.spec.ts",
+          "case": "실제 내보내기 JSON 3건의 실행별 경로와 기존 artifact 불변"
+        }
+      ],
+      "residualRisk": "교정된 동일 source의 전체 snapshot audit와 admission 확인.",
+      "events": [
+        {
+          "id": "F933-015-snapshot-audit",
+          "at": null,
+          "timeNote": "2026-12-01 15:09 KST 전체 영향 종료.",
+          "stage": "LOCAL_PREP",
+          "status": "BLOCKED",
+          "sourceSha": "fa7373d9c3da96787c610effff634f8b984b4ef6",
+          "fixSourceSha": null,
+          "sourceFingerprint": "b409a8891d2e0ec4b430dbfe934b96895815a0c98ea005f392af43b4cacca4a2",
+          "sourceNote": "root source stable, isolated snapshot의 추적 증거 세 파일 변경.",
+          "environment": "로컬 WSL, synthetic Chromium/SQLite",
+          "environmentVersion": "Node 22.14.0, npm 11.10.0, Playwright 1.63.0",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=targeted",
+            "--issue=933",
+            "--base=b3377736f15cc0fce69fd10008dbe402bbe5a510",
+            "--report-dir=.prepr-reports/933-d1-fa7373d9-targeted"
+          ],
+          "exit": 1,
+          "expected": "실제 영향 테스트와 격리 입력 불변 증거.",
+          "input": "65개 spec, Chromium 452 케이스, clean candidate 및 합성 SQLite.",
+          "actual": "450 PASS, #734 1 FAIL, 기준 캡처 1 SKIP. 별도로 추적 Excel JSON 3개 변경에 따라 snapshot BLOCKED.",
+          "classification": "ENVIRONMENT_ARTIFACT",
+          "recovery": "Playwright 실행별 outputPath로 보관하고 추적된 과거 기록과 source/fixture 검사는 유지.",
+          "residualRisk": "최종 동일 source의 공통·영향·Docker와 admission 필요.",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_933_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A"
+        }
+      ]
     }
   ]
 }

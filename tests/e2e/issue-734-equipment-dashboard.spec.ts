@@ -227,8 +227,11 @@ test("#734 설비 원본 dirty 유지·정확 PATCH 저장·새 snapshot과 focu
   const row = root(page).locator(`tr[data-dimension="equipment"][data-entity-id="${f.equipment.id}"]`), trigger = row.getByRole("button", { name: "원본", exact: true });
   await trigger.click(); const editor = page.getByRole("dialog", { name: "설비 수정", exact: true });
   await expect(editor.getByLabel("설비명", { exact: false })).toHaveValue(f.equipment.name);
-  await expect(editor.getByRole("checkbox", { name: /A 작업구역/ })).toBeChecked();
-  await expect(editor.getByRole("checkbox", { name: /두 번째 설비 구역/ })).toBeChecked();
+  const areaSelectors = editor.getByRole("checkbox", { name: /A 작업구역|두 번째 설비 구역/ });
+  await expect(areaSelectors).toHaveCount(0);
+  const expectedLinks = [f.workArea, f.area2].map(area => ({ processId: f.processIds[0], workAreaId: area.id }));
+  expect(f.equipment.workAreaLinks).toHaveLength(2);
+  expect(f.equipment.workAreaLinks).toEqual(expect.arrayContaining(expectedLinks));
   const name = "설비 원본 저장 검증"; await editor.getByLabel("설비명", { exact: false }).fill(name);
   await editor.getByRole("button", { name: "취소", exact: true }).click(); await expect(editor).toContainText("저장하지 않은 설비 변경을 폐기할까요?");
   await editor.getByRole("button", { name: "계속 편집", exact: true }).click(); await expect(editor.getByLabel("설비명", { exact: false })).toHaveValue(name);
@@ -261,6 +264,8 @@ test("#734 설비 원본 dirty 유지·정확 PATCH 저장·새 snapshot과 focu
   // Browser Response bodies can be discarded by the canonical post-save navigation.
   // Keep the actual UI response/status and assert its committed render separately.
   expect(saved.status(), "실제 설비 PATCH").toBe(200);
+  expect(saved.request().postDataJSON()).not.toHaveProperty("workAreaLinks");
+  expect(saved.request().postDataJSON()).not.toHaveProperty("workAreaIds");
   expect(refreshed.status(), "실제 WBS 조회 응답").toBe(200);
   await expect(root(page)).toHaveAttribute("data-ready", "true");
   await expect.poll(async () => Number(await root(page).getAttribute("data-report-confirmation-id"))).toBeGreaterThan(confirmationBefore);
@@ -276,8 +281,15 @@ test("#734 설비 원본 dirty 유지·정확 PATCH 저장·새 snapshot과 focu
   await expect(root(page)).toHaveAttribute("data-ready", "true");
   await expect(editor).toHaveCount(0); await expect(row).toContainText(name); await expect(trigger).toBeFocused();
   const savedEquipment = (await f.snapshot()).data.logistics!.equipment.find(equipment => equipment.id === f.equipment.id)!;
-  expect(savedEquipment.name).toBe(name); expect(savedEquipment.workAreaLinks).toHaveLength(2); expect(savedEquipment.workAreaLinks).toEqual(expect.arrayContaining([f.workArea, f.area2].map(area => ({ processId: f.processIds[0], workAreaId: area.id }))));
-  await trigger.click(); await expect(editor.getByRole("checkbox", { name: /A 작업구역/ })).toBeChecked(); await expect(editor.getByRole("checkbox", { name: /두 번째 설비 구역/ })).toBeChecked(); await editor.getByRole("button", { name: "취소", exact: true }).click(); await expect(trigger).toBeFocused(); expect(writes).toEqual(["PATCH"]);
+  expect(savedEquipment.name).toBe(name);
+  expect(savedEquipment.workAreaLinks).toHaveLength(2);
+  expect(savedEquipment.workAreaLinks).toEqual(expect.arrayContaining(expectedLinks));
+  await trigger.click();
+  await expect(editor.getByLabel("설비명", { exact: false })).toHaveValue(name);
+  await expect(areaSelectors).toHaveCount(0);
+  await editor.getByRole("button", { name: "취소", exact: true }).click();
+  await expect(trigger).toBeFocused();
+  expect(writes).toEqual(["PATCH"]);
 });
 
 test("#734 readonly 조회0 mutation·원본401 및 오래된 revision412 fail-closed", async ({ page, browser, isolatedApplication: origin, observeIsolatedApi }) => {

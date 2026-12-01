@@ -438,3 +438,9 @@ F933-010은 직접 WorkArea 원본 수정의 native dialog 초기 포커스를 �
 [F933-011](ISSUE_933_FAILURE_ANALYSIS.md#f933-011--읽기-전용-검사에-남은-공용-공정-ui-단언)은 읽기 전용 화면에서 직접 공정과 식별 메뉴를 조회할 수 있고 WorkArea 추가 명령은 제공되지 않는 계약을 검증한다. [#762 공용 패널 폐기와 직접 CRUD](../tests/e2e/issue-762-process-workareas.spec.ts).
 
 [F933-012](ISSUE_933_FAILURE_ANALYSIS.md#f933-012--리소스-group-행의-식별-정보-펼침-경로)은 이름을 눌러 펼친 Group 행의 식별 정보에 접근하는 기존 UI를 5폭 Chromium과 실제 합성 HTTP/SQLite로 검사한다. [#623 보기·키보드와 보존 관계](../tests/e2e/issue-623-resource-mvp.spec.ts).
+
+[F933-013](ISSUE_933_FAILURE_ANALYSIS.md#f933-013--설비-대시보드-원본-수정의-구역-선택-단언)은 D2 원본 편집의 실제 PATCH가 두 WorkArea 관계를 보존하는지 검증한다. [#734 브라우저](../tests/e2e/issue-734-equipment-dashboard.spec.ts).
+
+[F933-014](ISSUE_933_FAILURE_ANALYSIS.md#f933-014--같은-source-docker-다운로드와-플랫폼-바이너리)는 Docker 다운로드·플랫폼 바이너리 실패와 같은 source의 유효 재실행을 연결한다.
+
+[F933-015](ISSUE_933_FAILURE_ANALYSIS.md#f933-015--excel-chromium-산출물의-source-snapshot-덮어쓰기)는 #529의 실행별 다운로드·스크롤 증거 보관을 검사하고 과거 추적 JSON을 보존한다. [#529 브라우저](../tests/e2e/resource-excel-export-ui.spec.ts).

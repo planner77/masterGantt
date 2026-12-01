@@ -66,3 +66,18 @@
 - 2026-12-01 12:58–13:01 KST, LOCAL_PREP. `b2c7bd76` 영향 Chromium #623의 390/768/1024/1440/1920px 다섯 사례가 동일 위치에서 실패했다. 닫힌 Group 행에서 이전 식별 정보 버튼을 조회했다. 기준 main `b3377736`의 390px에서도 같은 단언의 예상 버튼 수 >0과 실제 0을 재현했다. 후보와 기준의 해당 Resource Group UI 코드는 동일하다. LOCAL:933/933-d1-b2c7bd76-targeted, LOCAL:933/resource-geometry-baseline.log.
 - #928과 [F932-013](ISSUE_932_FAILURE_ANALYSIS.md#f932-013--선행-resource-화면의-펼친-상세와-525-테스트-불일치)에서 사용하는 이름 버튼으로 Group 행을 펼친 뒤 식별 정보 기본 닫힘, 명시 열기와 정확한 합성 코드/UUID를 확인한다. 기존 폭·정렬·키보드·스크롤과 조회 mutation 0 단언을 유지했다. 격리 후보 재실행 5 PASS, exit 0. 전체 영향 검사와 admission은 최종 같은 source에서 확인한다. LOCAL:933/resource-geometry-fixed.log 및 resource-geometry-fixed-results.
 - 이전 영향 회차는 78 PASS/5 FAIL/1 중단/368 미실행이었다. 새 공정·WorkArea, #725 읽기 전용·재시작과 #726 직접·하위 작업 검사는 이 시점에 통과했다. 원본 HTML 보고서는 lint 입력 경로 밖에 보관했다. LOCAL:933/933-d1-b2c7bd76-playwright-report.
+
+## F933-013 — 설비 대시보드 원본 수정의 구역 선택 단언
+
+- 2026-12-01 13:57–14:02 KST, LOCAL_PREP. 후보 `fa7373d9` 영향 Chromium #734의 원본 편집 테스트가 D2에서 폐기한 WorkArea checkbox를 조회해 실패했다. #734의 다른 7개 시나리오와 관련 #733·#735 실제 HTTP/SQLite는 이 시점에 통과했다. LOCAL:933/933-d1-fa7373d9-targeted.
+- 실제 원본 대화상자에서 선택 요소 비노출, 정확한 PATCH에서 `workAreaLinks`와 `workAreaIds` 생략, 저장 뒤 원본 ID 및 두 기존 관계 보존을 단언한다. 원래 초안·공유 영향 확인·새 snapshot·focus 복귀·쓰기 1건 검사를 유지했다. 격리 후보 1 PASS. LOCAL:933/equipment-drill-diagnostic.log.
+
+## F933-014 — 같은 source Docker 다운로드와 플랫폼 바이너리
+
+- 2026-12-01 13:16–13:31 KST, LOCAL_PREP. `fa7373d9`에서 첫 Docker는 고정 lockfile의 `npm ci` 단계 ECONNRESET, 첫 재시도는 설치 708개 뒤 Linux x64 GNU Lightning CSS native binary 누락으로 운영 빌드를 통과하지 못했다. 두 원본 보고서를 보존했다. lockfile의 URL/버전/CPU/OS, npm registry 연결과 해당 tarball 응답을 확인했다.
+- 같은 exact source의 다음 재실행에서는 709개 패키지 설치, 로컬 OCI·readiness·실제 API·SQLite 재시작/무결성을 통과했다. LOCAL:933/933-d1-fa7373d9-docker, LOCAL:933/933-d1-fa7373d9-docker-retry, LOCAL:933/933-d1-fa7373d9-docker-net-retry. 세 회차의 mode와 source는 동일하다.
+
+## F933-015 — Excel Chromium 산출물의 source snapshot 덮어쓰기
+
+- 2026-12-01 13:17–15:09 KST, LOCAL_PREP. `fa7373d9` 전체 452 사례는 450 PASS, #734 1 FAIL, 기존 before 전용 캡처 1 SKIP였다. Chromium snapshot audit에서 `output/playwright/issue-529-resource-export/`의 `native-workbook.json`, `peer-control-after.json`, `peer-restore-cancel.json`이 바뀌어 mode는 BLOCKED다. 허용된 Next 생성 파일 두 개 외에 바뀐 추적 파일은 이 세 JSON이며 미추적 source는 0개다.
+- [#891 출력 경계 회귀](ISSUE_891_FAILURE_ANALYSIS.md)와 같이 `testInfo.outputPath`에 새 증거를 저장한다. 이전에 커밋한 세 JSON과 guard를 보존한다. 실제 다운로드/스냅샷/포커스/화면 상태 검사의 단언은 동일하다. LOCAL:933/933-d1-fa7373d9-targeted의 runner·audit·실패 trace와 이동한 원본 HTML 참조.

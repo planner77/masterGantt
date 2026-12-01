@@ -1,6 +1,6 @@
 import { isWbsResourceExcelOptions } from "../../src/contracts/resource-excel-export";
 import { openWorkspaceView } from "./helpers/workspace-navigation";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { inflateRawSync } from "node:zlib";
 import type { Page } from "@playwright/test";
@@ -200,8 +200,7 @@ test("#529 실제 readonly Resource·exact 이동 보고서 XLSX 다운로드와
   await expect(gantt).toHaveAttribute("data-export-kept", "529");
   expect((await get()).data.project.revision).toBe(snapshot.data.project.revision);
   const evidence = { capturedAt: new Date().toISOString(), sourceHashes: await sourceHashes(), readonly: true, ganttBeforeAfter: beforeExport, currentEvidence, exactEvidence, wholeEvidence, exactOptions, originalRevision: snapshot.data.project.revision };
-  await mkdir("output/playwright/issue-529-resource-export", { recursive: true });
-  await writeFile("output/playwright/issue-529-resource-export/native-workbook.json", JSON.stringify(evidence, null, 2));
+  await writeFile(info.outputPath("native-workbook.json"), JSON.stringify(evidence, null, 2));
   await info.attach("native-resource-export", { body: JSON.stringify(evidence), contentType: "application/json" });
 });
 
@@ -228,8 +227,7 @@ test("#529 진단 control: Export 없는 동일 native fixture의 일정·리소
       .toEqual({ public: { left: 120, top: 0 }, dom: { left: 120, top: 0 } });
   } finally {
     const evidence = { capturedAt: new Date().toISOString(), sourceHashes: await sourceHashes(), control: "no-export", before, hidden, after: await peerDiagnostics(page) };
-    await mkdir("output/playwright/issue-529-resource-export", { recursive: true });
-    await writeFile("output/playwright/issue-529-resource-export/peer-control-after.json", JSON.stringify(evidence, null, 2));
+    await writeFile(info.outputPath("peer-control-after.json"), JSON.stringify(evidence, null, 2));
     await info.attach("peer-control", { body: JSON.stringify(evidence), contentType: "application/json" });
   }
 });
@@ -288,7 +286,6 @@ test("#529 pending peer restore cancels on native wheel and canonical filter cha
   expect(afterFilter.syncGeneration).not.toBe(afterInput.syncGeneration);
   await page.clock.resume();
   const evidence = { capturedAt: new Date().toISOString(), sourceHashes: await sourceHashes(), timerControl: "paused RAF while native wheel/filter invalidates pending restore", inputViewport, userViewport, settledAfterInput: afterInput, afterFilter };
-  await mkdir("output/playwright/issue-529-resource-export", { recursive: true });
-  await writeFile("output/playwright/issue-529-resource-export/peer-restore-cancel.json", JSON.stringify(evidence, null, 2));
+  await writeFile(info.outputPath("peer-restore-cancel.json"), JSON.stringify(evidence, null, 2));
   await info.attach("peer-restore-cancel", { body: JSON.stringify(evidence), contentType: "application/json" });
 });
