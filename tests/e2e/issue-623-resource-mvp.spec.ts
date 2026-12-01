@@ -434,6 +434,22 @@ for (const width of [390, 768, 1024, 1440, 1920]) {
       await root.getByRole("button", { name: layout === "group" ? "그룹" : "개인", exact: true }).click();
       await expect(root).toHaveAttribute("data-ready", "true");
       const region = root.getByRole("region", { name: layout === "group" ? "그룹 현황" : "개인 현황", exact: true });
+      if (layout === "group") {
+        const name = "G1 · 겹치는 공동 그룹 긴 이름";
+        const groupHeader = region.getByRole("rowheader", { name, exact: true });
+        await expect(groupHeader.locator("details")).toHaveCount(0);
+        const expand = groupHeader.getByRole("button", { name, exact: true });
+        await expand.click();
+        const identitySummary = region.getByText(`${name} 식별 정보`, { exact: true });
+        const identifiers = identitySummary.locator("..");
+        await expect(identifiers).not.toHaveAttribute("open", "");
+        await expect(identifiers.getByLabel("ID", { exact: true })).toBeHidden();
+        await identitySummary.click();
+        await expect(identifiers.getByLabel("ID", { exact: true })).toHaveValue(f.firstGroup.id);
+        await expect(identifiers.getByLabel("코드", { exact: true })).toHaveValue("G1");
+        await identitySummary.click();
+        await expand.click();
+      }
       await region.evaluate(element => { element.scrollLeft = 0; });
       await expect.poll(() => region.evaluate(element => element.scrollLeft)).toBe(0);
       await region.focus();
@@ -445,11 +461,6 @@ for (const width of [390, 768, 1024, 1440, 1920]) {
       }
       await expect(region).toBeFocused();
       const keyboardMovement = { scrollLeftBefore, scrollLeftAfter: await region.evaluate(element => element.scrollLeft) };
-      if (layout === "group") {
-        const hiddenIdentityActions = region.locator('tbody details:not([open]) button');
-        expect(await hiddenIdentityActions.count()).toBeGreaterThan(0);
-        await expect(hiddenIdentityActions.first()).toBeHidden();
-      }
       const geometry = await region.evaluate(element => {
         const rect = (node: Element) => { const box = node.getBoundingClientRect(); return { left: box.left, right: box.right, width: box.width }; };
         const headers = [...element.querySelectorAll("thead tr:first-child > *")].map(rect); const cells = [...element.querySelectorAll("tbody tr:first-child > *")].map(rect);

@@ -54,6 +54,7 @@ export async function seedIssue623(page: Page, origin: string, observeApi: Obser
     const group = resources.groups.find((row: { code: string }) => row.code === code);
     await resourceWrite(`/api/resource-groups/${group.id}/members`, { resourceIds: [person.id] }, "put");
   }
+  const firstGroup = resources.groups.find((group: { code: string }) => group.code === "G1");
   await f.mutate(`/tasks/${f.task.taskId}/assignments`, { catalogRevision: resources.revision, targets: [{ kind: "resource", id: person.id, allocation: { start: null, end: null, percent: 100 } }] }, "put");
   const archiveHeaders = { "X-MasterGantt-Resource-Version": "1" };
   const query = { from: oracle.from, to: oracle.to, asOfDate: oracle.asOfDate, mdPerMm: String(oracle.mdPerMm), taskIds: f.task.taskId, projectionOrder: "group,resource,target" };
@@ -66,5 +67,5 @@ export async function seedIssue623(page: Page, origin: string, observeApi: Obser
     expect(response.status(), await response.text()).toBe(200); return (await response.json()).data as ResourceDashboardDetailsDto;
   };
   await page.reload();
-  return { ...f, targets, person, acsTask, report, details, siteA, siteB };
+  return { ...f, targets, person, firstGroup, acsTask, report, details, siteA, siteB };
 }

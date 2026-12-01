@@ -436,3 +436,5 @@ F933-009는 fast lint와 Chromium snapshot의 로컬 작업 경로 충돌을 보
 F933-010은 직접 WorkArea 원본 수정의 native dialog 초기 포커스를 다룬다. [실제 Chromium 검사](../tests/e2e/issue-725-process-workareas.spec.ts)를 연결한다.
 
 [F933-011](ISSUE_933_FAILURE_ANALYSIS.md#f933-011--읽기-전용-검사에-남은-공용-공정-ui-단언)은 읽기 전용 화면에서 직접 공정과 식별 메뉴를 조회할 수 있고 WorkArea 추가 명령은 제공되지 않는 계약을 검증한다. [#762 공용 패널 폐기와 직접 CRUD](../tests/e2e/issue-762-process-workareas.spec.ts).
+
+[F933-012](ISSUE_933_FAILURE_ANALYSIS.md#f933-012--리소스-group-행의-식별-정보-펼침-경로)은 이름을 눌러 펼친 Group 행의 식별 정보에 접근하는 기존 UI를 5폭 Chromium과 실제 합성 HTTP/SQLite로 검사한다. [#623 보기·키보드와 보존 관계](../tests/e2e/issue-623-resource-mvp.spec.ts).

@@ -60,3 +60,9 @@
 
 - 2026-12-01 12:23–12:27 KST, LOCAL. `4e617e2d` 제품 코드의 격리 Chromium은 2 PASS/1 FAIL이었다. #725는 5폭의 구역 수정 초기 포커스와 Escape, 재시작 후 실제 PATCH 및 Task Context를 지나 읽기 전용 세션에서 폐기한 공용 공정 패널을 클릭하려다 테스트 제한 시간에 도달했다. #282의 1440px 프로젝트 생성과 #518의 5폭 작업공간 탭은 통과했다. LOCAL:933/focused-final.log 및 focused-final-results.
 - #725의 읽기 전용 Oracle을 직접 공정의 식별 메뉴 접근, 구역 추가 명령 비노출, 실제 context의 `permission=readonly`로 전환한다. #762의 공용 패널 단언은 폐기 계약과 일치시키고 기존 직접 CRUD·권한·재시작 검사와 레거시 요청 0건 검증을 유지한다. 고정된 동일 최종 source의 영향 검사와 admission이 필요하다.
+
+## F933-012 — 리소스 Group 행의 식별 정보 펼침 경로
+
+- 2026-12-01 12:58–13:01 KST, LOCAL_PREP. `b2c7bd76` 영향 Chromium #623의 390/768/1024/1440/1920px 다섯 사례가 동일 위치에서 실패했다. 닫힌 Group 행에서 이전 식별 정보 버튼을 조회했다. 기준 main `b3377736`의 390px에서도 같은 단언의 예상 버튼 수 >0과 실제 0을 재현했다. 후보와 기준의 해당 Resource Group UI 코드는 동일하다. LOCAL:933/933-d1-b2c7bd76-targeted, LOCAL:933/resource-geometry-baseline.log.
+- #928과 [F932-013](ISSUE_932_FAILURE_ANALYSIS.md#f932-013--선행-resource-화면의-펼친-상세와-525-테스트-불일치)에서 사용하는 이름 버튼으로 Group 행을 펼친 뒤 식별 정보 기본 닫힘, 명시 열기와 정확한 합성 코드/UUID를 확인한다. 기존 폭·정렬·키보드·스크롤과 조회 mutation 0 단언을 유지했다. 격리 후보 재실행 5 PASS, exit 0. 전체 영향 검사와 admission은 최종 같은 source에서 확인한다. LOCAL:933/resource-geometry-fixed.log 및 resource-geometry-fixed-results.
+- 이전 영향 회차는 78 PASS/5 FAIL/1 중단/368 미실행이었다. 새 공정·WorkArea, #725 읽기 전용·재시작과 #726 직접·하위 작업 검사는 이 시점에 통과했다. 원본 HTML 보고서는 lint 입력 경로 밖에 보관했다. LOCAL:933/933-d1-b2c7bd76-playwright-report.

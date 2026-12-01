@@ -29715,6 +29715,121 @@
           "remoteCi": "N/A"
         }
       ]
+    },
+    {
+      "id": "F933-012",
+      "issue": 933,
+      "ledger": "docs/ISSUE_933_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        623,
+        928,
+        932,
+        933
+      ],
+      "domain": "resource-ui",
+      "layer": "Group 펼친 행의 식별 정보",
+      "keywords": [
+        "Group",
+        "IdentifierDetails",
+        "geometry",
+        "canonical UUID"
+      ],
+      "cause": "공통 Resource 화면에서 이름을 눌러 펼친 행에 식별 정보가 위치하고 회귀 단언은 닫힌 행을 조회했다.",
+      "tests": [
+        {
+          "path": "tests/e2e/issue-623-resource-mvp.spec.ts",
+          "case": "실제 합성 HTTP, Group 원문 식별 정보, 키보드·정렬·스크롤 5폭"
+        }
+      ],
+      "residualRisk": "고정된 최종 source에서 전체 영향 검사 및 admission이 필요하다.",
+      "events": [
+        {
+          "id": "F933-012-candidate-failures",
+          "at": null,
+          "timeNote": "2026-12-01 12:58–13:00 KST 합성 Chromium 증거.",
+          "stage": "LOCAL_PREP",
+          "status": "FAIL",
+          "sourceSha": "b2c7bd766581a8cb5341cb1373c3a4fddde6a6d9",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "공식 영향 단계의 파일별 개별 결과.",
+          "environment": "로컬 WSL, 실제 합성 HTTP, Chromium 및 SQLite",
+          "environmentVersion": "Node 22.14.0, npm 11.10.0, Playwright 1.63.0",
+          "command": [
+            "npm",
+            "run",
+            "test:e2e",
+            "--",
+            "--project=chromium",
+            "--workers=1",
+            "--retries=0",
+            "tests/e2e/issue-623-resource-mvp.spec.ts"
+          ],
+          "exit": null,
+          "expected": "Group 이름에서 펼쳐서 원문을 조회할 수 있고 기본 행은 ID를 노출하지 않는다.",
+          "input": "보존 Target과 중첩 Group, 한 명이 두 Group에 소속된 실제 합성 fixture.",
+          "actual": "영향 Chromium의 다섯 폭에서 450행의 기대 버튼 수 >0, 실제 0.",
+          "classification": "TEST_EXPECTATION",
+          "recovery": "실제 Group 행 펼침과 코드를 검산하고 기존 geometry 및 원본 단언을 보존한다.",
+          "residualRisk": "별도 동일 source 전체 영향검사와 admission 필요.",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_933_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "exitNote": "개별 실패 관측 후 수동 SIGINT. Chromium 단계의 exitCode는 null이며 signal=SIGINT."
+        },
+        {
+          "id": "F933-012-baseline-reproduction",
+          "at": null,
+          "timeNote": "2026-12-01 13:00–13:01 KST 합성 Chromium 증거.",
+          "stage": "LOCAL_PREP",
+          "status": "FAIL",
+          "sourceSha": "b3377736f15cc0fce69fd10008dbe402bbe5a510",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "별도 포트 진단. 기준 재현 또는 후보 source의 검증 테스트 patch.",
+          "environment": "로컬 WSL, 실제 합성 HTTP, Chromium 및 SQLite",
+          "environmentVersion": "Node 22.14.0, npm 11.10.0, Playwright 1.63.0",
+          "command": [
+            "npm",
+            "run",
+            "test:e2e",
+            "--",
+            "--project=chromium",
+            "--workers=1",
+            "--retries=0",
+            "--reporter=list",
+            "--grep",
+            "#623 실제 실물 연결·중첩Group 390px geometry",
+            "tests/e2e/issue-623-resource-mvp.spec.ts"
+          ],
+          "exit": 1,
+          "expected": "Group 이름에서 펼쳐서 원문을 조회할 수 있고 기본 행은 ID를 노출하지 않는다.",
+          "input": "보존 Target과 중첩 Group, 한 명이 두 Group에 소속된 실제 합성 fixture.",
+          "actual": "기준 main 390px에서도 450행의 기대 버튼 수 >0, 실제 0.",
+          "classification": "TEST_EXPECTATION",
+          "recovery": "실제 Group 행 펼침과 코드를 검산하고 기존 geometry 및 원본 단언을 보존한다.",
+          "residualRisk": "별도 동일 source 전체 영향검사와 admission 필요.",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_933_FAILURE_ANALYSIS.md"
+            }
+          ],
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A"
+        }
+      ]
     }
   ]
 }
