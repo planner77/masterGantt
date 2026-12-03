@@ -3143,7 +3143,11 @@ export function ProjectGantt({
     return () => observer.disconnect();
   }, []);
 
-  const todayLabel = today ? t("오늘 날짜로 이동: {date}", { date: formatLocaleDateOnly(today, locales) }) : "";
+  const formattedToday = today ? formatLocaleDateOnly(today, locales) : "";
+  const todayLabel = today ? t("오늘 날짜로 이동: {date}", { date: formattedToday }) : "";
+  const todayHeading = today ? `${t("오늘")} · ${formattedToday}` : "";
+  const todayOrdinal = scheduleDateOrdinal(today);
+  const weekTooltipTodayOffset = weekHeaderTooltip ? todayOrdinal - scheduleDateOrdinal(weekHeaderTooltip.data.start) : NaN;
   useEffect(() => {
     const root = ganttScrollReference.current, api = apiReference.current;
     if (!root || !api || !apiInstanceId || !today || !viewVisible) return;
@@ -3189,7 +3193,7 @@ export function ProjectGantt({
       const date = dateOnlyFromGanttDayScaleClassName(cell.className);
       if (!date) return null;
       const data = buildGanttDayHeaderTooltipDataForDateOnly(date, calendar, locales);
-      return date === today ? { ...data, ariaLabel: `${data.ariaLabel} · ${todayLabel}` } : data;
+      return date === today ? { ...data, ariaLabel: `${data.ariaLabel} · ${todayHeading}` } : data;
     };
 
     const markCells = () => {
@@ -3308,7 +3312,7 @@ export function ProjectGantt({
       if (activeCell?.getAttribute("aria-describedby") === dayHeaderTooltipId) activeCell.removeAttribute("aria-describedby");
       setDayHeaderTooltip(null);
     };
-  }, [calendar, dayHeaderTooltipId, locales, scaleMode, today, todayLabel]);
+  }, [calendar, dayHeaderTooltipId, locales, scaleMode, today, todayHeading]);
 
   useLayoutEffect(() => {
     const tooltip = dayHeaderTooltipReference.current;
@@ -3343,8 +3347,8 @@ export function ProjectGantt({
       const date = dateOnlyFromGanttWeekScaleClassName(cell.className);
       if (!date) return null;
       const data = weekTimelineTooltip(date, calendar, locale);
-      const offset = scheduleDateOrdinal(today) - localDayOrdinal(localDateFromDateOnly(date));
-      return offset >= 0 && offset < 7 ? { ...data, ariaLabel: `${data.ariaLabel} · ${todayLabel}` } : data;
+      const offset = todayOrdinal - scheduleDateOrdinal(data.start);
+      return offset >= 0 && offset < 7 ? { ...data, ariaLabel: `${data.ariaLabel} · ${todayHeading}` } : data;
     };
 
     const markCells = () => {
@@ -3358,7 +3362,7 @@ export function ProjectGantt({
         if (!data) return;
         cell.setAttribute("aria-label", data.ariaLabel);
         cell.dataset.workingDays = String(data.workingDays);
-        const offset = scheduleDateOrdinal(today) - scheduleDateOrdinal(data.start);
+        const offset = todayOrdinal - scheduleDateOrdinal(data.start);
         if (offset >= 0 && offset < 7) {
           cell.dataset.ganttTodayHeader = today;
           cell.style.setProperty("--gantt-today-offset", `${offset * GANTT_CELL_WIDTH.week / 7}px`);
@@ -3492,7 +3496,7 @@ export function ProjectGantt({
       });
       setWeekHeaderTooltip(null);
     };
-  }, [calendar, locale, t, scaleMode, weekHeaderTooltipId, today, todayLabel]);
+  }, [calendar, locale, t, scaleMode, weekHeaderTooltipId, today, todayHeading, todayOrdinal]);
 
   useLayoutEffect(() => {
     const tooltip = weekHeaderTooltipReference.current;
@@ -5071,6 +5075,7 @@ export function ProjectGantt({
             role="tooltip"
             style={{ left: dayHeaderTooltip.left, top: dayHeaderTooltip.top }}
           >
+            {dayHeaderTooltip.data.date === today ? <span>{todayHeading}</span> : null}
             <span className="project-gantt-day-header-tooltip-weekday">{dayHeaderTooltip.data.weekday}</span>
             {dayHeaderTooltip.data.holidayNames.map((name) => (
               <span className="project-gantt-day-header-tooltip-holiday" key={name}>{name}</span>
@@ -5087,6 +5092,7 @@ export function ProjectGantt({
             role="tooltip"
             style={{ left: weekHeaderTooltip.left, top: weekHeaderTooltip.top }}
           >
+            {weekTooltipTodayOffset >= 0 && weekTooltipTodayOffset < 7 ? <span>{todayHeading}</span> : null}
             <span>{weekCalendarInterval(localDateFromDateOnly(weekHeaderTooltip.data.start), locale).description}</span>
             <span className="project-gantt-week-header-tooltip-working">{t("근무일: {value}", { value: weekHeaderTooltip.data.workingDays === null ? t("미산정") : t("{count}일", { count: weekHeaderTooltip.data.workingDays }) })}</span>
             {weekHeaderTooltip.data.reason ? <span>{weekHeaderTooltip.data.reason}</span> : null}

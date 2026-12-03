@@ -767,6 +767,9 @@ for (const mode of ["day", "week"] as const) for (const population of ["future",
     const bandBox = (await band.boundingBox())!, headBox = (await head.boundingBox())!;
     const headerOffset = await head.evaluate(node => parseFloat(getComputedStyle(node).getPropertyValue("--gantt-today-offset")) || 0);
     expect(Math.abs(bandBox.x - headBox.x - headerOffset)).toBeLessThanOrEqual(1);
+    await head.focus();
+    const tooltip = page.getByRole("tooltip").filter({ hasText: /오늘.*2026.*12.*3/ });
+    await expect(tooltip).toBeVisible();
     const firstIntent = outcome.intentEpoch;
     await button.press("Space");
     await expect.poll(async () => { const last = await receipt(); return last?.intentEpoch > firstIntent && last.outcome === "SETTLED"; }).toBe(true);

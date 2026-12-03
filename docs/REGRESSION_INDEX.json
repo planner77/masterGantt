@@ -31013,6 +31013,107 @@
           "remoteCi": "N/A"
         }
       ]
+    },
+    {
+      "id": "F935-011",
+      "issue": 935,
+      "ledger": "docs/ISSUE_935_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        935,
+        416
+      ],
+      "domain": "gantt",
+      "layer": "오늘 날짜 헤더 안내",
+      "keywords": [
+        "오늘",
+        "WBS",
+        "tooltip",
+        "Chromium"
+      ],
+      "cause": "WBS 헤더의 읽기용 이름에 넣은 오늘 안내가 화면에 렌더링되지 않았다.",
+      "tests": [
+        {
+          "path": "tests/e2e/grid-task-start-reveal.spec.ts",
+          "case": "오늘 날짜축에 이동한 뒤 헤더에 초점을 옮겨 날짜 안내 확인"
+        }
+      ],
+      "residualRisk": "같은 source에서 일·주 화면과 기존 휴일 안내를 재확인한다.",
+      "events": [
+        {
+          "sourceSha": "0e766ec890a69bbf8372864729bb0e9598761128",
+          "fixSourceSha": null,
+          "sourceFingerprint": "907bed2a09d1a4fdc58957fa4e215f8b2f455b1694014f28ea9c8d8cdcad9e41",
+          "environment": "격리 Linux 합성 프로젝트",
+          "environmentVersion": "Next16.4.6/Playwright1.63.0/Core2.7.3/store2.7.2",
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "id": "F935-011-review",
+          "at": null,
+          "timeNote": "2026-12-03 WBS 소스 검토. 실제 Chromium 검증과 구별한다.",
+          "stage": "VISUAL",
+          "status": "FAIL",
+          "command": [
+            "rg",
+            "-n",
+            "todayLabel|dayHeaderTooltip.data|weekHeaderTooltip.data",
+            "src/features/gantt/project-gantt.tsx"
+          ],
+          "exit": 0,
+          "expected": "날짜 헤더에 초점을 옮기면 오늘과 전체 날짜를 화면에서 읽을 수 있다.",
+          "input": "WBS 일·주 헤더 화면 안내의 렌더링 소스.",
+          "actual": "요일·공휴일·근무일을 렌더링하지만 오늘 표기는 접근성 이름만 갱신했다.",
+          "classification": "PRODUCT_TOOLTIP",
+          "recovery": "기존 일과 주 안내 안에서 오늘과 전체 날짜를 표시하고 Chromium을 확인한다.",
+          "residualRisk": "실제 화면 재검증 필요.",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_935_FAILURE_ANALYSIS.md"
+            }
+          ]
+        },
+        {
+          "sourceSha": "0e766ec890a69bbf8372864729bb0e9598761128",
+          "fixSourceSha": null,
+          "sourceFingerprint": "907bed2a09d1a4fdc58957fa4e215f8b2f455b1694014f28ea9c8d8cdcad9e41",
+          "environment": "격리 Linux 합성 프로젝트",
+          "environmentVersion": "Next16.4.6/Playwright1.63.0/Core2.7.3/store2.7.2",
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "id": "F935-011-lint",
+          "at": "2026-12-03T11:54:58.077Z",
+          "stage": "STATIC",
+          "status": "FAIL",
+          "command": [
+            "npm",
+            "run",
+            "lint"
+          ],
+          "exit": 2,
+          "expected": "현재 작업 소스의 정적 검사 완료.",
+          "input": "브라우저 시도 폴더가 있었던 검증 작업 폴더.",
+          "actual": "이전 브라우저 복사본 파일을 읽는 동안 정리와 겹쳐 ENOENT 발생.",
+          "classification": "LOCAL_ARTIFACT_COLLISION",
+          "recovery": "같은 작업 소스에서 보고서 저장 위치를 격리하고 전체 검사를 다시 실행한다.",
+          "residualRisk": "최종 같은 source 검사 필요.",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_935_FAILURE_ANALYSIS.md"
+            },
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:935/935-final-fast"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

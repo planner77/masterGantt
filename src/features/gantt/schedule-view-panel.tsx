@@ -239,7 +239,7 @@ export function ScheduleViewPanel(props: Props) {
   const scaleCells = axis ? scheduleScaleCells({ start: axis.start, width: chartWidth, cellWidth,
     first: firstTick, last: lastTick, mode: scaleMode, locale, calendar: props.calendar }) : { upper: [], lower: [] };
   const band = axis && props.today ? todayBand(props.today, axis.start, chartWidth, pixelsPerDay) : null;
-  const dateLabel = props.today ? t("오늘 날짜로 이동: {date}", { date: formatLocaleDateOnly(props.today, formatLocale) }) : "";
+  const dateLabel = props.today ? `${t("오늘")} · ${formatLocaleDateOnly(props.today, formatLocale)}` : "";
   const isTodayCell = (date: string) => {
     const offset = dateOrdinal(props.today) - dateOrdinal(date);
     return offset >= 0 && offset < unitDays;
