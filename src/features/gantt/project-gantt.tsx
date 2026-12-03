@@ -1,5 +1,9 @@
 "use client";
 
+import { flushSync } from "react-dom";
+import { scheduleDateOrdinal } from "./schedule-view-scale";
+import { useGanttToday } from "./use-gantt-today";
+import { localDayOrdinal, MAX_TIMELINE_WIDTH, todayBand } from "./timeline-today";
 import { ScheduleViewPanel } from "./schedule-view-panel";
 import { ContextHelp } from "@/components/ui/context-help";
 
@@ -1642,6 +1646,26 @@ export function ProjectGantt({
     return { end: new Date(Math.max(...ends.map((date) => date.getTime()))) };
   })[0];
 
+  const [today, setToday] = useGanttToday(projectViewVisible);
+  const [todayOutcome, setTodayOutcome] = useState<"idle" | "failed">("idle");
+  const todayRequest = useRef(0);
+  const projectedToday = useRef<((date: string) => boolean) | null>(null);
+  const registerProjectedToday = useCallback((handle: (date: string) => boolean) => {
+    projectedToday.current = handle;
+    return () => { if (projectedToday.current === handle) projectedToday.current = null; };
+  }, []);
+  const [axisStartOverride, setAxisStartOverride] = useState<{ date: Date; gridWidth: number }>();
+  const controlledAxisStart = useMemo(() => {
+    if (!axisStartOverride) return undefined;
+    // An earlier Task added after Today must still be included in the axis.
+    return svarTasks.reduce((earliest, task) => {
+      if (!task.start || task.start >= earliest) return earliest;
+      const padded = new Date(task.start);
+      padded.setDate(padded.getDate() - 7);
+      return padded;
+    }, axisStartOverride.date);
+  }, [axisStartOverride, svarTasks]);
+
   const [timelineEndMs, setTimelineEndMs] = useState(initialRange.end.getTime());
   const timelineEndReference = useRef(initialRange.end);
   const timelineExtensionFrameReference = useRef<number | null>(null);
@@ -2091,9 +2115,103 @@ export function ProjectGantt({
       document.removeEventListener("visibilitychange", environmentChanged);
     };
   }, [readCopyEnvironment]);
+  const extendTodayStart = useCallback(async (date: Date, width: number, current: () => boolean) => {
+    const api = apiReference.current;
+    const port = viewportPortReference.current;
+    if (!api || !port || !current() || mutationLockedReference.current || inlineSessionReference.current) return false;
+    const before = api.getState(), axis = before._scales;
+    if (!axis) return false;
+    const mode = scaleModeReference.current;
+    const start = new Date(date);
+    start.setDate(start.getDate() - (mode === "day" ? 7 : 28));
+    const projectedWidth = width + (localDayOrdinal(axis.start) - localDayOrdinal(start)) * GANTT_CELL_WIDTH[mode] / (mode === "day" ? 1 : 7);
+    if (!Number.isFinite(projectedWidth) || projectedWidth > MAX_TIMELINE_WIDTH) return false;
+
+    const top = before.scrollTop;
+    const selected = [...(before.selected ?? [])];
+    const gridWidth = before.gridWidth ?? 480;
+    const columns = before.columns ?? [];
+    const parentIds = new Set((api.serialize({ data: "tasks" }) as ITask[] | null ?? [])
+      .flatMap(task => task.parent ? [String(task.parent)] : []));
+    const summaries = new Map([...parentIds].map(id => [id, api.getTask(id)?.open === true] as const));
+    // Bounded, explicit opt-in to Core reconfiguration, using the existing
+    // initial input objects so Core retains its current native tree.
+    for (const column of initialConfig.columns) {
+      const saved = columns.find(candidate => candidate.id === column.id);
+      if (saved) Object.assign(column, { width: saved.width, hidden: saved.hidden, flexgrow: saved.flexgrow });
+    }
+    projectionReceiptReference.current = null;
+    consistencyReference.current?.observation.invalidate();
+    flushSync(() => setAxisStartOverride({ date: start, gridWidth }));
+
+    const controller = new AbortController();
+    try {
+      for (let count = 0; count < 12 && current(); count++) {
+        const observed = api.getState();
+        if (observed.start?.getTime() === start.getTime() && observed._scales && localDayOrdinal(observed._scales.start) <= localDayOrdinal(date)) {
+          const membership = new Set(projectionReference.current.membershipIds);
+          await api.exec("filter-tasks", { open: false, filter: (task: ITask) => membership.has(String(task.id)) });
+          if (!current()) return false;
+          await restoreOwnedPresentationSort(api, current);
+          for (const [id, open] of summaries) {
+            if (!current()) return false;
+            if (api.getTask(id) && Boolean(api.getTask(id).open) !== open)
+              await api.exec("open-task", { id, mode: open });
+          }
+          for (const id of selected) {
+            if (!current()) return false;
+            if (!(api.getState().selected ?? []).includes(id))
+              await api.exec("select-task", { id, toggle: true, show: false, eventSource: "project-owned-selection" });
+          }
+          if (!current()) return false;
+          taskFilterAppliedReference.current = true;
+          appliedTaskFilterReference.current = { api, key: projectionReference.current.keys.membership, structure: projectionReference.current.keys.structure };
+          requestProjectionObservationReference.current?.();
+          return Math.abs(api.getState().scrollTop - top) <= 1;
+        }
+        if (!await port.frame(controller.signal)) break;
+      }
+      return false;
+    } finally {
+      controller.abort();
+    }
+  }, [initialConfig, restoreOwnedPresentationSort]);
+
+  async function revealToday() {
+    const id = ++todayRequest.current;
+    setTodayOutcome("idle");
+    const date = todayLocalDateString();
+    setToday(date);
+    if (scheduleView !== "wbs") {
+      if (projectedToday.current?.(date)) return;
+      if (todayRequest.current === id) setTodayOutcome("failed");
+      return;
+    }
+    nativeAddContinuityReference.current = null;
+    metadataViewportReference.current?.cleanup();
+    metadataViewportReference.current = null;
+    gridStartRevealReference.current = null;
+    const words = nativeLocaleReference.current.words;
+    const pending = viewportCoordinatorReference.current?.request({
+      kind: "DATE_REVEAL", date: localDateFromDateOnly(date as DateOnly),
+      sourceCurrent: () => todayRequest.current === id && scheduleViewReference.current === "wbs" &&
+        date === todayLocalDateString() && words === nativeLocaleReference.current.words && !mutationLockedReference.current && !inlineSessionReference.current,
+    });
+    requestProjectionObservationReference.current?.();
+    const outcome = await pending;
+    if (todayRequest.current === id && outcome !== "SETTLED" && outcome !== "SUPERSEDED") setTodayOutcome("failed");
+  }
+
   useEffect(() => {
     const api = apiReference.current, root = ganttScrollReference.current, frame = fullscreenFrameReference.current;
     if (!api || !root || !frame || !apiInstanceId || !viewportContextReference.current) return;
+    const observeAxis = () => {
+      // Ordering only: viewport completion must never join the data queue.
+      void canonicalSyncQueueReference.current.then(() => {
+        if (apiReference.current === api && !consistencyBlockedReference.current)
+          requestProjectionObservationReference.current?.();
+      });
+    };
     const port = createSvarViewportPort({ api, root, frame,
       context: () => ({ ...viewportContextReference.current!, projectionEpoch: projectionReceiptGeneration.current,
         columns: JSON.stringify((api.getState().columns ?? []).map(column => [column.id, column.width, column.hidden])) }),
@@ -2104,15 +2222,11 @@ export function ProjectGantt({
         deferredTimelineInputReference.current = null;
         if (source && viewportCoordinatorReference.current?.isCurrent(source)) scheduleTimelineExtension(api, source);
       },
-      axisSettled: () => {
-        // Ordering only: never await projection/viewport completion inside the data queue.
-        void canonicalSyncQueueReference.current.then(() => {
-          if (apiReference.current === api && !consistencyBlockedReference.current)
-            requestProjectionObservationReference.current?.();
-        });
-      },
+      axisSettled: observeAxis,
+      axisRetiredWithLayoutChange: observeAxis,
       lease: () => ({ stamp: viewportCoordinatorReference.current!.stamp(), priority: 1 }),
       canChangeAxis: () => consistencyReference.current?.dataReady() === true && api.getState().scales?.at(-1)?.unit === scaleModeReference.current,
+      extendStart: extendTodayStart,
       nativeForwardInput: left => {
         const coordinator = viewportCoordinatorReference.current;
         if (!coordinator) return;
@@ -2182,7 +2296,7 @@ export function ProjectGantt({
       onViewportController?.(null);
       metadataViewportReference.current?.cleanup(); metadataViewportReference.current = null;
     };
-  }, [apiInstanceId, onViewportController, recordTimelineEnd, scheduleTimelineExtension, expandTimelineScale, restoreOwnedPresentationSort]);
+  }, [apiInstanceId, onViewportController, recordTimelineEnd, scheduleTimelineExtension, expandTimelineScale, restoreOwnedPresentationSort, extendTodayStart]);
   useEffect(() => {
     const root = ganttScrollReference.current;
     if (!root || !apiInstanceId) return;
@@ -3029,6 +3143,35 @@ export function ProjectGantt({
     return () => observer.disconnect();
   }, []);
 
+  const todayLabel = today ? t("오늘 날짜로 이동: {date}", { date: formatLocaleDateOnly(today, locales) }) : "";
+  useEffect(() => {
+    const root = ganttScrollReference.current, api = apiReference.current;
+    if (!root || !api || !apiInstanceId || !today || !viewVisible) return;
+    const area = root.querySelector<HTMLElement>(".wx-chart > .wx-area");
+    if (!area) return;
+    const marker = document.createElement("div");
+    marker.className = "project-gantt-today-band";
+    marker.setAttribute("aria-hidden", "true");
+    marker.dataset.ganttTodayBand = today;
+    marker.hidden = true;
+    area.prepend(marker);
+    const decorate = () => {
+      const state = api.getState(), scale = state._scales;
+      const band = scale && scale.minUnit === scaleMode
+        ? todayBand(today, localDayOrdinal(scale.start), scale.width, (state.cellWidth ?? 0) / (scaleMode === "week" ? 7 : 1))
+        : null;
+      marker.hidden = !band;
+      if (band) {
+        marker.style.left = `${band.left}px`;
+        marker.style.width = `${band.width}px`;
+      }
+    };
+    const resize = new ResizeObserver(decorate);
+    resize.observe(area);
+    decorate();
+    return () => { resize.disconnect(); marker.remove(); };
+  }, [apiInstanceId, today, scaleMode, viewVisible, projectRevision, visibleTaskFilterKey, viewRootTaskId, controlledAxisStart]);
+
   useEffect(() => {
     const root = ganttScrollReference.current;
     if (!root || scaleMode !== "day") {
@@ -3044,7 +3187,9 @@ export function ProjectGantt({
 
     const tooltipData = (cell: HTMLElement): GanttDayHeaderTooltipData | null => {
       const date = dateOnlyFromGanttDayScaleClassName(cell.className);
-      return date ? buildGanttDayHeaderTooltipDataForDateOnly(date, calendar, locales) : null;
+      if (!date) return null;
+      const data = buildGanttDayHeaderTooltipDataForDateOnly(date, calendar, locales);
+      return date === today ? { ...data, ariaLabel: `${data.ariaLabel} · ${todayLabel}` } : data;
     };
 
     const markCells = () => {
@@ -3054,6 +3199,8 @@ export function ProjectGantt({
         cell.querySelector<HTMLElement>(".project-gantt-week-working-days")?.remove();
         const data = tooltipData(cell);
         if (data) cell.setAttribute("aria-label", data.ariaLabel);
+        if (today && dateOnlyFromGanttDayScaleClassName(cell.className) === today) cell.dataset.ganttTodayHeader = today;
+        else delete cell.dataset.ganttTodayHeader;
       });
     };
 
@@ -3140,7 +3287,7 @@ export function ProjectGantt({
       });
     };
 
-    const stopScaleDecoration = observeScaleDecoration(root, selector, markCells);
+    const stopScaleDecoration = observeScaleDecoration(root, selector, markCells, true);
     root.addEventListener("pointerover", onPointerOver);
     root.addEventListener("pointerout", onPointerOut);
     root.addEventListener("focusin", onFocusIn);
@@ -3161,7 +3308,7 @@ export function ProjectGantt({
       if (activeCell?.getAttribute("aria-describedby") === dayHeaderTooltipId) activeCell.removeAttribute("aria-describedby");
       setDayHeaderTooltip(null);
     };
-  }, [calendar, dayHeaderTooltipId, locales, scaleMode]);
+  }, [calendar, dayHeaderTooltipId, locales, scaleMode, today, todayLabel]);
 
   useLayoutEffect(() => {
     const tooltip = dayHeaderTooltipReference.current;
@@ -3195,7 +3342,9 @@ export function ProjectGantt({
     const tooltipData = (cell: HTMLElement): WeekTimelineTooltipData | null => {
       const date = dateOnlyFromGanttWeekScaleClassName(cell.className);
       if (!date) return null;
-      return weekTimelineTooltip(date, calendar, locale);
+      const data = weekTimelineTooltip(date, calendar, locale);
+      const offset = scheduleDateOrdinal(today) - localDayOrdinal(localDateFromDateOnly(date));
+      return offset >= 0 && offset < 7 ? { ...data, ariaLabel: `${data.ariaLabel} · ${todayLabel}` } : data;
     };
 
     const markCells = () => {
@@ -3209,6 +3358,16 @@ export function ProjectGantt({
         if (!data) return;
         cell.setAttribute("aria-label", data.ariaLabel);
         cell.dataset.workingDays = String(data.workingDays);
+        const offset = scheduleDateOrdinal(today) - scheduleDateOrdinal(data.start);
+        if (offset >= 0 && offset < 7) {
+          cell.dataset.ganttTodayHeader = today;
+          cell.style.setProperty("--gantt-today-offset", `${offset * GANTT_CELL_WIDTH.week / 7}px`);
+          cell.style.setProperty("--gantt-today-width", `${GANTT_CELL_WIDTH.week / 7}px`);
+        } else {
+          delete cell.dataset.ganttTodayHeader;
+          cell.style.removeProperty("--gantt-today-offset");
+          cell.style.removeProperty("--gantt-today-width");
+        }
 
         const labelText = data.workingDays === null ? t("미산정") : formatGanttWeekWorkingDaysLabel(data.workingDays, locale);
         let label = cell.querySelector<HTMLElement>(".project-gantt-week-working-days");
@@ -3333,7 +3492,7 @@ export function ProjectGantt({
       });
       setWeekHeaderTooltip(null);
     };
-  }, [calendar, locale, t, scaleMode, weekHeaderTooltipId]);
+  }, [calendar, locale, t, scaleMode, weekHeaderTooltipId, today, todayLabel]);
 
   useLayoutEffect(() => {
     const tooltip = weekHeaderTooltipReference.current;
@@ -3362,6 +3521,7 @@ export function ProjectGantt({
 
   function changeScaleMode(nextMode: GanttScaleMode): void {
     if (nextMode === scaleMode) return;
+    setTodayOutcome("idle");
     pendingScaleSummaryReference.current = captureSummaryToggleState();
     scaleModeReference.current = nextMode;
     const currentColumns = (apiReference.current?.getState().columns ?? []).map((column) => ({ ...column }));
@@ -4731,6 +4891,7 @@ export function ProjectGantt({
               if (next !== "wbs" && next !== "resource" && next !== "equipment") return;
               if (projectMutationLocked || mutationPending || canonicalRecoveryBlocked || inlineSessionReference.current) return;
               setTaskMenu(null); setRelationMenu(null); setColumnMenuPosition(null);
+              setTodayOutcome("idle");
               setScheduleView(next);
               if (next === "wbs") requestAnimationFrame(() => {
                 const api = apiReference.current;
@@ -4753,6 +4914,12 @@ export function ProjectGantt({
           <span aria-hidden="true" className="project-gantt-scale-label">{t("표시 단위")}</span>
           <button aria-pressed={scaleMode === "day"} onClick={() => changeScaleMode("day")} type="button">{t("일")}</button>
           <button aria-pressed={scaleMode === "week"} onClick={() => changeScaleMode("week")} type="button">{t("주")}</button>
+          <button className="project-gantt-today-button" type="button"
+            aria-describedby={today ? `${instanceId}-today-date` : undefined}
+            title={todayLabel || undefined}
+            disabled={projectMutationLocked || mutationPending || canonicalRecoveryBlocked}
+            onClick={() => void revealToday()}>{t("오늘")}</button>
+          <span className="sr-only" id={`${instanceId}-today-date`}>{todayLabel}</span>
         </div>
         <div className="project-gantt-view-status-slot">
         <div aria-hidden={scheduleView !== "wbs" || undefined} inert={scheduleView !== "wbs"} data-inactive={scheduleView !== "wbs" || undefined} className="project-copy-selection-controls" role="group" aria-label={t("복사 대상 선택")}>
@@ -4780,13 +4947,13 @@ export function ProjectGantt({
           onClick={() => void toggleFullscreen()}>
           {isFullscreen ? t("전체 화면 종료") : t("전체 화면")}
         </button>
-        <span className="project-gantt-fullscreen-status" role="status" aria-live="polite">{t(fullscreenMessage)}</span>
+        <span className="project-gantt-fullscreen-status" role="status" aria-live="polite">{todayOutcome === "failed" ? t("오늘 날짜로 이동하지 못했습니다. 다시 시도해 주세요.") : t(fullscreenMessage)}</span>
       </div>
       {scheduleView !== "wbs" ? <ScheduleViewPanel
         key={projectPublicId} view={scheduleView} projectPublicId={projectPublicId} projectRevision={projectRevision}
         tasks={tasks} visibleTaskIds={projection.membershipIds} contextKey={viewportContinuityKey}
         scaleMode={scaleMode} cellHeight={ganttCellHeight} readApi={readScheduleApi}
-        calendar={calendar} statusContainer={scheduleStatusContainer}
+        calendar={calendar} today={today} registerTodayReveal={registerProjectedToday} statusContainer={scheduleStatusContainer}
         selectedTaskIds={selectedTaskIds} active={projectViewVisible} blocked={projectMutationLocked || mutationPending || canonicalRecoveryBlocked}
         onSelect={id => applySelectionGesture(id, "single", false, false)}
         onOpenTask={id => { if (!projectMutationLocked && !mutationPending && !canonicalRecoveryBlocked && tasksByIdReference.current.has(id)) onTaskEditorOpenReference.current(id); }}
@@ -4852,7 +5019,8 @@ export function ProjectGantt({
               cellHeight={ganttCellHeight}
               cellWidth={GANTT_CELL_WIDTH[scaleMode]}
               columns={initialConfig.columns}
-              gridWidth={480}
+              gridWidth={axisStartOverride?.gridWidth ?? 480}
+              start={controlledAxisStart}
               displayMode={process.env.NODE_ENV !== "production" ? timelinePreviewDisplay : "all"}
               highlightTime={scaleMode === "day" ? highlightWeekend : undefined}
               init={initialize}

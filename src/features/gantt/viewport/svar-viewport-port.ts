@@ -1,3 +1,5 @@
+import { chartWindow, centeredDateLeft, localDayOrdinal, todayBand } from "../timeline-today";
+import { dateOnlyFromLocalDate } from "../date-adapter";
 import { taskRevealTarget } from "./task-reveal-target";
 import type { IApi } from "@svar-ui/react-gantt";
 import type { ProjectionReceipt } from "../projection-settled";
@@ -13,9 +15,11 @@ interface PortOptions {
   requestedEnd(): Date;
   recordEnd(): void;
   axisSettled?(): void;
+  axisRetiredWithLayoutChange?(): void;
   axisIdle?(): void;
   lease(): UserIntentLease;
   canChangeAxis?(): boolean;
+  extendStart?(date: Date, width: number, current: () => boolean): Promise<boolean>;
   nativeForwardInput?(left: number): void;
 }
 /** Single product viewport writer. Version-bound compatibility transactions retain
@@ -198,6 +202,7 @@ export function createSvarViewportPort(options: PortOptions): ViewportPort & { d
     const transaction = createCommandTransaction();
     axisTransaction = transaction;
     resizing = true;
+    let settled = false;
     try {
       if (transaction.state().tainted) {
         const recovered = await transaction.recoverNaturalGeometry({ lease, abort: { signal: controller.signal, isCurrent: authorized } });
@@ -207,15 +212,21 @@ export function createSvarViewportPort(options: PortOptions): ViewportPort & { d
       const result = await transaction.run({ extent: { startMs: start.getTime(), endMs: requestedEnd.getTime() },
         policy: { kind: "PRESERVE" }, lease, abort: { signal: controller.signal, isCurrent: authorized } });
       if (process.env.NODE_ENV !== "production") frame.dataset.ganttAxisTransaction = JSON.stringify(result);
-      if (result.outcome === "SETTLED") {
-        options.recordEnd();
-        // Scroll extent can change without a ResizeObserver client-size event.
-        if (axisSignature() !== beforeAxis) options.axisSettled?.();
-      }
+      settled = result.outcome === "SETTLED";
+      if (settled) options.recordEnd();
       return result;
     } finally {
       controller.abort(); transaction.dispose();
-      if (axisTransaction === transaction) { resizing = false; axisTransaction = null; axisAuthority = null; options.axisIdle?.(); }
+      if (axisTransaction === transaction) {
+        resizing = false; axisTransaction = null; axisAuthority = null;
+        // A superseded resize can still change the physical extent. Refresh
+        // observation after it retires so the newer intent can use that layout.
+        if (axisSignature() !== beforeAxis) {
+          if (settled) options.axisSettled?.();
+          else options.axisRetiredWithLayoutChange?.();
+        }
+        options.axisIdle?.();
+      }
     }
   };
   const coreHorizontalCapacity = (): number | null => {
@@ -231,7 +242,35 @@ export function createSvarViewportPort(options: PortOptions): ViewportPort & { d
     return sample.measurable && coreCapacity !== null && coreCapacity >= target.left &&
       sample.capacity.left >= target.left - 1 && sample.capacity.top >= target.top - 1;
   };
+  const dateTarget = (date: Date, sample: ViewportSample) => {
+    const state = api.getState(), axis = state._scales, horizontal = chart();
+    const scale = options.context().scale;
+    if (!axis || !horizontal || axis.minUnit !== scale || !["day", "week"].includes(scale) || !sample.measurable) return null;
+    const band = todayBand(dateOnlyFromLocalDate(date), localDayOrdinal(axis.start), axis.width, (state.cellWidth ?? 0) / (scale === "week" ? 7 : 1));
+    const coreCapacity = coreHorizontalCapacity();
+    if (!band || coreCapacity === null) return null;
+    const window = chartWindow(root, horizontal);
+    const left = centeredDateLeft({ ...band, left: band.left - window.left }, window.width, Math.min(sample.capacity.left, coreCapacity));
+    return left === null ? null : { left, top: sample.core.top, outerLeft: window.outerLeft };
+  };
   const prepare = async (command: ViewportCommand, current: () => boolean, source?: ViewportStamp): Promise<{ ready: boolean; projectionAfter?: number }> => {
+    if (command.kind === "DATE_REVEAL") {
+      const sample = read(), state = api.getState(), axis = state._scales;
+      if (!current() || !axis || !sample.measurable) return { ready: false };
+      if (dateTarget(command.date, sample)) return { ready: true };
+      const before = axisSignature();
+      if (localDayOrdinal(command.date) < localDayOrdinal(axis.start)) {
+        if (!await options.extendStart?.(command.date, axis.width, current)) return { ready: false };
+      } else if (command.date >= axis.end) {
+        const end = new Date(command.date);
+        end.setDate(end.getDate() + 1);
+        const width = minimumTimelineScaleWidthForEnd({ start: axis.start, end, scaleMode: sample.context.scale as "day" | "week" });
+        const result = await extentTransaction(current, source, width);
+        if (result?.outcome !== "SETTLED") return { ready: false };
+      }
+      return { ready: current() && dateTarget(command.date, read()) !== null,
+        ...(axisSignature() !== before ? { projectionAfter: sample.context.projectionEpoch } : {}) };
+    }
     if (command.kind === "TASK_REVEAL" && command.align === "start") {
       const sample = read();
       if (!current() || !sample.measurable) return { ready: false };
@@ -314,7 +353,18 @@ export function createSvarViewportPort(options: PortOptions): ViewportPort & { d
       if (!target) return null;
       await exec("scroll-chart", { ...target, eventSource: tag }); return target;
     }
-    if (command.kind === "DATE_REVEAL") return null;
+    if (command.kind === "DATE_REVEAL") {
+      const sample = read(), target = dateTarget(command.date, sample);
+      if (!target || !current()) return null;
+      if (Math.abs(root.scrollLeft - target.outerLeft) > 0.5) {
+        root.scrollLeft = target.outerLeft;
+        writes++;
+      }
+      if (Math.abs(root.scrollLeft - target.outerLeft) > 1) return null;
+      if (sample.core.left !== target.left || Math.abs(sample.native.left - target.left) > 1)
+        await exec("scroll-chart", { left: target.left, eventSource: tag });
+      return { left: target.left, top: target.top };
+    }
     if (command.kind === "DIAGNOSTIC_DATE_REVEAL") {
       if (process.env.NODE_ENV === "production" || !Number.isFinite(command.date.getTime())) return null;
       // Preserve the existing dev-only #549 native date-action probe. This is

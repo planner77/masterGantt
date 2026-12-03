@@ -1,3 +1,7 @@
+## Issue #935 — 오늘 버튼과 날짜 표시
+
+일·주 전환 옆의 오늘 버튼은 키보드 Enter·Space와 터치로 실행한다. 한국어 오늘, 영어 Today, 베트남어 Hôm nay를 사용하고 현재 달력 날짜를 접근성 설명에 포함한다. 일 헤더의 숫자, 공휴일 안내와 주 헤더의 근무일 수를 유지한다. 오늘을 가리키는 선과 밑줄은 표시용이며 포인터 입력을 받지 않는다. [디자인](../DESIGN.md#issue-935--일정에서-오늘-보기)
+
 ## Issue #925 — 관계 비노출과 탐색 복귀 (2026-11-28)
 
 관계 전용 계층·제어량·조율 진입점·숨은 dialog·fetch는 제공하지 않는다. 속성 필터는 System Type·공정 scope·PI/Developer만 사용한다. 이름 우선·compact/fine/coarse·Tab/Arrow/Escape·내부 scroll·readonly·같은 Gantt instance/viewport를 유지한다. KO/EN/VI 및390/768/1024/1440/1920px는 기존 Chromium과 UI v2 증거로 검사한다. 자동 무결성은 Owner UAT/실기기/AT 수용과 구분한다.

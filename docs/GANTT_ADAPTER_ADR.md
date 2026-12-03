@@ -1,3 +1,7 @@
+## Issue #935 — 공개 날짜축 시작 설정의 한정적 적용
+
+Core 2.7.3에서 DATE_REVEAL은 기존 viewport port를 사용한다. 버튼을 눌러 앞쪽 날짜가 필요할 때 공개 start 설정을 등록한다. 차트의 작업 데이터·선택·열·접힘·세로 위치와 같은 인스턴스를 보존해야 한다. 이후 실제 날짜·차트 폭과 정착을 다시 확인한다. 사전시험과 실패는 [원장](ISSUE_935_FAILURE_ANALYSIS.md)에 연결한다.
+
 ## Issue #880 R2 — 필터 확장 시 실제 geometry 보장
 
 1024×900 readonly 고급 필터에서 Core의 현재2행/open이 정상이어도 native client0/Core chart−72가 되어 자식 Grid 행을 만들지 못했다. 높이만1200으로 바꾼 반사실에서 같은 API/조건·권한으로 복구되어 실제 layout 원인을 확인했다. stale SETTLED receipt를 현재 행 표시의 PASS로 재사용하지 않는다.

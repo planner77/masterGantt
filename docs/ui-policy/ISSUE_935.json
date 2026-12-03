@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "issue": 935,
+  "applicability": "UI",
+  "reason": "WBS·Resource·설비 일정에서 오늘 날짜를 표시하고 이동하는 공통 도구 모음",
+  "result": "PASS",
+  "reviewedBy": "Codex Manager",
+  "idDisplayAudit": [
+    {
+      "screen": "세 일정 화면",
+      "field": "오늘 날짜 및 이동 버튼",
+      "defaultVisible": false,
+      "onDemandAccess": "기존 작업의 식별 정보 경로를 유지하며 오늘 버튼은 날짜만 표시한다.",
+      "result": "PASS"
+    }
+  ],
+  "densityProfiles": [
+    {
+      "host": "공통 일정 도구 모음",
+      "input": "Chromium fine",
+      "viewport": "390/768/1024/1440/1920 CSS px",
+      "expected": "오늘 버튼 34px, 기존 도구 모음 안에 표시",
+      "actual": "조회 화면 다섯 폭의 computed 버튼 높이 34px 시험 및 v2 증거",
+      "result": "PASS"
+    },
+    {
+      "host": "WBS 도구 모음",
+      "input": "Chromium coarse touch",
+      "viewport": "390x900 CSS px",
+      "expected": "오늘 버튼 44px, 세 언어의 날짜 설명과 실제 터치 실행",
+      "actual": "터치 모드의 computed 높이 44px·언어 전환·실제 터치 좌표 시험 및 v2 증거",
+      "result": "PASS"
+    }
+  ],
+  "evidence": [
+    {
+      "ac": "AC02",
+      "clause": "UX-14",
+      "test": "tests/e2e/grid-task-start-reveal.spec.ts",
+      "artifact": ".prepr-reports/935-ui/ui-evidence-resource-1440-week.json"
+    },
+    {
+      "ac": "AC02",
+      "clause": "UX-14",
+      "test": "tests/e2e/grid-task-start-reveal.spec.ts",
+      "artifact": ".prepr-reports/935-ui/ui-evidence-wbs-390-ko-touch.json"
+    },
+    {
+      "ac": "AC01",
+      "clause": "UX-13",
+      "test": "tests/e2e/grid-task-start-reveal.spec.ts",
+      "artifact": ".prepr-reports/935-ui/ui-evidence-equipment-390-week.json"
+    }
+  ]
+}

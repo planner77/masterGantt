@@ -1,3 +1,4 @@
+import { captureSyntheticUiEvidence } from "./helpers/ui-evidence";
 import { openWorkspaceView } from "./helpers/workspace-navigation";
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -693,4 +694,255 @@ for (const [scale, override] of [["day", false], ["week", false], ["day", true]]
     await saveEvidence(info, `issue-852-wheel-${scale}`, { initial, interrupted, widths, final: await observe(page, state.tasks[0].start!) });
     expect(state.posts).toHaveLength(0); expect(state.patchRequests).toHaveLength(0);
   } finally { await page.evaluate(() => Reflect.get(window, "__releaseIssue852WheelGate")()); }
+});
+
+// Actual Chromium and installed Core with a synthetic canonical API fixture.
+for (const mode of ["day", "week"] as const) for (const population of ["future", "past", "empty"] as const) {
+  test(`#935 오늘 ${mode}/${population}: 오늘이 실제 날짜축 안에 있어야 한다`, async ({ page }, info) => {
+    await page.clock.setFixedTime(new Date("2026-12-03T12:00:00Z"));
+    const browserErrors: string[] = [];
+    page.on("pageerror", error => browserErrors.push(error.stack ?? error.message));
+    const fixture = await installStatefulProjectFixture(page);
+    fixture.sessionEditable = false;
+    const base = fixture.tasks.find(task => task.type === "task")!;
+    const date = population === "future" ? "2027-08-02" : "2026-01-05";
+    fixture.tasks.splice(0, fixture.tasks.length, ...(population === "empty" ? [] : [{ ...base,
+      taskId: "00000000-0000-4000-8000-000000000935", externalId: "TODAY-935",
+      parentExternalId: null, name: "합성 날짜축 시험", start: date, requestedStart: date, end: date, duration: 1,
+    }]));
+    fixture.links.splice(0);
+    // The shared fixture's default assignment references its third Task.
+    // This experiment intentionally has one or zero Tasks and no assignments.
+    await page.route(`**/api/projects/${publicId}/assigned-targets`, route => route.fulfill({ json: { data: {
+      projectRevision: fixture.project.revision, catalogRevision: 1, assignments: [], targets: [],
+    } } }));
+    const writes: string[] = [];
+    page.on("request", request => { if (request.url().includes(`/api/projects/${publicId}`) && request.method() !== "GET") writes.push(request.method()); });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`/projects/${publicId}`);
+    const frame = page.locator(".project-gantt-frame");
+    await expect(frame).toHaveAttribute("data-project-gantt-api-instance", /svar-api-/);
+    if (mode === "week") await frame.getByRole("button", { name: "주", exact: true }).click();
+    await expect.poll(() => frame.evaluate(node => {
+      const scale = Reflect.get(node, "__masterganttGridReveal");
+      return scale?.scaleUnit;
+    })).toBe(mode);
+    const sample = () => frame.evaluate(node => {
+      const scale = Reflect.get(node, "__masterganttGridReveal") as { start: Date; cellWidth: number; scaleUnit: string };
+      const chart = node.querySelector<HTMLElement>(".wx-chart")!;
+      const start = Date.UTC(scale.start.getFullYear(), scale.start.getMonth(), scale.start.getDate()) / 86400000;
+      const today = Date.parse("2026-12-03T00:00:00Z") / 86400000;
+      const x = (today - start) * scale.cellWidth / (scale.scaleUnit === "week" ? 7 : 1);
+      const probe = Reflect.get(node, "__masterganttMilestoneTimeline");
+      return { start: scale.start.toISOString(), x, clientWidth: chart.clientWidth, scrollWidth: chart.scrollWidth,
+        left: chart.scrollLeft, visible: x >= chart.scrollLeft && x < chart.scrollLeft + chart.clientWidth,
+        instance: node.getAttribute("data-project-gantt-api-instance"), core: probe?.read() };
+    });
+    const before = await sample();
+    const button = frame.getByRole("button", { name: "오늘", exact: true });
+    await button.focus();
+    await button.press("Enter");
+    const receipt = async () => frame.evaluate(node => {
+      const history = JSON.parse((node as HTMLElement).dataset.ganttViewportCoordinatorHistory ?? "[]");
+      return history.filter((entry: {kind: string}) => entry.kind === "DATE_REVEAL").at(-1) ?? null;
+    });
+    await expect.poll(async () => (await receipt())?.outcome).toBe("SETTLED").catch(async error => {
+      const observed = { before, after: await sample(), receipt: await receipt(), browserErrors };
+      await info.attach("today-failure", { body: JSON.stringify(observed), contentType: "application/json" });
+      console.log(JSON.stringify({ mode, population, before: before.x, after: observed.after.x, receipt: observed.receipt, browserErrors }));
+      throw error;
+    });
+    const outcome = await receipt();
+    await page.evaluate(async () => { for (let n = 0; n < 3; n++) await new Promise<void>(resolve => requestAnimationFrame(() => resolve())); });
+    const after = await sample();
+    await info.attach("today-axis-capability", { body: JSON.stringify({ mode, population, before, outcome, after, writes, browserErrors }), contentType: "application/json" });
+    expect(writes).toEqual([]);
+    expect(after.instance).toBe(before.instance);
+    expect(after.visible).toBe(true);
+    const band = frame.locator(".wx-chart [data-gantt-today-band]");
+    const head = frame.locator(".wx-chart [data-gantt-today-header]");
+    await expect(band).toBeVisible();
+    await expect(head).toHaveAttribute("aria-label", /2026/);
+    expect(await band.evaluate(node => getComputedStyle(node).pointerEvents)).toBe("none");
+    const bandBox = (await band.boundingBox())!, headBox = (await head.boundingBox())!;
+    const headerOffset = await head.evaluate(node => parseFloat(getComputedStyle(node).getPropertyValue("--gantt-today-offset")) || 0);
+    expect(Math.abs(bandBox.x - headBox.x - headerOffset)).toBeLessThanOrEqual(1);
+    const firstIntent = outcome.intentEpoch;
+    await button.press("Space");
+    await expect.poll(async () => { const last = await receipt(); return last?.intentEpoch > firstIntent && last.outcome === "SETTLED"; }).toBe(true);
+    expect((await receipt()).writes).toBe(outcome.writes);
+    expect(browserErrors).toEqual([]);
+  });
+}
+
+for (const view of ["resource", "equipment"] as const) {
+  for (const width of [390, 768, 1024, 1440, 1920]) {
+    test(`#935 ${view} 일·주 보기에서 오늘로 이동 ${width}px`, async ({ page }, info) => {
+      await page.clock.setFixedTime(new Date("2026-12-03T12:00:00Z"));
+      const fixture = await installStatefulProjectFixture(page);
+      fixture.sessionEditable = false;
+      for (const task of fixture.tasks) {
+        task.start = task.end = "2027-08-02";
+        if (task.requestedStart) task.requestedStart = task.start;
+      }
+      await page.route(`**/api/projects/${publicId}/schedule-view-source`, route => route.fulfill({ json: { data: {
+        schema: "schedule-view-source/1", projectPublicId: publicId, projectRevision: fixture.project.revision,
+        catalogRevision: 1, logisticsTypeCatalogRevision: 1, assignments: [], groups: [],
+        resources: [], equipment: [], equipmentTypes: [],
+        taskEquipment: fixture.tasks.filter(task => task.type === "task").map(task => ({
+          taskId: task.taskId, effectiveEquipmentIds: [],
+        })),
+      } } }));
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`/projects/${publicId}`);
+      const frame = page.locator(".project-gantt-frame");
+      await expect(frame).toHaveAttribute("data-project-gantt-api-instance", /svar-api-/);
+      const select = frame.locator("[data-schedule-view-selector]");
+      const hiddenChart = frame.locator(".wx-chart");
+      const hiddenLeft = await hiddenChart.evaluate(node => node.scrollLeft);
+      const instance = await frame.getAttribute("data-project-gantt-api-instance");
+      await select.selectOption(view);
+      const panel = frame.locator(`[data-schedule-view="${view}"]`);
+      const scroller = panel.locator("[data-schedule-view-scroll]");
+      const button = frame.getByRole("button", { name: "오늘", exact: true });
+      const observe = () => panel.evaluate(node => {
+        const scroller = node.querySelector<HTMLElement>("[data-schedule-view-scroll]")!;
+        const grid = scroller.querySelector<HTMLElement>(".project-schedule-view-grid")!;
+        const band = scroller.querySelector<HTMLElement>("[data-gantt-today-band]");
+        const head = scroller.querySelector<HTMLElement>("[data-gantt-today-header]");
+        const bounds = band?.getBoundingClientRect(), heading = head?.getBoundingClientRect();
+        const start = Math.max(grid.getBoundingClientRect().right, node.getBoundingClientRect().left);
+        const end = Math.min(node.getBoundingClientRect().right, innerWidth);
+        const offset = head ? parseFloat(getComputedStyle(head).getPropertyValue("--gantt-today-offset")) : NaN;
+        return { visible: !!bounds && bounds.right > start && bounds.left < end,
+          aligned: !!bounds && !!heading && Math.abs(bounds.left - heading.left - offset) <= 1,
+          top: scroller.scrollTop, passive: !!band && getComputedStyle(band).pointerEvents === "none" };
+      });
+      for (const mode of ["일", "주"]) {
+        await frame.getByRole("button", { name: mode, exact: true }).click();
+        await expect(scroller).toHaveAttribute("data-ready", "true");
+        await button.press(mode === "일" ? "Space" : "Enter");
+        await expect.poll(observe).toMatchObject({ visible: true, aligned: true, top: 0, passive: true });
+        await expect(frame).toHaveAttribute("data-project-gantt-api-instance", instance!);
+      }
+      expect(await hiddenChart.evaluate(node => node.scrollLeft)).toBe(hiddenLeft);
+      expect(await button.evaluate(node => Math.round(node.getBoundingClientRect().height))).toBe(34);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      await captureSyntheticUiEvidence(page, info, {
+        issue: 935, acceptanceCriteria: ["AC01", "AC02", "AC03"], state: `${view}-${width}-week`,
+        fixture: "gantt-today-future", locale: "ko",
+        fixtureData: { tasks: fixture.tasks, today: "2026-12-03", view },
+        flow: { id: `${view}-${width}-week`, steps: ["조회 화면에서 일·주를 선택", "키보드로 오늘 버튼 실행", "실제 날짜·위치·버튼 높이 확인"], outcome: "PASS" },
+        elements: [
+          { name: "toolbar", locator: frame.locator(".project-gantt-scale-toolbar") },
+          { name: "viewSelector", locator: select },
+          { name: "todayButton", locator: button },
+          { name: "schedule", locator: panel },
+        ],
+      });
+    });
+  }
+}
+
+test("#935 자정을 넘으면 표시만 다음 날로 바뀐다", async ({ page }) => {
+  await page.clock.install({ time: new Date(2026, 8, 16, 23, 59, 40) });
+  await installStatefulProjectFixture(page);
+  await page.goto(`/projects/${publicId}`);
+  const frame = page.locator(".project-gantt-frame");
+  const button = frame.getByRole("button", { name: "오늘", exact: true });
+  await expect(button).toHaveAttribute("title", /2026.*9.*16/);
+  const chart = frame.locator(".wx-chart");
+  const before = await chart.evaluate(node => node.scrollLeft);
+  const instance = await frame.getAttribute("data-project-gantt-api-instance");
+  await page.clock.fastForward(30_000);
+  await expect(button).toHaveAttribute("title", /2026.*9.*17/);
+  expect(await chart.evaluate(node => node.scrollLeft)).toBe(before);
+  await expect(frame).toHaveAttribute("data-project-gantt-api-instance", instance!);
+});
+
+test("#935 미래 기간을 열어도 접힌 행·선택·세로 위치를 보존한다", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-03T12:00:00Z"));
+  const fixture = await installStatefulProjectFixture(page);
+  fixture.sessionEditable = false;
+  for (const task of fixture.tasks) {
+    task.start = task.end = "2027-08-02";
+    if (task.requestedStart) task.requestedStart = task.start;
+  }
+  const sampleTask = fixture.tasks[2];
+  fixture.tasks.push(...Array.from({ length: 55 }, (_, index) => ({
+    ...sampleTask,
+    name: `합성 작업 ${index + 1}`,
+    taskId: `00000000-0000-4000-8000-${String(93500 + index).padStart(12, "0")}`,
+    externalId: `TODAY-${index + 1}`,
+    siblingOrder: index + 3,
+  })));
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`/projects/${publicId}`);
+  const frame = page.locator(".project-gantt-frame");
+  await expect(frame).toHaveAttribute("data-project-gantt-api-instance", /svar-api-/);
+  const summary = frame.locator(`.wx-table-container .wx-row[data-id=":${fixture.tasks[0].taskId}"]`);
+  const child = frame.locator(`.wx-table-container .wx-row[data-id=":${fixture.tasks[1].taskId}"]`);
+  await expect(child).toHaveCount(1);
+  await summary.locator('[data-action="open-task"]').click();
+  await expect(child).toHaveCount(0);
+  const selected = frame.locator(`.wx-table-container .wx-row[data-id=":${sampleTask.taskId}"]`);
+  await selected.getByRole("checkbox").check();
+  await expect(frame.getByText("선택 1개", { exact: true })).toBeVisible();
+  const snapshot = () => frame.evaluate(node => {
+    const state = Reflect.get(node, "__masterganttMilestoneTimeline").read();
+    return { instance: state.instance, top: state.top, selected: state.selected, appSelection: state.appSelection,
+      rows: state.rows.map((row: { id: string }) => row.id), links: state.links, gridWidth: state.gridWidth };
+  });
+  const vertical = frame.locator(".wx-gantt");
+  await vertical.evaluate(node => { node.scrollTop = 240; });
+  await expect.poll(async () => (await snapshot()).top).toBe(240);
+  const before = await snapshot();
+  expect(before.selected).toContain(sampleTask.taskId);
+  expect(before.rows).not.toContain(fixture.tasks[1].taskId);
+  await frame.getByRole("button", { name: "오늘", exact: true }).click();
+  await expect.poll(() => frame.evaluate(node => {
+    const history = JSON.parse((node as HTMLElement).dataset.ganttViewportCoordinatorHistory ?? "[]");
+    return history.filter((item: { kind: string }) => item.kind === "DATE_REVEAL").at(-1)?.outcome;
+  })).toBe("SETTLED");
+  expect(await snapshot()).toEqual(before);
+  expect(await vertical.evaluate(node => node.scrollTop)).toBe(240);
+});
+
+test.describe("#935 좁은 터치 화면", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 900 } });
+
+  test("세 언어의 버튼 높이와 오늘 날짜 설명을 보존한다", async ({ page }, info) => {
+    await page.clock.setFixedTime(new Date("2026-09-18T12:00:00Z"));
+    const fixture = await installStatefulProjectFixture(page);
+    await page.goto(`/projects/${publicId}`);
+    const frame = page.locator(".project-gantt-frame");
+    await expect(frame).toHaveAttribute("data-project-gantt-api-instance", /svar-api-/);
+    const instance = await frame.getAttribute("data-project-gantt-api-instance");
+    const language = page.locator(".header-locale-selector select");
+    for (const [locale, label] of [["en", "Today"], ["vi", "Hôm nay"], ["ko", "오늘"]] as const) {
+      await language.selectOption(locale);
+      const button = frame.getByRole("button", { name: label, exact: true });
+      await expect(button).toBeVisible();
+      await expect(button).toHaveAccessibleDescription(/2026/);
+      expect(Math.round((await button.boundingBox())!.height)).toBe(44);
+      await expect(frame).toHaveAttribute("data-project-gantt-api-instance", instance!);
+    }
+    await frame.getByRole("button", { name: "오늘", exact: true }).tap();
+    await expect.poll(() => frame.evaluate(node => {
+      const chart = node.querySelector(".wx-chart");
+      const band = chart?.querySelector("[data-gantt-today-band]");
+      const box = band?.getBoundingClientRect();
+      return !!box && box.left < innerWidth && box.right > 0;
+    })).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    await captureSyntheticUiEvidence(page, info, {
+      issue: 935, acceptanceCriteria: ["AC01", "AC02", "AC05"], state: "wbs-390-ko-touch",
+      fixture: "gantt-today-touch", fixtureData: { tasks: fixture.tasks, today: "2026-09-18" }, locale: "ko",
+      flow: { id: "wbs-390-ko-touch", steps: ["세 언어의 날짜 설명과 44px 높이 확인", "터치하여 오늘 표시 위치 확인"], outcome: "PASS" },
+      elements: [
+        { name: "toolbar", locator: frame.locator(".project-gantt-scale-toolbar") },
+        { name: "todayButton", locator: frame.getByRole("button", { name: "오늘", exact: true }) },
+      ],
+    });
+  });
 });

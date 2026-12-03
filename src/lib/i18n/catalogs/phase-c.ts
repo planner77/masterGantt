@@ -760,6 +760,9 @@ export const phaseCMessages = {
     "en": "Including dependencies generates Gantt arrows and a relationship worksheet. Explicit/effective milestone membership and inheritance sources are always exported.",
     "vi": "Khi bao gồm quan hệ phụ thuộc sẽ tạo mũi tên Gantt và trang quan hệ. Luôn xuất liên kết Milestone trực tiếp/hiệu lực và nguồn kế thừa."
   },
+  "오늘": { en: "Today", vi: "Hôm nay" },
+  "오늘 날짜로 이동: {date}": { en: "Go to today: {date}", vi: "Đi tới hôm nay: {date}" },
+  "오늘 날짜로 이동하지 못했습니다. 다시 시도해 주세요.": { en: "Couldn't go to today. Please try again.", vi: "Không thể đi tới hôm nay. Vui lòng thử lại." },
   "Milestone 요약은 서버 기본 프로젝트 전체 공수·오늘 Project timezone 기준·임박 14일·서버 환산 기준입니다. 현재 Dashboard의 검색·선택·공수 조건·수동 기준일은 적용하지 않습니다.": {
     "en": "The milestone summary uses the server's whole-project effort, today's project timezone, a 14-day upcoming window and server conversion policy. Dashboard searches, selections, effort conditions and manual reference dates do not apply.",
     "vi": "Tổng hợp Milestone dùng công toàn dự án, ngày hôm nay theo múi giờ dự án, khoảng sắp đến 14 ngày và quy tắc quy đổi của máy chủ. Không áp dụng tìm kiếm, lựa chọn, điều kiện công hay ngày tham chiếu thủ công của bảng điều khiển."

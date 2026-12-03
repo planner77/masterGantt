@@ -135,6 +135,11 @@
       "issue": 933,
       "primaryIssue": 933,
       "ledger": "docs/ISSUE_933_FAILURE_ANALYSIS.md"
+    },
+    {
+      "issue": 935,
+      "primaryIssue": 935,
+      "ledger": "docs/ISSUE_935_FAILURE_ANALYSIS.md"
     }
   ],
   "failures": [
@@ -30282,6 +30287,730 @@
             "imageDigest": "sha256:05bfef3ccf19e8eda27085f87988b079871d48b5be685cc1c82a8d5053e01f74",
             "backupId": "mg-933-20261201T081314Z"
           }
+        }
+      ]
+    },
+    {
+      "id": "F935-001",
+      "issue": 935,
+      "ledger": "docs/ISSUE_935_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        935,
+        852,
+        667,
+        899
+      ],
+      "domain": "gantt",
+      "layer": "실제 Chromium 날짜축 사전시험",
+      "keywords": [
+        "오늘",
+        "today",
+        "date reveal",
+        "axis coverage",
+        "Core 2.7.3"
+      ],
+      "cause": "공유 fixture의 고정 tasks[2] 참조와 작업0/1 입력 불일치",
+      "tests": [
+        {
+          "path": "tests/e2e/grid-task-start-reveal.spec.ts",
+          "case": "후속 재검증 대상: Task 날짜 이동·양방향 날짜 범위와 같은 instance"
+        },
+        {
+          "path": "tests/features/gantt/viewport-coordinator.test.ts",
+          "case": "후속 재검증 대상: DATE_REVEAL·사용자 입력 취소·실제 정착"
+        }
+      ],
+      "residualRisk": "양방향 날짜축 설계 결정 대기. 제품 구현·전체 검증·admission·게시·운영·종료 미실행.",
+      "events": [
+        {
+          "id": "F935-001-probe",
+          "at": null,
+          "timeNote": "2026-12-02 22:12~22:17 UTC 시험. 개별 정확 시작 시각 미수집; 실행별 로그는 비공개 로컬 보존.",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "2319016b594079ab40dcc454cfe3295625f31048",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "기준 main에 작업 중 임시 사전시험 및 F935-003 후보를 적용. 전체 지문 미고정 SCOPED. 기준 main 단독 실행/정식 gate PASS가 아니다.",
+          "environment": "합성 API fixture, 실제 로컬 Chromium, Linux",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Next16.4.6/Playwright1.63.0/Core2.7.3/store2.7.2",
+          "command": [
+            "npm",
+            "run",
+            "test:e2e",
+            "--",
+            "tests/e2e/gantt-today-capability.spec.ts"
+          ],
+          "exit": 1,
+          "expected": "오늘이 실제 날짜축과 가시 Chart 안에 있으며 browser pageerror가 없다.",
+          "input": "오늘2026-12-03, 미래2027-08-02 또는 과거2026-01-05 작업1개/작업0개, readonly1440x900.",
+          "actual": "0PASS/6FAIL, 화면 진입 전 assigned-targets 예외. 배정0개 응답으로 입력을 교정했으며 제품 결함 증거가 아니다.",
+          "classification": "TEST_FIXTURE",
+          "recovery": "시험 입력 교정과 대조군은 별도 실행으로 보존. 후보 제품 파일은 main bytes로 복원. 사전시험 코드는 LOCAL에 보존.",
+          "residualRisk": "양방향 날짜축 설계 결정 대기. 제품 구현·전체 검증·admission·게시·운영·종료 미실행.",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_935_FAILURE_ANALYSIS.md"
+            },
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:935-fixture-failure"
+            }
+          ],
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A"
+        }
+      ]
+    },
+    {
+      "id": "F935-002",
+      "issue": 935,
+      "ledger": "docs/ISSUE_935_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        935,
+        852,
+        667,
+        899
+      ],
+      "domain": "gantt",
+      "layer": "실제 Chromium 날짜축 사전시험",
+      "keywords": [
+        "오늘",
+        "today",
+        "date reveal",
+        "axis coverage",
+        "Core 2.7.3"
+      ],
+      "cause": "기존 날짜 이동 명령이 날짜축 왼쪽 밖의 오늘을 확보하지 못함",
+      "tests": [
+        {
+          "path": "tests/e2e/grid-task-start-reveal.spec.ts",
+          "case": "후속 재검증 대상: Task 날짜 이동·양방향 날짜 범위와 같은 instance"
+        },
+        {
+          "path": "tests/features/gantt/viewport-coordinator.test.ts",
+          "case": "후속 재검증 대상: DATE_REVEAL·사용자 입력 취소·실제 정착"
+        }
+      ],
+      "residualRisk": "양방향 날짜축 설계 결정 대기. 제품 구현·전체 검증·admission·게시·운영·종료 미실행.",
+      "events": [
+        {
+          "id": "F935-002-probe",
+          "at": null,
+          "timeNote": "2026-12-02 22:12~22:17 UTC 시험. 개별 정확 시작 시각 미수집; 실행별 로그는 비공개 로컬 보존.",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "2319016b594079ab40dcc454cfe3295625f31048",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "기준 main에 작업 중 임시 사전시험 및 F935-003 후보를 적용. 전체 지문 미고정 SCOPED. 기준 main 단독 실행/정식 gate PASS가 아니다.",
+          "environment": "합성 API fixture, 실제 로컬 Chromium, Linux",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Next16.4.6/Playwright1.63.0/Core2.7.3/store2.7.2",
+          "command": [
+            "npm",
+            "run",
+            "test:e2e",
+            "--",
+            "tests/e2e/gantt-today-capability.spec.ts"
+          ],
+          "exit": 1,
+          "expected": "오늘이 실제 날짜축과 가시 Chart 안에 있으며 browser pageerror가 없다.",
+          "input": "오늘2026-12-03, 미래2027-08-02 또는 과거2026-01-05 작업1개/작업0개, readonly1440x900.",
+          "actual": "4PASS/2FAIL, day/future와 week/future에서 오늘 가시성 실패. 저장요청0/같은 API instance.",
+          "classification": "CAPABILITY_GAP",
+          "recovery": "시험 입력 교정과 대조군은 별도 실행으로 보존. 후보 제품 파일은 main bytes로 복원. 사전시험 코드는 LOCAL에 보존.",
+          "residualRisk": "양방향 날짜축 설계 결정 대기. 제품 구현·전체 검증·admission·게시·운영·종료 미실행.",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_935_FAILURE_ANALYSIS.md"
+            },
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:935-baseline-probe"
+            }
+          ],
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A"
+        }
+      ]
+    },
+    {
+      "id": "F935-003",
+      "issue": 935,
+      "ledger": "docs/ISSUE_935_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        935,
+        852,
+        667,
+        899
+      ],
+      "domain": "gantt",
+      "layer": "실제 Chromium 날짜축 사전시험",
+      "keywords": [
+        "오늘",
+        "today",
+        "date reveal",
+        "axis coverage",
+        "Core 2.7.3"
+      ],
+      "cause": "초기 start와 autoScale 대안에서 주 표시 resize 중 Core scale cell width 예외",
+      "tests": [
+        {
+          "path": "tests/e2e/grid-task-start-reveal.spec.ts",
+          "case": "후속 재검증 대상: Task 날짜 이동·양방향 날짜 범위와 같은 instance"
+        },
+        {
+          "path": "tests/features/gantt/viewport-coordinator.test.ts",
+          "case": "후속 재검증 대상: DATE_REVEAL·사용자 입력 취소·실제 정착"
+        }
+      ],
+      "residualRisk": "양방향 날짜축 설계 결정 대기. 제품 구현·전체 검증·admission·게시·운영·종료 미실행.",
+      "events": [
+        {
+          "id": "F935-003-probe",
+          "at": null,
+          "timeNote": "2026-12-02 22:12~22:17 UTC 시험. 개별 정확 시작 시각 미수집; 실행별 로그는 비공개 로컬 보존.",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "2319016b594079ab40dcc454cfe3295625f31048",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "기준 main에 작업 중 임시 사전시험 및 F935-003 후보를 적용. 전체 지문 미고정 SCOPED. 기준 main 단독 실행/정식 gate PASS가 아니다.",
+          "environment": "합성 API fixture, 실제 로컬 Chromium, Linux",
+          "environmentVersion": "Node22.14.0/npm11.10.0/Next16.4.6/Playwright1.63.0/Core2.7.3/store2.7.2",
+          "command": [
+            "npm",
+            "run",
+            "test:e2e",
+            "--",
+            "tests/e2e/gantt-today-capability.spec.ts",
+            "--grep",
+            "week/past",
+            "--repeat-each=3"
+          ],
+          "exit": 1,
+          "expected": "오늘이 실제 날짜축과 가시 Chart 안에 있으며 browser pageerror가 없다.",
+          "input": "오늘2026-12-03, 미래2027-08-02 또는 과거2026-01-05 작업1개/작업0개, readonly1440x900.",
+          "actual": "후보0PASS/3FAIL. 후보 철회 후 같은 대조 시험3PASS/10.3초. 첫 위치6PASS 출력에 오류가 있어 gate 성공으로 수용하지 않음.",
+          "classification": "PRODUCT_CANDIDATE_REJECTED",
+          "recovery": "시험 입력 교정과 대조군은 별도 실행으로 보존. 후보 제품 파일은 main bytes로 복원. 사전시험 코드는 LOCAL에 보존.",
+          "residualRisk": "양방향 날짜축 설계 결정 대기. 제품 구현·전체 검증·admission·게시·운영·종료 미실행.",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_935_FAILURE_ANALYSIS.md"
+            },
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:935-candidate-error"
+            }
+          ],
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A"
+        }
+      ]
+    },
+    {
+      "id": "F935-004",
+      "issue": 935,
+      "ledger": "docs/ISSUE_935_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        935,
+        852,
+        667,
+        899
+      ],
+      "domain": "gantt",
+      "layer": "오늘 날짜축 브라우저",
+      "keywords": [
+        "오늘",
+        "date reveal",
+        "axis",
+        "Chromium"
+      ],
+      "cause": "초기 날짜 범위 조정 취소 뒤 오래된 화면 관측",
+      "tests": [
+        {
+          "path": "tests/e2e/grid-task-start-reveal.spec.ts",
+          "case": "일·주, 세 화면, 실제 위치와 상태 보존"
+        }
+      ],
+      "residualRisk": "최종 동일 소스 재검증 필요",
+      "events": [
+        {
+          "id": "F935-004-local",
+          "at": null,
+          "timeNote": "2026-12-03 로컬 실행. 실제 로그는 비공개 증거 참조.",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "2319016b594079ab40dcc454cfe3295625f31048",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "기준 main에서 개발 중 후보 및 합성 시험. 최종 소스와 구분한 SCOPED 결과.",
+          "environment": "Linux 로컬 Chromium 및 합성 프로젝트",
+          "environmentVersion": "Next16.4.6/Playwright1.63.0/Core2.7.3/store2.7.2",
+          "command": [
+            "npm",
+            "run",
+            "test:e2e",
+            "--",
+            "tests/e2e/gantt-today.spec.ts"
+          ],
+          "exit": 1,
+          "expected": "오늘 위치와 화면 상태를 검증하고 시험을 정상 완료한다.",
+          "input": "합성 미래·과거·빈 프로젝트와 일정 화면",
+          "actual": "교정 전 3 PASS / 3 FAIL. 기존 범위 변경이 취소되면서 새 클릭이 실제 화면 관측을 받지 못해 TIMED_OUT.",
+          "classification": "PRODUCT_REGRESSION",
+          "recovery": "범위 변경이 끝나거나 실제 폭이 달라진 채 취소되면 현재 화면 관측을 다시 요청. 좁은 재시험 6 PASS.",
+          "residualRisk": "최종 동일 소스 검사와 승인 조건을 별도 확인한다.",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_935_FAILURE_ANALYSIS.md"
+            },
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:935/wbs-first"
+            }
+          ],
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A"
+        }
+      ]
+    },
+    {
+      "id": "F935-005",
+      "issue": 935,
+      "ledger": "docs/ISSUE_935_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        935,
+        852,
+        667,
+        899
+      ],
+      "domain": "gantt",
+      "layer": "오늘 날짜축 브라우저",
+      "keywords": [
+        "오늘",
+        "date reveal",
+        "axis",
+        "Chromium"
+      ],
+      "cause": "설비 보기의 합성 작업별 연결 입력 누락",
+      "tests": [
+        {
+          "path": "tests/e2e/grid-task-start-reveal.spec.ts",
+          "case": "일·주, 세 화면, 실제 위치와 상태 보존"
+        }
+      ],
+      "residualRisk": "최종 동일 소스 재검증 필요",
+      "events": [
+        {
+          "id": "F935-005-local",
+          "at": null,
+          "timeNote": "2026-12-03 로컬 실행. 실제 로그는 비공개 증거 참조.",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "2319016b594079ab40dcc454cfe3295625f31048",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "기준 main에서 개발 중 후보 및 합성 시험. 최종 소스와 구분한 SCOPED 결과.",
+          "environment": "Linux 로컬 Chromium 및 합성 프로젝트",
+          "environmentVersion": "Next16.4.6/Playwright1.63.0/Core2.7.3/store2.7.2",
+          "command": [
+            "npm",
+            "run",
+            "test:e2e",
+            "--",
+            "tests/e2e/gantt-today.spec.ts"
+          ],
+          "exit": 1,
+          "expected": "오늘 위치와 화면 상태를 검증하고 시험을 정상 완료한다.",
+          "input": "합성 미래·과거·빈 프로젝트와 일정 화면",
+          "actual": "세 화면 첫 시험 12 PASS / 5 FAIL. 설비 조회에 필요한 작업별 연결 정보가 빠져 화면이 준비되지 않았다.",
+          "classification": "TEST_FIXTURE",
+          "recovery": "기존 조회 입력 계약에 맞춰 작업별 연결 없음 항목을 제공. 후속 각 폭의 설비 조회가 움직임·표시 검사에 도달.",
+          "residualRisk": "최종 동일 소스 검사와 승인 조건을 별도 확인한다.",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_935_FAILURE_ANALYSIS.md"
+            },
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:935/today-all-first"
+            }
+          ],
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A"
+        }
+      ]
+    },
+    {
+      "id": "F935-006",
+      "issue": 935,
+      "ledger": "docs/ISSUE_935_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        935,
+        852,
+        667,
+        899
+      ],
+      "domain": "gantt",
+      "layer": "오늘 날짜축 브라우저",
+      "keywords": [
+        "오늘",
+        "date reveal",
+        "axis",
+        "Chromium"
+      ],
+      "cause": "재사용된 날짜 칸의 오늘 표시와 축 취소 알림",
+      "tests": [
+        {
+          "path": "tests/e2e/grid-task-start-reveal.spec.ts",
+          "case": "일·주, 세 화면, 실제 위치와 상태 보존"
+        }
+      ],
+      "residualRisk": "최종 동일 소스 재검증 필요",
+      "events": [
+        {
+          "id": "F935-006-local",
+          "at": null,
+          "timeNote": "2026-12-03 로컬 실행. 실제 로그는 비공개 증거 참조.",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "2319016b594079ab40dcc454cfe3295625f31048",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "기준 main에서 개발 중 후보 및 합성 시험. 최종 소스와 구분한 SCOPED 결과.",
+          "environment": "Linux 로컬 Chromium 및 합성 프로젝트",
+          "environmentVersion": "Next16.4.6/Playwright1.63.0/Core2.7.3/store2.7.2",
+          "command": [
+            "npm",
+            "run",
+            "test:e2e",
+            "--",
+            "tests/e2e/gantt-today.spec.ts"
+          ],
+          "exit": 1,
+          "expected": "오늘 위치와 화면 상태를 검증하고 시험을 정상 완료한다.",
+          "input": "합성 미래·과거·빈 프로젝트와 일정 화면",
+          "actual": "브라우저 16 PASS / 1 FAIL. 새 날짜 칸이 기존 요소를 재사용했는데 일 헤더의 오늘 속성이 붙지 않았다. 별도 단위 검사 183 PASS / 1 FAIL에서는 취소를 성공 알림으로 취급했다.",
+          "classification": "PRODUCT_REGRESSION",
+          "recovery": "날짜 칸의 클래스 변경을 관측하고 정착한 축과 정착 전 바뀐 폭의 관측 알림을 구분. 후속 브라우저에서 해당 위치 시험 통과.",
+          "residualRisk": "최종 동일 소스 검사와 승인 조건을 별도 확인한다.",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_935_FAILURE_ANALYSIS.md"
+            },
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:935/today-all-second"
+            }
+          ],
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A"
+        }
+      ]
+    },
+    {
+      "id": "F935-007",
+      "issue": 935,
+      "ledger": "docs/ISSUE_935_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        935,
+        852,
+        667,
+        899
+      ],
+      "domain": "gantt",
+      "layer": "오늘 날짜축 브라우저",
+      "keywords": [
+        "오늘",
+        "date reveal",
+        "axis",
+        "Chromium"
+      ],
+      "cause": "날짜 범위 변경 뒤 접힘과 멤버십 적용 누락",
+      "tests": [
+        {
+          "path": "tests/e2e/grid-task-start-reveal.spec.ts",
+          "case": "일·주, 세 화면, 실제 위치와 상태 보존"
+        }
+      ],
+      "residualRisk": "최종 동일 소스 재검증 필요",
+      "events": [
+        {
+          "id": "F935-007-local",
+          "at": null,
+          "timeNote": "2026-12-03 로컬 실행. 실제 로그는 비공개 증거 참조.",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "2319016b594079ab40dcc454cfe3295625f31048",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "기준 main에서 개발 중 후보 및 합성 시험. 최종 소스와 구분한 SCOPED 결과.",
+          "environment": "Linux 로컬 Chromium 및 합성 프로젝트",
+          "environmentVersion": "Next16.4.6/Playwright1.63.0/Core2.7.3/store2.7.2",
+          "command": [
+            "npm",
+            "run",
+            "test:e2e",
+            "--",
+            "tests/e2e/gantt-today.spec.ts"
+          ],
+          "exit": 1,
+          "expected": "오늘 위치와 화면 상태를 검증하고 시험을 정상 완료한다.",
+          "input": "합성 미래·과거·빈 프로젝트와 일정 화면",
+          "actual": "브라우저 17 PASS / 1 FAIL. 날짜 범위 변경 이후 접힘과 Milestone 제외를 재확인하지 못해 완료 관측이 시간 초과했다.",
+          "classification": "PRODUCT_REGRESSION",
+          "recovery": "실제 부모 접힘과 현재 멤버십을 다시 반영하고 화면 준비 확인 뒤 이동. 후속 집중 시험 1 PASS, 접힘·선택·세로 240px·같은 인스턴스 확인.",
+          "residualRisk": "최종 동일 소스 검사와 승인 조건을 별도 확인한다.",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_935_FAILURE_ANALYSIS.md"
+            },
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:935/today-state-fourth"
+            }
+          ],
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A"
+        }
+      ]
+    },
+    {
+      "id": "F935-008",
+      "issue": 935,
+      "ledger": "docs/ISSUE_935_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        935,
+        852,
+        667,
+        899
+      ],
+      "domain": "gantt",
+      "layer": "오늘 날짜축 브라우저",
+      "keywords": [
+        "오늘",
+        "date reveal",
+        "axis",
+        "Chromium"
+      ],
+      "cause": "비교용 브라우저 서버 연결 실패",
+      "tests": [
+        {
+          "path": "tests/e2e/grid-task-start-reveal.spec.ts",
+          "case": "일·주, 세 화면, 실제 위치와 상태 보존"
+        }
+      ],
+      "residualRisk": "최종 동일 소스 재검증 필요",
+      "events": [
+        {
+          "id": "F935-008-local",
+          "at": null,
+          "timeNote": "2026-12-03 로컬 실행. 실제 로그는 비공개 증거 참조.",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "2319016b594079ab40dcc454cfe3295625f31048",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "기준 main에서 개발 중 후보 및 합성 시험. 최종 소스와 구분한 SCOPED 결과.",
+          "environment": "Linux 로컬 Chromium 및 합성 프로젝트",
+          "environmentVersion": "Next16.4.6/Playwright1.63.0/Core2.7.3/store2.7.2",
+          "command": [
+            "npm",
+            "run",
+            "test:e2e",
+            "--",
+            "tests/e2e/gantt-today-baseline.spec.ts"
+          ],
+          "exit": 1,
+          "expected": "오늘 위치와 화면 상태를 검증하고 시험을 정상 완료한다.",
+          "input": "합성 미래·과거·빈 프로젝트와 일정 화면",
+          "actual": "기준 화면 비교 첫 실행 0 PASS / 10 FAIL. 별도 포트의 시험 서버가 종료되어 연결되지 않았다.",
+          "classification": "ENVIRONMENT",
+          "recovery": "기준 main 제품 파일과 분리된 시험용 브라우저 실행에서 다시 관측한다. 제품 증거로 사용하지 않는다.",
+          "residualRisk": "최종 동일 소스 검사와 승인 조건을 별도 확인한다.",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_935_FAILURE_ANALYSIS.md"
+            },
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:935/baseline-ui"
+            }
+          ],
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A"
+        }
+      ]
+    },
+    {
+      "id": "F935-009",
+      "issue": 935,
+      "ledger": "docs/ISSUE_935_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        935,
+        852,
+        667,
+        899
+      ],
+      "domain": "gantt",
+      "layer": "오늘 날짜축 브라우저",
+      "keywords": [
+        "오늘",
+        "date reveal",
+        "axis",
+        "Chromium"
+      ],
+      "cause": "별도 오늘 날짜 탐색 검사 파일과 보존된 브라우저 목록 불일치",
+      "tests": [
+        {
+          "path": "tests/scripts/e2e-shard-planner.test.ts",
+          "case": "현재 spec 전체를 원본 이력과 대조"
+        }
+      ],
+      "residualRisk": "최종 동일 소스 재검증 필요",
+      "events": [
+        {
+          "id": "F935-009-fast",
+          "at": null,
+          "timeNote": "2026-12-03 로컬 실행. 실제 로그는 비공개 증거 참조.",
+          "stage": "UNIT",
+          "status": "FAIL",
+          "sourceSha": "a78fa9a6d9a1da511aa7d9d42c68e2ffe12b7ab4",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "실제 fast 검사를 실행한 후보. 정확 source 지문은 비공개 gate 보고서에 보존했다.",
+          "environment": "Linux 로컬 Chromium 및 합성 프로젝트",
+          "environmentVersion": "Next16.4.6/Playwright1.63.0/Core2.7.3/store2.7.2",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=fast",
+            "--issue=935"
+          ],
+          "exit": 1,
+          "expected": "현재 브라우저 검사 목록을 유지하며 공통 검사 통과.",
+          "input": "별도 신규 오늘 검사를 추가한 정확한 후보.",
+          "actual": "329개 파일 중 328 PASS, 1 FAIL과 별도 1 SKIP. 4106 PASS / 1 FAIL / 기존 3 SKIP. 보존된 shard 목록이 신규 파일을 포함하지 않았다.",
+          "classification": "TEST_INVENTORY",
+          "recovery": "기존 날짜 탐색 검사로 새 사례를 옮기고 보존 목록을 유지한다.",
+          "residualRisk": "최종 동일 소스 검사와 승인 조건을 별도 확인한다.",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_935_FAILURE_ANALYSIS.md"
+            },
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:935/a78fa9a6-fast"
+            }
+          ],
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A"
+        }
+      ]
+    },
+    {
+      "id": "F935-010",
+      "issue": 935,
+      "ledger": "docs/ISSUE_935_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        935,
+        852,
+        667,
+        899
+      ],
+      "domain": "gantt",
+      "layer": "오늘 날짜축 브라우저",
+      "keywords": [
+        "오늘",
+        "date reveal",
+        "axis",
+        "Chromium"
+      ],
+      "cause": "로컬 재작업에서 이전 후보가 이미 추가한 신규 원장 시험 경로를 교정했다.",
+      "tests": [
+        {
+          "path": "tests/scripts/e2e-shard-planner.test.ts",
+          "case": "현재 spec 전체를 원본 이력과 대조"
+        }
+      ],
+      "residualRisk": "최종 동일 소스 재검증 필요",
+      "events": [
+        {
+          "id": "F935-010-ledger",
+          "at": null,
+          "timeNote": "2026-12-03 로컬 실행. 실제 로그는 비공개 증거 참조.",
+          "stage": "STATIC",
+          "status": "FAIL",
+          "sourceSha": "b53d7f7735429c65953422ba785a6f2399544f18",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "실제 fast 검사를 실행한 후보. 정확 source 지문은 비공개 gate 보고서에 보존했다.",
+          "environment": "Linux 로컬 Chromium 및 합성 프로젝트",
+          "environmentVersion": "Next16.4.6/Playwright1.63.0/Core2.7.3/store2.7.2",
+          "command": [
+            "node",
+            "scripts/verify-issue-ledger.mjs"
+          ],
+          "exit": 1,
+          "expected": "기준 원장 항목을 원문 그대로 보존한다.",
+          "input": "아직 main에 올라가지 않은 두 번째 로컬 후보.",
+          "actual": "F935-004~008의 시험 경로를 고쳤지만 첫 로컬 후보가 직전 commit이어서 원장 보존 검사에서 exit 1.",
+          "classification": "LEDGER_ANCESTRY",
+          "recovery": "공개 main을 부모로 한 새 후보에서 신규 Issue의 처음 원장과 시험 경로를 함께 제출한다. 두 이전 후보를 로컬 branch에 보존한다.",
+          "residualRisk": "최종 동일 소스 검사와 승인 조건을 별도 확인한다.",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_935_FAILURE_ANALYSIS.md"
+            },
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:935/b53d7f77-fast"
+            }
+          ],
+          "evidenceScope": "SCOPED",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A"
         }
       ]
     }

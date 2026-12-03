@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 import type { IApi, IColumnConfig } from "@svar-ui/react-gantt";
 import type { ProjectTaskDto, ProjectCalendarDto } from "@/contracts/projects";
 import type { ScheduleViewSourceResponse } from "@/contracts/schedule-views";
@@ -13,6 +13,7 @@ import { GANTT_CELL_WIDTH, type GanttScaleMode } from "./timeline-range";
 import { ganttColumnHeader } from "./svar-locales";
 import { getSvarOverrideWords } from "./svar-override-words";
 import { formatLocaleDateOnly } from "../../lib/date-display";
+import { chartWindow, centeredDateLeft, MAX_TIMELINE_WIDTH, todayBand } from "./timeline-today";
 import { scheduleScaleCells } from "./schedule-view-scale";
 import { projectedTaskReveal, type ProjectedTaskRevealStatus } from "./schedule-view-reveal";
 import "./schedule-view-panel.css";
@@ -53,6 +54,8 @@ type Props = {
   scaleMode: GanttScaleMode;
   cellHeight: number;
   calendar: ProjectCalendarDto;
+  today: string;
+  registerTodayReveal: (handle: (date: string) => boolean) => () => void;
   statusContainer?: HTMLElement | null;
   readApi: () => IApi | null;
   selectedTaskIds: readonly string[];
@@ -66,7 +69,7 @@ type Props = {
 export function ScheduleViewPanel(props: Props) {
   const { t, locale, overrides, formatLocale } = useI18n();
   const ganttWords = getSvarOverrideWords(locale, overrides);
-  const { view, projectPublicId, projectRevision, readApi, scaleMode, cellHeight } = props;
+  const { view, projectPublicId, projectRevision, readApi, scaleMode, cellHeight, active, blocked, registerTodayReveal } = props;
   const [refresh, setRefresh] = useState(0);
   const [gridScrollLeft, setGridScrollLeft] = useState(0);
   const [infoTooltip, setInfoTooltip] = useState<{ kind: "group" | "error"; key?: string; left: number; top: number } | null>(null);
@@ -92,7 +95,19 @@ export function ScheduleViewPanel(props: Props) {
   const [overlayHost, setOverlayHost] = useState<HTMLElement | null>(null);
   const [viewport, setViewport] = useState({ top: 0, left: 0, height: 500, width: 1000 });
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
-  const [axis, setAxis] = useState<{ start: number; width: number; grid: number; left: number; headerHeight: number; columns: IColumnConfig[] } | null>(null);
+  const [coreAxis, setAxis] = useState<{ start: number; width: number; grid: number; left: number; headerHeight: number; columns: IColumnConfig[] } | null>(null);
+  const [requestedRange, setRequestedRange] = useState<{ context: string; start: number; end: number } | null>(null);
+  const revealingToday = useRef(false);
+  const unitDays = scaleMode === "day" ? 1 : 7;
+  const cellWidth = GANTT_CELL_WIDTH[scaleMode];
+  const pixelsPerDay = cellWidth / unitDays;
+  const axis = useMemo(() => {
+    if (!coreAxis || requestedRange?.context !== projectionContext) return coreAxis;
+    const start = coreAxis.start - Math.max(0, Math.ceil((coreAxis.start - requestedRange.start) / unitDays)) * unitDays;
+    const end = Math.max(coreAxis.start + coreAxis.width / pixelsPerDay, requestedRange.end);
+    const cells = Math.ceil((end - start) / unitDays);
+    return { ...coreAxis, start, width: cells * cellWidth, left: coreAxis.left + (coreAxis.start - start) * pixelsPerDay };
+  }, [coreAxis, requestedRange, projectionContext, unitDays, cellWidth, pixelsPerDay]);
   const focusRow = useRef<string | null>(null);
   const bookmark = useRef<ProjectionBookmark | null>(null);
   // Preserve the clicked duplicated projection path across React selection
@@ -212,22 +227,27 @@ export function ScheduleViewPanel(props: Props) {
   const startRow = Math.max(0, Math.floor(Math.max(0, viewport.top - headerHeight) / cellHeight) - 4);
   const endRow = Math.min(rows.length, Math.ceil((viewport.top + viewport.height) / cellHeight) + 4);
   const visible = rows.slice(startRow, endRow);
-  const unitDays = scaleMode === "day" ? 1 : 7;
-  const cellWidth = GANTT_CELL_WIDTH[scaleMode];
   const gridWidth = axis?.grid ?? 480;
   const columns = (axis?.columns ?? []).filter(column => !column.hidden);
   const columnWidth = columns.reduce((sum, column) => sum + (column.width ?? 100), 0);
   const gridColumns = columns.map(column => ({ ...column, width: (column.width ?? 100) +
     (column.id === "text" && column.flexgrow ? Math.max(0, gridWidth - columnWidth) : 0) }));
   const gridOffset = Math.min(gridScrollLeft, Math.max(0, columnWidth - gridWidth));
-  const pixelsPerDay = cellWidth / unitDays;
   const chartWidth = axis?.width ?? 0;
   const firstTick = Math.max(0, Math.floor((viewport.left - gridWidth) / cellWidth) - 1);
   const lastTick = Math.min(Math.ceil(chartWidth / cellWidth), firstTick + Math.ceil(viewport.width / cellWidth) + 4);
   const scaleCells = axis ? scheduleScaleCells({ start: axis.start, width: chartWidth, cellWidth,
     first: firstTick, last: lastTick, mode: scaleMode, locale, calendar: props.calendar }) : { upper: [], lower: [] };
+  const band = axis && props.today ? todayBand(props.today, axis.start, chartWidth, pixelsPerDay) : null;
+  const dateLabel = props.today ? t("오늘 날짜로 이동: {date}", { date: formatLocaleDateOnly(props.today, formatLocale) }) : "";
+  const isTodayCell = (date: string) => {
+    const offset = dateOrdinal(props.today) - dateOrdinal(date);
+    return offset >= 0 && offset < unitDays;
+  };
   const scaleTooltipText = scaleTooltip?.mode === scaleMode
     ? (scaleTooltip.tier === 0 ? scaleCells.upper : scaleCells.lower).find(cell => cell.date === scaleTooltip.date)?.tooltip : undefined;
+  const localizedScaleTooltip = scaleTooltipText && scaleTooltip?.tier === 1 && isTodayCell(scaleTooltip.date)
+    ? `${scaleTooltipText} · ${dateLabel}` : scaleTooltipText;
   const validTask = (id: string | null) => Boolean(id && props.tasks.some(task => task.taskId === id && task.type === "task"));
   const selectTaskRow = (row: ScheduleViewRow) => {
     if (row.kind !== "task" || !row.canonicalTaskId || !validTask(row.canonicalTaskId) || props.blocked || !source || !props.active) return;
@@ -259,8 +279,8 @@ export function ScheduleViewPanel(props: Props) {
   };
 
   const presentation = `${sourceKey}:${loaded?.receipt}:${axis?.start}:${axis?.width}:${locale}:${cellHeight}`;
-  const captureBookmark = useCallback((root: HTMLDivElement) => {
-    if (!source || !axis || !loaded || !props.active || props.blocked || root.clientWidth === 0 || root.clientHeight === 0) return;
+  const captureBookmark = useCallback((root: HTMLDivElement, start = axis?.start) => {
+    if (!source || start === undefined || !loaded || !props.active || props.blocked || root.clientWidth === 0 || root.clientHeight === 0) return;
     const topIndex = Math.max(0, Math.min(rows.length - 1, Math.floor(root.scrollTop / cellHeight)));
     const anchor = selectedPathAnchor.current;
     const trustedAnchor = anchor && anchor.context === projectionContext && anchor.receipt === loaded.receipt && anchor.intent === userIntent.current;
@@ -274,12 +294,12 @@ export function ScheduleViewPanel(props: Props) {
     while (parent) { ancestors.push(parent); parent = byKey.get(parent)?.parentViewRowKey ?? null; }
     bookmark.current = { context: projectionContext, presentation, receipt: loaded.receipt, intent: userIntent.current,
       rowKey: row?.viewRowKey ?? null, canonicalTaskId: row?.canonicalTaskId ?? null, ancestors,
-      offset: root.scrollTop - index * cellHeight, date: axis.start + root.scrollLeft / pixelsPerDay };
+      offset: root.scrollTop - index * cellHeight, date: start + root.scrollLeft / pixelsPerDay };
   }, [source, axis, loaded, props.active, props.blocked, rows, cellHeight, projectionContext, presentation, pixelsPerDay]);
 
   useLayoutEffect(() => {
     const root = scroller.current;
-    if (!root || !source || !projection || !axis || !props.active || props.blocked) return;
+    if (!root || !source || !projection || !axis || !props.active || props.blocked || revealingToday.current) return;
     const previous = bookmark.current;
     // Locale/density changes reuse the same verified source. A new GET
     // receipt must additionally retain its original request's input generation.
@@ -327,6 +347,44 @@ export function ScheduleViewPanel(props: Props) {
     root.addEventListener("project-gantt-density", captureDensity);
     return () => root.removeEventListener("project-gantt-density", captureDensity);
   });
+
+  useEffect(() => {
+    const handle = (date: string) => {
+      const root = scroller.current;
+      if (!root || !source || !axis || !active || blocked ||
+        root.closest("[hidden], [inert]") || document.visibilityState !== "visible" || !root.clientHeight) return false;
+      const section = root.parentElement;
+      if (!section || root.clientWidth <= gridWidth) return false;
+      const day = dateOrdinal(date);
+      const currentEnd = axis.start + chartWidth / pixelsPerDay;
+      const extraBefore = Math.max(0, Math.ceil((axis.start - day) / unitDays)) * unitDays;
+      const extraAfter = Math.max(0, Math.ceil((day + 1 - currentEnd) / unitDays)) * unitDays;
+      const start = axis.start - extraBefore;
+      const width = chartWidth + (extraBefore + extraAfter) * pixelsPerDay;
+      const band = todayBand(date, start, width, pixelsPerDay);
+      if (!band || width > MAX_TIMELINE_WIDTH) return false;
+
+      const top = root.scrollTop;
+      const intent = ++userIntent.current;
+      selectedPathAnchor.current = null;
+      revealingToday.current = true;
+      try {
+        if (extraBefore || extraAfter)
+          flushSync(() => setRequestedRange({ context: projectionContext, start, end: currentEnd + extraAfter }));
+        const window = chartWindow(section, root, gridWidth);
+        const left = centeredDateLeft({ ...band, left: band.left - window.left }, window.width, Math.max(0, root.scrollWidth - root.clientWidth));
+        if (left === null || !root.isConnected || intent !== userIntent.current) return false;
+        if (Math.abs(section.scrollLeft - window.outerLeft) > 0.5) section.scrollLeft = window.outerLeft;
+        if (Math.abs(root.scrollLeft - left) > 0.5) root.scrollLeft = left;
+        captureBookmark(root, start);
+        setViewport({ top: root.scrollTop, left: root.scrollLeft, height: root.clientHeight, width: root.clientWidth });
+        return Math.abs(root.scrollLeft - left) <= 1 && Math.abs(section.scrollLeft - window.outerLeft) <= 1 && root.scrollTop === top;
+      } finally {
+        revealingToday.current = false;
+      }
+    };
+    return registerTodayReveal(handle);
+  }, [registerTodayReveal, active, blocked, source, axis, gridWidth, chartWidth, pixelsPerDay, unitDays, projectionContext, captureBookmark]);
 
   const navigateRow = (index: number) => {
     const root = scroller.current;
@@ -420,12 +478,20 @@ export function ScheduleViewPanel(props: Props) {
           </div>
           <div role="columnheader" aria-label={t("일정 축")} className="project-schedule-view-axis" style={{ left: gridWidth, width: chartWidth, height: headerHeight }}>
             {[scaleCells.upper, scaleCells.lower].map((cells, tier) => <div key={tier} className="project-schedule-view-scale-row" style={{ top: tier * headerHeight / 2, height: headerHeight / 2 }}>
-              {cells.map(cell => <span key={cell.key} tabIndex={0} aria-label={cell.tooltip} title={cell.tooltip}
+              {cells.map(cell => {
+                const today = tier === 1 && isTodayCell(cell.date);
+                const label = today ? `${cell.tooltip} · ${dateLabel}` : cell.tooltip;
+                return <span key={cell.key} tabIndex={0} aria-label={label} title={label}
+                data-gantt-today-header={today ? props.today : undefined}
+                style={{ left: cell.left, width: cell.width, ...(today ? {
+                  "--gantt-today-offset": `${(dateOrdinal(props.today) - dateOrdinal(cell.date)) * pixelsPerDay}px`,
+                  "--gantt-today-width": `${pixelsPerDay}px`,
+                } : {}) } as React.CSSProperties}
                 onMouseEnter={event => showScaleTooltip(event.currentTarget, cell.date, tier)} onMouseLeave={() => setScaleTooltip(null)}
                 onFocus={event => showScaleTooltip(event.currentTarget, cell.date, tier)} onBlur={() => setScaleTooltip(null)}
                 onKeyDown={event => { if (event.key === "Escape") { event.stopPropagation(); setScaleTooltip(null); } }}
                 data-scale-date={cell.date} data-non-working={cell.nonWorking || undefined}
-                style={{ left: cell.left, width: cell.width }}>{cell.label}</span>)}
+                >{cell.label}</span>; })}
             </div>)}
           </div>
         </div>
@@ -433,6 +499,9 @@ export function ScheduleViewPanel(props: Props) {
           style={{ left: gridWidth, top: headerHeight, width: chartWidth, height: rows.length * cellHeight }}>
           {scaleCells.lower.filter(cell => cell.nonWorking).map(cell => <span key={cell.key} style={{ left: cell.left, width: cell.width }} />)}
         </div> : null}
+        {band ? <div className="project-gantt-today-band" aria-hidden="true" data-gantt-today-band={props.today}
+          style={{ left: gridWidth + band.left, width: band.width, top: headerHeight,
+            height: Math.max(rows.length * cellHeight, viewport.height - headerHeight) }} /> : null}
         {visible.map((row, offset) => {
           const task = row.task;
           const status = task ? task.status ?? taskStatusFromProgress(task.progress) : null;
@@ -497,7 +566,7 @@ export function ScheduleViewPanel(props: Props) {
     </div>
     {overlayHost && infoTooltip && infoTooltipText ? createPortal(<div className="project-schedule-view-scale-tooltip" role="tooltip"
       style={{ left: infoTooltip.left, top: infoTooltip.top }}>{infoTooltipText}</div>, overlayHost) : null}
-    {overlayHost && scaleTooltip && scaleTooltipText ? createPortal(<div className="project-schedule-view-scale-tooltip" role="tooltip"
-      style={{ left: scaleTooltip.left, top: scaleTooltip.top }}>{scaleTooltipText}</div>, overlayHost) : null}
+    {overlayHost && scaleTooltip && localizedScaleTooltip ? createPortal(<div className="project-schedule-view-scale-tooltip" role="tooltip"
+      style={{ left: scaleTooltip.left, top: scaleTooltip.top }}>{localizedScaleTooltip}</div>, overlayHost) : null}
   </section>;
 }

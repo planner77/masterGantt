@@ -506,3 +506,51 @@
   font-size: var(--project-gantt-density-font, 14px);
   line-height: 1.25;
 }
+
+.project-gantt-scale-controls:has(.project-gantt-today-button) {
+  padding-block: 0.125rem;
+}
+
+.project-gantt-scale-controls .project-gantt-today-button {
+  min-height: 34px;
+  border-color: var(--border);
+  white-space: nowrap;
+}
+
+.project-gantt-scale-controls .project-gantt-today-button:focus-visible {
+  outline: 2px solid var(--focus-ring, var(--ring));
+  outline-offset: 1px;
+}
+
+@media (pointer: coarse) {
+  .project-gantt-scale-controls .project-gantt-today-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+.project-gantt-today-band {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  box-sizing: border-box;
+  border-inline-start: 2px solid var(--primary);
+  background: color-mix(in srgb, var(--primary) 9%, transparent);
+  pointer-events: none;
+}
+
+[data-gantt-today-header] {
+  position: relative;
+  font-weight: 750;
+}
+
+[data-gantt-today-header]::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  inset-inline-start: var(--gantt-today-offset, 0px);
+  width: var(--gantt-today-width, 100%);
+  height: 2px;
+  background: var(--primary);
+  pointer-events: none;
+}

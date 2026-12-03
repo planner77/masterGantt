@@ -10,7 +10,7 @@ export type ViewportStamp = Readonly<{ context: string; contextEpoch: number; ge
 export type ViewportCommand =
   | { kind: "PEER_RETURN" | "PASSIVE_RESTORE" | "FILTER_RETURN"; position: ViewportPosition; positions?: readonly NativeViewportPosition[]; compatibility?: boolean; protect?: boolean; sourceCurrent?: () => boolean }
   | { kind: "TASK_REVEAL"; taskId: string; align?: "start" }
-  | { kind: "DATE_REVEAL"; date: Date }
+  | { kind: "DATE_REVEAL"; date: Date; sourceCurrent?: () => boolean }
   | { kind: "DIAGNOSTIC_DATE_REVEAL"; date: Date }
   | { kind: "DIAGNOSTIC_SCROLL"; left: number }
   | { kind: "RANGE_EXTENSION"; width: number }
@@ -111,7 +111,7 @@ export function createViewportCoordinator(port: ViewportPort, maxFrames = 120) {
     if (source.intent < explicitEpoch) return reject("SUPERSEDED", "STALE_INTENT");
     if (pending && (level < pending.priority || command.kind === "RANGE_EXTENSION")) return reject("SUPERSEDED", "LOWER_PRIORITY");
     if (!initial.context.visible || (!initial.measurable && (command.kind === "RANGE_EXTENSION" || command.kind === "DIAGNOSTIC_SCROLL"))) return reject("NOT_MEASURABLE", "HIDDEN_OR_UNMEASURABLE");
-    if (initial.context.empty && command.kind !== "RANGE_EXTENSION" && command.kind !== "FILTER_EMPTY_RESET") return reject("NOT_MEASURABLE", "EMPTY_PROJECTION");
+    if (initial.context.empty && command.kind !== "RANGE_EXTENSION" && command.kind !== "FILTER_EMPTY_RESET" && command.kind !== "DATE_REVEAL") return reject("NOT_MEASURABLE", "EMPTY_PROJECTION");
     if (command.kind === "FILTER_EMPTY_RESET" && (!initial.context.filtered || !initial.context.empty || !initial.measurable)) return reject("NOT_MEASURABLE", "NOT_EMPTY_FILTER");
     // Axis extension now also preserves X/Y under its registered lease.
     // It cannot run beside an existing coordinate intent or outlive a newer one.
@@ -208,7 +208,7 @@ export function createViewportCoordinator(port: ViewportPort, maxFrames = 120) {
     let result: ViewportOutcome = "TIMED_OUT";
     const complete = (outcome: ViewportOutcome) => { result = outcome; return outcome; };
     try {
-      if (command.kind === "DATE_REVEAL") return complete("UNSUPPORTED");
+      if (command.kind === "DATE_REVEAL" && (!port.prepare || !Number.isFinite(command.date.getTime()))) return complete("UNSUPPORTED");
       phase("WAIT_PROJECTION");
       let ready = false;
       for (let count = 0; count < maxFrames && current(); count++) {
@@ -251,7 +251,7 @@ export function createViewportCoordinator(port: ViewportPort, maxFrames = 120) {
         // Observation generations may advance without a new canonical revision.
         // Follow the latest receipt while waiting, restarting its geometry proof;
         // only the generation accepted for the actual command becomes immutable.
-        const preserveVertical = command.kind === "FILTER_RETURN";
+        const preserveVertical = command.kind === "FILTER_RETURN" || command.kind === "DATE_REVEAL";
         const verticalCoherent = !preserveVertical || Math.abs(sample.core.top - sample.native.top) <= 1;
         const signature = JSON.stringify([sample.geometry, sample.context.projectionEpoch, preserveVertical ? sample.core.top : null]);
         stable = verticalCoherent && validViewportReceipt(sample) && sample.context.projectionEpoch > preparationFloor && signature === previous ? stable + 1 : 0; previous = signature;

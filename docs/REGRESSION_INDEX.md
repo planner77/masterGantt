@@ -450,3 +450,9 @@ F933-010은 직접 WorkArea 원본 수정의 native dialog 초기 포커스를 �
 ## Issue #934 — 관계 검색과 등록 버튼
 
 [Work Packet](exec-plans/active/ISSUE_934.md)·[실패 원장](ISSUE_934_FAILURE_ANALYSIS.md)에서 I01 computed 프로파일과 I02 검색어·확정값 구분, 계층, 오류·재조회 및 기존 #921/#923·#891 소비자의 실제 검증을 확인한다.
+
+## Issue #935 — 오늘 날짜축 사전시험
+
+[Work Packet](exec-plans/active/ISSUE_935.md)과 [실패 원장](ISSUE_935_FAILURE_ANALYSIS.md)의 F935-001~003에 합성 fixture 교정, 미래 작업만 있는 날짜축의 오늘 가시성 실패, 자동 범위 조정 후보의 주 표시 오류와 원본 코드 대조를 보존한다. 기존 Task reveal·Coordinator/port·조회 화면·자정/locale 회귀는 후속 검증 대상이며 현재 PASS가 아니다. 설계 결정 전 제품 변경·게시·운영·종료는 차단한다.
+
+Owner 승인 뒤 [F935-004~008](ISSUE_935_FAILURE_ANALYSIS.md)에 초기 날짜축 경합, 조회 합성 자료, 날짜 칸의 클래스 재사용, 재초기화 뒤 멤버십 보존과 비교 환경 오류를 추가했다. [브라우저](../tests/e2e/grid-task-start-reveal.spec.ts)와 기존 작업 시작점·조회 화면을 다시 확인한다.

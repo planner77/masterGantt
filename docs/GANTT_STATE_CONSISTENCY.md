@@ -1,3 +1,9 @@
+## Issue #935 — 오늘 탐색의 쓰기 범위
+
+WBS는 기존 Coordinator의 DATE_REVEAL이 수평 위치를 소유한다. 오른쪽 범위는 기존 축 준비 절차를 재사용한다. 왼쪽 범위는 Owner가 승인한 클릭 전용 공개 start 설정을 사용하고 같은 Core·작업·필터·선택·열·접힘을 확인한다. 범위 변경 뒤에는 현재 화면의 위치 증거를 다시 얻는다. 취소된 resize에서 실제 범위가 변했을 때도 다음 입력을 위해 관측을 갱신한다.
+
+Resource·설비의 날짜축 시작점은 Core에서 읽고 필요한 범위만 현재 조회 화면에서 넓힌다. 조회 화면 버튼은 표시 중인 스크롤러에만 쓴다. [예외 승인 및 검증](exec-plans/active/ISSUE_935.md)
+
 ## Issue #920 — 실제 touch/wheel 입력의 표시 프로파일
 
 장치 capability는 초기 힌트이고 실제 본문 touch/wheel이 현재 프로파일을 결정한다. touch 진입은 미완료 wheel RAF를 취소하고44px를 복원한다. 같은 capability의 primary 변경은 명시적인 마우스 프로파일을 다시 잠그지 않는다. 기존 Coordinator·stamp/source·잠금 검증·행 기준점·single state·same-instance와 canonical 쓰기0를 보존하며 새 scroll writer를 추가하지 않는다. [검증/미검증](exec-plans/active/ISSUE_920.md).
