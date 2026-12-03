@@ -31298,6 +31298,74 @@
           "remoteCi": "N/A"
         }
       ]
+    },
+    {
+      "id": "F935-014",
+      "issue": 935,
+      "ledger": "docs/ISSUE_935_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        935,
+        889
+      ],
+      "domain": "gantt",
+      "layer": "조회 화면의 스타일 범위",
+      "keywords": [
+        "공용 스타일",
+        "조회 화면",
+        "검사 범위",
+        "중단"
+      ],
+      "cause": "일정 영역의 높이 규칙이 공용 앱 스타일로 들어가 영향 범위를 불필요하게 넓혔다.",
+      "tests": [
+        {
+          "path": "tests/e2e/schedule-views.spec.ts",
+          "case": "#889 보기별 일정 작업면 높이 비교"
+        }
+      ],
+      "residualRisk": "일정 화면의 스타일만 쓰는 새 소스에서 공식 전체 영향 검사를 다시 실행한다.",
+      "events": [
+        {
+          "id": "F935-014-interrupted",
+          "at": "2026-12-03T13:53:02.914Z",
+          "stage": "PLAYWRIGHT",
+          "status": "BLOCKED",
+          "sourceSha": "f20006b503ab4808d017b577a8b9cc3004c314a9",
+          "fixSourceSha": null,
+          "sourceFingerprint": "5a77dbbf53eea3af7e30d2f868534f6bb792b6523da894d3caf04d2ec68622d2",
+          "environment": "격리 Linux의 Chromium과 합성 프로젝트",
+          "environmentVersion": "Node22.14.0/Playwright1.63.0",
+          "command": [
+            "node",
+            "scripts/verify-prepr.mjs",
+            "--mode=targeted",
+            "--base=2319016b594079ab40dcc454cfe3295625f31048",
+            "--issue=935",
+            "--report-dir=.prepr-reports/935-corrected-targeted"
+          ],
+          "exit": 1,
+          "input": "공용 앱 스타일을 건드린 후보 f20006b5.",
+          "expected": "일정 화면에서만 새 높이 규칙을 로드한다.",
+          "actual": "공용 스타일로 인해 54개 브라우저 검사 파일이 선정됐다. 검사는 완료 전에 SIGTERM으로 중단됐다.",
+          "classification": "STOPPED_FOR_SCOPE_REWORK",
+          "recovery": "일정 전용 파일에 규칙을 배치하고 실제 고정 소스 검사를 다시 수행한다.",
+          "residualRisk": "중단한 브라우저 결과와 새 검증을 섞지 않는다.",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_935_FAILURE_ANALYSIS.md"
+            },
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:935/935-corrected-targeted"
+            }
+          ],
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A"
+        }
+      ]
     }
   ]
 }

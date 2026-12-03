@@ -1067,8 +1067,7 @@ h2 {
 
 @media (max-width: 48rem) {
   .project-gantt-scroll,
-  .project-gantt-widget,
-  .project-gantt-frame:not(:fullscreen) .project-schedule-view { min-height: 22rem; }
+  .project-gantt-widget { min-height: 22rem; }
 }
 
 .loading-state {

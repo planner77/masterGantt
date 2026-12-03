@@ -4,6 +4,9 @@
 .project-schedule-view-controls select:focus-visible, .project-schedule-view button:focus-visible, .project-schedule-view-grid:focus-visible, .project-schedule-view-scroll:focus-visible, .project-schedule-view-scale-row > span:focus-visible { outline: 3px solid var(--focus-ring, var(--primary)); outline-offset: -3px; }
 .project-gantt-scroll[hidden], .project-copy-selection-controls[hidden] { display: none !important; }
 .project-schedule-view { min-height: 0; min-width: 0; flex: 1 1 0; display: flex; flex-direction: column; overflow-x: auto; overflow-y: hidden; font-size: var(--project-gantt-density-font, 14px); }
+@media (max-width: 48rem) {
+  .project-gantt-frame:not(:fullscreen) .project-schedule-view { min-height: 22rem; }
+}
 .project-schedule-view-status { display: flex; flex-wrap: nowrap; min-width: 0; width: 100%; height: 44px; align-items: center; gap: .5rem; font-size: .75rem; color: var(--muted-foreground); }
 .project-schedule-view-status > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .project-schedule-view-status > [role="alert"] { color: var(--status-error); }
