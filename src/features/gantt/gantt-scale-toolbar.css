@@ -511,6 +511,10 @@
   padding-block: 0.125rem;
 }
 
+@media (max-width: 28rem) {
+  .project-gantt-scale-label { display: none; }
+}
+
 .project-gantt-scale-controls .project-gantt-today-button {
   min-height: 34px;
   border-color: var(--border);
