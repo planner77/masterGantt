@@ -11,6 +11,7 @@ import { isVisibleFocusTarget } from "@/features/milestones/milestone-management
 import { type buildMasterTree, masterNodeAncestry as ancestry, masterNodeScope, masterPathLabel, projectMasterOverview, type MasterNode } from "./project-master-tree";
 import { ProjectMasterOverview } from "./project-master-overview";
 import styles from "./project-master-management.module.css";
+import "./project-master-workspace-layout.css";
 
 export type MasterAction = "addProcess" | "editProcess" | "deleteProcess" | "addArea" | "editArea" | "deleteArea" |
   "addType" | "deleteType" | "addEquipment" | "editEquipment" | "deleteEquipment" | "roles" | "linkEquipment" | "unlinkEquipment";
@@ -280,7 +281,8 @@ export function ProjectMasterManagement({ publicId, active, editable, busy, logi
       (action !== "addEquipment" || (!menuNode.area && !menuNode.parent?.area)))) &&
     (catalogReady || !["addType", "linkEquipment"].includes(action))) : [];
   const subject = menuNode?.equipment ?? menuNode?.process ?? menuNode?.area ?? menuNode?.type;
-  return <div className={styles.workspace} hidden={!active} data-detail={detail} style={{ "--tree-width": `${width}px` } as React.CSSProperties}>
+  return <div className={styles.workspace} hidden={!active} data-master-workspace>
+    <div className={styles.panes} data-detail={detail} style={{ "--tree-width": `${width}px` } as React.CSSProperties}>
     <aside className={styles.navigation} id={navigationId} aria-label={t("공정·설비 탐색")}>
       <span id={sharedDescriptionId} hidden>{t("공유 설비")}</span>
       <div className={styles.tools}>
@@ -333,7 +335,7 @@ export function ProjectMasterManagement({ publicId, active, editable, busy, logi
           setWidth(Math.max(240, Math.min(560, Math.round(event.clientX - start))));
         }
       }} />
-    <section className={styles.detail} id={detailId} aria-labelledby={`${detailId}-heading`}>
+    <section className={styles.detail} id={detailId} aria-labelledby={`${detailId}-heading`} tabIndex={0}>
       <button type="button" className={`secondary-button ${styles.back}`} onClick={() => { setDetail(false); focusNode(selected.key); }}>{t("탐색으로 돌아가기")}</button>
       {selected.parent ? <nav aria-label={t("선택 경로")} className={styles.breadcrumb}>
         {ancestry(selected).map(node => node === selected ? <span key={node.key} aria-current="location">{node.label}</span> :
@@ -410,6 +412,7 @@ export function ProjectMasterManagement({ publicId, active, editable, busy, logi
             </tr>)}</tbody></table>
         </section> : null}
     </section>
+    </div>
     {active && menu && menuNode ? createPortal(<div className={styles.menu} ref={menuRef} role="menu" aria-label={t("항목 작업")}
       style={{ left: Math.max(8, Math.min(menu.x, window.innerWidth - 260)), top: Math.max(8, Math.min(menu.y, window.innerHeight - 270)) }}
       onKeyDown={event => {

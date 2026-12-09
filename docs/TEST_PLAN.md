@@ -1,3 +1,7 @@
+## Issue #936 — 공정·설비 관리 스크롤
+
+기존 #762/#931/#932/#933 실제 HTTP·SQLite suite에 합성 긴 상세와 세로 스크롤 회귀를 추가한다. document부터 상세까지 geometry와 실제 wheel·키보드·포커스 접근성을 측정한다. 입력·언어·화면 크기와 탭 전환을 비교하고 UX-13/14의 실제 증거를 기존 v2 형식으로 수집한다. [Work Packet](exec-plans/active/ISSUE_936.md).
+
 ## Issue #935 — 오늘 표시와 날짜 이동
 
 일·주와 WBS·Resource·설비에서 브라우저 날짜, 실제 표시 위치, 범위 확장, 같은 인스턴스, 선택·접힘·세로 위치와 조회 View의 숨겨진 WBS 위치를 검사한다. 기존 Task 시작점, 밀도, Milestone 표시, 키보드, locale 및 조회 source 회귀를 함께 실행한다. 합성 증거의 검산과 실제 제품 검증을 [Work Packet](exec-plans/active/ISSUE_935.md)에 연결한다.

@@ -140,6 +140,11 @@
       "issue": 935,
       "primaryIssue": 935,
       "ledger": "docs/ISSUE_935_FAILURE_ANALYSIS.md"
+    },
+    {
+      "issue": 936,
+      "primaryIssue": 936,
+      "ledger": "docs/ISSUE_936_FAILURE_ANALYSIS.md"
     }
   ],
   "failures": [
@@ -31357,6 +31362,440 @@
             {
               "kind": "LOCAL_ONLY",
               "reference": "LOCAL:935/935-corrected-targeted"
+            }
+          ],
+          "evidenceScope": "EXACT",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A"
+        }
+      ]
+    },
+    {
+      "id": "F936-001",
+      "issue": 936,
+      "ledger": "docs/ISSUE_936_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        869,
+        931,
+        933,
+        935
+      ],
+      "domain": "logistics",
+      "layer": "M05 세로 레이아웃",
+      "keywords": [
+        "스크롤",
+        "가용 높이",
+        "작업면",
+        "Chromium"
+      ],
+      "cause": "기준 M05 고정 높이·패널·문서 overflow",
+      "tests": [
+        {
+          "path": "tests/e2e/issue-762-process-workareas.spec.ts",
+          "case": "#936 M05 has one vertical scroll owner for long details"
+        }
+      ],
+      "residualRisk": "실기기, Windows native zoom, Owner UAT 관찰은 로컬 Chromium과 별도다.",
+      "events": [
+        {
+          "id": "F936-001-initial",
+          "at": "2026-12-09T00:14:55.333Z",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "6425c86502f899fd1aa8d95685758e64a6c7d6c9",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "개발 중 합성 진단으로 전체 작업트리 지문을 별도 고정하지 않음",
+          "environment": "Linux 격리 합성 프로젝트",
+          "environmentVersion": "Node22.14.0/Playwright1.63.0",
+          "command": [
+            "npm",
+            "run",
+            "test:e2e",
+            "--",
+            "tests/e2e/issue-762-process-workareas.spec.ts",
+            "-g",
+            "#936",
+            "--output=.prepr-reports/936-baseline-retry"
+          ],
+          "exit": 1,
+          "input": "1920×900 합성 root와 긴 공정 상세",
+          "expected": "유효 fixture에서 오른쪽의 의도된 단일 세로 스크롤과 마지막 컨트롤 도달 확인.",
+          "actual": "detail·물류 패널·HTML의 세로 scroll range가 모두 양수였다.",
+          "classification": "PRODUCT_LAYOUT",
+          "recovery": "실제 헤더 아래 높이를 배분하고 M05만 별도 스크롤 계약을 적용.",
+          "residualRisk": "최종 clean source의 영향 검사 및 admission 결과가 별도로 필요하다.",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_936_FAILURE_ANALYSIS.md"
+            },
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:936/936-baseline-retry"
+            }
+          ],
+          "evidenceScope": "SCOPED",
+          "scopeReason": "합성 Chromium 진단 또는 fixture 준비 실패이며 공식 exact source 검사가 아님.",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A"
+        }
+      ]
+    },
+    {
+      "id": "F936-002",
+      "issue": 936,
+      "ledger": "docs/ISSUE_936_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        869,
+        931,
+        933,
+        935
+      ],
+      "domain": "logistics",
+      "layer": "M05 세로 레이아웃",
+      "keywords": [
+        "스크롤",
+        "가용 높이",
+        "작업면",
+        "Chromium"
+      ],
+      "cause": "비활성 일정 박스의 조상 overflow",
+      "tests": [
+        {
+          "path": "tests/e2e/issue-762-process-workareas.spec.ts",
+          "case": "#936 M05 has one vertical scroll owner for long details"
+        }
+      ],
+      "residualRisk": "실기기, Windows native zoom, Owner UAT 관찰은 로컬 Chromium과 별도다.",
+      "events": [
+        {
+          "id": "F936-002-initial",
+          "at": "2026-12-09T00:19:13Z",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "6425c86502f899fd1aa8d95685758e64a6c7d6c9",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "개발 중 합성 진단으로 전체 작업트리 지문을 별도 고정하지 않음",
+          "environment": "Linux 격리 합성 프로젝트",
+          "environmentVersion": "Node22.14.0/Playwright1.63.0",
+          "command": [
+            "npm",
+            "run",
+            "test:e2e",
+            "--",
+            "tests/e2e/issue-762-process-workareas.spec.ts",
+            "-g",
+            "#936",
+            "--output=.prepr-reports/936-geometry-probe"
+          ],
+          "exit": 1,
+          "input": "768×850 KO fine에서 M05로 탭 복귀",
+          "expected": "유효 fixture에서 오른쪽의 의도된 단일 세로 스크롤과 마지막 컨트롤 도달 확인.",
+          "actual": "상세 외에 문서 높이 850/940을 기록했다.",
+          "classification": "PRODUCT_LAYOUT",
+          "recovery": "M05 작업면에서 숨겨진 일정 박스의 overflow를 제한.",
+          "residualRisk": "최종 clean source의 영향 검사 및 admission 결과가 별도로 필요하다.",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_936_FAILURE_ANALYSIS.md"
+            },
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:936/936-geometry-probe"
+            }
+          ],
+          "evidenceScope": "SCOPED",
+          "scopeReason": "합성 Chromium 진단 또는 fixture 준비 실패이며 공식 exact source 검사가 아님.",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A"
+        }
+      ]
+    },
+    {
+      "id": "F936-003",
+      "issue": 936,
+      "ledger": "docs/ISSUE_936_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        869,
+        931,
+        933,
+        935
+      ],
+      "domain": "logistics",
+      "layer": "M05 세로 레이아웃",
+      "keywords": [
+        "스크롤",
+        "가용 높이",
+        "작업면",
+        "Chromium"
+      ],
+      "cause": "첫 fixture 등록 실패",
+      "tests": [
+        {
+          "path": "tests/e2e/issue-762-process-workareas.spec.ts",
+          "case": "#936 M05 has one vertical scroll owner for long details"
+        }
+      ],
+      "residualRisk": "실기기, Windows native zoom, Owner UAT 관찰은 로컬 Chromium과 별도다.",
+      "events": [
+        {
+          "id": "F936-003-initial",
+          "at": "2026-12-09T00:14:15Z",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "6425c86502f899fd1aa8d95685758e64a6c7d6c9",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "개발 중 합성 진단으로 전체 작업트리 지문을 별도 고정하지 않음",
+          "environment": "Linux 격리 합성 프로젝트",
+          "environmentVersion": "Node22.14.0/Playwright1.63.0",
+          "command": [
+            "npm",
+            "run",
+            "test:e2e",
+            "--",
+            "tests/e2e/issue-762-process-workareas.spec.ts",
+            "-g",
+            "#936",
+            "--output=.prepr-reports/936-baseline-artifacts"
+          ],
+          "exit": 1,
+          "input": "긴 설명을 넣은 합성 설비 등록",
+          "expected": "유효 fixture에서 오른쪽의 의도된 단일 세로 스크롤과 마지막 컨트롤 도달 확인.",
+          "actual": "HTTP 400으로 fixture 준비 중단.",
+          "classification": "TEST_FIXTURE",
+          "recovery": "지원 길이 내 입력과 실제 사용처 목록으로 긴 상세 구성.",
+          "residualRisk": "최종 clean source의 영향 검사 및 admission 결과가 별도로 필요하다.",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_936_FAILURE_ANALYSIS.md"
+            },
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:936/936-baseline-artifacts"
+            }
+          ],
+          "evidenceScope": "SCOPED",
+          "scopeReason": "합성 Chromium 진단 또는 fixture 준비 실패이며 공식 exact source 검사가 아님.",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A"
+        }
+      ]
+    },
+    {
+      "id": "F936-004",
+      "issue": 936,
+      "ledger": "docs/ISSUE_936_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        869,
+        931,
+        933,
+        935
+      ],
+      "domain": "logistics",
+      "layer": "M05 세로 레이아웃",
+      "keywords": [
+        "스크롤",
+        "가용 높이",
+        "작업면",
+        "Chromium"
+      ],
+      "cause": "가용 높이 변경 후 기존 focus 재측정",
+      "tests": [
+        {
+          "path": "tests/e2e/issue-762-process-workareas.spec.ts",
+          "case": "#936 M05 has one vertical scroll owner for long details"
+        }
+      ],
+      "residualRisk": "실기기, Windows native zoom, Owner UAT 관찰은 로컬 Chromium과 별도다.",
+      "events": [
+        {
+          "id": "F936-004-initial",
+          "at": "2026-12-09T00:20:43Z",
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "6425c86502f899fd1aa8d95685758e64a6c7d6c9",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "개발 중 합성 진단으로 전체 작업트리 지문을 별도 고정하지 않음",
+          "environment": "Linux 격리 합성 프로젝트",
+          "environmentVersion": "Node22.14.0/Playwright1.63.0",
+          "command": [
+            "npm",
+            "run",
+            "test:e2e",
+            "--",
+            "tests/e2e/issue-762-process-workareas.spec.ts",
+            "-g",
+            "#936",
+            "--output=.prepr-reports/936-fallback-probe"
+          ],
+          "exit": 1,
+          "input": "1920×900에서 context 높이 37rem을 재현",
+          "expected": "유효 fixture에서 오른쪽의 의도된 단일 세로 스크롤과 마지막 컨트롤 도달 확인.",
+          "actual": "상위 panel만 스크롤 가능했으나 이미 focus된 버튼을 다시 focus한 결과 viewport ratio 0.",
+          "classification": "TEST_INTERACTION",
+          "recovery": "앞 컨트롤로 focus를 옮긴 후 Tab으로 마지막 행에 도달.",
+          "residualRisk": "최종 clean source의 영향 검사 및 admission 결과가 별도로 필요하다.",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_936_FAILURE_ANALYSIS.md"
+            },
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:936/936-fallback-probe"
+            }
+          ],
+          "evidenceScope": "SCOPED",
+          "scopeReason": "합성 Chromium 진단 또는 fixture 준비 실패이며 공식 exact source 검사가 아님.",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A"
+        }
+      ]
+    },
+    {
+      "id": "F936-005",
+      "issue": 936,
+      "ledger": "docs/ISSUE_936_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        869,
+        931,
+        933,
+        935
+      ],
+      "domain": "logistics",
+      "layer": "M05 세로 레이아웃",
+      "keywords": [
+        "스크롤",
+        "가용 높이",
+        "작업면",
+        "Chromium"
+      ],
+      "cause": "격리 서버를 우회한 before 실행",
+      "tests": [
+        {
+          "path": "tests/e2e/issue-762-process-workareas.spec.ts",
+          "case": "#936 M05 has one vertical scroll owner for long details"
+        }
+      ],
+      "residualRisk": "실기기, Windows native zoom, Owner UAT 관찰은 로컬 Chromium과 별도다.",
+      "events": [
+        {
+          "id": "F936-005-initial",
+          "at": null,
+          "stage": "PLAYWRIGHT",
+          "status": "FAIL",
+          "sourceSha": "6425c86502f899fd1aa8d95685758e64a6c7d6c9",
+          "fixSourceSha": null,
+          "sourceFingerprint": null,
+          "sourceNote": "개발 중 합성 진단으로 전체 작업트리 지문을 별도 고정하지 않음",
+          "environment": "Linux 격리 합성 프로젝트",
+          "environmentVersion": "Node22.14.0/Playwright1.63.0",
+          "command": [
+            "npm",
+            "run",
+            "test:e2e",
+            "--",
+            "tests/e2e/issue-762-process-workareas.spec.ts",
+            "-g",
+            "#936",
+            "--output=.prepr-reports/936-before-comparison"
+          ],
+          "exit": 1,
+          "input": "실행 중인 격리 서버 없이 외부 URL을 지정한 기준 검사",
+          "expected": "유효 fixture에서 오른쪽의 의도된 단일 세로 스크롤과 마지막 컨트롤 도달 확인.",
+          "actual": "프로젝트 생성 요청 ECONNREFUSED.",
+          "classification": "TEST_LAUNCHER",
+          "recovery": "동일한 기본 Playwright 서버와 격리 SQLite를 사용.",
+          "residualRisk": "최종 clean source의 영향 검사 및 admission 결과가 별도로 필요하다.",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_936_FAILURE_ANALYSIS.md"
+            },
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:936/936-before-comparison"
+            }
+          ],
+          "evidenceScope": "SCOPED",
+          "scopeReason": "합성 Chromium 진단 또는 fixture 준비 실패이며 공식 exact source 검사가 아님.",
+          "synthetic": true,
+          "imageDigest": null,
+          "backupId": null,
+          "remoteCi": "N/A",
+          "timeNote": "실행 종료 정확 시각 미수집"
+        }
+      ]
+    },
+    {
+      "id": "F936-006",
+      "issue": 936,
+      "ledger": "docs/ISSUE_936_FAILURE_ANALYSIS.md",
+      "relatedIssues": [
+        936
+      ],
+      "domain": "logistics",
+      "layer": "브라우저 검증 TypeScript",
+      "keywords": [
+        "typecheck",
+        "Node",
+        "M05"
+      ],
+      "cause": "스타일 핸들의 Node 타입이 remove 메서드를 제공하지 않는다.",
+      "tests": [
+        {
+          "path": "tests/e2e/issue-762-process-workareas.spec.ts",
+          "case": "#936 M05 has one vertical scroll owner for long details"
+        }
+      ],
+      "residualRisk": "새 source의 전체 gate에서 타입과 브라우저 정리 계약을 검증한다.",
+      "events": [
+        {
+          "id": "F936-006-initial",
+          "at": "2026-12-09T00:24:37.818Z",
+          "stage": "STATIC",
+          "status": "FAIL",
+          "sourceSha": "5d51a7a24d7e2cbd5dcf342bfad4c93db83d54ec",
+          "fixSourceSha": null,
+          "sourceFingerprint": "e3c6a5eb009e8c674a104679b7a3bb8dd8d1aca0e54799e666329996a4310608",
+          "environment": "Linux 검증 worktree",
+          "environmentVersion": "Node22.14.0/Playwright1.63.0",
+          "command": [
+            "npm",
+            "run",
+            "typecheck"
+          ],
+          "exit": 2,
+          "input": "추가 M05 높이 진단의 style 핸들 정리.",
+          "expected": "tsc --noEmit 성공.",
+          "actual": "TS2339 Node에서 remove를 찾을 수 없다.",
+          "classification": "TEST_TYPES",
+          "recovery": "Node 타입의 parentNode.removeChild를 사용한다.",
+          "residualRisk": "공통 게이트를 새 clean source에서 처음부터 실행해야 한다.",
+          "evidence": [
+            {
+              "kind": "DOCUMENT",
+              "reference": "docs/ISSUE_936_FAILURE_ANALYSIS.md"
+            },
+            {
+              "kind": "LOCAL_ONLY",
+              "reference": "LOCAL:936/typecheck-first"
             }
           ],
           "evidenceScope": "EXACT",

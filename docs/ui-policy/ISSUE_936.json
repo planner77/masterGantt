@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "issue": 936,
+  "applicability": "UI",
+  "reason": "M05 본문 높이·스크롤·키보드 focus의 국소 변경.",
+  "result": "PASS",
+  "reviewedBy": "Manager (Codex)",
+  "idDisplayAudit": [
+    {
+      "screen": "M05",
+      "field": "프로젝트 공개 식별자",
+      "defaultVisible": false,
+      "onDemandAccess": "기존 프로젝트 링크에서 사용한다. M05 개요 서술에는 노출하지 않는다.",
+      "result": "PASS"
+    }
+  ],
+  "densityProfiles": [
+    {
+      "host": "M05 탐색",
+      "input": "fine",
+      "viewport": "1920×850",
+      "expected": "탐색 행 높이 34px",
+      "actual": "34px",
+      "result": "PASS"
+    },
+    {
+      "host": "M05 탐색",
+      "input": "coarse",
+      "viewport": "1920×850",
+      "expected": "탐색 행 높이 44px",
+      "actual": "44px",
+      "result": "PASS"
+    }
+  ],
+  "evidence": [
+    {
+      "ac": "AC04",
+      "clause": "UX-13",
+      "test": "tests/e2e/issue-762-process-workareas.spec.ts",
+      "artifact": ".prepr-reports/936-release/targeted/test-results/issue-762-process-workarea-cb547-roll-owner-for-long-details-chromium/ui-evidence-master-scroll-root.json"
+    },
+    {
+      "ac": "AC03",
+      "clause": "UX-14",
+      "test": "tests/e2e/issue-762-process-workareas.spec.ts",
+      "artifact": ".prepr-reports/936-release/targeted/test-results/issue-762-process-workarea-cb547-roll-owner-for-long-details-chromium/ui-evidence-master-scroll-root.json"
+    }
+  ]
+}

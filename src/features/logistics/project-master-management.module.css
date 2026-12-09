@@ -1,20 +1,22 @@
 .workspace {
-  display: grid;
-  grid-template-columns: minmax(220px, min(var(--tree-width), 48%)) 8px minmax(0, 1fr);
-  min-height: 20rem;
-  height: max(20rem, calc(100dvh - 18rem));
   font-family: var(--font-ui-family);
   font-size: var(--font-ui-size);
   line-height: var(--font-ui-line-height);
 }
-.workspace[hidden] { display: none; }
+.panes {
+  display: grid;
+  grid-template-columns: minmax(220px, min(var(--tree-width), 48%)) 8px minmax(0, 1fr);
+}
 .navigation, .detail { min-width: 0; min-height: 0; }
 .navigation { display: flex; flex-direction: column; }
 .tools { display: grid; gap: .5rem; padding: .5rem; }
 .tools input[type="search"] { min-width: 0; min-height: 40px; padding: .35rem .6rem; border: 1px solid var(--border); border-radius: .4rem; background: var(--surface-panel); color: var(--text-default); font: inherit; }
 .heading, .breadcrumb { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
 .heading button, .back { min-height: 40px; }
-.tree, .detail { overflow: auto; overscroll-behavior: contain; }
+@container master-workspace (min-height: 12rem) {
+  .panes { height: 100%; grid-template-rows: minmax(0, 1fr); }
+  .tree, .detail { overflow: auto; overscroll-behavior: contain; scroll-padding-block: calc(2 * var(--focus-offset)); }
+}
 .tree { flex: 1; padding: .25rem; }
 .row { display: flex; align-items: stretch; position: relative; min-width: 0; }
 .item {
@@ -39,6 +41,7 @@
 .row:hover .rowMenu, .row:focus-within .rowMenu, .item[aria-selected="true"] + .rowMenu { opacity: 1; }
 .resize { cursor: col-resize; touch-action: none; border-inline-start: 1px solid var(--border); }
 .detail { padding: .5rem 1rem 1rem; }
+.detail:focus-visible { outline: var(--focus-outline); outline-offset: calc(var(--focus-offset) * -1); }
 .heading { justify-content: space-between; }
 .heading h2 { margin-block: .3rem; overflow-wrap: anywhere; }
 .breadcrumb > * { overflow-wrap: anywhere; }
@@ -93,9 +96,9 @@
 }
 .menu > button:hover, .menu > button:focus { background: color-mix(in srgb, currentColor 8%, transparent); }
 @media (max-width: 760px) {
-  .workspace { grid-template-columns: minmax(0, 1fr); }
-  .resize, .detail, .workspace[data-detail="true"] .navigation { display: none; }
-  .workspace[data-detail="true"] .detail, .back { display: block; }
+  .panes { grid-template-columns: minmax(0, 1fr); }
+  .resize, .detail, .panes[data-detail="true"] .navigation { display: none; }
+  .panes[data-detail="true"] .detail, .back { display: block; }
   .detail { padding-inline: .5rem; }
 }
 @media (pointer: coarse) {

@@ -6,7 +6,8 @@ import { observedReadOnlyGet } from "./fixtures/isolated-application-diagnostics
 import { chooseTaskInformation } from "./helpers/task-context-menu";
 import { expandMasterTree, openWorkspaceView, runMasterAction } from "./helpers/workspace-navigation";
 import type { CreateProjectResponse, ProjectSnapshotResponse } from "../../src/contracts/projects";
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
+import { writeFile } from "node:fs/promises";
 import { translate } from "../../src/lib/i18n";
 import type { ProcessContextResponse } from "../../src/contracts/process-catalog";
 
@@ -837,4 +838,271 @@ test("#933 root overview and locale-first registration retain canonical values",
     await touchPage.goto(`${origin}/projects/${project.publicId}?screen=master.equipment`);
     await profile(touchPage, true);
   } finally { await touch.close(); }
+});
+
+test("#936 M05 has one vertical scroll owner for long details", async ({ page, browser, isolatedApplication: origin }, info) => {
+  test.setTimeout(120_000);
+  const headers = { Origin: origin };
+  const created = await page.request.post(`${origin}/api/projects`, {
+    headers, data: { name: "M05 synthetic scroll", description: "", ownerName: "E2E", editPassword: "EditPwd1234!" },
+  });
+  expect(created.status()).toBe(201);
+  const { publicId, revision: initialRevision } = (await created.json() as CreateProjectResponse).data.project;
+  const api = `${origin}/api/projects/${publicId}/logistics`;
+  let revision = initialRevision;
+  const add = async (path: string, data: Record<string, unknown>) => {
+    const response = await page.request.post(api + path, { headers: { ...headers, "If-Match": `"${revision}"` }, data });
+    expect(response.status(), response.ok() ? path : await response.text()).toBe(201);
+    const { data: saved } = await response.json() as { data: { project: { revision: number }; operation: { targetPublicId: string } } };
+    revision = saved.project.revision;
+    return saved.operation.targetPublicId;
+  };
+  const workspaceUrl = `${origin}/projects/${publicId}?screen=master.equipment`;
+  const desktop = { width: 1920, height: 900 };
+  const desktopActor = await browser.newContext({ viewport: desktop, locale: "ko-KR" });
+  const touchActor = await browser.newContext({ hasTouch: true, viewport: desktop, locale: "ko-KR" });
+  const actor = await desktopActor.newPage();
+  const touch = await touchActor.newPage();
+  const mutations: string[] = [];
+  for (const subject of [actor, touch]) {
+    subject.on("request", request => {
+      if (request.url().startsWith(api) && !["GET", "HEAD"].includes(request.method())) mutations.push(request.method());
+    });
+  }
+  const measure = (detail: Locator) => detail.evaluate(node => {
+    const chain = [];
+    for (let element: Element | null = node; element; element = element.parentElement) {
+      const rect = element.getBoundingClientRect();
+      const { overflowY, overflowX } = getComputedStyle(element);
+      chain.push({
+        element: element === node ? "detail" : element.id || element.classList[0] || element.tagName,
+        overflowY, overflowX, clientHeight: element.clientHeight, scrollHeight: element.scrollHeight,
+        scrollTop: element.scrollTop, top: rect.top, bottom: rect.bottom,
+        document: element === document.scrollingElement,
+      });
+    }
+    return { chain, viewport: [innerWidth, innerHeight], dpr: devicePixelRatio, zoom: getComputedStyle(document.documentElement).zoom };
+  });
+  type Sample = Awaited<ReturnType<typeof measure>>;
+  const owners = (sample: Sample) => sample.chain.filter(({ document, overflowY, clientHeight, scrollHeight }) =>
+    (document || ["auto", "scroll"].includes(overflowY)) && scrollHeight > clientHeight).map(({ element }) => element);
+  const scrollTop = (sample: Sample) => sample.chain[0].scrollTop;
+  const rootDetail = (subject: Page, locale: "ko" | "en" | "vi" = "ko") => subject.getByRole("region", {
+    name: translate(locale, "프로젝트 전체 개요"), exact: true,
+  });
+
+  try {
+    await actor.goto(workspaceUrl);
+    const detail = rootDetail(actor);
+    await expect(detail).toBeVisible();
+    const empty = await measure(detail);
+
+    const parent = await add("/processes", { name: "Assembly" });
+    const child = await add("/processes", { name: "Receiving", parentProcessId: parent });
+    const area = await add(`/processes/${child}/work-areas`, { name: "Receiving area" });
+    const usageCount = 22;
+    const usageLinks = [{ processId: child, workAreaId: area }];
+    for (let index = 1; index < usageCount; index++) {
+      const workAreaId = await add(`/processes/${parent}/work-areas`, { name: `Assembly usage ${String(index).padStart(2, "0")}` });
+      usageLinks.push({ processId: parent, workAreaId });
+    }
+    const processCount = 28;
+    for (let index = 1; index <= processCount; index++) {
+      await add("/processes", { name: `Synthetic process ${String(index).padStart(2, "0")}` });
+    }
+    const contextResponse = await page.request.get(api + "/process-context");
+    expect(contextResponse.ok()).toBe(true);
+    const { data: context } = await contextResponse.json() as ProcessContextResponse;
+    const equipmentCount = 28;
+    for (let index = 1; index <= equipmentCount; index++) {
+      const name = `Synthetic equipment ${String(index).padStart(2, "0")}`;
+      await add("/equipment", {
+        code: `M05-${index}`, name, processId: child, equipmentType: "amr", managementUnit: "unit", quantity: 1,
+        workAreaLinks: index === 1 ? usageLinks : [{ processId: child, workAreaId: area }],
+        processCatalogRevision: context.processCatalogRevision,
+      });
+    }
+
+    await actor.reload();
+    await expect(detail.getByRole("button", { name: "Synthetic process 28", exact: true })).toHaveCount(1);
+    const rootBeforeWheel = await measure(detail);
+    const detailBox = (await detail.boundingBox())!;
+    await actor.mouse.move(detailBox.x + detailBox.width / 2, detailBox.y + 80);
+    await actor.mouse.wheel(0, 480);
+    await expect.poll(async () => scrollTop(await measure(detail))).toBeGreaterThan(0);
+    const rootAfterWheel = await measure(detail);
+    await actor.screenshot({ path: info.outputPath("936-root.png") });
+
+    const tree = await expandMasterTree(actor);
+    const namedRegion = (name: string) => actor.getByRole("region", { name, exact: true });
+    await tree.getByRole("treeitem", { name: "Receiving", exact: true }).click();
+    const receiving = namedRegion("Receiving");
+    await expect(receiving.getByRole("button", { name: "Synthetic equipment 28", exact: true })).toBeAttached();
+    const processGeometry = await measure(receiving);
+    await actor.screenshot({ path: info.outputPath("936-process.png") });
+    await writeFile(info.outputPath("936-scroll.json"), JSON.stringify({ empty, rootBeforeWheel, rootAfterWheel, processGeometry }, null, 2));
+    expect(owners(rootBeforeWheel)).toEqual(["detail"]);
+    expect(owners(empty)).toEqual([]);
+    expect(owners(processGeometry)).toEqual(["detail"]);
+    expect(rootAfterWheel.chain.slice(1).map(({ scrollTop }) => scrollTop)).toEqual(rootBeforeWheel.chain.slice(1).map(({ scrollTop }) => scrollTop));
+
+    const availability = { x: detailBox.x + detailBox.width / 2, y: detailBox.y + 160 };
+    const receivingBox = (await receiving.boundingBox())!;
+    await receiving.focus();
+    await actor.keyboard.press("Home");
+    await expect.poll(async () => scrollTop(await measure(receiving))).toBe(0);
+    await actor.keyboard.press("PageDown");
+    await expect.poll(async () => scrollTop(await measure(receiving))).toBeGreaterThan(0);
+    await actor.keyboard.press("End");
+    await expect.poll(async () => {
+      const row = (await measure(receiving)).chain[0];
+      return row.scrollHeight - row.clientHeight - row.scrollTop;
+    }).toBeLessThanOrEqual(1);
+    await actor.mouse.move(availability.x, availability.y);
+    await actor.mouse.wheel(0, 800);
+    await expect.poll(async () => (await measure(receiving)).chain.slice(1).map(row => row.scrollTop)).toEqual(processGeometry.chain.slice(1).map(row => row.scrollTop));
+    await receiving.getByRole("button", { name: "Synthetic equipment 27", exact: true }).focus();
+    await actor.keyboard.press("Tab");
+    const lastEquipment = receiving.getByRole("button", { name: "Synthetic equipment 28", exact: true });
+    await expect(lastEquipment).toBeFocused();
+    await expect(lastEquipment).toBeInViewport({ ratio: 1 });
+    const scrollbar = await receiving.evaluate(element => ({
+      width: (element as HTMLElement).offsetWidth - element.clientWidth,
+      thumb: element.clientHeight ** 2 / element.scrollHeight,
+    }));
+    if (scrollbar.width > 0) {
+      await receiving.focus();
+      await actor.keyboard.press("Home");
+      await expect.poll(async () => scrollTop(await measure(receiving))).toBe(0);
+      const x = receivingBox.x + receivingBox.width - scrollbar.width / 2;
+      const y = receivingBox.y + scrollbar.thumb / 2;
+      await actor.mouse.move(x, y);
+      await actor.mouse.down();
+      await actor.mouse.move(x, y + receivingBox.height / 3, { steps: 8 });
+      await actor.mouse.up();
+      await expect.poll(async () => scrollTop(await measure(receiving))).toBeGreaterThan(0);
+    }
+
+    const areaRow = tree.getByRole("treeitem", { name: "Receiving area", exact: true });
+    const typeRow = tree.getByRole("treeitem", { name: /^AMR/ }).and(areaRow.locator("xpath=../following-sibling::div[1]").getByRole("treeitem"));
+    const equipmentRow = tree.getByRole("treeitem", { name: "Synthetic equipment 01", exact: true }).and(typeRow.locator("xpath=../following-sibling::div[1]").getByRole("treeitem"));
+    const nodeResults: Record<string, Sample> = {};
+    for (const [row, name] of [
+      [tree.getByRole("treeitem", { name: "Assembly", exact: true }), "Assembly"],
+      [areaRow, "Receiving area"],
+      [typeRow, /^AMR/],
+      [equipmentRow, "Synthetic equipment 01"],
+    ] as const) {
+      await row.click();
+      const region = actor.getByRole("region", { name, exact: typeof name === "string" });
+      if (name === "Synthetic equipment 01") {
+        await expect(region.getByRole("button", { name: /Assembly usage/ })).toHaveCount(usageCount - 1);
+      }
+      const result = await measure(region);
+      expect(owners(result)).toEqual(["detail"]);
+      nodeResults[typeof name === "string" ? name : "AMR"] = result;
+    }
+    const leaf = tree.getByRole("treeitem", { name: "Synthetic process 28", exact: true });
+    await leaf.click();
+    expect(owners(await measure(namedRegion("Synthetic process 28")))).toEqual([]);
+    expect(await tree.evaluate(node => node.scrollHeight - node.clientHeight)).toBeGreaterThan(0);
+    await expect.poll(() => tree.evaluate(node => node.scrollTop)).toBeGreaterThan(0);
+    const priorTreeScroll = await tree.evaluate(node => node.scrollTop);
+    await openWorkspaceView(actor, "systems");
+    await openWorkspaceView(actor, "equipment");
+    await expect(leaf).toHaveAttribute("aria-selected", "true");
+    await expect.poll(() => tree.evaluate(node => node.scrollTop)).toBe(priorTreeScroll);
+    const splitter = actor.getByRole("separator", { name: "탐색 창 너비" });
+    const splitterBefore = Number(await splitter.getAttribute("aria-valuenow"));
+    await splitter.press("ArrowRight");
+    await expect.poll(async () => Number(await splitter.getAttribute("aria-valuenow"))).toBeGreaterThan(splitterBefore);
+
+    const matrix = [];
+    await touch.goto(workspaceUrl);
+    for (const [subject, coarse] of [[actor, false], [touch, true]] as const) {
+      const localeSelector = subject.locator(".header-locale-selector select");
+      for (const locale of ["ko", "en", "vi"] as const) {
+        await localeSelector.selectOption(locale);
+        for (const width of [390, 768, 1024, 1440, 1920]) {
+          await subject.setViewportSize({ width, height: 850 });
+          const back = subject.getByRole("button", { name: translate(locale, "탐색으로 돌아가기"), exact: true });
+          if (await back.isVisible()) await back.click();
+          const root = subject.getByRole("treeitem", { name: translate(locale, "프로젝트 전체"), exact: true });
+          if (coarse) await root.tap();
+          else await root.click();
+          const region = rootDetail(subject, locale);
+          await expect(region).toBeVisible();
+          const result = await measure(region);
+          if (owners(result).length !== 1) {
+            const candidates = await subject.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>("body *")).map(el => ({
+              name: el.id || el.classList[0] || el.tagName,
+              bottom: el.getBoundingClientRect().bottom + scrollY,
+              clientHeight: el.clientHeight,
+              scrollHeight: el.scrollHeight,
+            })).filter(row => row.bottom > innerHeight && row.clientHeight > 0)
+              .sort((a, b) => b.bottom - a.bottom).slice(0, 20));
+            await writeFile(info.outputPath("936-overflow.json"), JSON.stringify({ width, locale, coarse, result, candidates }, null, 2));
+          }
+          expect(owners(result), `${width}px ${locale} ${coarse ? "coarse" : "fine"}`).toEqual([width === 390 ? "HTML" : "detail"]);
+          const overflow = await subject.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+          expect(overflow).toBeLessThanOrEqual(1);
+          if (width === 390) {
+            const last = region.getByRole("button", { name: "Synthetic process 28", exact: true });
+            await last.focus();
+            await expect(last).toBeInViewport({ ratio: 1 });
+            if (coarse) await back.tap();
+            else await back.click();
+            await expect(root).toBeFocused();
+          }
+          matrix.push({ locale, coarse, width, overflow, result });
+        }
+      }
+    }
+
+    await actor.locator(".header-locale-selector select").selectOption("ko");
+    await actor.setViewportSize({ width: 1366, height: 600 });
+    expect(owners(await measure(detail))).toEqual(["HTML"]);
+    const lastProcess = detail.getByRole("button", { name: "Synthetic process 28", exact: true });
+    await lastProcess.focus();
+    await expect(lastProcess).toBeInViewport({ ratio: 1 });
+
+    await actor.setViewportSize(desktop);
+    expect(owners(await measure(detail))).toEqual(["detail"]);
+    // Exercise the measured-height fallback independently of the viewport media rule.
+    const tallContext = await actor.addStyleTag({ content: ".project-context-bar { min-height: 37rem }" });
+    expect(owners(await measure(detail))).toEqual(["project-panel-logistics"]);
+    await detail.getByRole("button", { name: "Synthetic process 27", exact: true }).focus();
+    await actor.keyboard.press("Tab");
+    await expect(lastProcess).toBeFocused();
+    await expect(lastProcess).toBeInViewport({ ratio: 1 });
+    await tallContext.evaluate(node => node.parentNode?.removeChild(node));
+    await detail.focus();
+    await actor.keyboard.press("Home");
+    await expect.poll(async () => scrollTop(await measure(detail))).toBe(0);
+    const root = tree.getByRole("treeitem", { name: "프로젝트 전체", exact: true });
+    const treeRow = await root.boundingBox();
+    expect(treeRow!.height).toBe(34);
+    const touchRoot = touch.getByRole("treeitem", { name: translate("vi", "프로젝트 전체"), exact: true });
+    expect((await touchRoot.boundingBox())!.height).toBe(44);
+    const exposedProjectId = (await detail.innerText()).includes(publicId);
+    expect(exposedProjectId).toBe(false);
+    expect(mutations).toEqual([]);
+    await writeFile(info.outputPath("936-matrix.json"), JSON.stringify({ matrix, nodeResults, scrollbar }, null, 2));
+    await captureSyntheticUiEvidence(actor, info, {
+      issue: 936, acceptanceCriteria: ["AC02", "AC03", "AC04"], state: "master-scroll-root",
+      locale: "ko", fixture: "m05-synthetic-scroll", fixtureData: { processCount, equipmentCount, usageCount, matrix },
+      flow: { id: "m05-scroll", steps: ["measure live ancestor geometry", "wheel and keyboard to final controls", "resize and return from detail", "check tree density, identifiers and write requests"], outcome: "PASS" },
+      checks: [
+        { ac: "AC02", designRef: "DESIGN.md", measurement: "desktop right scroll owners", expected: 1, actual: owners(await measure(detail)).length, outcome: "PASS" },
+        { ac: "AC03", designRef: "docs/UI_UX_GUIDELINES.md", measurement: "fine/coarse × locale × width combinations", expected: 30, actual: matrix.length, outcome: "PASS" },
+        { ac: "AC03", designRef: "docs/UI_UX_GUIDELINES.md", measurement: "fine tree row height in pixels", expected: 34, actual: treeRow!.height, outcome: "PASS" },
+        { ac: "AC04", designRef: "DESIGN.md", measurement: "visible internal project UUID", expected: false, actual: exposedProjectId, outcome: "PASS" },
+        { ac: "AC04", designRef: "DESIGN.md", measurement: "logistics mutations during navigation", expected: 0, actual: mutations.length, outcome: "PASS" },
+      ],
+      elements: [{ name: "detail", locator: detail }, { name: "tree", locator: tree }, { name: "splitter", locator: splitter }],
+    });
+  } finally {
+    await desktopActor.close();
+    await touchActor.close();
+  }
 });

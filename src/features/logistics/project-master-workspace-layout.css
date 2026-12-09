@@ -1,0 +1,46 @@
+/* Only the visible M05 workspace takes part in this height chain. */
+.project-logistics-panel:has([data-master-workspace]:not([hidden])) {
+  overflow: visible;
+}
+
+@media (min-width: 761px) and (min-height: 40rem) {
+  .app-shell:has([data-master-workspace]:not([hidden])) {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    min-height: 0;
+  }
+
+  .app-shell:has([data-master-workspace]:not([hidden])) > .main-content {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+
+  /* Keep the inactive schedule's measured box from extending the document. */
+  .project-workspace-panels:has([data-master-workspace]:not([hidden])) {
+    overflow: clip;
+  }
+
+  .project-logistics-panel:has([data-master-workspace]:not([hidden])) {
+    display: flex;
+    overflow: auto;
+    scroll-padding-block: calc(2 * var(--focus-offset));
+  }
+
+  .project-logistics-panel > :has(> [data-master-workspace]:not([hidden])) {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .project-logistics-panel > :has(> [data-master-workspace]:not([hidden])) > :not([data-master-workspace]) {
+    flex: 0 0 auto;
+  }
+
+  /* The panes can overflow into the panel when the remaining height is too small. */
+  [data-master-workspace] {
+    flex: 1 1 0;
+    min-height: 0;
+    container: master-workspace / size;
+  }
+}

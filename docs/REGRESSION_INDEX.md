@@ -456,3 +456,7 @@ F933-010은 직접 WorkArea 원본 수정의 native dialog 초기 포커스를 �
 [Work Packet](exec-plans/active/ISSUE_935.md)과 [실패 원장](ISSUE_935_FAILURE_ANALYSIS.md)의 F935-001~003에 합성 fixture 교정, 미래 작업만 있는 날짜축의 오늘 가시성 실패, 자동 범위 조정 후보의 주 표시 오류와 원본 코드 대조를 보존한다. 기존 Task reveal·Coordinator/port·조회 화면·자정/locale 회귀는 후속 검증 대상이며 현재 PASS가 아니다. 설계 결정 전 제품 변경·게시·운영·종료는 차단한다.
 
 Owner 승인 뒤 [F935-004~008](ISSUE_935_FAILURE_ANALYSIS.md)에 초기 날짜축 경합, 조회 합성 자료, 날짜 칸의 클래스 재사용, 재초기화 뒤 멤버십 보존과 비교 환경 오류를 추가했다. [브라우저](../tests/e2e/grid-task-start-reveal.spec.ts)와 기존 작업 시작점·조회 화면을 다시 확인한다.
+
+## Issue #936 공정·설비 관리의 세로 스크롤
+
+[F936-001~005](ISSUE_936_FAILURE_ANALYSIS.md)는 기준의 세로 스크롤 세 곳, 비활성 일정 박스의 overflow, 합성 입력 및 검사 재측정 경계를 기록한다. 기존 [실제 M05 검사](../tests/e2e/issue-762-process-workareas.spec.ts), [#869](exec-plans/active/ISSUE_869.md), [F931-008](ISSUE_931_FAILURE_ANALYSIS.md#f931-008--좁은-화면의-이전-workarea-테스트-조작), [F933-005](ISSUE_933_FAILURE_ANALYSIS.md#f933-005--공통-typography-변경의-영향-매핑-누락)를 함께 조회한다.

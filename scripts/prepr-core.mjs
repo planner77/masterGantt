@@ -223,6 +223,14 @@ const RULES = [
     reason: "직접 공정 범위의 Resource Excel 표시와 정확 snapshot 및 실제 다운로드",
   },
   {
+    id: "issue-936-master-scroll", risk: "HIGH",
+    re: /^src\/features\/logistics\/project-master-(?:management\.(?:tsx|module\.css)|workspace-layout\.css)$/,
+    browser: ["issue-762-process-workareas", "project-logistics-management", "project-workspace-layout", "project-workspace-ux",
+      "project-issues", "schedule-views", "issue-733-process-workarea-dashboard", "issue-734-equipment-dashboard",
+      "issue-735-system-dashboard", "issue-736-resource-dashboard", "logistics-dashboard-request-state"],
+    reason: "M05에 한정한 host 높이와 스크롤 → 실제 탐색·저장, 일정/Issue/대시보드/기준정보 peer 복귀",
+  },
+  {
     id: "issue-933-master-overview", risk: "HIGH",
     re: /^src\/features\/logistics\/project-master-overview\.tsx$/,
     unitPaths: ["tests/features/logistics/project-master-tree.test.ts"],
